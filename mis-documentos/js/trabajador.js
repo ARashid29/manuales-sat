@@ -1,6 +1,7 @@
 // Web Worker (módulo): todas las operaciones de edición de PDF con pdf-lib, fuera del hilo de la interfaz.
 // Mensaje de entrada: { id, op, args }  ·  salida: { id, ok, res } | { id, ok:false, error:{codigo,mensaje} } | { id, progreso }
 import { PDFDocument, PDFDict, PDFName, StandardFonts, rgb, degrees } from '../vendor/pdf-lib.min.js';
+import { crearOps } from './ops2.js';
 
 const SIN_MARCAS = { updateMetadata: false };              // no agregar «pdf-lib» ni fechas al documento
 const GUARDAR = { useObjectStreams: true };
@@ -125,7 +126,7 @@ async function desdeImagenes({ paginas }, avance) {
   return doc.save(GUARDAR);
 }
 
-// Helvetica estándar usa WinAnsi: se cambian por «?» los caracteres que no puede escribir.
+// Helvetica estándar usa WinAnsi: se omiten los caracteres que no puede escribir.
 const texto = s => String(s).replace(/[^\x20-\x7E\xA0-\xFF\u2013\u2014\u2018\u2019\u201C\u201D\u2022\u2026\u20AC]/g, '').replace(/\s+/g, ' ').trim();
 
 async function numerar({ archivo, posicion, formato, inicio, tam, omitirPrimera }) {
@@ -188,7 +189,8 @@ async function borrarMetadatos({ archivo }) {
   return doc.save(GUARDAR);
 }
 
-const OPS = { unir, organizar, dividir, contar, imagenes, comprimirLigero, desdeImagenes, numerar, marcaAgua, leerMetadatos, borrarMetadatos };
+const OPS = { unir, organizar, dividir, contar, imagenes, comprimirLigero, desdeImagenes, numerar, marcaAgua, leerMetadatos, borrarMetadatos,
+  ...crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR }) };
 
 self.onmessage = async ({ data }) => {
   const { id, op, args } = data || {};
@@ -199,6 +201,7 @@ self.onmessage = async ({ data }) => {
     const transferir = [];
     if (res instanceof Uint8Array) transferir.push(res.buffer);
     else if (Array.isArray(res)) res.forEach(r => r.bytes && transferir.push(r.bytes.buffer));
+    else if (res && res.datos instanceof ArrayBuffer) transferir.push(res.datos);
     self.postMessage({ id, ok: true, res }, transferir);
   } catch (e) {
     self.postMessage({ id, ok: false, error: { codigo: e.codigo || 'error', mensaje: e.codigo ? e.message : 'Algo salió mal al procesar el archivo. Intenta de nuevo o con otro archivo.' } });

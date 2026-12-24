@@ -6,6 +6,8 @@ Para reportar una falla, usa **GitHub → pestaña Security → «Report a vulne
 - Los archivos que abres se leen en la memoria del navegador y desaparecen al cerrar la pestaña. No se suben, no se guardan y no se cachean (el service worker solo guarda los archivos de la app).
 - Solo se guardan dos preferencias en `localStorage` con prefijo `mdoc-` (modo y apariencia). «Ajustes → Borrar todo» las elimina.
 - Sin servidor, cuentas, analítica, anuncios ni peticiones a otros sitios.
+- Las contraseñas de «Proteger con contraseña» solo viven en memoria mientras se cifra; el campo se vacía al terminar.
+- El OCR guarda su motor y el idioma español (unos 5 MB, archivos de la app, no del usuario) en una caché aparte del service worker la primera vez que se usa. No usa IndexedDB.
 
 ## Revisión de seguridad registrada (24/12/2026, versión 1)
 
@@ -20,13 +22,35 @@ Para reportar una falla, usa **GitHub → pestaña Security → «Report a vulne
 | Privacidad | Al guardar, pdf-lib no agrega su nombre ni fechas (`updateMetadata: false`). La herramienta de metadatos borra el diccionario Info, el XMP y el ID del archivo. `referrer` desactivado. |
 | Service worker | Solo responde peticiones GET del mismo origen dentro de `mis-documentos/`; borra cachés viejas `mis-documentos-*`. |
 
+## Revisión de seguridad registrada (24/12/2026, versión 2: fase 2)
+
+| Punto | Estado |
+|---|---|
+| Inyección (XSS) | Igual que la versión 1: nombres de campos de formularios, datos del XML de facturas y texto del OCR se pintan con `textContent`. La URL de verificación del SAT solo se escribe dentro del PDF (texto y QR), nunca como enlace en la app. |
+| XML de facturas | Se lee con `DOMParser` en modo XML (no ejecuta nada ni descarga entidades). Se rechazan archivos con `<!DOCTYPE` o `<!ENTITY` (evita bombas de entidades), de más de 10 MB o cuya raíz no sea `Comprobante`. Máximo 1 500 conceptos por factura; cada atributo se corta a 3 000 caracteres. |
+| Contraseña (cifrado) | AES-256 del estándar PDF 2.0 (manejador estándar V5 R6): llave de archivo al azar de 256 bits con `crypto.getRandomValues`, derivación con el algoritmo 2.B de ISO 32000-2 (SHA-256/384/512 + AES-128) y cifrado AES-256-CBC con vector inicial al azar por cada cadena y flujo, todo con WebCrypto. La contraseña de propietario es al azar y no se guarda. Probado: PDF.js abre el archivo solo con la contraseña correcta y respeta los permisos; el visor de Chrome lo reconoce como protegido. |
+| Firma, escaneo, OCR | Las imágenes se validan por su firma (PNG/JPEG), máximo 15 MB para la firma; las fotos se reducen a 3 000 px antes de procesarse. El enderezado corre en el Web Worker. El OCR (Tesseract.js) corre en su propio Web Worker cargado desde `vendor/ocr/` (`workerBlobURL: false`, rutas locales para motor e idioma, sin CDN). |
+| Formularios | Máximo 500 campos; no se tocan los de solo lectura; el texto se limita a la longitud máxima del campo. Los formularios XFA se convierten a formulario normal (se avisa). |
+| Dependencias nuevas | tesseract.js 7.0.0, tesseract.js-core 6.1.2 y @tesseract.js-data/spa 1.0.0, descargadas del registro oficial de npm con `npm pack` (sin ejecutar scripts de instalación); huella sha512 igual a la del registro; `npm audit` del conjunto completo: 0 vulnerabilidades. Solo se copió el núcleo SIMD-LSTM y el idioma español «best_int». |
+| QR | Generador propio (`js/qr.js`), comparado módulo por módulo contra la librería `qrcode` 1.5.4 en 36 casos (todas las máscaras y la automática): idénticos. |
+
 ### Riesgos que quedan (documentados)
+- **CSP de los Web Workers:** GitHub Pages no permite encabezados HTTP, así que la CSP de la página (en `<meta>`) no se hereda a los trabajadores. Los trabajadores solo cargan archivos de este mismo sitio; el código de Tesseract trae direcciones de CDN por defecto, pero la app siempre le pasa rutas locales, así que nunca se usan.
+- **WebAssembly del OCR:** Tesseract necesita WebAssembly; corre solo dentro de su trabajador, no en la página (la página sigue sin `wasm-unsafe-eval`). Requiere un navegador con SIMD (Chrome 91+, Firefox 89+, Safari 16.4+); en uno más viejo el OCR muestra un error claro.
+- **Firma en imagen:** no es una firma electrónica avanzada ni la e.firma del SAT; la app lo dice en la herramienta y en Ayuda.
+- **Permisos del PDF (imprimir/copiar):** los respetan casi todos los lectores, pero no son una barrera criptográfica; la contraseña de apertura sí lo es. Se explica en el modo detallado.
+- **El OCR puede equivocarse;** el resultado lo avisa.
 - **pdf-lib no recibe actualizaciones desde 2021.** No tiene vulnerabilidades conocidas, y aquí solo procesa archivos que el propio usuario abre en su dispositivo, aislado en un Web Worker. Si aparece una falla, se cambia por su versión mantenida (`@cantoo/pdf-lib`).
 - **Compresión media y fuerte:** convierten cada página en imagen. El texto deja de poder seleccionarse; la app lo avisa antes y después.
 - **Marca de agua y números** usan la fuente estándar Helvetica: los emojis y símbolos fuera de Latin-1 se omiten.
 
 ### Huellas SHA-256 de `vendor/`
 ```
+40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb  ocr/spa.traineddata.gz         (@tesseract.js-data/spa 1.0.0, 4.0.0_best_int)
+be3504705d7111d1d1f3f7f9dff326c26d334031ede36e31c4d3cf883027e982  ocr/tesseract-core-simd-lstm.js (tesseract.js-core 6.1.2)
+187d76742dfc0d8929f0b49a619f145bb6370730776c7bd0d3e20c6b2098808d  ocr/tesseract-core-simd-lstm.wasm
+bc422741067054cecf2e299a66b32f90b13591f1bdbd42a72d627d165240e8d4  ocr/tesseract.esm.min.js        (tesseract.js 7.0.0, sin comentario sourceMappingURL)
+f113187fae220d9f895d7bd28d2b94d7640261ae91031b0d6005c2773fcb9861  ocr/worker.min.js               (ídem)
 e58dd9b7973ff56484b2b0d1aea44eada7e213ac524036302e4a8f2fb7260c70  pdf-lib.min.js        (pdf-lib.esm.min.js 1.17.1, sin comentario sourceMappingURL)
 3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440  pdf.min.js            (build/pdf.min.mjs 6.5.438, ídem)
 1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa  pdf.worker.min.js     (build/pdf.worker.min.mjs 6.5.438, ídem)

@@ -2,44 +2,10 @@
 // Seguridad: el DOM se arma con textContent (nunca innerHTML con datos), los archivos se validan por su contenido.
 import { crearZip } from './zip.js';
 
-/* ---------- Utilidades de DOM ---------- */
-const $ = s => document.querySelector(s);
-function h(tag, props = {}, ...hijos) {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(props || {})) {
-    if (v == null || v === false) continue;
-    if (k === 'class') el.className = v;
-    else if (k === 'text') el.textContent = v;
-    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
-    else if (k === 'dataset') Object.assign(el.dataset, v);
-    else if (v === true) el.setAttribute(k, '');
-    else el.setAttribute(k, v);
-  }
-  for (const c of hijos.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : document.createTextNode(String(c)));
-  return el;
-}
-const NS = 'http://www.w3.org/2000/svg';
-function ic(nombre, clase = '') {
-  const s = document.createElementNS(NS, 'svg');
-  s.setAttribute('class', ('ic ' + clase).trim()); s.setAttribute('aria-hidden', 'true');
-  const u = document.createElementNS(NS, 'use'); u.setAttribute('href', 'icons/ui.svg#' + nombre);
-  s.append(u); return s;
-}
-const fmtBytes = n => n < 1024 ? `${n} B` : n < 1048576 ? `${(n / 1024).toLocaleString('es-MX', { maximumFractionDigits: 0 })} KB` : `${(n / 1048576).toLocaleString('es-MX', { maximumFractionDigits: 1 })} MB`;
-const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
-const base = nombre => (String(nombre).replace(/\.[^.]{1,5}$/, '').replace(/[\\/:*?"<>|\u0000-\u001F]+/g, '-').trim().slice(0, 80) || 'documento');
-let idAviso;
-function avisar(texto) {
-  const el = $('#aviso'); el.textContent = texto; el.classList.add('ver');
-  clearTimeout(idAviso); idAviso = setTimeout(() => el.classList.remove('ver'), 4000);
-}
-function descargar(blob, nombre) {
-  const url = URL.createObjectURL(blob);
-  const a = h('a', { href: url, download: nombre }); document.body.append(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
-const pdfBlob = bytes => new Blob([bytes], { type: 'application/pdf' });
-const tick = () => new Promise(r => setTimeout(r, 0));
+import { $, h, ic, fmtBytes, plural, base, avisar, descargar, tick, pedir, vista, seg, campo, nota, valor, rangos } from './comun.js';
+import { HERR2, GRUPOS, PANELES, OPCIONES2, TAREAS2 } from './fase2.js';
+import { esXml, leerCfdi } from './cfdi.js';
+
 
 /* ---------- Preferencias (lo único que se guarda) ---------- */
 const PREF = 'mdoc-';
@@ -56,25 +22,6 @@ function aplicarTema(t) {
   else delete document.documentElement.dataset.theme;
 }
 
-/* ---------- Trabajador (pdf-lib) ---------- */
-let trabajador, sigId = 0;
-const pendientes = new Map();
-function pedir(op, args, transferir = [], alAvance) {
-  if (!trabajador) {
-    trabajador = new Worker(new URL('./trabajador.js', import.meta.url), { type: 'module' });
-    trabajador.onmessage = ({ data }) => {
-      const p = pendientes.get(data.id); if (!p) return;
-      if (data.progreso) return p.alAvance && p.alAvance(data.progreso.hecho, data.progreso.total);
-      pendientes.delete(data.id);
-      data.ok ? p.ok(data.res) : p.mal(Object.assign(new Error(data.error.mensaje), { codigo: data.error.codigo }));
-    };
-    trabajador.onerror = () => { for (const p of pendientes.values()) p.mal(new Error('El navegador detuvo el proceso. Prueba con archivos más pequeños.')); pendientes.clear(); trabajador = null; };
-  }
-  const id = ++sigId;
-  return new Promise((ok, mal) => { pendientes.set(id, { ok, mal, alAvance }); trabajador.postMessage({ id, op, args }, transferir); });
-}
-let vistaMod;
-const vista = async () => (vistaMod ||= await import('./vista.js'));
 
 /* ---------- Lectura y validación de archivos ---------- */
 const LIMITE_AVISO = 100 * 1048576, LIMITE_TOTAL = 300 * 1048576, LIMITE_MAX = 500 * 1048576;
@@ -92,10 +39,11 @@ async function leerArchivos(lista, acepta, actuales) {
   let total = actuales.reduce((s, a) => s + a.tam, 0);
   for (const f of lista) {
     if (total + f.size > LIMITE_MAX) { avisar(`«${f.name}» no se agregó: el total pasaría de 500 MB.`); continue; }
+    if (acepta === 'xml' && f.size > 10 * 1048576) { avisar(`«${f.name}» pesa más de 10 MB; no parece una factura.`); continue; }
     const bytes = new Uint8Array(await f.arrayBuffer());
-    const tipo = tipoReal(bytes);
-    const valido = acepta === 'pdf' ? tipo === 'pdf' : ['jpg', 'png', 'webp'].includes(tipo);
-    if (!valido) { avisar(acepta === 'pdf' ? `«${f.name}» no es un PDF.` : `«${f.name}» no es una imagen JPG, PNG o WebP.`); continue; }
+    const tipo = acepta === 'xml' ? (esXml(bytes) ? 'xml' : null) : tipoReal(bytes);
+    const valido = acepta === 'pdf' ? tipo === 'pdf' : acepta === 'xml' ? tipo === 'xml' : ['jpg', 'png', 'webp'].includes(tipo);
+    if (!valido) { avisar({ pdf: `«${f.name}» no es un PDF.`, xml: `«${f.name}» no es el XML de una factura (CFDI).` }[acepta] || `«${f.name}» no es una imagen JPG, PNG o WebP.`); continue; }
     total += f.size;
     salida.push({ id: crypto.randomUUID(), nombre: f.name, tam: f.size, bytes, tipo, pesado: f.size > LIMITE_AVISO });
   }
@@ -105,56 +53,33 @@ async function leerArchivos(lista, acepta, actuales) {
 
 /* ---------- Herramientas ---------- */
 const HERR = [
-  { id: 'unir', nombre: 'Unir PDF', icono: 'unir', desc: 'Junta varios PDF en uno y elige el orden.', acepta: 'pdf', multiple: true, min: 2, panel: 'lista', accion: 'Unir PDF',
+  { id: 'unir', grupo: 'paginas', nombre: 'Unir PDF', icono: 'unir', desc: 'Junta varios PDF en uno y elige el orden.', acepta: 'pdf', multiple: true, min: 2, panel: 'lista', accion: 'Unir PDF',
     detalle: 'Las páginas se copian tal cual: no se pierde calidad ni el texto seleccionable.' },
-  { id: 'imagenes', nombre: 'Imágenes a PDF', icono: 'imagen', desc: 'Convierte fotos JPG, PNG o WebP en un PDF.', acepta: 'img', multiple: true, min: 1, panel: 'lista', accion: 'Crear PDF',
+  { id: 'imagenes', grupo: 'convertir', nombre: 'Imágenes a PDF', icono: 'imagen', desc: 'Convierte fotos JPG, PNG o WebP en un PDF.', acepta: 'img', multiple: true, min: 1, panel: 'lista', accion: 'Crear PDF',
     detalle: 'Cada imagen va en una hoja. Las fotos del celular se enderezan solas según cómo se tomaron.' },
-  { id: 'dividir', nombre: 'Dividir PDF', icono: 'dividir', desc: 'Separa un PDF en varios archivos.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Dividir PDF',
+  { id: 'dividir', grupo: 'paginas', nombre: 'Dividir PDF', icono: 'dividir', desc: 'Separa un PDF en varios archivos.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Dividir PDF',
     detalle: 'Cada parte se guarda como un PDF independiente; si son varias, se descargan juntas en un ZIP.' },
-  { id: 'organizar', nombre: 'Organizar páginas', icono: 'organizar', desc: 'Reordena, gira, duplica o quita páginas.', acepta: 'pdf', multiple: false, min: 1, panel: 'paginas', accion: 'Guardar PDF',
+  { id: 'organizar', grupo: 'paginas', nombre: 'Organizar páginas', icono: 'organizar', desc: 'Reordena, gira, duplica o quita páginas.', acepta: 'pdf', multiple: false, min: 1, panel: 'paginas', accion: 'Guardar PDF',
     detalle: 'Girar aquí cambia la orientación guardada en el PDF, sin volver a dibujar la página.' },
-  { id: 'extraer', nombre: 'Extraer páginas', icono: 'extraer', desc: 'Elige páginas y sácalas a un PDF nuevo.', acepta: 'pdf', multiple: false, min: 1, panel: 'paginas', accion: 'Extraer páginas', seleccionar: true,
+  { id: 'extraer', grupo: 'paginas', nombre: 'Extraer páginas', icono: 'extraer', desc: 'Elige páginas y sácalas a un PDF nuevo.', acepta: 'pdf', multiple: false, min: 1, panel: 'paginas', accion: 'Extraer páginas', seleccionar: true,
     detalle: 'El PDF original no cambia; solo se crea uno nuevo con las páginas marcadas.' },
-  { id: 'aimagen', nombre: 'PDF a imágenes', icono: 'foto', desc: 'Guarda cada página como JPG o PNG.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Convertir',
+  { id: 'aimagen', grupo: 'convertir', nombre: 'PDF a imágenes', icono: 'foto', desc: 'Guarda cada página como JPG o PNG.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Convertir',
     detalle: 'Más ppp (puntos por pulgada) = imagen más nítida y más pesada. 150 ppp sirve para pantalla y para imprimir en casa.' },
-  { id: 'comprimir', nombre: 'Comprimir PDF', icono: 'comprimir', desc: 'Haz tu PDF más ligero para enviarlo o subirlo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Comprimir',
+  { id: 'comprimir', grupo: 'ligero', nombre: 'Comprimir PDF', icono: 'comprimir', desc: 'Haz tu PDF más ligero para enviarlo o subirlo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Comprimir',
     detalle: 'Ligero no pierde calidad. Medio y fuerte vuelven a dibujar cada página como imagen: pesa mucho menos, pero el texto ya no se puede seleccionar ni buscar.' },
-  { id: 'numerar', nombre: 'Numerar páginas', icono: 'numerar', desc: 'Agrega el número de página abajo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Numerar',
+  { id: 'numerar', grupo: 'paginas', nombre: 'Numerar páginas', icono: 'numerar', desc: 'Agrega el número de página abajo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Numerar',
     detalle: 'El número se escribe encima del contenido, a 1 cm del borde inferior.' },
-  { id: 'marca', nombre: 'Marca de agua', icono: 'marca', desc: 'Escribe un texto como «COPIA» en cada página.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Agregar marca',
+  { id: 'marca', grupo: 'firmar', nombre: 'Marca de agua', icono: 'marca', desc: 'Escribe un texto como «COPIA» en cada página.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Agregar marca',
     detalle: 'Útil para entregar copias de identificaciones: escribe para qué es («Solo para trámite de…»).' },
-  { id: 'metadatos', nombre: 'Ver y borrar metadatos', icono: 'escudo', desc: 'Revisa y quita autor, programa y fechas ocultas.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Borrar metadatos',
+  { id: 'metadatos', grupo: 'firmar', nombre: 'Ver y borrar metadatos', icono: 'escudo', desc: 'Revisa y quita autor, programa y fechas ocultas.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Borrar metadatos',
     detalle: 'Los metadatos son datos ocultos dentro del PDF. Pueden revelar tu nombre, el programa que usaste o cuándo lo hiciste.' },
 ];
+HERR.push(...HERR2);
+const ORDEN = GRUPOS.map(g => g[0]);
+HERR.sort((a, b) => ORDEN.indexOf(a.grupo) - ORDEN.indexOf(b.grupo));
 const porId = Object.fromEntries(HERR.map(t => [t.id, t]));
+const ACEPTA = { pdf: 'application/pdf,.pdf', img: 'image/jpeg,image/png,image/webp', xml: '.xml,text/xml,application/xml' };
 
-/* ---------- Componentes de formulario ---------- */
-let sigCampo = 0;
-function seg(nombre, leyenda, opciones, valor, clase = '') {
-  const fs = h('fieldset', { class: 'campo ' + clase }, h('legend', { text: leyenda }));
-  const g = h('div', { class: 'opciones-seg' });
-  for (const [v, t] of opciones) g.append(h('label', {}, h('input', { type: 'radio', name: nombre, value: v, checked: v === valor }), t));
-  fs.append(g); return fs;
-}
-function campo(etiqueta, input, ayuda, clase = '') {
-  const id = 'c' + (++sigCampo); input.id = id;
-  return h('div', { class: 'campo ' + clase }, h('label', { for: id, text: etiqueta }), input, ayuda && h('small', { text: ayuda }));
-}
-const nota = (texto) => h('p', { class: 'det-nota det' }, texto);
-const valor = (form, nombre) => { const el = form.querySelector(`[name="${nombre}"]:checked`) || form.querySelector(`[name="${nombre}"]`); return el ? (el.type === 'checkbox' ? el.checked : el.value) : null; };
-
-/* ---------- Rangos de páginas «1-3, 5, 8-» ---------- */
-function rangos(texto, total) {
-  const partes = String(texto).split(/[,;]+/).map(s => s.trim()).filter(Boolean);
-  if (!partes.length) throw new Error('Escribe al menos un rango, por ejemplo 1-3, 5.');
-  return partes.map(p => {
-    const m = p.match(/^(\d+)?\s*(-)?\s*(\d+)?$/);
-    if (!m || (!m[1] && !m[3])) throw new Error(`«${p}» no es un rango válido. Usa números como 1-3 o 5.`);
-    const a = m[1] ? +m[1] : 1, b = m[2] ? (m[3] ? +m[3] : total) : a;
-    if (a < 1 || b > total || a > b) throw new Error(`El rango «${p}» no cabe: el PDF tiene ${plural(total, 'página', 'páginas')}.`);
-    return [a, b];
-  });
-}
 
 /* ---------- Pantalla de una herramienta ---------- */
 let ctx = null;          // estado de la herramienta abierta (solo en memoria)
@@ -163,17 +88,19 @@ let heredado = null;     // archivo que viene de «Seguir editando»
 function pantallaHerramienta(t) {
   const c = ctx = { t, archivos: [], plan: [], sel: new Set(), deshacer: [], docVista: null, foco: 0, paginas: 0 };
   const pasos = h('ol', { class: 'pasos', 'aria-label': 'Pasos' }, h('li', { 'aria-current': 'step', text: 'Elegir' }), h('li', { text: 'Ajustar' }), h('li', { text: 'Descargar' }));
-  const input = h('input', { type: 'file', class: 'sr', accept: t.acepta === 'pdf' ? 'application/pdf,.pdf' : 'image/jpeg,image/png,image/webp', multiple: t.multiple, tabindex: '-1' });
+  const input = h('input', { type: 'file', class: 'sr', accept: ACEPTA[t.acepta], multiple: t.multiple, tabindex: '-1' });
+  const camara = t.camara ? h('input', { type: 'file', class: 'sr', accept: 'image/*', capture: 'environment', tabindex: '-1' }) : null;
   const archivos = h('div', { class: 'panel', 'aria-label': 'Tus archivos' });
   const opciones = h('form', { class: 'panel opciones', novalidate: true, onsubmit: e => { e.preventDefault(); ejecutar(); } });
   const resultado = h('div', { 'aria-live': 'polite' });
-  c.el = { pasos, input, archivos, opciones, resultado };
+  c.el = { pasos, input, camara, archivos, opciones, resultado };
 
   input.addEventListener('change', async () => { await agregar([...input.files]); input.value = ''; });
+  camara?.addEventListener('change', async () => { await agregar([...camara.files]); camara.value = ''; });
 
   const raiz = h('section', { 'aria-labelledby': 'titulo-h' },
     h('div', { class: 'encabezado' }, h('h1', { id: 'titulo-h' }, ic(t.icono), t.nombre), h('p', { text: t.desc }), nota(t.detalle)),
-    pasos, input,
+    pasos, input, camara,
     h('div', { class: 'cuerpo' }, archivos, opciones),
     resultado);
   pintarArchivos();
@@ -194,8 +121,9 @@ function zonaSoltar(mini) {
   const z = h('div', { class: 'zona' + (mini ? ' zona-mini' : '') },
     ic('subir'),
     mini ? h('p', {}, t.multiple ? 'Suelta más archivos aquí o ' : 'Suelta otro archivo aquí o ') : h('p', {}, h('strong', { text: t.multiple ? 'Suelta tus archivos aquí' : 'Suelta tu archivo aquí' })),
-    h('button', { type: 'button', class: mini ? 'btn btn-s' : 'btn btn-p', onclick: () => ctx.el.input.click() }, t.acepta === 'pdf' ? (t.multiple ? 'Elegir PDF' : 'Elegir un PDF') : 'Elegir imágenes'),
-    !mini && h('small', { text: t.acepta === 'pdf' ? 'Solo PDF. Tus archivos no salen de este dispositivo.' : 'JPG, PNG o WebP. Tus archivos no salen de este dispositivo.' }));
+    t.camara && h('button', { type: 'button', class: mini ? 'btn btn-s' : 'btn btn-p', onclick: () => ctx.el.camara.click() }, ic('camara', 'ic-sm'), 'Tomar foto'),
+    h('button', { type: 'button', class: mini || t.camara ? 'btn btn-s' : 'btn btn-p', onclick: () => ctx.el.input.click() }, { pdf: t.multiple ? 'Elegir PDF' : 'Elegir un PDF', xml: 'Elegir XML' }[t.acepta] || 'Elegir imágenes'),
+    !mini && h('small', { text: ({ pdf: 'Solo PDF.', xml: 'Archivos XML de facturas (CFDI 3.3 o 4.0).' }[t.acepta] || 'JPG, PNG o WebP.') + ' Tus archivos no salen de este dispositivo.' }));
   z.addEventListener('dragover', e => { e.preventDefault(); z.classList.add('encima'); });
   z.addEventListener('dragleave', () => z.classList.remove('encima'));
   z.addEventListener('drop', e => { e.preventDefault(); z.classList.remove('encima'); agregar([...e.dataTransfer.files]); });
@@ -218,9 +146,10 @@ async function agregarLeidos(leidos) {
       catch (e) { a.error = e.message; }
     }
   }
+  if (c.t.acepta === 'xml') for (const a of leidos) { try { a.cfdi = leerCfdi(a.bytes, a.nombre); } catch (e) { a.error = e.message; } }
   if (c !== ctx) return;
   const malos = c.archivos.filter(a => a.error);
-  if (malos.length) { malos.forEach(a => avisar(`«${a.nombre}»: ${a.error}`)); c.archivos = c.archivos.filter(a => !a.error); }
+  if (malos.length) { malos.forEach(a => avisar(a.error.includes(a.nombre) ? a.error : `«${a.nombre}»: ${a.error}`)); c.archivos = c.archivos.filter(a => !a.error); }
   if (c.t.panel === 'paginas' && c.archivos[0]) {
     c.plan = Array.from({ length: c.archivos[0].paginas }, (_, i) => ({ i, r: 0, k: crypto.randomUUID() }));
     c.sel = new Set(); c.deshacer = []; c.docVista = null;
@@ -236,6 +165,7 @@ function pintarArchivos() {
   p.replaceChildren();
   if (!c.archivos.length) { p.append(zonaSoltar(false)); return; }
   if (c.t.panel === 'paginas') return pintarPaginas();
+  if (c.t.panel === 'escaner') return PANELES.escanear(c, p, { mover, quitar, pintar: pintarArchivos, zona: zonaSoltar });
   const lista = h('ol', { class: 'lista' });
   c.archivos.forEach((a, k) => lista.append(filaArchivo(a, k)));
   p.append(h('h2', { text: c.t.multiple ? `Archivos (${c.archivos.length})` : 'Archivo' }), lista);
@@ -244,13 +174,15 @@ function pintarArchivos() {
     p.append(zonaSoltar(true));
   } else p.append(h('div', { class: 'acciones' }, h('button', { type: 'button', class: 'btn btn-s', onclick: () => ctx.el.input.click() }, 'Cambiar archivo')));
   if (c.t.id === 'metadatos') pintarMetadatos(p);
+  if (PANELES[c.t.id]) PANELES[c.t.id](c, p);
 }
 
 function filaArchivo(a, k) {
   const c = ctx, n = c.archivos.length;
   const meta = [fmtBytes(a.tam)];
   if (a.paginas) meta.unshift(plural(a.paginas, 'página', 'páginas'));
-  const mini = a.tipo === 'pdf' ? h('canvas', { class: 'mini', width: 40, height: 52, 'aria-hidden': 'true' }) : h('img', { class: 'mini', alt: '', src: (a.url ||= URL.createObjectURL(new Blob([a.bytes]))) });
+  if (a.cfdi) meta.unshift(`${a.cfdi.emisor.nombre || a.cfdi.emisor.rfc} · ${a.cfdi.total}`);
+  const mini = a.tipo === 'xml' ? h('span', { class: 'mini mini-ic', 'aria-hidden': 'true' }, ic('factura')) : a.tipo === 'pdf' ? h('canvas', { class: 'mini', width: 40, height: 52, 'aria-hidden': 'true' }) : h('img', { class: 'mini', alt: '', src: (a.url ||= URL.createObjectURL(new Blob([a.bytes]))) });
   const fila = h('li', { class: 'fila', draggable: c.t.multiple ? 'true' : null, dataset: { k } },
     c.t.multiple && h('span', { class: 'num', text: k + 1, 'aria-hidden': 'true' }),
     mini,
@@ -435,7 +367,7 @@ function pintarOpciones() {
   f.append(...extra);
   if (t.panel === 'paginas') f.append(h('p', { class: 'resumen mut' }));
   f.append(h('div', { class: 'error-op', 'aria-live': 'assertive' }));
-  const btn = h('button', { type: 'submit', class: 'btn btn-p btn-ancho' }, ic(t.id === 'metadatos' ? 'escudo' : 'descargar'), t.accion);
+  const btn = h('button', { type: 'submit', class: 'btn btn-p btn-ancho' }, ic({ metadatos: 'escudo', proteger: 'candado', ocr: 'ocr', firmar: 'firma' }[t.id] || 'descargar'), t.accion);
   f.append(h('div', { class: 'accion-fija' }, btn));
   f.append(h('div', { class: 'progreso', hidden: true }, h('progress', { max: 100, value: 0 }), h('p', { class: 'estado' })));
   if (!listo) f.append(h('p', { class: 'mut', text: t.min > 1 ? `Agrega al menos ${t.min} archivos para continuar.` : 'Primero elige tu archivo.' }));
@@ -481,6 +413,7 @@ const OPCIONES = {
     seg('tamano', 'Tamaño', [['36', 'Chico'], ['60', 'Mediano'], ['90', 'Grande']], '60', 'det'),
     nota('Para identificaciones, escribe para qué entregas la copia («Solo para trámite de crédito»). Así es más difícil que la usen para otra cosa.')],
   metadatos: () => [h('p', { class: 'mut', text: 'Se crea una copia sin título, autor, programa ni fechas. El contenido de las páginas no cambia.' })],
+  ...OPCIONES2,
 };
 
 /* ---------- Ejecutar ---------- */
@@ -624,6 +557,7 @@ const TAREAS = {
     const bytes = await pedir('borrarMetadatos', { archivo: a.bytes.slice() });
     return { archivos: [{ nombre: `${base(a.nombre)}-sin-metadatos.pdf`, bytes }] };
   },
+  ...TAREAS2,
 };
 
 /* ---------- Resultado ---------- */
@@ -632,11 +566,12 @@ function mostrarResultado(r) {
   const total = r.archivos.reduce((s, a) => s + a.bytes.length, 0);
   const varios = r.archivos.length > 1;
   const esPdf = !varios && r.archivos[0].nombre.endsWith('.pdf');
-  const bajar = () => varios ? descargar(crearZip(r.archivos), r.zip || 'archivos.zip') : descargar(new Blob([r.archivos[0].bytes], { type: esPdf ? 'application/pdf' : 'application/octet-stream' }), r.archivos[0].nombre);
+  const tipo = esPdf ? 'application/pdf' : r.archivos[0].nombre.endsWith('.txt') ? 'text/plain;charset=utf-8' : 'application/octet-stream';
+  const bajar = () => varios ? descargar(crearZip(r.archivos), r.zip || 'archivos.zip') : descargar(new Blob([r.archivos[0].bytes], { type: tipo }), r.archivos[0].nombre);
   const cifras = h('div', { class: 'cifras' },
     h('div', {}, h('b', { text: r.archivos.length }), h('span', { text: varios ? 'archivos' : 'archivo' })),
     h('div', {}, h('b', { text: fmtBytes(total) }), h('span', { text: 'tamaño final' })));
-  if (r.antes && c.t.id === 'comprimir' && !r.aviso) cifras.append(h('div', {}, h('b', { text: `−${Math.round((1 - total / r.antes) * 100)} %` }), h('span', { text: `antes ${fmtBytes(r.antes)}` })));
+  if (r.antes && (c.t.id === 'comprimir' || c.t.id === 'ajustar') && total < r.antes) cifras.append(h('div', {}, h('b', { text: `−${Math.round((1 - total / r.antes) * 100)} %` }), h('span', { text: `antes ${fmtBytes(r.antes)}` })));
   const destinos = HERR.filter(x => x.acepta === 'pdf' && x.id !== c.t.id);
   const sel = h('select', { name: 'seguir' }, destinos.map(x => h('option', { value: x.id, text: x.nombre })));
   cont.replaceChildren(h('section', { class: 'resultado', 'aria-labelledby': 'res-t' },
@@ -648,7 +583,7 @@ function mostrarResultado(r) {
       h('button', { type: 'button', class: 'btn btn-s', onclick: () => { c.archivos = []; c.plan = []; c.sel.clear(); cont.replaceChildren(); marcarPaso(0); pintarArchivos(); pintarOpciones(); } }, 'Empezar de nuevo')),
     varios && h('details', { class: 'det' }, h('summary', { text: 'Descargar uno por uno' }),
       h('ul', {}, r.archivos.slice(0, 100).map(a => h('li', {}, h('a', { href: '#', onclick: e => { e.preventDefault(); descargar(new Blob([a.bytes]), a.nombre); }, text: a.nombre }), ` · ${fmtBytes(a.bytes.length)}`)))),
-    esPdf && h('div', { class: 'seguir' }, campo('Seguir editando este resultado con', sel), h('button', { type: 'button', class: 'btn btn-s', onclick: () => {
+    esPdf && !r.sinSeguir && h('div', { class: 'seguir' }, campo('Seguir editando este resultado con', sel), h('button', { type: 'button', class: 'btn btn-s', onclick: () => {
       const a = r.archivos[0];
       heredado = { id: crypto.randomUUID(), nombre: a.nombre, tam: a.bytes.length, bytes: a.bytes, tipo: 'pdf' };
       location.hash = '#/h/' + sel.value;
@@ -661,7 +596,8 @@ function pantallaInicio() {
   return h('section', { 'aria-labelledby': 'titulo-i' },
     h('div', { class: 'encabezado' }, h('h1', { id: 'titulo-i', text: '¿Qué quieres hacer?' }),
       h('p', { text: 'Arregla tus PDF e imágenes para trámites, escuela o trabajo.' })),
-    h('div', { class: 'rejilla' }, HERR.map(t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, ic(t.icono), h('strong', { text: t.nombre }), h('span', { text: t.desc }), h('span', { class: 'det', text: t.detalle })))),
+    GRUPOS.map(([g, titulo]) => h('section', { class: 'grupo', 'aria-labelledby': 'g-' + g }, h('h2', { id: 'g-' + g, text: titulo }),
+      h('div', { class: 'rejilla' }, HERR.filter(t => t.grupo === g).map(t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, ic(t.icono), h('strong', { text: t.nombre }), h('span', { text: t.desc }), h('span', { class: 'det', text: t.detalle })))))),
     h('p', { class: 'confianza' }, ic('escudo'), h('span', {}, h('strong', { text: 'Tus archivos no salen de tu dispositivo. ' }), 'Todo se hace dentro de tu navegador, funciona sin internet y no hay cuentas ni anuncios.')));
 }
 
@@ -674,9 +610,13 @@ function pantallaAyuda() {
     p('¿Cómo la instalo como app?', 'Android (Chrome): menú ⋮ y luego «Instalar app». iPhone (Safari): Compartir y luego «Agregar a inicio». Computadora (Chrome o Edge): ícono de instalar a la derecha de la barra de direcciones.',
       h('p', {}, h('a', { href: '../#tuto-t', text: 'Ver el video de cómo instalar' }))),
     p('Dice que mi PDF tiene contraseña', 'Por seguridad la app no abre PDF protegidos. Ábrelo con su contraseña en otro programa, guárdalo sin contraseña e inténtalo de nuevo.'),
+    p('¿La firma de «Firmar PDF» es la e.firma del SAT?', 'No. Es una imagen de tu firma, igual que firmar en papel y escanear. Para trámites que piden e.firma (FIEL) usa los programas del SAT.'),
+    p('¿Qué tan segura es la contraseña?', 'El PDF se cifra con AES de 256 bits, el estándar actual. Usa una contraseña de 10 o más caracteres y no la pierdas: no hay forma de recuperarla.'),
+    p('El OCR se equivocó en algunas palabras', 'El reconocimiento depende de la calidad de la imagen. Usa «Escanear con cámara» con buena luz y la hoja derecha, o elige precisión alta en modo detallado.'),
+    p('¿El PDF de mi factura sirve como comprobante?', 'El comprobante fiscal válido es el XML. El PDF es una vista para leerla o imprimirla; incluye el QR para verificarla en el portal del SAT.'),
     p('Comprimí mi PDF y ya no puedo seleccionar el texto', 'Los niveles medio y fuerte convierten cada página en imagen para que pese menos. Si necesitas el texto, usa el nivel ligero.'),
     p('Mi foto sale girada', 'La app endereza las fotos según cómo se tomaron. Si aun así sale girada, usa «Organizar páginas» y gira esa hoja.'),
-    p('Licencias y código', 'Esta app es gratuita y usa pdf-lib (licencia MIT) y PDF.js de Mozilla (licencia Apache 2.0), incluidas dentro de la app.',
+    p('Licencias y código', 'Esta app es gratuita y usa pdf-lib (licencia MIT), PDF.js de Mozilla y Tesseract.js (licencia Apache 2.0), incluidas dentro de la app.',
       h('p', {}, h('a', { href: 'vendor/licencias/', text: 'Ver licencias' }), ' · ', h('a', { href: 'https://github.com/ARashid29/proyectos', rel: 'noopener noreferrer', text: 'Código fuente' }))));
 }
 
@@ -710,8 +650,7 @@ function pintarLateral() {
   const nav = $('#nav-lateral');
   nav.replaceChildren(
     h('a', { href: '#/', dataset: { ruta: 'inicio' } }, ic('inicio'), 'Inicio'),
-    h('h2', { text: 'Herramientas' }),
-    ...HERR.map(t => h('a', { href: '#/h/' + t.id, dataset: { ruta: t.id } }, ic(t.icono), t.nombre)),
+    ...GRUPOS.flatMap(([g, titulo]) => [h('h2', { text: titulo }), ...HERR.filter(t => t.grupo === g).map(t => h('a', { href: '#/h/' + t.id, dataset: { ruta: t.id } }, ic(t.icono), t.nombre))]),
     h('h2', { text: 'App' }),
     h('a', { href: '#/ayuda', dataset: { ruta: 'ayuda' } }, ic('ayuda'), 'Ayuda'),
     h('a', { href: '#/ajustes', dataset: { ruta: 'ajustes' } }, ic('ajustes'), 'Ajustes'));
