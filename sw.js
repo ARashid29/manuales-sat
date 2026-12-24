@@ -7,6 +7,7 @@ const ARCHIVOS = [
   './',
   './index.html',
   './manifest.json',
+  './privacidad.html',
   './css/app.css',
   './config/2026.json',
   './config/marca.json',
