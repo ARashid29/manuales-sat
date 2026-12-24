@@ -1,5 +1,11 @@
 # Seguridad
 
+## Alcance
+
+- **Portal de la raíz** (`index.html` y las redirecciones `Manual_*.html`): sin scripts ni service worker; CSP `default-src 'none'`.
+- **`manuales-sat/`** (las 3 guías: `personas/`, `empresas/`, `invertir/`): lo descrito en este documento.
+- **`mi-sueldo/`**: tiene su propia política en [mi-sueldo/SECURITY.md](mi-sueldo/SECURITY.md).
+
 ## Cómo reportar una falla
 
 Si encuentras una vulnerabilidad (por ejemplo, una forma de inyectar código en las páginas o de obtener datos de otra persona), repórtala en privado con **GitHub → pestaña Security → «Report a vulnerability»** de este repositorio. No abras un issue público con los detalles. Respuesta esperada: en 7 días.
@@ -24,5 +30,5 @@ Si encuentras una vulnerabilidad (por ejemplo, una forma de inyectar código en 
 ## Riesgos conocidos que no se pueden eliminar
 
 - **GitHub Pages no permite cabeceras HTTP propias**: la CSP va en `<meta>`, por lo que no se puede usar `frame-ancestors` (otra página podría mostrar la guía dentro de un marco). Como el sitio no tiene sesiones ni acciones sensibles, el impacto es bajo.
-- **Mismo origen para las 3 guías** (`arashid29.github.io`): comparten `localStorage` con los demás proyectos de esa cuenta de GitHub Pages. Se mitiga con prefijos de clave y sin guardar datos sensibles.
+- **Mismo origen para todos los proyectos** (`arashid29.github.io`): comparten `localStorage` con los demás proyectos de esa cuenta de GitHub Pages. Se mitiga con prefijos de clave y sin guardar datos sensibles.
 - `style-src-attr 'unsafe-inline'` permite atributos `style` (necesarios para colores y anchos calculados); no permite ejecutar código.
