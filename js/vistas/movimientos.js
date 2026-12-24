@@ -122,6 +122,7 @@ export function abrirRegistro(opc = {}) {
         ${mov && tipo !== 'transferencia' ? '<div class="acciones"><button class="btn">Guardar cambios</button></div>' : ''}
       </details>
       <div class="acciones">
+        ${!mov && opc.confirmar && tipo !== 'transferencia' ? '<button class="btn">Guardar</button>' : ''}
         ${mov ? '<button type="button" class="btn peligro" data-accion="borrar">Borrar</button>' : ''}
         <button type="button" class="btn sec2" data-cerrar>Cancelar</button>
       </div>
