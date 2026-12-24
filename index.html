@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; media-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Proyectos gratuitos de ARashid29: guías del SAT paso a paso y una app para manejar tu sueldo.">
 <title>Proyectos · ARashid29</title>
@@ -24,6 +24,16 @@ a.card strong{font-size:1.2rem;color:var(--c)}
 a.card .ir{margin-top:auto;font-weight:600;color:var(--c)}
 .sat{--c:var(--sat)}.ms{--c:var(--ms)}.inv{--c:var(--inv)}
 footer{margin-top:32px;font-size:.92rem}
+.tuto{margin-top:32px;padding:20px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}
+.tuto h2{font-size:1.3rem;margin:0 0 4px}
+.tuto p{margin:0 0 12px}
+.tuto ol{margin:0 0 12px;padding-left:1.4em}
+.tuto li{margin:6px 0}
+.tuto summary{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:22px;background:var(--ms);color:#fff;font-weight:600;cursor:pointer;list-style:none}
+.tuto summary::-webkit-details-marker{display:none}
+.tuto summary:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+@media (prefers-color-scheme:dark){.tuto summary{color:#0b1f1c}}
+.tuto video{display:block;width:100%;height:auto;aspect-ratio:16/9;margin:14px auto 0;border-radius:12px;background:#000}
 </style>
 </head>
 <body>
@@ -47,6 +57,21 @@ footer{margin-top:32px;font-size:.92rem}
 <span class="ir">Abrir Mi Sueldo →</span>
 </a>
 </div>
+<section class="tuto" aria-labelledby="tuto-t">
+<h2 id="tuto-t">¿Cómo instalar las apps?</h2>
+<p class="mut">Es igual para las 3. Gratis y sin tienda de apps.</p>
+<ol>
+<li><strong>Android (Chrome):</strong> abre la app, toca el menú ⋮ y luego «Instalar app». En algunos celulares dice «Agregar a la pantalla principal».</li>
+<li><strong>iPhone (Safari):</strong> toca Compartir y luego «Agregar a inicio» (o «Agregar a pantalla de inicio»).</li>
+<li><strong>Computadora (Chrome o Edge):</strong> haz clic en el ícono de instalar, a la derecha de la barra de direcciones.</li>
+</ol>
+<details>
+<summary>Ver video de 41 segundos</summary>
+<video controls preload="none" playsinline aria-label="Video: cómo instalar las apps en Android, iPhone y computadora. Los pasos aparecen escritos en pantalla; no tiene voz.">
+<source src="video/instalar-apps.mp4" type="video/mp4">
+</video>
+</details>
+</section>
 <footer class="mut">
 <p>Proyectos independientes: no pertenecen al SAT, al IMSS ni a ningún banco o gobierno, no piden contraseñas y no cobran nada. Cada proyecto se instala por separado desde su propia página.</p>
 <p>Código fuente: <a href="https://github.com/ARashid29/proyectos" rel="noopener noreferrer">github.com/ARashid29/proyectos</a></p>
