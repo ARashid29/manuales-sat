@@ -2,7 +2,7 @@
 
 ## Alcance
 
-- **Portal de la raíz** (`index.html` y las redirecciones `Manual_*.html`): sin scripts ni service worker; CSP `default-src 'none'`.
+- **Portal de la raíz** (`index.html`): sin scripts ni service worker; CSP `default-src 'none'`. Las redirecciones `Manual_*.html` solo cargan `redirigir.js` (mismo origen) para conservar el `#ancla`.
 - **`manuales-sat/`** (las 3 guías: `personas/`, `empresas/`, `invertir/`): lo descrito en este documento.
 - **`mi-sueldo/`**: tiene su propia política en [mi-sueldo/SECURITY.md](mi-sueldo/SECURITY.md).
 
