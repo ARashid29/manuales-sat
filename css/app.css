@@ -45,14 +45,14 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   background: var(--fondo); color: var(--texto);
-  padding-bottom: calc(var(--nav-h) + var(--seg-inf) + 24px);
+  padding-bottom: calc(var(--nav-h) + var(--seg-inf) + 96px);
 }
 h1, h2, h3 { line-height: 1.25; margin: 0 0 .5rem; }
 h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; } h3 { font-size: 1.0625rem; }
 p { margin: 0 0 .75rem; }
 a { color: var(--primario); }
 small, .sec { color: var(--texto-2); font-size: 1rem; }
-.chico { font-size: .9375rem; color: var(--texto-2); }
+.chico { font-size: 1rem; color: var(--texto-2); }
 .oculto, [hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 :focus-visible { outline: 3px solid var(--primario); outline-offset: 2px; }
@@ -75,7 +75,7 @@ main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 }
 .nav a {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  color: var(--texto-2); text-decoration: none; font-size: .8125rem; min-height: 44px;
+  color: var(--texto-2); text-decoration: none; font-size: .75rem; letter-spacing: -.01em; min-height: 44px; text-align: center; line-height: 1.15;
 }
 .nav a .ico { font-size: 1.375rem; line-height: 1; }
 .nav a[aria-current="page"] { color: var(--primario); font-weight: 700; }
@@ -103,14 +103,14 @@ main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 .pos { color: var(--verde); } .neg { color: var(--rojo); }
 .vacio { text-align: center; padding: 1.5rem 1rem; color: var(--texto-2); }
 .vacio .ico { font-size: 2.5rem; display: block; margin-bottom: .5rem; }
-.chip { display: inline-block; padding: .125rem .625rem; border-radius: 999px; background: var(--superficie-2); font-size: .875rem; }
-.estimacion { display: inline-block; padding: .125rem .5rem; border-radius: 6px; background: var(--amarillo-bg); color: var(--amarillo); font-size: .8125rem; font-weight: 700; }
+.chip { display: inline-block; padding: .125rem .625rem; border-radius: 999px; background: var(--superficie-2); font-size: 1rem; }
+.estimacion { display: inline-block; padding: .125rem .5rem; border-radius: 6px; background: var(--amarillo-bg); color: var(--amarillo); font-size: 1rem; font-weight: 700; }
 .aviso { padding: .75rem 1rem; border-radius: var(--radio); margin-bottom: .75rem; border-left: 4px solid; }
 .aviso.verde { background: var(--verde-bg); border-color: var(--verde); }
 .aviso.amarillo { background: var(--amarillo-bg); border-color: var(--amarillo); }
 .aviso.rojo { background: var(--rojo-bg); border-color: var(--rojo); }
 .aviso.info { background: var(--superficie-2); border-color: var(--primario); }
-.legal { font-size: .875rem; color: var(--texto-2); text-align: center; margin: 1.5rem 0 .5rem; }
+.legal { font-size: 1rem; color: var(--texto-2); text-align: center; margin: 1.5rem 0 .5rem; }
 
 /* Semáforo */
 .barra-prog { height: 12px; background: var(--superficie-2); border-radius: 999px; overflow: hidden; }
@@ -120,7 +120,7 @@ main { max-width: 720px; margin: 0 auto; padding: 1rem; }
 
 /* Formularios */
 label { display: block; font-weight: 600; margin: .75rem 0 .25rem; }
-.ayuda { font-weight: 400; color: var(--texto-2); font-size: .9375rem; display: block; }
+.ayuda { font-weight: 400; color: var(--texto-2); font-size: 1rem; display: block; }
 input, select, textarea {
   width: 100%; min-height: 48px; padding: .625rem .75rem; font: inherit; font-size: 1rem;
   color: var(--texto); background: var(--superficie); border: 1.5px solid var(--borde); border-radius: 10px;
@@ -128,7 +128,7 @@ input, select, textarea {
 input[type="checkbox"], input[type="radio"] { width: 24px; min-height: 24px; height: 24px; accent-color: var(--primario); }
 input:focus, select:focus, textarea:focus { border-color: var(--primario); outline: 2px solid var(--primario); outline-offset: 0; }
 input[aria-invalid="true"] { border-color: var(--rojo); }
-.error { color: var(--rojo); font-size: .9375rem; margin-top: .25rem; }
+.error { color: var(--rojo); font-size: 1rem; margin-top: .25rem; }
 .check { display: flex; align-items: center; gap: .75rem; font-weight: 400; min-height: 44px; margin: .25rem 0; }
 .input-monto { font-size: 2rem; font-weight: 800; text-align: center; }
 fieldset { border: 0; padding: 0; margin: 0; }
@@ -142,7 +142,7 @@ legend { font-weight: 700; margin-bottom: .5rem; }
 }
 .btn.sec2 { background: transparent; color: var(--primario); }
 .btn.peligro { background: var(--rojo); border-color: var(--rojo); color: #fff; }
-.btn.chico2 { min-height: 44px; padding: .375rem .875rem; font-size: .9375rem; }
+.btn.chico2 { min-height: 44px; padding: .375rem .875rem; font-size: 1rem; }
 .btn.bloque { width: 100%; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .icono-btn { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--texto-2); font-size: 1.25rem; border-radius: 10px; cursor: pointer; }
@@ -179,7 +179,7 @@ dialog .contenido { padding: 1.25rem 1rem calc(1.25rem + var(--seg-inf)); overfl
 dialog.centro { margin: auto; border-radius: 20px; }
 @media (min-width: 600px) { dialog { margin: auto; border-radius: 20px; } }
 .cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin-top: .75rem; }
-.cats .opcion { min-height: 76px; font-size: .9375rem; }
+.cats .opcion { min-height: 76px; font-size: 1rem; }
 
 /* Avisos flotantes */
 .toast {
@@ -202,11 +202,11 @@ dialog.centro { margin: auto; border-radius: 20px; }
 /* Gráficas */
 svg.grafica { width: 100%; height: auto; display: block; }
 svg.grafica text { fill: var(--texto-2); font-size: 12px; }
-.leyenda { display: flex; flex-wrap: wrap; gap: .75rem; font-size: .9375rem; margin-top: .5rem; }
+.leyenda { display: flex; flex-wrap: wrap; gap: .75rem; font-size: 1rem; margin-top: .5rem; }
 .leyenda span { display: inline-flex; align-items: center; gap: .375rem; }
 
 /* Tablas */
-.tabla { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 1rem; }
 .tabla th, .tabla td { padding: .5rem .375rem; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
 .tabla td.n, .tabla th.n { text-align: right; font-variant-numeric: tabular-nums; }
 .tabla tfoot td { font-weight: 800; }

@@ -83,8 +83,12 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   if (req.mode === 'navigate') {
-    // Navegación: siempre la app desde caché (funciona sin internet).
-    e.respondWith(caches.match('./index.html').then((r) => r || fetch(req)));
+    // Navegación: la página exacta desde caché (la app y sus atajos ?accion=), si no la red, y sin internet la app.
+    e.respondWith((async () => {
+      const enCache = await caches.match(req, { ignoreSearch: true });
+      if (enCache) return enCache;
+      try { return await fetch(req); } catch { return (await caches.match('./index.html')) || Response.error(); }
+    })());
     return;
   }
   e.respondWith((async () => {

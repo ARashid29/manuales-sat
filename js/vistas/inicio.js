@@ -38,6 +38,7 @@ export default {
     const prox = proximosPagos(e, hoy, 15).slice(0, 3);
     const hayMovs = e.movimientos.length > 0;
     return `
+      <h1 class="sr">Inicio: resumen de tu ${per}</h1>
       <section class="tarjeta" aria-labelledby="t-queda" id="saldo">
         <p class="sec" id="t-queda">Te queda hasta tu próximo pago</p>
         <div class="grande ${r.queda < 0 ? 'neg' : ''}">${mxn(r.queda)}</div>
