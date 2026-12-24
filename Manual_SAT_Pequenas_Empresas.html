@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-2jgQTJ3ncs96RljpxlVi/NHr8YaKaETaBOt3VjqhcJM='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-5XDjJkfdO4xn92tlzy9POTimI09TNoOI3pFAxECiX+A='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Manual SAT para pequeñas empresas 2026</title>
 <style>
 :root{--fs:1rem;--bg:#ffffff;--fg:#1c2430;--muted:#4f5b6b;--line:#d5dbe3;--card:#f4f6f9;--acc:#0b5cad;--acc-fg:#ffffff;--link:#0a58a8;
@@ -147,6 +147,20 @@ details>div{padding:0 1rem 1rem}
   body.imprime-calc #calculadora{break-before:auto}
 }
 
+/* ---- Versión sencilla: desplegables de detalle ---- */
+details.det{margin:1rem 0;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+details.det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.55rem 1rem;font-weight:600;color:var(--link);list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::before{content:"\25B8";display:inline-block;transition:transform .15s}
+details.det[open]>summary::before{transform:rotate(90deg)}
+details.det>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+details.det>.det-c{padding:0 1rem .5rem}
+.m-todo details.det{border:0;background:none;margin:0}
+.m-todo details.det>summary{display:none}
+.m-todo details.det>.det-c{padding:0}
+#modo[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+@media print{details.det{border:0}details.det>summary{display:none}details.det>.det-c{padding:0}}
+
 </style>
 </head>
 <body id="top">
@@ -156,6 +170,7 @@ details>div{padding:0 1rem 1rem}
     <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false">☰ Índice</a>
     <span class="brand">SAT · Pequeñas empresas</span>
     <div class="tools needs-js" role="group" aria-label="Preferencias de lectura">
+      <button type="button" id="modo" class="btn" aria-pressed="false">📖 Ver todo</button>
       <button type="button" id="a-menos" class="btn" aria-label="Letra más chica">A−</button>
       <button type="button" id="a-mas" class="btn" aria-label="Letra más grande">A+</button>
       <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
@@ -182,6 +197,7 @@ details>div{padding:0 1rem 1rem}
 <section id="inicio" data-t="0. Cómo usar esta guía" class="sec"><h2>0. Cómo usar esta guía</h2>
 <div class="s30"><p class="av-t"><span aria-hidden="true">📘</span> Cómo usar esta guía</p>
 <p>1) Elige abajo el perfil de tu negocio y sigue la lista en orden. 2) Marca las casillas ✔️ conforme avances: se guardan solo en este navegador. 3) Si algo falla, ve a <a href="#fallas">Fallas y soluciones</a> o usa el buscador 🔎.</p>
+<p><strong>Estás en la versión sencilla:</strong> ves solo lo necesario para hacer cada trámite. Si quieres las explicaciones, tablas y casos especiales, toca <em>«Ver más…»</em> en cada sección o el botón <strong>📖 Ver todo</strong> de arriba (vuelves con <strong>📄 Sencillo</strong>).</p>
 <p class="needs-js"><button type="button" data-borrar>🗑️ Borrar mis datos</button> <span class="muted">Borra casillas, preferencias y datos de las calculadoras guardados en este equipo.</span></p></div>
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>Material informativo con reglas del ejercicio 2026. No sustituye la ley ni la asesoría profesional. Ante casos complejos consulta al SAT, al IMSS o a <a class="term" href="#g-prodecon" data-def="Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.">PRODECON</a>. Los datos marcados <mark class="verif">VERIFICAR</mark> no pudieron confirmarse en una fuente oficial.</p></div>
 <p>Esta guía es para <strong>pequeñas empresas</strong>: <a class="term" href="#g-persona-moral" data-def="Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios.">personas morales</a> en RESICO o en Régimen General con ingresos menores a $35 millones al año, y <a class="term" href="#g-pf-negocio" data-def="Tú mismo, con tu RFC de 13 caracteres, como dueño del negocio. Respondes con tu patrimonio personal.">personas físicas con negocio</a>. Para tus trámites personales (renovación de tu e.firma, tu nómina, tu anual personal) usa la guía de personas físicas.</p>
@@ -228,7 +244,7 @@ details>div{padding:0 1rem 1rem}
 
 <section id="conceptos" data-t="2. Conceptos básicos" class="sec"><h2>2. Conceptos básicos</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Lo mismo que para personas: <a class="term" href="#g-rfc" data-def="Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.">RFC (Registro Federal de Contribuyentes)</a>, <a class="term" href="#g-regimen" data-def="Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.">Régimen fiscal</a>, <a class="term" href="#g-cfdi" data-def="Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.">CFDI</a>, <a class="term" href="#g-obligacion" data-def="Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.">obligaciones</a>, <a class="term" href="#g-buzon" data-def="Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.">Buzón tributario</a> y <a class="term" href="#g-uma" data-def="Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).">UMA (Unidad de Medida y Actualización)</a>; y además: <a class="term" href="#g-persona-moral" data-def="Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios.">Persona moral</a>, <a class="term" href="#g-csd" data-def="Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.">CSD (Certificado de Sello Digital)</a>, <a class="term" href="#g-pago-provisional" data-def="Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.">Pago provisional</a>, <a class="term" href="#g-coeficiente" data-def="Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general.">Coeficiente de utilidad</a>, <a class="term" href="#g-contabilidad-e" data-def="Catálogo de cuentas y balanza de comprobación en archivos XML que se envían al SAT (y pólizas, si te las piden).">Contabilidad electrónica</a>, <a class="term" href="#g-diot" data-def="Declaración Informativa de Operaciones con Terceros: lista mensual de tus proveedores y el IVA que les pagaste.">DIOT</a> y <a class="term" href="#g-retencion" data-def="Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).">retenciones</a>.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>En simple</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>En simple</th></tr></thead><tbody>
 <tr><td>Persona moral</td><td>La empresa como «persona» distinta de sus dueños. RFC de 12 caracteres.</td></tr>
 <tr><td>CSD</td><td>Sellos para facturar. No es la e.firma.</td></tr>
 <tr><td>Pago provisional</td><td>Pago mensual a cuenta del ISR del año.</td></tr>
@@ -237,7 +253,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>DIOT</td><td>Informe mensual de proveedores e IVA pagado.</td></tr>
 <tr><td>Retención</td><td>Impuesto que tú descuentas a otro y pagas al SAT por él (sueldos, honorarios, rentas).</td></tr>
 <tr><td>UMA 2026</td><td>$117.31 diaria · $3,566.22 mensual · $42,794.64 anual.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#antes">← Anterior<span class="sr"> sección: 1. Antes de empezar</span></a><a href="#regimen">Siguiente →<span class="sr"> sección: 3. Persona física o moral, RESICO o Régimen General</span></a><label class="leido"><input type="checkbox" data-k="leido-conceptos"> Ya leí esta sección</label></nav></section>
 
 <section id="regimen" data-t="3. Persona física o moral, RESICO o Régimen General" class="sec"><h2>3. Persona física o moral, RESICO o Régimen General</h2>
@@ -245,22 +261,22 @@ details>div{padding:0 1rem 1rem}
 <h3 id="regimen-pf">Persona física con negocio</h3>
 <p>Sin socios ni notario. Puedes estar en RESICO PF (hasta $3.5 M al año, 1 % a 2.5 % sobre lo cobrado) o en Actividad empresarial (sobre utilidad, tarifa hasta 35 %). Respondes con tu patrimonio. Explicación completa en la guía de personas físicas, secciones 7 y 12.</p>
 <h3 id="regimen-resico-pm">RESICO personas morales</h3>
-<ul>
+<details class="det"><summary>Ver más: Régimen General de personas morales</summary><div class="det-c"><ul>
 <li>Para personas morales con ingresos de hasta <strong>$35,000,000</strong> en el año anterior (o que estimen no pasarlos al iniciar), cuyos socios sean solo personas físicas (art. 206 LISR).</li>
 <li>ISR de 30 % sobre la utilidad calculada con <a class="term" href="#g-flujo" data-def="Forma de calcular la utilidad con lo que realmente cobraste y pagaste, no con lo que facturaste.">Flujo de efectivo</a>: ingresos <strong>cobrados</strong> menos deducciones <strong>pagadas</strong>.</li>
 <li>Pagos provisionales mensuales acumulando desde enero; anual en marzo.</li>
 <li>Inversiones con porcentajes de deducción más altos que en el régimen general (art. 208 LISR) <mark class="verif" id="v-2">[VERIFICAR porcentajes]</mark>.</li>
 <li>No pueden tributar aquí, entre otras: empresas con socios que controlen otras empresas, del sistema financiero, o que realicen actividades a través de fideicomisos (art. 206 LISR) <mark class="verif" id="v-3">[VERIFICAR lista vigente]</mark>.</li>
-</ul>
+</ul></div></details>
 <h3 id="regimen-general">Régimen General de personas morales</h3>
-<ul>
+<details class="det"><summary>Ver más: Tabla comparativa</summary><div class="det-c"><ul>
 <li>ISR de 30 % sobre el resultado fiscal del año (ingresos <strong>facturados</strong> menos deducciones autorizadas, menos PTU pagada y pérdidas).</li>
 <li>Pagos provisionales mensuales con el <a class="term" href="#g-coeficiente" data-def="Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general.">Coeficiente de utilidad</a>. El primer año completo no hay coeficiente y por eso no se hacen pagos provisionales de ISR (art. 14 LISR).</li>
 <li>Debe pagar PTU a sus trabajadores (10 % de la renta gravable).</li>
 <li>Contabilidad electrónica completa.</li>
-</ul>
+</ul></div></details>
 <h3 id="regimen-tabla">Tabla comparativa</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>PF RESICO</th><th>PF Actividad empresarial</th><th>PM RESICO</th><th>PM Régimen General</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>PF RESICO</th><th>PF Actividad empresarial</th><th>PM RESICO</th><th>PM Régimen General</th></tr></thead><tbody>
 <tr><td>Límite de ingresos</td><td>$3.5 M</td><td>Sin límite</td><td>$35 M</td><td>Sin límite</td></tr>
 <tr><td>ISR</td><td>1 % a 2.5 % de lo cobrado</td><td>Tarifa 1.92 % a 35 % sobre utilidad</td><td>30 % sobre flujo</td><td>30 % sobre utilidad fiscal</td></tr>
 <tr><td>¿Resta gastos?</td><td>No</td><td>Sí</td><td>Sí (pagados)</td><td>Sí (devengados)</td></tr>
@@ -268,25 +284,25 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Contabilidad electrónica</td><td>No</td><td>Sí (sencilla si ingresos ≤ $4 M <mark class="verif" id="v-4">[VERIFICAR]</mark>)</td><td>Sí <mark class="verif" id="v-5">[VERIFICAR si envía balanza]</mark></td><td>Sí</td></tr>
 <tr><td>Responsabilidad</td><td>Personal</td><td>Personal</td><td>Limitada a la empresa</td><td>Limitada a la empresa</td></tr>
 <tr><td>Anual</td><td>Abril</td><td>Abril</td><td>31 de marzo</td><td>31 de marzo</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="regimen-arbol">Árbol de decisión</h3>
-<div class="arbol"><ol>
+<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="arbol"><ol>
 <li>¿Vas a tener socios o necesitas separar tu patrimonio? → No: <strong>persona física</strong> (RESICO PF si ingresos ≤ $3.5 M y gastos bajos). Sí: sigue.</li>
 <li>¿Algún socio es empresa, o la empresa facturará más de $35 M? → Sí: <strong>Régimen General</strong>. No: sigue.</li>
 <li>¿Cobras de contado y pagas tus gastos rápido? → Sí: <strong>RESICO PM</strong> suele ser cómodo. ¿Das mucho crédito a clientes? RESICO PM también te ayuda (pagas hasta que cobras).</li>
 <li>Si dudas, compara con la <a href="#anexo-calculadoras">calculadora</a> de pago provisional en ambos regímenes.</li>
-</ol></div>
+</ol></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#conceptos">← Anterior<span class="sr"> sección: 2. Conceptos básicos</span></a><a href="#pm">Siguiente →<span class="sr"> sección: 4. Persona moral: constitución, RFC y e.firma</span></a><label class="leido"><input type="checkbox" data-k="leido-regimen"> Ya leí esta sección</label></nav></section>
 
 <section id="pm" data-t="4. Persona moral: constitución, RFC y e.firma" class="sec"><h2>4. Persona moral: constitución, RFC y e.firma</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>La empresa nace con un acta constitutiva (ante notario, o en línea si es S.A.S.). Después se inscribe en el RFC y saca su e.firma. Todo lo hace el representante legal con su propia e.firma vigente.</p></div>
 <h3 id="pm-constituir">Constituir la empresa</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Alta</dd></div><div><dt>Tiempo</dt><dd>1 a 4 semanas (notario) o 1 a 3 días (S.A.S. en línea)</dd></div><div><dt>Qué necesitas a la mano</dt><dd>Identificaciones y RFC de socios, nombre autorizado, objeto social</dd></div><div><dt>En línea o presencial</dt><dd>Notaría o en línea</dd></div></dl>
-<ul>
+<details class="det"><summary>Ver más: Inscripción en el RFC</summary><div class="det-c"><ul>
 <li><strong>Con notario:</strong> S.A. de C.V. o S. de R.L. de C.V. El notario puede inscribir la empresa en el RFC y darte la cédula.</li>
 <li><strong>S.A.S. en línea:</strong> en el portal de la Secretaría de Economía (tuempresa.gob.mx), con e.firma de todos los socios. Tiene un tope de ingresos anuales <mark class="verif" id="v-6">[VERIFICAR monto 2026]</mark>; si lo rebasa, debe transformarse.</li>
 <li>Antes: autorización de uso de denominación (nombre) en la Secretaría de Economía.</li>
-</ul>
+</ul></div></details>
 <h3 id="pm-rfc">Inscripción en el RFC</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Media</dd></div><div><dt>Tiempo</dt><dd>Cita de 1 hora o el notario lo hace</dd></div><div><dt>Qué necesitas a la mano</dt><dd>Acta, poder del representante, su identificación y e.firma, comprobante de domicilio</dd></div><div><dt>En línea o presencial</dt><dd>Presencial o vía notario</dd></div></dl>
 <ul class="chk">
@@ -309,7 +325,7 @@ details>div{padding:0 1rem 1rem}
 <li>Recibes el .cer de la empresa. Guárdalo con el .key en 03_eFirma_CSD y en un respaldo.</li>
 </ol>
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>La e.firma de la empresa vale 4 años y la del representante debe estar vigente para muchos trámites. Su renovación sigue las mismas reglas que la de las personas físicas (CertiSAT Web si está vigente).</p></div>
-<p><strong>Plazo, costo y consecuencias:</strong> el SAT no cobra; el notario sí. Inscríbete dentro del mes siguiente a la firma del acta. Sin RFC la empresa no puede facturar ni abrir cuenta bancaria.</p>
+<details class="det"><summary>Ver más: e.firma de la persona moral</summary><div class="det-c"><p><strong>Plazo, costo y consecuencias:</strong> el SAT no cobra; el notario sí. Inscríbete dentro del mes siguiente a la firma del acta. Sin RFC la empresa no puede facturar ni abrir cuenta bancaria.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#regimen">← Anterior<span class="sr"> sección: 3. Persona física o moral, RESICO o Régimen General</span></a><a href="#contrasena">Siguiente →<span class="sr"> sección: 5. Contraseña de la empresa</span></a><label class="leido"><input type="checkbox" data-k="leido-pm"> Ya leí esta sección</label></nav></section>
 
 <section id="contrasena" data-t="5. Contraseña de la empresa" class="sec"><h2>5. Contraseña de la empresa</h2>
@@ -325,7 +341,7 @@ details>div{padding:0 1rem 1rem}
 <section id="csd" data-t="6. Certificado de Sello Digital (CSD)" class="sec"><h2>6. Certificado de Sello Digital (CSD)</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>El <a class="term" href="#g-csd" data-def="Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.">CSD (Certificado de Sello Digital)</a> son unos archivos .cer y .key distintos a la e.firma que solo sirven para sellar facturas. Se piden en línea con la e.firma, en CertiSAT Web. Puedes tener uno por sucursal.</p></div>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Media</dd></div><div><dt>Tiempo</dt><dd>20 minutos</dd></div><div><dt>Qué necesitas a la mano</dt><dd>e.firma vigente, programa Certifica</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Ficha oficial:</strong> «Solicitud del Certificado de sello digital» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-8">[VERIFICAR enlace a la ficha]</mark>.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p><strong>Ficha oficial:</strong> «Solicitud del Certificado de sello digital» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-8">[VERIFICAR enlace a la ficha]</mark>.</p></div></details>
 <ol>
 <li>Abre Certifica &gt; Solicitud de Certificado de Sello Digital. Escribe nombre de la sucursal o unidad y crea la contraseña de la llave. Se genera un .sdg y un .key.</li>
 <li>Entra a CertiSAT Web con la e.firma &gt; Envío de solicitud de certificados de sello digital <mark class="verif" id="v-9">[VERIFICAR ruta 2026]</mark>. <span class="captura">📷 [CAPTURA: CertiSAT &gt; Envío de solicitud de CSD]</span></li>
@@ -333,14 +349,12 @@ details>div{padding:0 1rem 1rem}
 <li>En «Recuperación de certificados» descarga el .cer del CSD.</li>
 <li>Carga .cer y .key del CSD en tu sistema de facturación (o en el de tu proveedor).</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>CertiSAT Web &gt; Consulta de certificados: el CSD aparece «Activo». Timbra una factura de prueba de $1 a tu propio RFC y cancélala.</p></div>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>CertiSAT Web &gt; Consulta de certificados: el CSD aparece «Activo». Timbra una factura de prueba de $1 a tu propio RFC y cancélala.</p></div></div></details>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>«No se puede emitir el certificado»</td><td>Opinión negativa, domicilio no localizado o e.firma vencida</td><td>Corrige el motivo y vuelve a solicitar</td><td>Revisa tu opinión antes</td></tr>
 <tr><td>«Certificado restringido» al timbrar</td><td>El SAT dejó sin efecto el CSD (art. 17-H Bis CFF)</td><td>Ve <a href="#f-csd">CSD restringido</a></td><td>Declaraciones al día</td></tr>
 <tr><td>Tu proveedor de facturación rechaza el CSD</td><td>Subiste la e.firma en lugar del CSD, o par incorrecto</td><td>Sube el .cer y .key del CSD con su contraseña</td><td>Nombra los archivos con claridad</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> gratis; vigencia de 4 años. Sin CSD vigente no puedes facturar.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratis; vigencia de 4 años. Sin CSD vigente no puedes facturar.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#contrasena">← Anterior<span class="sr"> sección: 5. Contraseña de la empresa</span></a><a href="#constancias">Siguiente →<span class="sr"> sección: 7. Constancias y opinión para clientes</span></a><label class="leido"><input type="checkbox" data-k="leido-csd"> Ya leí esta sección</label></nav></section>
 
 <section id="constancias" data-t="7. Constancias y opinión para clientes" class="sec"><h2>7. Constancias y opinión para clientes</h2>
@@ -350,17 +364,17 @@ details>div{padding:0 1rem 1rem}
 <h3 id="constancias-opinion">Opinión de cumplimiento (32-D)</h3>
 <p>sat.gob.mx &gt; Opinión del cumplimiento &gt; Generar. Si es negativa, el PDF dice por qué; corrige y espera 24 a 72 horas. Ve <a href="#f-opinion">Opinión negativa</a>.</p>
 <h3 id="constancias-clientes">Opinión para clientes, IMSS, INFONAVIT y REPSE</h3>
-<ul>
+<details class="det"><summary>Ver más: Opinión para clientes, IMSS, INFONAVIT y REPSE</summary><div class="det-c"><ul>
 <li><strong>Opinión pública:</strong> puedes autorizar en el portal que tu opinión sea consultable por terceros con tu RFC <mark class="verif" id="v-11">[VERIFICAR ruta 2026]</mark>.</li>
 <li><strong>Opinión del IMSS (art. 32-D CFF):</strong> si tienes trabajadores, en el portal del IMSS (Escritorio Virtual) <mark class="verif" id="v-12">[VERIFICAR ruta]</mark>.</li>
 <li><strong>Constancia de situación fiscal del INFONAVIT:</strong> en el portal empresarial del INFONAVIT <mark class="verif" id="v-13">[VERIFICAR ruta]</mark>.</li>
 <li><strong><a class="term" href="#g-repse" data-def="Registro de Prestadoras de Servicios Especializados u Obras Especializadas de la Secretaría del Trabajo. Lo necesitas si das servicios especializados con tu personal en instalaciones del cliente.">REPSE</a>:</strong> si das servicios especializados con tu personal en instalaciones del cliente, regístrate en repse.stps.gob.mx; sin registro, tu cliente no puede deducir ni acreditar el IVA de tu factura.</li>
-</ul>
+</ul></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#csd">← Anterior<span class="sr"> sección: 6. Certificado de Sello Digital (CSD)</span></a><a href="#ingresos">Siguiente →<span class="sr"> sección: 8. Qué sí es ingreso para tu negocio</span></a><label class="leido"><input type="checkbox" data-k="leido-constancias"> Ya leí esta sección</label></nav></section>
 
 <section id="ingresos" data-t="8. Qué sí es ingreso para tu negocio" class="sec"><h2>8. Qué sí es ingreso para tu negocio</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Todo lo que cobras por vender o dar servicios es ingreso. Las aportaciones de capital de los <a class="term" href="#g-socios" data-def="Dueños de la persona moral. Sus aportaciones de capital no son ingresos de la empresa.">Socios o accionistas</a> y los préstamos no lo son, si están documentados.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Entrada de dinero</th><th>¿Es ingreso?</th><th>Qué documentar</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Entrada de dinero</th><th>¿Es ingreso?</th><th>Qué documentar</th></tr></thead><tbody>
 <tr><td>Ventas y servicios</td><td>Sí</td><td>CFDI de ingreso</td></tr>
 <tr><td>Anticipos de clientes</td><td>Sí, cuando los cobras</td><td>CFDI de anticipo y luego la factura con relación</td></tr>
 <tr><td>Aportación de capital de socios</td><td>No</td><td>Acta de asamblea y transferencia desde la cuenta del socio</td></tr>
@@ -368,7 +382,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Intereses ganados</td><td>Sí</td><td>Estado de cuenta</td></tr>
 <tr><td>Venta de un activo de la empresa</td><td>Sí (la ganancia)</td><td>CFDI de venta; cálculo de la ganancia</td></tr>
 <tr><td>Depósitos en efectivo</td><td>Depende del origen</td><td>Los bancos informan al SAT los depósitos en efectivo de más de $15,000 al mes; documenta su origen</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Usar la cuenta de la empresa para gastos personales o recibir pagos del negocio en tu cuenta personal. Se mezclan ingresos y el SAT puede considerarlos tuyos o de la empresa.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#constancias">← Anterior<span class="sr"> sección: 7. Constancias y opinión para clientes</span></a><a href="#facturacion">Siguiente →<span class="sr"> sección: 9. Facturación CFDI 4.0</span></a><label class="leido"><input type="checkbox" data-k="leido-ingresos"> Ya leí esta sección</label></nav></section>
 
@@ -390,24 +404,23 @@ details>div{padding:0 1rem 1rem}
 <li>Sella, descarga XML y PDF y envía al cliente.</li>
 </ol>
 <h3 id="factura-global">Factura global (público en general)</h3>
-<ul>
+<details class="det"><summary>Ver más: Cancelar</summary><div class="det-c"><ul>
 <li>Agrupa los tickets de ventas a quienes no pidieron factura. RFC XAXX010101000, nombre «PUBLICO EN GENERAL», CP de tu domicilio, régimen 616, uso S01.</li>
 <li>Periodicidad: diaria, semanal, quincenal, mensual o (RESICO PF) bimestral; se emite a más tardar 24 horas después del periodo <mark class="verif" id="v-16">[VERIFICAR regla 2026]</mark>.</li>
 <li>Cada concepto es un ticket con su número de folio.</li>
 <li>Si un cliente pide su factura después, cancela la parte de la global con motivo 04 y emite la nominativa.</li>
-</ul>
+</ul></div></details>
 <h3 id="factura-cancelar">Cancelar</h3>
 <p>Motivos: <strong>01</strong> con errores con relación (emite primero la que sustituye), <strong>02</strong> con errores sin relación, <strong>03</strong> no se llevó a cabo la operación, <strong>04</strong> operación nominativa relacionada en factura global. Muchas requieren que el cliente acepte (72 horas). Plazo: a más tardar en el mes en que debes presentar la anual del año de la factura (art. 29-A CFF) <mark class="verif" id="v-17">[VERIFICAR excepciones de la regla de la RMF 2026]</mark>.</p>
 <h3 id="factura-validar">Consultar y validar</h3>
 <p>Valida cada factura que recibes en <a class="ext" href="https://verificacfdi.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">verificacfdi.facturaelectronica.sat.gob.mx</a> antes de pagarla: debe estar «Vigente» y el emisor no debe estar en la lista de <a class="term" href="#g-efos" data-def="Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.">EFOS y EDOS</a>.</p>
 <h3 id="factura-pue-ppd">PUE, PPD y complemento de pago</h3>
 <p>PUE si te pagan completo en el mismo mes; PPD (forma de pago 99) si te pagan después o en partes. Por cada pago de una PPD emite un complemento de pago a más tardar el día 5 del mes siguiente <mark class="verif" id="v-18">[VERIFICAR plazo]</mark>. En RESICO PM, el ISR depende de lo cobrado: los complementos son la prueba.</p>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>Error de nombre, CP o régimen del receptor <mark class="verif" id="v-19">[VERIFICAR códigos CFDI40145, CFDI40147, CFDI40158]</mark></td><td>Datos distintos a la CSF</td><td>Copia exacto de la CSF del cliente</td><td>Pide CSF al dar de alta clientes</td></tr>
 <tr><td>Uso de CFDI inválido</td><td>No corresponde al régimen</td><td>Cambia a G03 o el que aplique</td><td>Catálogo actualizado</td></tr>
 <tr><td>Cancelación pendiente o rechazada</td><td>El cliente no acepta</td><td>Contacta al cliente; si no procede, emite nota de crédito</td><td>Revisa antes de timbrar</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#ingresos">← Anterior<span class="sr"> sección: 8. Qué sí es ingreso para tu negocio</span></a><a href="#descarga">Siguiente →<span class="sr"> sección: 10. Descarga masiva de CFDI</span></a><label class="leido"><input type="checkbox" data-k="leido-facturacion"> Ya leí esta sección</label></nav></section>
 
 <section id="descarga" data-t="10. Descarga masiva de CFDI" class="sec"><h2>10. Descarga masiva de CFDI</h2>
@@ -433,7 +446,7 @@ details>div{padding:0 1rem 1rem}
 <li><label><input type="checkbox" data-k="ded-req-7"> <span>RESICO PM: el gasto debe estar <strong>pagado</strong> en el periodo.</span></label></li>
 </ul>
 <h3 id="ded-empresa">Gastos comunes deducibles</h3>
-<ul>
+<details class="det"><summary>Ver más: Inversiones (se deducen en partes cada año)</summary><div class="det-c"><ul>
 <li>Compras de mercancía y materias primas (en régimen general se deduce el <strong>costo de lo vendido</strong>).</li>
 <li>Sueldos, cuotas IMSS patronales, INFONAVIT, ISN, PTU pagada.</li>
 <li>Renta, luz, agua, internet, teléfono, mantenimiento.</li>
@@ -441,17 +454,17 @@ details>div{padding:0 1rem 1rem}
 <li>Publicidad, comisiones bancarias, software.</li>
 <li>Viáticos fuera de 50 km del establecimiento (con topes diarios).</li>
 <li>Combustible de vehículos de la empresa (pagado sin efectivo).</li>
-</ul>
+</ul></div></details>
 <h3 id="ded-inversiones">Inversiones (se deducen en partes cada año)</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Bien</th><th class="n">% anual (régimen general)</th><th>Nota</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: No deducibles o parcialmente deducibles</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Bien</th><th class="n">% anual (régimen general)</th><th>Nota</th></tr></thead><tbody>
 <tr><td>Equipo de cómputo</td><td class="n">30 %</td><td>Art. 34 LISR</td></tr>
 <tr><td>Mobiliario y equipo de oficina</td><td class="n">10 %</td><td></td></tr>
 <tr><td>Automóviles</td><td class="n">25 %</td><td>Tope de $175,000 por auto ($250,000 eléctricos o híbridos) <mark class="verif" id="v-21">[VERIFICAR]</mark></td></tr>
 <tr><td>Construcciones</td><td class="n">5 %</td><td></td></tr>
 <tr><td>Maquinaria (según actividad)</td><td class="n">10 % aprox.</td><td>Varía por giro</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="ded-no">No deducibles o parcialmente deducibles</h3>
-<ul>
+<details class="det"><summary>Ver más: IVA acreditable</summary><div class="det-c"><ul>
 <li>Gastos sin CFDI o pagados en efectivo por más de $2,000.</li>
 <li>ISR propio, multas y recargos.</li>
 <li>Consumo en restaurantes: solo 8.5 % (salvo viáticos).</li>
@@ -459,11 +472,11 @@ details>div{padding:0 1rem 1rem}
 <li>Cuotas obreras del IMSS que pagues por el trabajador (salvo salario mínimo).</li>
 <li>Obsequios, atenciones a clientes, gastos personales de socios.</li>
 <li>Facturas de EFOS.</li>
-</ul>
+</ul></div></details>
 <h3 id="ded-iva">IVA acreditable</h3>
 <p>Resta del IVA que cobraste el IVA de tus gastos deducibles pagados, con CFDI y (si aplica) con la retención enterada. Si sale a favor, acredítalo después o pide devolución con e.firma (FED en Mi portal).</p>
 <h3 id="ded-tabla">Tabla maestra de gastos de la empresa</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Tabla maestra de gastos de la empresa</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
 <tr><td>Mercancía para venta</td><td>Sí</td><td>General (costo de lo vendido) / RESICO PM (al pagar)</td><td>—</td><td>Inventario</td><td>G01</td><td>Sin efectivo si &gt; $2,000</td></tr>
 <tr><td>Sueldos</td><td>Sí</td><td>Ambos</td><td>Parte exenta: 47 % o 53 %</td><td>CFDI de nómina timbrado, ISR retenido enterado</td><td>CN01 (nómina)</td><td>Transferencia</td></tr>
 <tr><td>Cuotas IMSS e INFONAVIT</td><td>Sí</td><td>Ambos</td><td>—</td><td>Pagadas</td><td>—</td><td>Línea de captura</td></tr>
@@ -475,19 +488,19 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Comida con clientes</td><td>Parcial</td><td>Ambos</td><td>8.5 %</td><td>—</td><td>G03</td><td>Tarjeta</td></tr>
 <tr><td>Viáticos</td><td>Sí</td><td>Ambos</td><td>Topes diarios</td><td>Fuera de 50 km; a nombre del empleado relacionado</td><td>G03</td><td>Tarjeta</td></tr>
 <tr><td>Multas y recargos</td><td>No</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#descarga">← Anterior<span class="sr"> sección: 10. Descarga masiva de CFDI</span></a><a href="#retenciones">Siguiente →<span class="sr"> sección: 12. Retenciones</span></a><label class="leido"><input type="checkbox" data-k="leido-deducibles"> Ya leí esta sección</label></nav></section>
 
 <section id="retenciones" data-t="12. Retenciones" class="sec"><h2>12. Retenciones</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Cuando pagas sueldos, honorarios o rentas a personas físicas, tu empresa debe retener impuestos, pagarlos al SAT antes del día 17 del mes siguiente y reflejarlos en el CFDI.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Pagas a…</th><th class="n">ISR a retener</th><th class="n">IVA a retener</th><th>Fundamento</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Pagas a…</th><th class="n">ISR a retener</th><th class="n">IVA a retener</th><th>Fundamento</th></tr></thead><tbody>
 <tr><td>Trabajadores (sueldos)</td><td class="n">Tarifa del art. 96 (menos subsidio)</td><td class="n">—</td><td>Art. 96 LISR</td></tr>
 <tr><td>Profesionista persona física (honorarios) en régimen general</td><td class="n">10 %</td><td class="n">2/3 del IVA (10.6667 %)</td><td>Art. 106 LISR, art. 1-A LIVA, art. 3 RLIVA</td></tr>
 <tr><td>Persona física en RESICO</td><td class="n">1.25 %</td><td class="n">2/3 del IVA si es servicio o uso de bienes</td><td>Art. 113-J LISR</td></tr>
 <tr><td>Arrendador persona física</td><td class="n">10 %</td><td class="n">2/3 del IVA (locales)</td><td>Art. 116 LISR</td></tr>
 <tr><td>Autotransporte terrestre de carga</td><td class="n">—</td><td class="n">4 % del valor</td><td>Art. 1-A fr. III LIVA</td></tr>
 <tr><td>Compras de desperdicios a personas físicas</td><td class="n">—</td><td class="n">100 % del IVA</td><td>Art. 1-A LIVA</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <ol>
 <li>Registra la retención en el CFDI que te emite el proveedor (él la incluye) o en el CFDI de nómina.</li>
 <li>En tu declaración mensual, captura el ISR retenido por concepto (sueldos, honorarios, arrendamiento, RESICO) y el IVA retenido.</li>
@@ -506,11 +519,11 @@ details>div{padding:0 1rem 1rem}
 <li>Regístrate en el impuesto estatal sobre nómina (<a class="term" href="#g-isn" data-def="Impuesto sobre nóminas: impuesto estatal (no federal) sobre los sueldos que pagas. La tasa la fija cada estado.">ISN</a>) de tu estado.</li>
 </ol>
 <h3 id="nom-alta">Alta del trabajador y SBC</h3>
-<ul>
+<details class="det"><summary>Ver más: Timbrar la nómina</summary><div class="det-c"><ul>
 <li>Alta en IDSE antes de que inicie labores o dentro del plazo legal <mark class="verif" id="v-24">[VERIFICAR plazo vigente art. 15 LSS y reglamento]</mark>.</li>
 <li>Calcula su <a class="term" href="#g-sbc" data-def="Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.">SBC (Salario Base de Cotización)</a>: salario diario × <a class="term" href="#g-factor-integracion" data-def="Número (por ejemplo 1.0493) por el que se multiplica tu salario diario para obtener el SBC. Incluye aguinaldo y prima vacacional.">Factor de integración</a> (mínimo de ley 1.0493 el primer año) + otras prestaciones que integran.</li>
 <li>Avisa cambios de salario dentro de 5 días hábiles; bajas dentro de 5 días hábiles.</li>
-</ul>
+</ul></div></details>
 <h3 id="nom-timbrar">Timbrar la nómina</h3>
 <ol>
 <li>Usa un sistema de nómina o la herramienta del SAT (tipo de comprobante «Nómina», complemento 1.2).</li>
@@ -518,7 +531,7 @@ details>div{padding:0 1rem 1rem}
 <li>Timbra a más tardar en la fecha de pago <mark class="verif" id="v-25">[VERIFICAR plazo de la RMF 2026]</mark> y entrega XML y PDF al trabajador.</li>
 </ol>
 <h3 id="nom-pagos">Pagos del patrón</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Qué</th><th>Cuándo</th><th>Cómo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Pagos del patrón</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Qué</th><th>Cuándo</th><th>Cómo</th></tr></thead><tbody>
 <tr><td>ISR retenido a trabajadores</td><td>Día 17 del mes siguiente</td><td>Declaración mensual (retenciones por salarios)</td></tr>
 <tr><td>Cuotas IMSS (enfermedad, invalidez, riesgos, guarderías)</td><td>Día 17 del mes siguiente</td><td>SUA o SIPARE</td></tr>
 <tr><td>Retiro, cesantía y vejez + INFONAVIT 5 %</td><td>Día 17 del mes siguiente a cada bimestre</td><td>SUA o SIPARE</td></tr>
@@ -526,7 +539,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Impuesto sobre nómina estatal</td><td>Según tu estado</td><td>Portal de finanzas estatal</td></tr>
 <tr><td>Cálculo anual del ISR de cada trabajador</td><td>A más tardar en febrero</td><td>En la nómina; refleja ajustes en CFDI</td></tr>
 <tr><td>PTU</td><td>Mayo (personas morales) / junio (personas físicas)</td><td>CFDI de nómina con percepción 003</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p>Estima cuánto cuesta un trabajador con la <a href="#calc-empleado">calculadora de costo de un empleado</a>. Cuotas de referencia: <a href="#caso-empleados">caso práctico</a>.</p>
 <div class="av av-pago" role="note"><p class="av-t"><span aria-hidden="true">💰</span> Afecta tu pago</p><p>La cuota patronal de cesantía y vejez sube cada año hasta 2030 (reforma de 2020). En 2026 va de 3.150 % (salario mínimo) a 7.513 % (más de 4 UMA) del SBC <mark class="verif" id="v-26">[VERIFICAR tabla 2026 en imss.gob.mx]</mark>.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#retenciones">← Anterior<span class="sr"> sección: 12. Retenciones</span></a><a href="#provisionales">Siguiente →<span class="sr"> sección: 14. Pagos provisionales</span></a><label class="leido"><input type="checkbox" data-k="leido-nomina-patron"> Ya leí esta sección</label></nav></section>
@@ -548,10 +561,10 @@ details>div{padding:0 1rem 1rem}
 <li>× 30 % − pagos anteriores − retenciones = pago del mes.</li>
 </ol>
 <h3 id="prov-pf">Personas físicas con negocio</h3>
-<ul>
+<details class="det"><summary>Ver más: IVA mensual (definitivo)</summary><div class="det-c"><ul>
 <li><strong>RESICO PF:</strong> ingresos cobrados del mes × tasa (1 % a 2.5 %). No se acumula.</li>
 <li><strong>Actividad empresarial:</strong> (ingresos cobrados − deducciones pagadas acumulados) con la tarifa acumulada del mes del Anexo 8 RMF 2026 (art. 106) − pagos anteriores − retenciones.</li>
-</ul>
+</ul></div></details>
 <h3 id="prov-iva">IVA mensual (definitivo)</h3>
 <p>IVA cobrado − IVA retenido por clientes − IVA acreditable pagado = IVA a pagar (o a favor). Se presenta en la misma declaración.</p>
 <h3 id="prov-pasos">Pasos en el portal</h3>
@@ -579,13 +592,12 @@ details>div{padding:0 1rem 1rem}
 
 <section id="contabilidad" data-t="16. Contabilidad electrónica" class="sec"><h2>16. Contabilidad electrónica</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Las empresas llevan contabilidad en un sistema y envían al SAT su catálogo de cuentas (una vez y cuando cambie) y su balanza de comprobación cada mes. Las pólizas solo cuando el SAT las pide.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Archivo</th><th>Cuándo se envía</th><th>Quién</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Archivo</th><th>Cuándo se envía</th><th>Quién</th></tr></thead><tbody>
 <tr><td>Catálogo de cuentas (XML, código agrupador del SAT)</td><td>Con la primera balanza y cada vez que lo modificas</td><td>Personas morales; personas físicas en actividad empresarial</td></tr>
 <tr><td>Balanza de comprobación mensual</td><td>Personas morales: a más tardar el día 3 del segundo mes siguiente (enero → 3 de marzo); personas físicas: día 5 del segundo mes siguiente</td><td>Ídem</td></tr>
 <tr><td>Balanza de cierre (ajustes)</td><td>Hasta el 20 de abril del año siguiente (PM)</td><td>Personas morales</td></tr>
 <tr><td>Pólizas y auxiliares</td><td>Solo si el SAT los requiere</td><td>Todos</td></tr>
-</tbody></table></div>
-<p class="muted">Fuente: art. 28 CFF, Anexo 24 RMF. Personas físicas en RESICO no llevan contabilidad electrónica; RESICO PM y personas físicas con ingresos bajos pueden tener facilidades <mark class="verif" id="v-32">[VERIFICAR reglas 2026]</mark>.</p>
+</tbody></table></div><p class="muted">Fuente: art. 28 CFF, Anexo 24 RMF. Personas físicas en RESICO no llevan contabilidad electrónica; RESICO PM y personas físicas con ingresos bajos pueden tener facilidades <mark class="verif" id="v-32">[VERIFICAR reglas 2026]</mark>.</p></div></details>
 <ol>
 <li>Usa un sistema contable que genere los XML del Anexo 24.</li>
 <li>sat.gob.mx &gt; Contabilidad electrónica &gt; Envío <mark class="verif" id="v-33">[VERIFICAR ruta 2026]</mark>: carga el archivo comprimido (.zip) con tu e.firma.</li>
@@ -653,7 +665,7 @@ details>div{padding:0 1rem 1rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#rutina">← Anterior<span class="sr"> sección: 19. Rutina mensual</span></a><a href="#cambios-vida">Siguiente →<span class="sr"> sección: 21. Cambios en la empresa</span></a><label class="leido"><input type="checkbox" data-k="leido-buzon"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios-vida" data-t="21. Cambios en la empresa" class="sec"><h2>21. Cambios en la empresa</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Cambio</th><th>Aviso</th><th>Plazo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Cambio</th><th>Aviso</th><th>Plazo</th></tr></thead><tbody>
 <tr><td>Domicilio fiscal</td><td>Aviso de cambio de domicilio (en línea con e.firma)</td><td>Dentro del mes siguiente <mark class="verif" id="v-36">[VERIFICAR plazo]</mark></td></tr>
 <tr><td>Cambio de régimen (General ↔ RESICO PM)</td><td>Actualización de actividades / opción</td><td>En enero, o al iniciar operaciones <mark class="verif" id="v-37">[VERIFICAR 2026]</mark></td></tr>
 <tr><td>Nuevas actividades u obligaciones</td><td>Actualización de actividades económicas</td><td>Al iniciar</td></tr>
@@ -661,7 +673,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Cambio de socios o representante</td><td>Aviso de actualización de socios; acta protocolizada</td><td>Dentro del mes siguiente; en la anual se informan socios</td></tr>
 <tr><td>Dejar de operar</td><td>Suspensión de actividades (PM: solo una vez y con requisitos) o inicio de liquidación</td><td>Dentro del mes siguiente</td></tr>
 <tr><td>Cerrar la empresa</td><td>Inicio de liquidación y cancelación en el RFC</td><td>Según el proceso de liquidación</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Dejar una empresa sin operaciones «abandonada»: siguen corriendo obligaciones mensuales y multas. Suspende o liquida formalmente.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#buzon">← Anterior<span class="sr"> sección: 20. Buzón tributario</span></a><a href="#seguridad">Siguiente →<span class="sr"> sección: 22. Seguridad</span></a><label class="leido"><input type="checkbox" data-k="leido-cambios-vida"> Ya leí esta sección</label></nav></section>
 
@@ -675,11 +687,11 @@ details>div{padding:0 1rem 1rem}
 <li><label><input type="checkbox" data-k="seg-5"> <span>Valido a mis proveedores contra la lista de EFOS antes de pagar.</span></label></li>
 <li><label><input type="checkbox" data-k="seg-6"> <span>No abro archivos de correos «del SAT»: el SAT no manda ejecutables ni ligas de pago.</span></label></li>
 </ul>
-<p>Si alguien factura con tu RFC: revoca CSD y e.firma en CertiSAT o con cita, cambia la Contraseña, presenta queja en sat.gob.mx y denuncia ante la Fiscalía.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p>Si alguien factura con tu RFC: revoca CSD y e.firma en CertiSAT o con cita, cambia la Contraseña, presenta queja en sat.gob.mx y denuncia ante la Fiscalía.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#cambios-vida">← Anterior<span class="sr"> sección: 21. Cambios en la empresa</span></a><a href="#calendario">Siguiente →<span class="sr"> sección: 23. Calendario anual</span></a><label class="leido"><input type="checkbox" data-k="leido-seguridad"> Ya leí esta sección</label></nav></section>
 
 <section id="calendario" data-t="23. Calendario anual" class="sec"><h2>23. Calendario anual</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Obligación</th><th>Quién</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Obligación</th><th>Quién</th></tr></thead><tbody>
 <tr><td>Día 17 de cada mes</td><td>ISR provisional, IVA, retenciones; cuotas IMSS</td><td>Todos</td></tr>
 <tr><td>Día 17 de ene, mar, may, jul, sep, nov</td><td>RCV e INFONAVIT del bimestre anterior</td><td>Patrones</td></tr>
 <tr><td>Último día de cada mes</td><td>DIOT del mes anterior <mark class="verif" id="v-38">[VERIFICAR]</mark></td><td>Con obligación de IVA</td></tr>
@@ -691,19 +703,19 @@ details>div{padding:0 1rem 1rem}
 <tr><td>30 de abril</td><td>Anual de personas físicas</td><td>PF con negocio</td></tr>
 <tr><td>30 de mayo / 29 de junio</td><td>PTU</td><td>PM / PF</td></tr>
 <tr><td>20 de diciembre</td><td>Aguinaldo</td><td>Patrones</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p>Versión para imprimir: <a href="#anexo-calendario">calendario imprimible</a>.</p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#seguridad">← Anterior<span class="sr"> sección: 22. Seguridad</span></a><a href="#multas">Siguiente →<span class="sr"> sección: 24. Multas, recargos y regularización</span></a><label class="leido"><input type="checkbox" data-k="leido-calendario"> Ya leí esta sección</label></nav></section>
 
 <section id="multas" data-t="24. Multas, recargos y regularización" class="sec"><h2>24. Multas, recargos y regularización</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
 <tr><td>Pago tardío</td><td>Actualización + recargos mensuales <mark class="verif" id="v-40">[VERIFICAR tasa 2026]</mark></td><td>Art. 17-A y 21 CFF</td></tr>
 <tr><td>Declaración no presentada</td><td>Multa por obligación; menor si es espontánea <mark class="verif" id="v-41">[VERIFICAR montos 2026]</mark></td><td>Art. 81–82 CFF</td></tr>
 <tr><td>No facturar o facturar mal</td><td>Multa; posible clausura del establecimiento</td><td>Art. 83–84 CFF</td></tr>
 <tr><td>No enviar contabilidad electrónica</td><td>Multa y posible restricción de CSD</td><td>Art. 83–84 y 17-H Bis CFF</td></tr>
 <tr><td>No retener o no enterar retenciones</td><td>La empresa paga el impuesto omitido, multa, y puede haber delito</td><td>Art. 26 y 76 CFF</td></tr>
 <tr><td>Omitir cuotas IMSS</td><td>Capitales constitutivos, multas y recargos del IMSS</td><td>LSS</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p><strong>Regularizarte:</strong> descarga la opinión, presenta omisiones en orden, paga con línea de captura o pide parcialidades (hasta 36 meses), y si recibiste multas, solicita reducción (art. 70-A CFF) o un acuerdo conclusivo en PRODECON.</p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#calendario">← Anterior<span class="sr"> sección: 23. Calendario anual</span></a><a href="#fallas">Siguiente →<span class="sr"> sección: 25. Fallas y soluciones</span></a><label class="leido"><input type="checkbox" data-k="leido-multas"> Ya leí esta sección</label></nav></section>
 
@@ -722,44 +734,44 @@ details>div{padding:0 1rem 1rem}
 <li>Nada funcionó → <a href="#fallas-escalar">A quién acudir</a></li>
 </ul>
 <h3 id="fallas-acceso">Acceso</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: RFC y régimen</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-pass"><td>«Contraseña bloqueada» o inválida</td><td>Intentos fallidos o caducidad</td><td>Regenera con la e.firma de la empresa (<a href="#contrasena">pasos</a>)</td><td>5 min</td><td>Gestor de contraseñas</td></tr>
 <tr id="f-efirma-pass"><td>«Contraseña de la clave privada incorrecta»</td><td>Contraseña o .key equivocados</td><td>Prueba el .key correcto; sin la contraseña: nueva e.firma con cita</td><td>5 min / cita</td><td>Resguardo por el representante</td></tr>
 <tr id="f-efirma-par"><td>«El certificado no corresponde»</td><td>.cer y .key de distintas emisiones, o CSD en lugar de e.firma</td><td>Usa el par correcto; descarga el .cer en CertiSAT</td><td>10 min</td><td>Nombra carpetas «eFirma_AAAA» y «CSD_sucursal_AAAA»</td></tr>
 <tr id="f-efirma-vencida"><td>«Certificado caduco o revocado»</td><td>Pasaron 4 años o se revocó</td><td>Vigente: CertiSAT Web; vencida: cita presencial con el representante <mark class="verif" id="v-42">[VERIFICAR opciones en línea para PM]</mark></td><td>15 min / cita</td><td>Recordatorio 2 meses antes</td></tr>
 <tr id="f-portal"><td>Portal lento, en blanco o sin respuesta</td><td>Saturación, caché, pop-ups</td><td>Otro navegador, ventana privada, permitir pop-ups, horario temprano</td><td>10 min</td><td>No dejar al día 17</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-rfc">RFC y régimen</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Facturación</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-datos"><td>Razón social o datos distintos al acta (o, en PF, a la CURP)</td><td>Error de captura en la inscripción</td><td>Aviso de corrección con cita y acta</td><td>1 a 15 días</td><td>Revisar la CSF al recibirla</td></tr>
 <tr id="f-regimen"><td>Régimen equivocado en la CSF</td><td>Inscripción o aviso mal hecho</td><td>Aviso de actualización; si cambias a RESICO PM, en enero</td><td>30 min</td><td><a href="#regimen-arbol">Árbol de decisión</a></td></tr>
 <tr id="f-no-localizado"><td>«No localizado»</td><td>El SAT no encontró el domicilio</td><td>Actualiza domicilio y presenta aclaración en Mi portal con pruebas</td><td>Hasta 6 días hábiles <mark class="verif" id="v-43">[VERIFICAR]</mark></td><td>Domicilio con letrero y alguien que atienda</td></tr>
 <tr id="f-obligacion"><td>Falta una obligación (IVA, retenciones de salarios)</td><td>No se dio de alta</td><td>Aviso de actualización de obligaciones</td><td>30 min</td><td>CSF tras cada cambio</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-factura">Facturación</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Nómina (como patrón)</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-cfdi-receptor"><td>Rechazo por nombre, CP o régimen del receptor <mark class="verif" id="v-44">[VERIFICAR códigos]</mark></td><td>No coincide con la CSF del cliente</td><td>Datos exactos de la CSF</td><td>5 min</td><td>Alta de clientes con CSF</td></tr>
 <tr id="f-uso"><td>Uso de CFDI inválido</td><td>No permitido para el régimen del receptor</td><td>G03 u otro válido</td><td>5 min</td><td>Catálogo actualizado</td></tr>
 <tr id="f-cancelar"><td>Cancelación en proceso o rechazada</td><td>El receptor debe aceptar</td><td>Gestiona con el cliente; si no, nota de crédito</td><td>Hasta 72 h</td><td>Revisión antes de timbrar</td></tr>
 <tr id="f-pue"><td>Factura PUE cobrada meses después</td><td>Método mal elegido</td><td>Sustituye con motivo 01 por una PPD y emite complemento</td><td>20 min</td><td>Política de crédito clara</td></tr>
 <tr id="f-rep"><td>Falta complemento de pago</td><td>Cobro de PPD no documentado</td><td>Emite el REP con la fecha real de cobro</td><td>10 min</td><td>Rutina mensual</td></tr>
 <tr id="f-cfdi-no-aparece"><td>CFDI recibido que no aparece en el portal</td><td>No timbrado por el proveedor</td><td>Valida UUID; pide el timbrado correcto; no pagues sin factura válida</td><td>1 a 3 días</td><td>Validar antes de pagar</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-nomina">Nómina (como patrón)</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Deducciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-timbra"><td>Trabajador reclama que no tiene recibos o están mal</td><td>No se timbró o con datos erróneos</td><td>Timbra o sustituye los CFDI de nómina (motivo 01)</td><td>1 día</td><td>Timbrar en cada pago</td></tr>
 <tr id="f-ret-anual"><td>El trabajador no ve sus retenciones en su anual</td><td>CFDI con RFC equivocado o sin timbrar</td><td>Corrige y reemite</td><td>1 día</td><td>Validar RFC con su CSF</td></tr>
 <tr id="f-subsidio"><td>ISR mal calculado en sueldos bajos</td><td>Subsidio con parámetros de otro año</td><td>Actualiza tu sistema: 15.02 % UMA, límite $11,492.66</td><td>1 día</td><td>Actualizar tablas en enero</td></tr>
 <tr id="f-sbc"><td>Diferencias del IMSS (cédulas de diferencias)</td><td>SBC mal integrado o modificaciones tardías</td><td>Corrige el SBC en IDSE y paga diferencias</td><td>1 a 2 semanas</td><td>Revisar factor de integración</td></tr>
 <tr id="f-semanas"><td>Trabajador con semanas que no cuadran</td><td>Alta tardía o baja no presentada</td><td>Presenta movimientos afiliatorios y aclara en la subdelegación</td><td>1 a 2 meses</td><td>Alta antes de empezar</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-deducciones">Deducciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Declaraciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-ded-rechazo"><td>Gasto rechazado en revisión</td><td>Uso de CFDI, efectivo &gt; $2,000, RFC incorrecto, proveedor EFOS, o tope</td><td>Si es del mismo año, pide refacturar; si es EFOS, no se deduce</td><td>1 a 5 días</td><td>Checklist de requisitos</td></tr>
 <tr id="f-ded-precarga"><td>Gasto que no aparece en la precarga</td><td>Factura no timbrada o pendiente de complemento</td><td>Captura con tu contabilidad</td><td>10 min</td><td>Complementos al día</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-declaraciones">Declaraciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Constancias</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-precarga"><td>Precarga vacía o incorrecta</td><td>Facturas pendientes de timbrar o canceladas</td><td>Usa tu contabilidad, no la precarga</td><td>30 min</td><td>Conciliación mensual</td></tr>
 <tr id="f-ingresos"><td>Ingresos que no cuadran con los CFDI</td><td>PPD sin cobrar, anticipos, notas de crédito</td><td>Concilia y conserva papel de trabajo</td><td>1 h</td><td>Registro de cobranza</td></tr>
 <tr id="f-obl-no-encontrada"><td>«Obligación no encontrada»</td><td>Obligación no registrada o periodo previo a su alta</td><td>Aviso de actualización</td><td>30 min</td><td>CSF actualizada</td></tr>
@@ -769,25 +781,25 @@ details>div{padding:0 1rem 1rem}
 <tr id="f-complementaria"><td>Necesitas corregir</td><td>—</td><td>Complementaria, «Modificación de obligaciones»</td><td>30 min</td><td>—</td></tr>
 <tr id="f-a-cargo"><td>ISR anual a cargo muy alto</td><td>Coeficiente bajo, gastos no deducibles, ingresos no registrados</td><td>Revisa ajustes y deducciones; ajusta coeficiente a la baja solo con autorización (art. 14 LISR)</td><td>1 a 3 h</td><td>Revisión trimestral</td></tr>
 <tr id="f-devolucion"><td>Devolución de IVA rechazada</td><td>Falta de soporte, proveedores no localizados, DIOT incompleta</td><td>Atiende el requerimiento con papeles; presenta nueva solicitud</td><td>20 a 40 días hábiles</td><td>Expediente de cada factura</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-constancias">Constancias</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Buzón</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-opinion"><td>Opinión negativa</td><td>Declaraciones, DIOT o contabilidad omitidas; adeudos; no localizado; e.firma vencida</td><td>Corrige cada punto del PDF y regenera en 24–72 h</td><td>1 a 7 días</td><td>Rutina mensual</td></tr>
 <tr id="f-csf-descarga"><td>Constancia que no descarga</td><td>Pop-ups o saturación</td><td>Otro navegador o app SAT Móvil</td><td>10 min</td><td>Descargar con tiempo</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-buzon">Buzón</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-requerimiento"><td>Requerimiento o carta invitación</td><td>Diferencias detectadas por el SAT</td><td>Contesta en plazo con pruebas (Mi portal o buzón); corrige si procede</td><td>Según plazo</td><td>Revisión semanal del buzón</td></tr>
 <tr id="f-csd"><td>«CSD restringido»: no puedes facturar</td><td>Supuestos del art. 17-H Bis CFF (omisión de declaraciones, no localizado, discrepancias)</td><td>Presenta la solicitud de aclaración en línea (ficha 47/CFF <mark class="verif" id="v-45">[VERIFICAR]</mark>); se puede restablecer el CSD el día siguiente mientras se resuelve <mark class="verif" id="v-46">[VERIFICAR]</mark></td><td>Respuesta en 10 días hábiles <mark class="verif" id="v-47">[VERIFICAR]</mark></td><td>Obligaciones al día</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="fallas-escalar">A quién acudir</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
 <tr><td><a class="term" href="#g-marcasat" data-def="Línea telefónica de orientación del SAT.">MarcaSAT</a></td><td>Orientación</td><td>55 627 22 728 <mark class="verif" id="v-48">[VERIFICAR]</mark></td></tr>
 <tr><td>Mi portal: chat y aclaraciones</td><td>Opinión, pagos, domicilio, CSD</td><td>sat.gob.mx &gt; Mi portal &gt; Aclaraciones <mark class="verif" id="v-49">[VERIFICAR ruta 2026]</mark></td></tr>
 <tr><td>PRODECON</td><td>Defensa gratuita, quejas, acuerdos conclusivos</td><td><a class="ext" href="https://www.prodecon.gob.mx" target="_blank" rel="noopener noreferrer">prodecon.gob.mx</a></td></tr>
 <tr><td>IMSS</td><td>Registro patronal, SBC, cédulas de diferencias</td><td>Subdelegación con cita o <a class="ext" href="https://www.imss.gob.mx" target="_blank" rel="noopener noreferrer">imss.gob.mx</a></td></tr>
 <tr><td>Cita SAT</td><td>e.firma de la empresa, correcciones</td><td><a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-50">[VERIFICAR enlace]</mark></td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#multas">← Anterior<span class="sr"> sección: 24. Multas, recargos y regularización</span></a><a href="#casos">Siguiente →<span class="sr"> sección: 26. Casos prácticos</span></a><label class="leido"><input type="checkbox" data-k="leido-fallas"> Ya leí esta sección</label></nav></section>
 
 <section id="casos" data-t="26. Casos prácticos" class="sec"><h2>26. Casos prácticos</h2>
@@ -812,7 +824,7 @@ details>div{padding:0 1rem 1rem}
 </ol>
 <h3 id="caso-empleados">Empresa con 2 empleados</h3>
 <p><strong>Taller Ruiz</strong> contrata a Pedro ($12,000 al mes) y a Laura ($18,000 al mes), prestaciones de ley, prima de riesgo 0.54355 %, impuesto estatal sobre nómina supuesto de 3 % <mark class="verif" id="v-51">[VERIFICAR tasa de tu estado]</mark>.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto mensual</th><th class="n">Pedro</th><th class="n">Laura</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Empresa con 2 empleados</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto mensual</th><th class="n">Pedro</th><th class="n">Laura</th></tr></thead><tbody>
 <tr><td>Sueldo bruto</td><td class="n">$12,000.00</td><td class="n">$18,000.00</td></tr>
 <tr><td>ISR retenido</td><td class="n">$946.62</td><td class="n">$1,956.45</td></tr>
 <tr><td>IMSS retenido al trabajador</td><td class="n">$306.63</td><td class="n">$481.34</td></tr>
@@ -822,8 +834,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Impuesto estatal sobre nómina (3 %)</td><td class="n">$360.00</td><td class="n">$540.00</td></tr>
 <tr><td>Aguinaldo y prima vacacional (1/12)</td><td class="n">$592.11</td><td class="n">$888.16</td></tr>
 <tr class="tot"><td>Costo mensual aproximado</td><td class="n">$16,049.60</td><td class="n">$23,939.50</td></tr>
-</tbody></table></div>
-<p>Cada mes: timbra 2 CFDI de nómina por pago, entera $2,903.07 de ISR retenido, paga cuotas IMSS por SUA el día 17 y, cada bimestre, RCV e INFONAVIT. Recalcula con la <a href="#calc-empleado">calculadora</a>.</p>
+</tbody></table></div><p>Cada mes: timbra 2 CFDI de nómina por pago, entera $2,903.07 de ISR retenido, paga cuotas IMSS por SUA el día 17 y, cada bimestre, RCV e INFONAVIT. Recalcula con la <a href="#calc-empleado">calculadora</a>.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#fallas">← Anterior<span class="sr"> sección: 25. Fallas y soluciones</span></a><a href="#faq">Siguiente →<span class="sr"> sección: 27. Preguntas frecuentes</span></a><label class="leido"><input type="checkbox" data-k="leido-casos"> Ya leí esta sección</label></nav></section>
 
 <section id="faq" data-t="27. Preguntas frecuentes" class="sec"><h2>27. Preguntas frecuentes</h2>
@@ -852,33 +863,32 @@ details>div{padding:0 1rem 1rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#casos">← Anterior<span class="sr"> sección: 26. Casos prácticos</span></a><a href="#contador">Siguiente →<span class="sr"> sección: 28. Cuándo sí conviene un contador</span></a><label class="leido"><input type="checkbox" data-k="leido-faq"> Ya leí esta sección</label></nav></section>
 
 <section id="contador" data-t="28. Cuándo sí conviene un contador" class="sec"><h2>28. Cuándo sí conviene un contador</h2>
-<ul>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><ul>
 <li>Régimen General con inventarios, ajuste anual por inflación o pérdidas fiscales.</li>
 <li>Más de 5 empleados, o nómina con prestaciones complejas.</li>
 <li>Operaciones con el extranjero (importaciones, clientes fuera de México).</li>
 <li>Devoluciones de IVA frecuentes.</li>
 <li>Auditorías, requerimientos o CSD restringido.</li>
 <li>Reestructuras: entrada o salida de socios, fusiones, liquidación.</li>
-</ul>
-<div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Aunque tengas contador, la e.firma y los correos son de la empresa. Pide cada acuse y revisa la opinión de cumplimiento cada mes.</p></div>
+</ul><div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Aunque tengas contador, la e.firma y los correos son de la empresa. Pide cada acuse y revisa la opinión de cumplimiento cada mes.</p></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#faq">← Anterior<span class="sr"> sección: 27. Preguntas frecuentes</span></a><a href="#glosario">Siguiente →<span class="sr"> sección: 29. Glosario</span></a><label class="leido"><input type="checkbox" data-k="leido-contador"> Ya leí esta sección</label></nav></section>
 
 <section id="glosario" data-t="29. Glosario" class="sec"><h2>29. Glosario</h2>
-<dl class="glos"><dt id="g-actualizacion">Actualización</dt><dd>Ajuste por inflación que se suma a un impuesto pagado tarde.</dd><dt id="g-acuse">Acuse</dt><dd>Comprobante que te da el SAT cuando terminas un trámite o envías una declaración. Guárdalo en PDF: es tu prueba de que cumpliste.</dd><dt id="g-afore">AFORE</dt><dd>Administradora de Fondos para el Retiro: guarda y administra el dinero de tu cuenta individual para tu pensión.</dd><dt id="g-buzon">Buzón tributario</dt><dd>Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.</dd><dt id="g-carta-invitacion">Carta invitación</dt><dd>Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.</dd><dt id="g-certisat">CertiSAT Web</dt><dd>Sitio del SAT para renovar la e.firma vigente, solicitar CSD y revisar tus certificados.</dd><dt id="g-cfdi">CFDI</dt><dd>Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.</dd><dt id="g-coeficiente">Coeficiente de utilidad</dt><dd>Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general.</dd><dt id="g-rep">Complemento de pago (REP)</dt><dd>CFDI que se emite cuando recibes un pago de una factura PPD. Acredita cuánto y cuándo te pagaron.</dd><dt id="g-contabilidad-e">Contabilidad electrónica</dt><dd>Catálogo de cuentas y balanza de comprobación en archivos XML que se envían al SAT (y pólizas, si te las piden).</dd><dt id="g-contrasena">Contraseña del SAT</dt><dd>Clave de acceso de 8 caracteres o más que, junto con tu RFC, te deja entrar al portal y presentar la mayoría de declaraciones.</dd><dt id="g-csd">CSD (Certificado de Sello Digital)</dt><dd>Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.</dd><dt id="g-csf">CSF (Constancia de Situación Fiscal)</dt><dd>Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.</dd><dt id="g-curp">CURP</dt><dd>Clave Única de Registro de Población. Con ella el SAT te inscribe y valida tu nombre.</dd><dt id="g-anual">Declaración anual</dt><dd>Declaración donde se suma todo el año, se aplican deducciones personales y sale saldo a favor o a cargo.</dd><dt id="g-complementaria">Declaración complementaria</dt><dd>Declaración que corrige o completa una que ya presentaste del mismo periodo.</dd><dt id="g-deduccion">Deducción</dt><dd>Gasto que la ley te permite restar de tus ingresos para pagar menos ISR, si cumple requisitos.</dd><dt id="g-diot">DIOT</dt><dd>Declaración Informativa de Operaciones con Terceros: lista mensual de tus proveedores y el IVA que les pagaste.</dd><dt id="g-domicilio-fiscal">Domicilio fiscal</dt><dd>Dirección que registraste en el SAT. Su código postal debe coincidir con el que pones en las facturas.</dd><dt id="g-efirma">e.firma</dt><dd>Firma electrónica avanzada: archivos .cer y .key más una contraseña. Vale lo mismo que tu firma autógrafa. Dura 4 años.</dd><dt id="g-efos">EFOS y EDOS</dt><dd>Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.</dd><dt id="g-factor-integracion">Factor de integración</dt><dd>Número (por ejemplo 1.0493) por el que se multiplica tu salario diario para obtener el SBC. Incluye aguinaldo y prima vacacional.</dd><dt id="g-factura-global">Factura global</dt><dd>CFDI que agrupa las ventas al público en general (RFC XAXX010101000) que no pidieron factura, por día, semana, mes o bimestre.</dd><dt id="g-finiquito">Finiquito</dt><dd>Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).</dd><dt id="g-flujo">Flujo de efectivo</dt><dd>Forma de calcular la utilidad con lo que realmente cobraste y pagaste, no con lo que facturaste.</dd><dt id="g-fonacot">FONACOT</dt><dd>Instituto que da créditos a trabajadores formales; el pago se descuenta de tu nómina.</dd><dt id="g-idse-sua">IDSE y SUA</dt><dd>IDSE: sistema del IMSS para altas, bajas y cambios de salario. SUA (o SIPARE): sistemas para calcular y pagar las cuotas obrero-patronales.</dd><dt id="g-infonavit">INFONAVIT</dt><dd>Instituto del Fondo Nacional de la Vivienda para los Trabajadores. Tu patrón aporta 5 % de tu SBC y, si tienes crédito, te descuenta los pagos.</dd><dt id="g-isn">ISN</dt><dd>Impuesto sobre nóminas: impuesto estatal (no federal) sobre los sueldos que pagas. La tasa la fija cada estado.</dd><dt id="g-acreditable">IVA acreditable</dt><dd>IVA que pagaste en tus compras del negocio y puedes restar del IVA que cobraste.</dd><dt id="g-linea-captura">Línea de captura</dt><dd>Número de referencia que genera el SAT cuando tu declaración tiene impuesto a pagar. Con él pagas en tu banco. Tiene fecha de vencimiento.</dd><dt id="g-liquidacion">Liquidación</dt><dd>Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).</dd><dt id="g-marcasat">MarcaSAT</dt><dd>Línea telefónica de orientación del SAT.</dd><dt id="g-obligacion">Obligación fiscal</dt><dd>Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.</dd><dt id="g-opinion">Opinión de cumplimiento</dt><dd>Documento del SAT que dice si estás al corriente (positiva) o tienes pendientes (negativa). Se basa en el artículo 32-D del Código Fiscal.</dd><dt id="g-pago-definitivo">Pago definitivo</dt><dd>Pago que ya no se vuelve a calcular en la anual: con él terminas tu obligación por ese ingreso.</dd><dt id="g-pago-provisional">Pago provisional</dt><dd>Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.</dd><dt id="g-exento">Percepción exenta</dt><dd>Parte de lo que te pagan que la ley libera de ISR, normalmente hasta un tope en UMA.</dd><dt id="g-gravado">Percepción gravada</dt><dd>Parte de lo que te pagan sobre la que sí se calcula ISR.</dd><dt id="g-pf-negocio">Persona física con negocio</dt><dd>Tú mismo, con tu RFC de 13 caracteres, como dueño del negocio. Respondes con tu patrimonio personal.</dd><dt id="g-persona-moral">Persona moral</dt><dd>Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios.</dd><dt id="g-ppd">PPD</dt><dd>Pago en Parcialidades o Diferido: la factura se paga después o en partes. Cada pago requiere un complemento de pago.</dd><dt id="g-precarga">Precarga</dt><dd>Datos que el SAT ya llena en tu declaración a partir de facturas y retenciones. Debes revisarlos antes de enviar.</dd><dt id="g-prodecon">PRODECON</dt><dd>Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.</dd><dt id="g-ptu">PTU</dt><dd>Participación de los Trabajadores en las Utilidades: reparto de 10 % de la utilidad de la empresa a sus trabajadores, a más tardar en mayo (personas morales) o junio (personas físicas).</dd><dt id="g-pue">PUE</dt><dd>Pago en Una Exhibición: la factura ya está pagada completa al emitirse (o en el mismo mes).</dd><dt id="g-recargos">Recargos</dt><dd>Cargo mensual que se suma cuando pagas tarde un impuesto.</dd><dt id="g-regimen">Régimen fiscal</dt><dd>Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.</dd><dt id="g-registro-patronal">Registro patronal</dt><dd>Número que te da el IMSS como patrón. Con él das de alta a tus trabajadores y pagas sus cuotas.</dd><dt id="g-repse">REPSE</dt><dd>Registro de Prestadoras de Servicios Especializados u Obras Especializadas de la Secretaría del Trabajo. Lo necesitas si das servicios especializados con tu personal en instalaciones del cliente.</dd><dt id="g-resico">RESICO</dt><dd>Régimen Simplificado de Confianza: ISR con tasas bajas sobre lo que cobras (personas físicas) o sobre flujo de efectivo (personas morales).</dd><dt id="g-retencion">Retención</dt><dd>Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).</dd><dt id="g-rfc">RFC (Registro Federal de Contribuyentes)</dt><dd>Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.</dd><dt id="g-satid">SAT ID</dt><dd>Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.</dd><dt id="g-sbc">SBC (Salario Base de Cotización)</dt><dd>Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.</dd><dt id="g-socios">Socios o accionistas</dt><dd>Dueños de la persona moral. Sus aportaciones de capital no son ingresos de la empresa.</dd><dt id="g-subsidio">Subsidio para el empleo</dt><dd>Apoyo que reduce el ISR de quienes ganan poco. En 2026 aplica a sueldos de hasta $11,492.66 al mes. No se entrega en efectivo.</dd><dt id="g-uma">UMA (Unidad de Medida y Actualización)</dt><dd>Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).</dd><dt id="g-uso-cfdi">Uso del CFDI</dt><dd>Clave que indica para qué usará la factura quien la recibe (por ejemplo G03 gastos en general, D01 honorarios médicos).</dd><dt id="g-uuid">UUID o folio fiscal</dt><dd>Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.</dd><dt id="g-xml-pdf">XML y PDF</dt><dd>El XML es la factura real con validez fiscal. El PDF es solo una representación impresa para leerla. Siempre guarda el XML.</dd></dl>
+<details class="det"><summary>Ver el glosario completo</summary><div class="det-c"><dl class="glos"><dt id="g-actualizacion">Actualización</dt><dd>Ajuste por inflación que se suma a un impuesto pagado tarde.</dd><dt id="g-acuse">Acuse</dt><dd>Comprobante que te da el SAT cuando terminas un trámite o envías una declaración. Guárdalo en PDF: es tu prueba de que cumpliste.</dd><dt id="g-afore">AFORE</dt><dd>Administradora de Fondos para el Retiro: guarda y administra el dinero de tu cuenta individual para tu pensión.</dd><dt id="g-buzon">Buzón tributario</dt><dd>Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.</dd><dt id="g-carta-invitacion">Carta invitación</dt><dd>Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.</dd><dt id="g-certisat">CertiSAT Web</dt><dd>Sitio del SAT para renovar la e.firma vigente, solicitar CSD y revisar tus certificados.</dd><dt id="g-cfdi">CFDI</dt><dd>Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.</dd><dt id="g-coeficiente">Coeficiente de utilidad</dt><dd>Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general.</dd><dt id="g-rep">Complemento de pago (REP)</dt><dd>CFDI que se emite cuando recibes un pago de una factura PPD. Acredita cuánto y cuándo te pagaron.</dd><dt id="g-contabilidad-e">Contabilidad electrónica</dt><dd>Catálogo de cuentas y balanza de comprobación en archivos XML que se envían al SAT (y pólizas, si te las piden).</dd><dt id="g-contrasena">Contraseña del SAT</dt><dd>Clave de acceso de 8 caracteres o más que, junto con tu RFC, te deja entrar al portal y presentar la mayoría de declaraciones.</dd><dt id="g-csd">CSD (Certificado de Sello Digital)</dt><dd>Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.</dd><dt id="g-csf">CSF (Constancia de Situación Fiscal)</dt><dd>Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.</dd><dt id="g-curp">CURP</dt><dd>Clave Única de Registro de Población. Con ella el SAT te inscribe y valida tu nombre.</dd><dt id="g-anual">Declaración anual</dt><dd>Declaración donde se suma todo el año, se aplican deducciones personales y sale saldo a favor o a cargo.</dd><dt id="g-complementaria">Declaración complementaria</dt><dd>Declaración que corrige o completa una que ya presentaste del mismo periodo.</dd><dt id="g-deduccion">Deducción</dt><dd>Gasto que la ley te permite restar de tus ingresos para pagar menos ISR, si cumple requisitos.</dd><dt id="g-diot">DIOT</dt><dd>Declaración Informativa de Operaciones con Terceros: lista mensual de tus proveedores y el IVA que les pagaste.</dd><dt id="g-domicilio-fiscal">Domicilio fiscal</dt><dd>Dirección que registraste en el SAT. Su código postal debe coincidir con el que pones en las facturas.</dd><dt id="g-efirma">e.firma</dt><dd>Firma electrónica avanzada: archivos .cer y .key más una contraseña. Vale lo mismo que tu firma autógrafa. Dura 4 años.</dd><dt id="g-efos">EFOS y EDOS</dt><dd>Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.</dd><dt id="g-factor-integracion">Factor de integración</dt><dd>Número (por ejemplo 1.0493) por el que se multiplica tu salario diario para obtener el SBC. Incluye aguinaldo y prima vacacional.</dd><dt id="g-factura-global">Factura global</dt><dd>CFDI que agrupa las ventas al público en general (RFC XAXX010101000) que no pidieron factura, por día, semana, mes o bimestre.</dd><dt id="g-finiquito">Finiquito</dt><dd>Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).</dd><dt id="g-flujo">Flujo de efectivo</dt><dd>Forma de calcular la utilidad con lo que realmente cobraste y pagaste, no con lo que facturaste.</dd><dt id="g-fonacot">FONACOT</dt><dd>Instituto que da créditos a trabajadores formales; el pago se descuenta de tu nómina.</dd><dt id="g-idse-sua">IDSE y SUA</dt><dd>IDSE: sistema del IMSS para altas, bajas y cambios de salario. SUA (o SIPARE): sistemas para calcular y pagar las cuotas obrero-patronales.</dd><dt id="g-infonavit">INFONAVIT</dt><dd>Instituto del Fondo Nacional de la Vivienda para los Trabajadores. Tu patrón aporta 5 % de tu SBC y, si tienes crédito, te descuenta los pagos.</dd><dt id="g-isn">ISN</dt><dd>Impuesto sobre nóminas: impuesto estatal (no federal) sobre los sueldos que pagas. La tasa la fija cada estado.</dd><dt id="g-acreditable">IVA acreditable</dt><dd>IVA que pagaste en tus compras del negocio y puedes restar del IVA que cobraste.</dd><dt id="g-linea-captura">Línea de captura</dt><dd>Número de referencia que genera el SAT cuando tu declaración tiene impuesto a pagar. Con él pagas en tu banco. Tiene fecha de vencimiento.</dd><dt id="g-liquidacion">Liquidación</dt><dd>Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).</dd><dt id="g-marcasat">MarcaSAT</dt><dd>Línea telefónica de orientación del SAT.</dd><dt id="g-obligacion">Obligación fiscal</dt><dd>Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.</dd><dt id="g-opinion">Opinión de cumplimiento</dt><dd>Documento del SAT que dice si estás al corriente (positiva) o tienes pendientes (negativa). Se basa en el artículo 32-D del Código Fiscal.</dd><dt id="g-pago-definitivo">Pago definitivo</dt><dd>Pago que ya no se vuelve a calcular en la anual: con él terminas tu obligación por ese ingreso.</dd><dt id="g-pago-provisional">Pago provisional</dt><dd>Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.</dd><dt id="g-exento">Percepción exenta</dt><dd>Parte de lo que te pagan que la ley libera de ISR, normalmente hasta un tope en UMA.</dd><dt id="g-gravado">Percepción gravada</dt><dd>Parte de lo que te pagan sobre la que sí se calcula ISR.</dd><dt id="g-pf-negocio">Persona física con negocio</dt><dd>Tú mismo, con tu RFC de 13 caracteres, como dueño del negocio. Respondes con tu patrimonio personal.</dd><dt id="g-persona-moral">Persona moral</dt><dd>Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios.</dd><dt id="g-ppd">PPD</dt><dd>Pago en Parcialidades o Diferido: la factura se paga después o en partes. Cada pago requiere un complemento de pago.</dd><dt id="g-precarga">Precarga</dt><dd>Datos que el SAT ya llena en tu declaración a partir de facturas y retenciones. Debes revisarlos antes de enviar.</dd><dt id="g-prodecon">PRODECON</dt><dd>Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.</dd><dt id="g-ptu">PTU</dt><dd>Participación de los Trabajadores en las Utilidades: reparto de 10 % de la utilidad de la empresa a sus trabajadores, a más tardar en mayo (personas morales) o junio (personas físicas).</dd><dt id="g-pue">PUE</dt><dd>Pago en Una Exhibición: la factura ya está pagada completa al emitirse (o en el mismo mes).</dd><dt id="g-recargos">Recargos</dt><dd>Cargo mensual que se suma cuando pagas tarde un impuesto.</dd><dt id="g-regimen">Régimen fiscal</dt><dd>Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.</dd><dt id="g-registro-patronal">Registro patronal</dt><dd>Número que te da el IMSS como patrón. Con él das de alta a tus trabajadores y pagas sus cuotas.</dd><dt id="g-repse">REPSE</dt><dd>Registro de Prestadoras de Servicios Especializados u Obras Especializadas de la Secretaría del Trabajo. Lo necesitas si das servicios especializados con tu personal en instalaciones del cliente.</dd><dt id="g-resico">RESICO</dt><dd>Régimen Simplificado de Confianza: ISR con tasas bajas sobre lo que cobras (personas físicas) o sobre flujo de efectivo (personas morales).</dd><dt id="g-retencion">Retención</dt><dd>Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).</dd><dt id="g-rfc">RFC (Registro Federal de Contribuyentes)</dt><dd>Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.</dd><dt id="g-satid">SAT ID</dt><dd>Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.</dd><dt id="g-sbc">SBC (Salario Base de Cotización)</dt><dd>Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.</dd><dt id="g-socios">Socios o accionistas</dt><dd>Dueños de la persona moral. Sus aportaciones de capital no son ingresos de la empresa.</dd><dt id="g-subsidio">Subsidio para el empleo</dt><dd>Apoyo que reduce el ISR de quienes ganan poco. En 2026 aplica a sueldos de hasta $11,492.66 al mes. No se entrega en efectivo.</dd><dt id="g-uma">UMA (Unidad de Medida y Actualización)</dt><dd>Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).</dd><dt id="g-uso-cfdi">Uso del CFDI</dt><dd>Clave que indica para qué usará la factura quien la recibe (por ejemplo G03 gastos en general, D01 honorarios médicos).</dd><dt id="g-uuid">UUID o folio fiscal</dt><dd>Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.</dd><dt id="g-xml-pdf">XML y PDF</dt><dd>El XML es la factura real con validez fiscal. El PDF es solo una representación impresa para leerla. Siempre guarda el XML.</dd></dl></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#contador">← Anterior<span class="sr"> sección: 28. Cuándo sí conviene un contador</span></a><a href="#anexo-plantillas">Siguiente →<span class="sr"> sección: A1. Plantillas</span></a><label class="leido"><input type="checkbox" data-k="leido-glosario"> Ya leí esta sección</label></nav></section>
 
 <section id="anexo-plantillas" data-t="A1. Plantillas" class="sec"><h2>A1. Plantillas</h2>
 <h3 id="anexo-checklist">Checklist mensual</h3>
 <p>Está en la <a href="#rutina">Rutina mensual</a> con casillas que se guardan.</p>
 <h3 id="anexo-registro">Registro de ingresos y gastos</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Registro de ingresos y gastos</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
 <tr><td>02/03/2026</td><td>PRO850101AB1</td><td>3F4A…</td><td>Ejemplo: compra de papel</td><td class="n">$25,000.00</td><td class="n">$4,000.00</td><td>03 Transferencia</td><td>Sí</td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="needs-js"><button type="button" data-plantilla="registro_ingresos_gastos_empresa_2026.csv" data-cols="Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible">⬇️ Descargar plantilla CSV</button></p>
 <h3 id="anexo-calendario">Calendario imprimible 2026–2027</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17</th><th>Fin de mes / otras</th><th>✔️</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Calendario imprimible 2026–2027</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17</th><th>Fin de mes / otras</th><th>✔️</th></tr></thead><tbody>
 <tr><td>Enero 2026</td><td>ISR, IVA, retenciones, IMSS; RCV-INFONAVIT (nov–dic)</td><td>DIOT diciembre; opción RESICO PM</td><td>☐</td></tr>
 <tr><td>Febrero</td><td>Mensuales de enero</td><td>Cálculo anual de trabajadores; DIOT enero</td><td>☐</td></tr>
 <tr><td>Marzo</td><td>Mensuales; RCV-INFONAVIT (ene–feb)</td><td>Anual PM 2025 (31); balanza de enero (3)</td><td>☐</td></tr>
@@ -892,7 +902,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Noviembre</td><td>Mensuales; RCV-INFONAVIT (sep–oct)</td><td>DIOT</td><td>☐</td></tr>
 <tr><td>Diciembre</td><td>Mensuales</td><td>Aguinaldo (20); DIOT</td><td>☐</td></tr>
 <tr><td>Marzo 2027</td><td>Mensuales</td><td><strong>Anual PM 2026 (31)</strong></td><td>☐</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#glosario">← Anterior<span class="sr"> sección: 29. Glosario</span></a><a href="#anexo-ejemplos">Siguiente →<span class="sr"> sección: A2. Ejemplos de cálculo paso a paso</span></a><label class="leido"><input type="checkbox" data-k="leido-anexo-plantillas"> Ya leí esta sección</label></nav></section>
 
 <section id="anexo-ejemplos" data-t="A2. Ejemplos de cálculo paso a paso" class="sec"><h2>A2. Ejemplos de cálculo paso a paso</h2>
@@ -902,14 +912,14 @@ details>div{padding:0 1rem 1rem}
 <h3 id="ej-iva">Ejemplo: IVA a pagar o a favor</h3>
 <p>IVA cobrado $48,000 − IVA acreditable $40,000 − IVA retenido $0 = <strong>$8,000 a pagar</strong>. Si el acreditable fuera $52,000: <strong>$4,000 a favor</strong>.</p>
 <h3 id="ej-anual">Ejemplo: anual de persona moral, con y sin deducciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th class="n">Sin deducción adicional</th><th class="n">Con $100,000 más de gastos deducibles</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Ejemplo: anual de persona moral, con y sin deducciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th class="n">Sin deducción adicional</th><th class="n">Con $100,000 más de gastos deducibles</th></tr></thead><tbody>
 <tr><td>Ingresos acumulables</td><td class="n">$3,000,000.00</td><td class="n">$3,000,000.00</td></tr>
 <tr><td>Deducciones autorizadas</td><td class="n">$2,600,000.00</td><td class="n">$2,700,000.00</td></tr>
 <tr><td>Utilidad fiscal</td><td class="n">$400,000.00</td><td class="n">$300,000.00</td></tr>
 <tr><td>ISR 30 %</td><td class="n">$120,000.00</td><td class="n">$90,000.00</td></tr>
 <tr><td>Pagos provisionales</td><td class="n">$100,000.00</td><td class="n">$100,000.00</td></tr>
 <tr class="tot"><td>Resultado</td><td class="n">$20,000.00 a cargo</td><td class="n">$10,000.00 a favor</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="muted">Simplificado: sin PTU pagada, pérdidas ni ajuste anual por inflación.</p>
 <h3 id="ej-nomina">Ejemplo: nómina quincenal</h3>
 <p>Trabajador con $8,000 por quincena, 2 años de antigüedad: ISR $799.46 (tarifa quincenal 2026, sin subsidio), SBC $560.37, IMSS obrero $212.13, neto $6,988.41. Cálculo detallado en la guía de personas físicas.</p>
@@ -960,14 +970,13 @@ details>div{padding:0 1rem 1rem}
 
 <section id="verificar" data-t="Pendientes por verificar" class="sec"><h2>Pendientes por verificar</h2>
 <p>Datos que no se pudieron confirmar en una fuente oficial. Cada enlace lleva al lugar exacto. Confírmalos antes de usarlos.</p>
-<p>Hay <strong>53</strong> datos marcados como pendientes de confirmar en una fuente oficial.</p><ol class="vlist"><li><a href="#v-1">0. Cómo usar esta guía</a>: enlace</li><li><a href="#v-2">3. Persona física o moral, RESICO o Régimen General</a>: porcentajes</li><li><a href="#v-3">3. Persona física o moral, RESICO o Régimen General</a>: lista vigente</li><li><a href="#v-4">3. Persona física o moral, RESICO o Régimen General</a></li><li><a href="#v-5">3. Persona física o moral, RESICO o Régimen General</a>: si envía balanza</li><li><a href="#v-6">4. Persona moral: constitución, RFC y e.firma</a>: monto 2026</li><li><a href="#v-7">5. Contraseña de la empresa</a>: ruta 2026</li><li><a href="#v-8">6. Certificado de Sello Digital (CSD)</a>: enlace a la ficha</li><li><a href="#v-9">6. Certificado de Sello Digital (CSD)</a>: ruta 2026</li><li><a href="#v-10">7. Constancias y opinión para clientes</a>: ruta 2026</li><li><a href="#v-11">7. Constancias y opinión para clientes</a>: ruta 2026</li><li><a href="#v-12">7. Constancias y opinión para clientes</a>: ruta</li><li><a href="#v-13">7. Constancias y opinión para clientes</a>: ruta</li><li><a href="#v-14">8. Qué sí es ingreso para tu negocio</a>: obligación</li><li><a href="#v-15">9. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-16">9. Facturación CFDI 4.0</a>: regla 2026</li><li><a href="#v-17">9. Facturación CFDI 4.0</a>: excepciones de la regla de la RMF 2026</li><li><a href="#v-18">9. Facturación CFDI 4.0</a>: plazo</li><li><a href="#v-19">9. Facturación CFDI 4.0</a>: códigos CFDI40145, CFDI40147, CFDI40158</li><li><a href="#v-20">10. Descarga masiva de CFDI</a>: ruta 2026</li><li><a href="#v-21">11. Gastos deducibles de la empresa</a></li><li><a href="#v-22">11. Gastos deducibles de la empresa</a></li><li><a href="#v-23">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: ruta 2026</li><li><a href="#v-24">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: plazo vigente art. 15 LSS y reglamento</li><li><a href="#v-25">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: plazo de la RMF 2026</li><li><a href="#v-26">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: tabla 2026 en imss.gob.mx</li><li><a href="#v-27">14. Pagos provisionales</a>: ruta 2026</li><li><a href="#v-28">14. Pagos provisionales</a>: regla vigente</li><li><a href="#v-29">15. DIOT</a>: ruta y formato vigente 2026</li><li><a href="#v-30">15. DIOT</a>: plazo 2026</li><li><a href="#v-31">15. DIOT</a>: regla 2026</li><li><a href="#v-32">16. Contabilidad electrónica</a>: reglas 2026</li><li><a href="#v-33">16. Contabilidad electrónica</a>: ruta 2026</li><li><a href="#v-34">17. Declaración anual de la empresa y PTU</a>: ruta 2026</li><li><a href="#v-35">20. Buzón tributario</a>: ruta 2026</li><li><a href="#v-36">21. Cambios en la empresa</a>: plazo</li><li><a href="#v-37">21. Cambios en la empresa</a>: 2026</li><li><a href="#v-38">23. Calendario anual</a></li><li><a href="#v-39">23. Calendario anual</a></li><li><a href="#v-40">24. Multas, recargos y regularización</a>: tasa 2026</li><li><a href="#v-41">24. Multas, recargos y regularización</a>: montos 2026</li><li><a href="#v-42">25. Fallas y soluciones</a>: opciones en línea para PM</li><li><a href="#v-43">25. Fallas y soluciones</a></li><li><a href="#v-44">25. Fallas y soluciones</a>: códigos</li><li><a href="#v-45">25. Fallas y soluciones</a></li><li><a href="#v-46">25. Fallas y soluciones</a></li><li><a href="#v-47">25. Fallas y soluciones</a></li><li><a href="#v-48">25. Fallas y soluciones</a></li><li><a href="#v-49">25. Fallas y soluciones</a>: ruta 2026</li><li><a href="#v-50">25. Fallas y soluciones</a>: enlace</li><li><a href="#v-51">26. Casos prácticos</a>: tasa de tu estado</li><li><a href="#v-52">26. Casos prácticos</a></li><li><a href="#v-53">26. Casos prácticos</a></li></ol>
-<p><strong>Sí confirmados</strong>: tarifas ISR 2026 (Anexo 8 RMF), subsidio para el empleo 2026 (DOF 31/12/2025), UMA 2026 (INEGI) y salario mínimo 2026 (CONASAMI).</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p>Hay <strong>53</strong> datos marcados como pendientes de confirmar en una fuente oficial.</p><ol class="vlist"><li><a href="#v-1">0. Cómo usar esta guía</a>: enlace</li><li><a href="#v-2">3. Persona física o moral, RESICO o Régimen General</a>: porcentajes</li><li><a href="#v-3">3. Persona física o moral, RESICO o Régimen General</a>: lista vigente</li><li><a href="#v-4">3. Persona física o moral, RESICO o Régimen General</a></li><li><a href="#v-5">3. Persona física o moral, RESICO o Régimen General</a>: si envía balanza</li><li><a href="#v-6">4. Persona moral: constitución, RFC y e.firma</a>: monto 2026</li><li><a href="#v-7">5. Contraseña de la empresa</a>: ruta 2026</li><li><a href="#v-8">6. Certificado de Sello Digital (CSD)</a>: enlace a la ficha</li><li><a href="#v-9">6. Certificado de Sello Digital (CSD)</a>: ruta 2026</li><li><a href="#v-10">7. Constancias y opinión para clientes</a>: ruta 2026</li><li><a href="#v-11">7. Constancias y opinión para clientes</a>: ruta 2026</li><li><a href="#v-12">7. Constancias y opinión para clientes</a>: ruta</li><li><a href="#v-13">7. Constancias y opinión para clientes</a>: ruta</li><li><a href="#v-14">8. Qué sí es ingreso para tu negocio</a>: obligación</li><li><a href="#v-15">9. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-16">9. Facturación CFDI 4.0</a>: regla 2026</li><li><a href="#v-17">9. Facturación CFDI 4.0</a>: excepciones de la regla de la RMF 2026</li><li><a href="#v-18">9. Facturación CFDI 4.0</a>: plazo</li><li><a href="#v-19">9. Facturación CFDI 4.0</a>: códigos CFDI40145, CFDI40147, CFDI40158</li><li><a href="#v-20">10. Descarga masiva de CFDI</a>: ruta 2026</li><li><a href="#v-21">11. Gastos deducibles de la empresa</a></li><li><a href="#v-22">11. Gastos deducibles de la empresa</a></li><li><a href="#v-23">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: ruta 2026</li><li><a href="#v-24">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: plazo vigente art. 15 LSS y reglamento</li><li><a href="#v-25">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: plazo de la RMF 2026</li><li><a href="#v-26">13. CFDI de nómina como patrón (IMSS e INFONAVIT)</a>: tabla 2026 en imss.gob.mx</li><li><a href="#v-27">14. Pagos provisionales</a>: ruta 2026</li><li><a href="#v-28">14. Pagos provisionales</a>: regla vigente</li><li><a href="#v-29">15. DIOT</a>: ruta y formato vigente 2026</li><li><a href="#v-30">15. DIOT</a>: plazo 2026</li><li><a href="#v-31">15. DIOT</a>: regla 2026</li><li><a href="#v-32">16. Contabilidad electrónica</a>: reglas 2026</li><li><a href="#v-33">16. Contabilidad electrónica</a>: ruta 2026</li><li><a href="#v-34">17. Declaración anual de la empresa y PTU</a>: ruta 2026</li><li><a href="#v-35">20. Buzón tributario</a>: ruta 2026</li><li><a href="#v-36">21. Cambios en la empresa</a>: plazo</li><li><a href="#v-37">21. Cambios en la empresa</a>: 2026</li><li><a href="#v-38">23. Calendario anual</a></li><li><a href="#v-39">23. Calendario anual</a></li><li><a href="#v-40">24. Multas, recargos y regularización</a>: tasa 2026</li><li><a href="#v-41">24. Multas, recargos y regularización</a>: montos 2026</li><li><a href="#v-42">25. Fallas y soluciones</a>: opciones en línea para PM</li><li><a href="#v-43">25. Fallas y soluciones</a></li><li><a href="#v-44">25. Fallas y soluciones</a>: códigos</li><li><a href="#v-45">25. Fallas y soluciones</a></li><li><a href="#v-46">25. Fallas y soluciones</a></li><li><a href="#v-47">25. Fallas y soluciones</a></li><li><a href="#v-48">25. Fallas y soluciones</a></li><li><a href="#v-49">25. Fallas y soluciones</a>: ruta 2026</li><li><a href="#v-50">25. Fallas y soluciones</a>: enlace</li><li><a href="#v-51">26. Casos prácticos</a>: tasa de tu estado</li><li><a href="#v-52">26. Casos prácticos</a></li><li><a href="#v-53">26. Casos prácticos</a></li></ol><p><strong>Sí confirmados</strong>: tarifas ISR 2026 (Anexo 8 RMF), subsidio para el empleo 2026 (DOF 31/12/2025), UMA 2026 (INEGI) y salario mínimo 2026 (CONASAMI).</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#anexo-calculadoras">← Anterior<span class="sr"> sección: A3. Calculadoras simples</span></a><a href="#cambios">Siguiente →<span class="sr"> sección: Qué cambió</span></a><label class="leido"><input type="checkbox" data-k="leido-verificar"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios" data-t="Qué cambió" class="sec"><h2>Qué cambió</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
 <tr><td>24/12/2026</td><td>Versión 1.0 para el ejercicio 2026: guía completa, calculadoras de pago provisional (general y RESICO PM), RESICO PF, IVA, tope de deducciones y costo de un empleado.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#verificar">← Anterior<span class="sr"> sección: Pendientes por verificar</span></a><a href="#actualizar">Siguiente →<span class="sr"> sección: Cómo actualizar esta guía cada año</span></a><label class="leido"><input type="checkbox" data-k="leido-cambios"> Ya leí esta sección</label></nav></section>
 
 <section id="actualizar" data-t="Cómo actualizar esta guía cada año" class="sec"><h2>Cómo actualizar esta guía cada año</h2>
@@ -1273,6 +1282,29 @@ window.STOREKEY = "msat-pyme";
   function setFz(v) { fz = Math.min(1.6, Math.max(0.85, Math.round(v * 100) / 100)); root.style.setProperty('--fz', fz); Store.set('fz', fz); }
   d.getElementById('a-mas').addEventListener('click', function () { setFz(fz + 0.1); });
   d.getElementById('a-menos').addEventListener('click', function () { setFz(fz - 0.1); });
+
+  // ---- Versión sencilla / completa ----
+  // Por omisión se ve lo necesario; «Ver todo» abre todos los desplegables de detalle.
+  var bModo = d.getElementById('modo'), dets = d.querySelectorAll('details.det');
+  function ponModo(todo, guardar) {
+    root.classList.toggle('m-todo', todo);
+    dets.forEach(function (x) { x.open = todo; });
+    bModo.setAttribute('aria-pressed', todo ? 'true' : 'false');
+    bModo.textContent = todo ? '📄 Sencillo' : '📖 Ver todo';
+    if (guardar) Store.set('modo', todo ? 'todo' : 'sencillo');
+  }
+  ponModo(Store.get('modo') === 'todo');
+  bModo.addEventListener('click', function () { ponModo(!root.classList.contains('m-todo'), true); });
+  // Un enlace interno a algo que está dentro de un desplegable lo abre primero.
+  function abreHasta(id) {
+    var t = id && d.getElementById(id); if (!t) return null;
+    for (var p = t.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    return t;
+  }
+  function idDe(h) { try { return decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return ''; } }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) abreHasta(idDe(a.getAttribute('href'))); }, true);
+  addEventListener('hashchange', function () { var t = abreHasta(idDe(location.hash)); if (t) t.scrollIntoView(); });
+  if (location.hash) { var t0 = abreHasta(idDe(location.hash)); if (t0) setTimeout(function () { t0.scrollIntoView(); }, 0); }
 
   // ---- Casillas que se recuerdan ----
   var toc = d.getElementById('indice');

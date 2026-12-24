@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-4Xyr50naCJF1/oF5qYPkSNz0xlRHGj1sAfos0uluqSk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-LePFwN9PHTP9yGFwwwlgOF4hbi3TMKr/bjhpAAg8VLo='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Manual SAT para personas físicas 2026</title>
 <style>
 :root{--fs:1rem;--bg:#ffffff;--fg:#1c2430;--muted:#4f5b6b;--line:#d5dbe3;--card:#f4f6f9;--acc:#0b5cad;--acc-fg:#ffffff;--link:#0a58a8;
@@ -147,6 +147,20 @@ details>div{padding:0 1rem 1rem}
   body.imprime-calc #calculadora{break-before:auto}
 }
 
+/* ---- Versión sencilla: desplegables de detalle ---- */
+details.det{margin:1rem 0;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+details.det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.55rem 1rem;font-weight:600;color:var(--link);list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::before{content:"\25B8";display:inline-block;transition:transform .15s}
+details.det[open]>summary::before{transform:rotate(90deg)}
+details.det>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+details.det>.det-c{padding:0 1rem .5rem}
+.m-todo details.det{border:0;background:none;margin:0}
+.m-todo details.det>summary{display:none}
+.m-todo details.det>.det-c{padding:0}
+#modo[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+@media print{details.det{border:0}details.det>summary{display:none}details.det>.det-c{padding:0}}
+
 </style>
 </head>
 <body id="top">
@@ -156,6 +170,7 @@ details>div{padding:0 1rem 1rem}
     <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false">☰ Índice</a>
     <span class="brand">SAT · Personas físicas</span>
     <div class="tools needs-js" role="group" aria-label="Preferencias de lectura">
+      <button type="button" id="modo" class="btn" aria-pressed="false">📖 Ver todo</button>
       <button type="button" id="a-menos" class="btn" aria-label="Letra más chica">A−</button>
       <button type="button" id="a-mas" class="btn" aria-label="Letra más grande">A+</button>
       <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
@@ -182,6 +197,7 @@ details>div{padding:0 1rem 1rem}
 <section id="inicio" data-t="0. Cómo usar esta guía" class="sec"><h2>0. Cómo usar esta guía</h2>
 <div class="s30"><p class="av-t"><span aria-hidden="true">📘</span> Cómo usar esta guía</p>
 <p>1) Elige abajo tu perfil y sigue la lista en orden. 2) Marca las casillas ✔️ conforme avances: se guardan solo en este navegador. 3) Si algo falla, ve a <a href="#fallas">Fallas y soluciones</a> o usa el buscador 🔎.</p>
+<p><strong>Estás en la versión sencilla:</strong> ves solo lo necesario para hacer cada trámite. Si quieres las explicaciones, tablas y casos especiales, toca <em>«Ver más…»</em> en cada sección o el botón <strong>📖 Ver todo</strong> de arriba (vuelves con <strong>📄 Sencillo</strong>).</p>
 <p class="needs-js"><button type="button" data-borrar>🗑️ Borrar mis datos</button> <span class="muted">Borra casillas, preferencias y datos de la calculadora guardados en este equipo.</span></p></div>
 
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>Material informativo con reglas del ejercicio 2026. No sustituye la ley ni la asesoría profesional. Ante casos complejos consulta al SAT, al IMSS o a <a class="term" href="#g-prodecon" data-def="Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.">PRODECON</a>. Los datos marcados <mark class="verif">VERIFICAR</mark> no pudieron confirmarse en una fuente oficial: revísalos antes de usarlos.</p></div>
@@ -241,20 +257,20 @@ details>div{padding:0 1rem 1rem}
 <p>La necesitas para recibir devoluciones de impuestos. La CLABE tiene 18 dígitos y debe estar a <strong>tu nombre y tu RFC</strong>. El SAT no deposita en cuentas de otras personas.</p>
 <h3 id="antes-carpeta">Carpeta digital</h3>
 <p>Crea una carpeta en tu equipo y otra copia en una memoria USB o nube personal:</p>
-<pre>SAT/
+<details class="det"><summary>Ver más: Carpeta digital</summary><div class="det-c"><pre>SAT/
   01_Identidad (CURP, INE, comprobante de domicilio)
   02_RFC (Constancia de Situación Fiscal, acuses)
   03_eFirma (.cer, .key — y la contraseña NO aquí)
   04_Facturas/2026/Emitidas y Recibidas (XML y PDF)
   05_Nomina/2026 (XML de recibos)
   06_Declaraciones/2026 (acuses y líneas de captura)
-  07_Comprobantes_de_pago</pre>
+  07_Comprobantes_de_pago</pre></div></details>
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>Guarda tus facturas y declaraciones al menos <strong>5 años</strong> (art. 30 CFF).</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#inicio">← Anterior<span class="sr"> sección: 0. Cómo usar esta guía</span></a><a href="#conceptos">Siguiente →<span class="sr"> sección: 2. Conceptos básicos</span></a><label class="leido"><input type="checkbox" data-k="leido-antes"> Ya leí esta sección</label></nav></section>
 
 <section id="conceptos" data-t="2. Conceptos básicos" class="sec"><h2>2. Conceptos básicos</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>El SAT te conoce por tu <a class="term" href="#g-rfc" data-def="Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.">RFC (Registro Federal de Contribuyentes)</a>. Tu <a class="term" href="#g-regimen" data-def="Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.">Régimen fiscal</a> define qué pagas. Cada ingreso o gasto se prueba con un <a class="term" href="#g-cfdi" data-def="Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.">CFDI</a>. Tus <a class="term" href="#g-obligacion" data-def="Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.">obligaciones</a> son las tareas periódicas. El <a class="term" href="#g-buzon" data-def="Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.">Buzón tributario</a> es tu bandeja oficial. La <a class="term" href="#g-uma" data-def="Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).">UMA (Unidad de Medida y Actualización)</a> se usa para topes.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>Qué es, en simple</th><th>Ejemplo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>Qué es, en simple</th><th>Ejemplo</th></tr></thead><tbody>
 <tr><td>RFC</td><td>Tu clave ante el SAT. 13 caracteres: letras de tu nombre, fecha de nacimiento y homoclave.</td><td>GAPM850312AB1</td></tr>
 <tr><td>CURP</td><td>Tu clave de población. El SAT la usa para inscribirte y validar tu nombre.</td><td>18 caracteres</td></tr>
 <tr><td>Régimen</td><td>Reglas según cómo ganas dinero.</td><td>Sueldos y salarios; RESICO; Arrendamiento</td></tr>
@@ -262,15 +278,13 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Obligación</td><td>Tarea periódica que el SAT espera de ti.</td><td>Declaración mensual de ISR</td></tr>
 <tr><td>Buzón tributario</td><td>Bandeja oficial de avisos y notificaciones.</td><td>Requerimiento, carta invitación</td></tr>
 <tr><td>UMA</td><td>Valor de referencia para topes y multas. 2026: $117.31 diaria, $3,566.22 mensual, $42,794.64 anual.</td><td>Aguinaldo exento hasta 30 UMA</td></tr>
-</tbody></table></div>
-<div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Las palabras subrayadas con puntos muestran su significado al tocarlas o al pasar el cursor. Un segundo toque te lleva al <a href="#glosario">Glosario</a>.</p></div>
+</tbody></table></div><div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Las palabras subrayadas con puntos muestran su significado al tocarlas o al pasar el cursor. Un segundo toque te lleva al <a href="#glosario">Glosario</a>.</p></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#antes">← Anterior<span class="sr"> sección: 1. Antes de empezar</span></a><a href="#rfc">Siguiente →<span class="sr"> sección: 3. Inscripción al RFC</span></a><label class="leido"><input type="checkbox" data-k="leido-conceptos"> Ya leí esta sección</label></nav></section>
 
 <section id="rfc" data-t="3. Inscripción al RFC" class="sec"><h2>3. Inscripción al RFC</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Si tienes CURP, puedes sacar tu RFC en línea en unos minutos. Si vas a facturar o tener un negocio, además necesitarás e.firma (presencial la primera vez).</p></div>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Fácil</dd></div><div><dt>Tiempo</dt><dd>10 a 20 minutos</dd></div><div><dt>Qué necesitas a la mano</dt><dd>CURP, correo, celular, código postal</dd></div><div><dt>En línea o presencial</dt><dd>En línea (con CURP)</dd></div></dl>
-<p><strong>Qué es:</strong> darte de alta en el padrón del SAT para obtener tu RFC y tu <a class="term" href="#g-csf" data-def="Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.">CSF (Constancia de Situación Fiscal)</a>.</p>
-<p><strong>Ficha oficial:</strong> «Inscripción en el RFC de personas físicas con CURP» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-1">[VERIFICAR enlace directo a la ficha 2026]</mark>.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p><strong>Qué es:</strong> darte de alta en el padrón del SAT para obtener tu RFC y tu <a class="term" href="#g-csf" data-def="Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.">CSF (Constancia de Situación Fiscal)</a>.</p><p><strong>Ficha oficial:</strong> «Inscripción en el RFC de personas físicas con CURP» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-1">[VERIFICAR enlace directo a la ficha 2026]</mark>.</p></div></details>
 <h4>Requisitos</h4>
 <ul class="chk">
 <li><label><input type="checkbox" data-k="rfc-req-1"> <span>CURP certificada (búscala en gob.mx/curp).</span></label></li>
@@ -287,21 +301,18 @@ details>div{padding:0 1rem 1rem}
 <li>Envía. Descarga el <a class="term" href="#g-acuse" data-def="Comprobante que te da el SAT cuando terminas un trámite o envías una declaración. Guárdalo en PDF: es tu prueba de que cumpliste.">Acuse</a> de inscripción y la CSF. <span class="captura">📷 [CAPTURA: Acuse de inscripción]</span></li>
 <li>Genera tu Contraseña (siguiente sección).</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Tu CSF muestra tu RFC con homoclave, tu domicilio y el estatus «ACTIVO».</p></div>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Tu CSF muestra tu RFC con homoclave, tu domicilio y el estatus «ACTIVO».</p></div></div></details>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>«La CURP no es válida» o datos distintos</td><td>CURP no certificada o con error en RENAPO</td><td>Corrige primero tu CURP en el Registro Civil o RENAPO; luego vuelve a intentar</td><td>Revisa tu CURP antes de empezar</td></tr>
 <tr><td>«Ya se encuentra inscrito»</td><td>Ya tienes RFC (por ejemplo, de un empleo anterior)</td><td>No te inscribas de nuevo: recupera tu Contraseña y descarga tu CSF</td><td>Busca tu RFC en un recibo de nómina viejo</td></tr>
 <tr><td>No llega el correo</td><td>Spam o correo mal escrito</td><td>Revisa spam; si estaba mal, haz «Actualización de medios de contacto»</td><td>Escribe el correo dos veces con calma</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> gratuito. Debes inscribirte antes de empezar a cobrar por tu cuenta (si eres asalariado, te inscribe o te pide RFC tu patrón). Sin RFC no puedes facturar ni recibir facturas a tu nombre, y las plataformas te retienen más.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratuito. Debes inscribirte antes de empezar a cobrar por tu cuenta (si eres asalariado, te inscribe o te pide RFC tu patrón). Sin RFC no puedes facturar ni recibir facturas a tu nombre, y las plataformas te retienen más.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#conceptos">← Anterior<span class="sr"> sección: 2. Conceptos básicos</span></a><a href="#contrasena">Siguiente →<span class="sr"> sección: 4. Contraseña y SAT ID</span></a><label class="leido"><input type="checkbox" data-k="leido-rfc"> Ya leí esta sección</label></nav></section>
 
 <section id="contrasena" data-t="4. Contraseña y SAT ID" class="sec"><h2>4. Contraseña y SAT ID</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>La <a class="term" href="#g-contrasena" data-def="Clave de acceso de 8 caracteres o más que, junto con tu RFC, te deja entrar al portal y presentar la mayoría de declaraciones.">Contraseña del SAT</a> es tu llave diaria al portal. Si la olvidas, la recuperas con tu e.firma o con la app <a class="term" href="#g-satid" data-def="Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.">SAT ID</a>, sin ir a una oficina.</p></div>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Fácil</dd></div><div><dt>Tiempo</dt><dd>5 a 15 minutos (SAT ID: hasta 5 días hábiles de respuesta)</dd></div><div><dt>Qué necesitas a la mano</dt><dd>RFC, e.firma o INE y celular con cámara</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Qué es:</strong> la clave que, junto con tu RFC, te deja entrar al portal, presentar declaraciones y facturar con la herramienta gratuita.</p>
-<p><strong>Ficha oficial:</strong> «Genera tu Contraseña» y «SAT ID» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> y <a class="ext" href="https://satid.sat.gob.mx" target="_blank" rel="noopener noreferrer">satid.sat.gob.mx</a> <mark class="verif" id="v-3">[VERIFICAR enlace]</mark>.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p><strong>Qué es:</strong> la clave que, junto con tu RFC, te deja entrar al portal, presentar declaraciones y facturar con la herramienta gratuita.</p><p><strong>Ficha oficial:</strong> «Genera tu Contraseña» y «SAT ID» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> y <a class="ext" href="https://satid.sat.gob.mx" target="_blank" rel="noopener noreferrer">satid.sat.gob.mx</a> <mark class="verif" id="v-3">[VERIFICAR enlace]</mark>.</p></div></details>
 <h4>Requisitos</h4>
 <ul class="chk">
 <li><label><input type="checkbox" data-k="pass-req-1"> <span>Opción A: e.firma vigente (.cer, .key y su contraseña).</span></label></li>
@@ -321,22 +332,19 @@ details>div{padding:0 1rem 1rem}
 <li>Graba el video leyendo el texto que aparece.</li>
 <li>Espera la respuesta en tu correo (normalmente hasta 5 días hábiles <mark class="verif" id="v-5">[VERIFICAR]</mark>). Trae un enlace para crear tu Contraseña.</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Entra a sat.gob.mx &gt; Iniciar sesión con RFC y Contraseña. Si ves tu nombre arriba, funciona.</p></div>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Entra a sat.gob.mx &gt; Iniciar sesión con RFC y Contraseña. Si ves tu nombre arriba, funciona.</p></div></div></details>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>«Contraseña bloqueada» tras varios intentos</td><td>Intentos fallidos</td><td>Regenera la Contraseña con e.firma o SAT ID</td><td>Usa un gestor de contraseñas</td></tr>
 <tr><td>SAT ID rechaza la solicitud</td><td>Foto borrosa, INE vencida o video sin audio</td><td>Repite con buena luz; si vuelve a rechazar, saca cita</td><td>Fondo claro, sin lentes oscuros</td></tr>
 <tr><td>No llega la respuesta de SAT ID</td><td>Correo en spam o revisión pendiente</td><td>Consulta el estatus en satid.sat.gob.mx con tu folio</td><td>Guarda el folio</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> gratuito; sin plazo. Sin Contraseña no puedes presentar declaraciones ni descargar tu CSF.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratuito; sin plazo. Sin Contraseña no puedes presentar declaraciones ni descargar tu CSF.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#rfc">← Anterior<span class="sr"> sección: 3. Inscripción al RFC</span></a><a href="#efirma">Siguiente →<span class="sr"> sección: 5. e.firma</span></a><label class="leido"><input type="checkbox" data-k="leido-contrasena"> Ya leí esta sección</label></nav></section>
 
 <section id="efirma" data-t="5. e.firma" class="sec"><h2>5. e.firma</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>La <a class="term" href="#g-efirma" data-def="Firma electrónica avanzada: archivos .cer y .key más una contraseña. Vale lo mismo que tu firma autógrafa. Dura 4 años.">e.firma</a> es tu firma legal en internet. Se obtiene en una oficina del SAT, dura 4 años, y se renueva en línea si está vigente o tiene poco de vencida. Respáldala: sin ella no puedes hacer muchos trámites.</p></div>
 <h3 id="efirma-obtener">Obtenerla y resguardar .cer y .key</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Media</dd></div><div><dt>Tiempo</dt><dd>Cita de 30 a 60 minutos + espera de cita</dd></div><div><dt>Qué necesitas a la mano</dt><dd>INE, CURP, correo, memoria USB, archivo .req</dd></div><div><dt>En línea o presencial</dt><dd>Presencial</dd></div></dl>
-<p><strong>Qué es:</strong> dos archivos (.cer = certificado público; .key = llave privada) más una contraseña que solo tú conoces.</p>
-<p><strong>Ficha oficial:</strong> «Obtén tu certificado de e.firma» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a>; citas en <a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-6">[VERIFICAR enlace]</mark>.</p>
+<details class="det"><summary>Ver más: Obtenerla y resguardar .cer y .key</summary><div class="det-c"><p><strong>Qué es:</strong> dos archivos (.cer = certificado público; .key = llave privada) más una contraseña que solo tú conoces.</p><p><strong>Ficha oficial:</strong> «Obtén tu certificado de e.firma» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a>; citas en <a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-6">[VERIFICAR enlace]</mark>.</p></div></details>
 <h4>Requisitos</h4>
 <ul class="chk">
 <li><label><input type="checkbox" data-k="efirma-req-1"> <span>Cita en una oficina del SAT.</span></label></li>
@@ -355,12 +363,11 @@ details>div{padding:0 1rem 1rem}
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>La contraseña de la llave privada no se puede recuperar. Si la olvidas, tendrás que tramitar otra e.firma. Guárdala en un lugar distinto a los archivos.</p></div>
 <h3 id="efirma-renovacion">Renovación de la e.firma</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Fácil a media</dd></div><div><dt>Tiempo</dt><dd>15 minutos (CertiSAT) o hasta 5 días hábiles (SAT ID)</dd></div><div><dt>Qué necesitas a la mano</dt><dd>.cer y .key anteriores, contraseña, INE, celular</dd></div><div><dt>En línea o presencial</dt><dd>En línea o presencial, según tu caso</dd></div></dl>
-<p>Elige tu camino según el estado de tu e.firma (revisa la fecha de vencimiento en CertiSAT Web &gt; Recuperación de certificados o en tu .cer):</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Tu situación</th><th>Cómo se renueva</th><th>Qué necesitas</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Renovación de la e.firma</summary><div class="det-c"><p>Elige tu camino según el estado de tu e.firma (revisa la fecha de vencimiento en CertiSAT Web &gt; Recuperación de certificados o en tu .cer):</p><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Tu situación</th><th>Cómo se renueva</th><th>Qué necesitas</th></tr></thead><tbody>
 <tr><td>Vigente (aún no vence)</td><td><strong><a class="term" href="#g-certisat" data-def="Sitio del SAT para renovar la e.firma vigente, solicitar CSD y revisar tus certificados.">CertiSAT Web</a></strong> con tu e.firma actual</td><td>.cer, .key y contraseña actuales; archivo .ren generado con Certifica</td></tr>
 <tr><td>Vencida hace <strong>1 año o menos</strong></td><td><strong><a class="term" href="#g-satid" data-def="Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.">SAT ID</a></strong> (solicitud de renovación con video) y luego CertiSAT Web <mark class="verif" id="v-7">[VERIFICAR plazo exacto en la ficha 2026]</mark></td><td>INE, celular, correo; el .ren nuevo</td></tr>
 <tr><td>Vencida hace más de 1 año, revocada, o SAT ID la rechazó</td><td><strong>Presencial</strong> con cita, como si fuera nueva</td><td>Los requisitos de «Obtenerla»</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h4>Pasos en CertiSAT Web (vigente)</h4>
 <ol>
 <li>Abre Certifica &gt; Requerimiento de renovación de persona física. Escribe tu RFC, correo, y crea una <strong>nueva</strong> contraseña para la nueva llave. Se generan un .ren y un nuevo .key.</li>
@@ -376,16 +383,14 @@ details>div{padding:0 1rem 1rem}
 <li>Sube tu INE, la selfie, el video y el archivo .ren.</li>
 <li>Espera el correo con la respuesta. Si es positiva, descarga tu .cer en CertiSAT Web &gt; Recuperación de certificados.</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Abre CertiSAT Web &gt; Recuperación de certificados: debe aparecer el certificado nuevo con estado «Activo» y fecha de vencimiento 4 años adelante. Prueba entrando a cualquier trámite con e.firma.</p></div>
+<details class="det"><summary>Ver más: Renovación de la e.firma</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Abre CertiSAT Web &gt; Recuperación de certificados: debe aparecer el certificado nuevo con estado «Activo» y fecha de vencimiento 4 años adelante. Prueba entrando a cualquier trámite con e.firma.</p></div></div></details>
 <div class="av av-fecha" role="note"><p class="av-t"><span aria-hidden="true">📅</span> Fecha límite</p><p>Renuévala antes de que venza. Pon un recordatorio 2 meses antes en tu calendario: si vence y pasa más de un año, tendrás que ir a una oficina.</p></div>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>«Contraseña de la clave privada incorrecta»</td><td>Contraseña equivocada o .key de otra e.firma</td><td>Revisa mayúsculas; prueba con el .key correcto. Si la olvidaste, necesitas nueva e.firma</td><td>Anota la contraseña en un lugar seguro y separado</td></tr>
 <tr><td>«El certificado no corresponde con la llave privada»</td><td>Mezclaste .cer y .key de fechas distintas</td><td>Usa el par generado en la misma renovación</td><td>Guarda cada par en una subcarpeta con la fecha</td></tr>
 <tr><td>«Certificado revocado» o «caduco»</td><td>Venció o se revocó</td><td>Sigue la tabla de renovación de arriba</td><td>Recordatorio de vencimiento</td></tr>
 <tr><td>CertiSAT no abre o no carga archivos</td><td>Navegador o bloqueador de ventanas</td><td>Usa otro navegador actualizado y permite ventanas emergentes</td><td>Ten dos navegadores instalados</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> gratuito. Sin e.firma vigente no puedes pedir devoluciones grandes, CSD para facturar, ni varios trámites de cambios.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratuito. Sin e.firma vigente no puedes pedir devoluciones grandes, CSD para facturar, ni varios trámites de cambios.</p></div></details>
 <h3 id="efirma-revocacion">Revocación</h3>
 <p><strong>Qué es:</strong> cancelar tu e.firma si te la robaron, perdiste el .key, o alguien más conoce tu contraseña.</p>
 <ol>
@@ -400,29 +405,26 @@ details>div{padding:0 1rem 1rem}
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>La <a class="term" href="#g-csf" data-def="Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.">CSF (Constancia de Situación Fiscal)</a> prueba quién eres ante el SAT y en qué régimen estás. La <a class="term" href="#g-opinion" data-def="Documento del SAT que dice si estás al corriente (positiva) o tienes pendientes (negativa). Se basa en el artículo 32-D del Código Fiscal.">Opinión de cumplimiento</a> prueba que estás al corriente. Ambas se descargan gratis en minutos.</p></div>
 <h3 id="constancias-csf">Constancia de Situación Fiscal</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Fácil</dd></div><div><dt>Tiempo</dt><dd>3 minutos</dd></div><div><dt>Qué necesitas a la mano</dt><dd>RFC y Contraseña (o e.firma), o app SAT Móvil</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Qué es:</strong> un PDF con tu RFC, nombre, domicilio fiscal, régimen(es), obligaciones y un código QR. Te la piden para facturarte (nombre, código postal y régimen deben coincidir exactamente).</p>
-<p><strong>Ficha oficial:</strong> «Obtén tu Constancia de Situación Fiscal» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-11">[VERIFICAR enlace]</mark>.</p>
+<details class="det"><summary>Ver más: Constancia de Situación Fiscal</summary><div class="det-c"><p><strong>Qué es:</strong> un PDF con tu RFC, nombre, domicilio fiscal, régimen(es), obligaciones y un código QR. Te la piden para facturarte (nombre, código postal y régimen deben coincidir exactamente).</p><p><strong>Ficha oficial:</strong> «Obtén tu Constancia de Situación Fiscal» en <a class="ext" href="https://www.sat.gob.mx" target="_blank" rel="noopener noreferrer">sat.gob.mx</a> <mark class="verif" id="v-11">[VERIFICAR enlace]</mark>.</p></div></details>
 <ol>
 <li>sat.gob.mx &gt; Otros trámites y servicios &gt; Genera tu Constancia de Situación Fiscal <mark class="verif" id="v-12">[VERIFICAR ruta 2026]</mark>. <span class="captura">📷 [CAPTURA: Genera tu Constancia]</span></li>
 <li>Inicia sesión con RFC y Contraseña o e.firma.</li>
 <li>Oprime <em>Generar Constancia</em> y guarda el PDF en 02_RFC.</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Escanea el QR del PDF con tu celular: debe abrir una página del SAT con tus mismos datos.</p></div>
+<details class="det"><summary>Ver más: Opinión de Cumplimiento (32-D)</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Escanea el QR del PDF con tu celular: debe abrir una página del SAT con tus mismos datos.</p></div></div></details>
 <h3 id="constancias-opinion">Opinión de Cumplimiento (32-D)</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Fácil</dd></div><div><dt>Tiempo</dt><dd>3 minutos</dd></div><div><dt>Qué necesitas a la mano</dt><dd>RFC y Contraseña o e.firma</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Qué es:</strong> documento que dice <strong>Positiva</strong> (estás al corriente) o <strong>Negativa</strong> (tienes declaraciones faltantes, adeudos o problemas de domicilio). La piden gobiernos, bancos y algunas empresas antes de pagarte.</p>
+<details class="det"><summary>Ver más: Opinión de Cumplimiento (32-D)</summary><div class="det-c"><p><strong>Qué es:</strong> documento que dice <strong>Positiva</strong> (estás al corriente) o <strong>Negativa</strong> (tienes declaraciones faltantes, adeudos o problemas de domicilio). La piden gobiernos, bancos y algunas empresas antes de pagarte.</p></div></details>
 <ol>
 <li>sat.gob.mx &gt; Otros trámites y servicios &gt; Opinión del cumplimiento de obligaciones fiscales <mark class="verif" id="v-13">[VERIFICAR ruta 2026]</mark>. <span class="captura">📷 [CAPTURA: Opinión del cumplimiento]</span></li>
 <li>Inicia sesión y oprime <em>Generar</em>. Guarda el PDF.</li>
 <li>Si sale negativa, el mismo documento lista la causa. Corrígela (ve <a href="#fallas-constancias">Fallas de constancias</a>) y vuelve a generarla en 24 a 72 horas.</li>
 </ol>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>Opinión «Negativa» por declaraciones omitidas</td><td>Faltan declaraciones (aunque sean en ceros)</td><td>Preséntalas; vuelve a generar en 24–72 h</td><td>Rutina mensual</td></tr>
 <tr><td>Negativa por «domicilio no localizado»</td><td>El SAT no te encontró en tu domicilio</td><td>Actualiza domicilio y presenta aclaración en Mi portal</td><td>Avisa cambios de domicilio dentro del plazo</td></tr>
 <tr><td>La constancia no descarga</td><td>Bloqueo de ventanas o saturación</td><td>Permite ventanas emergentes, otro navegador, o usa la app SAT Móvil</td><td>Descárgala con anticipación</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> gratis y sin plazo. Una opinión negativa puede impedir que te contraten o te paguen dependencias y algunas empresas.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratis y sin plazo. Una opinión negativa puede impedir que te contraten o te paguen dependencias y algunas empresas.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#efirma">← Anterior<span class="sr"> sección: 5. e.firma</span></a><a href="#regimen">Siguiente →<span class="sr"> sección: 7. Elige tu régimen</span></a><label class="leido"><input type="checkbox" data-k="leido-constancias"> Ya leí esta sección</label></nav></section>
 
 <section id="regimen" data-t="7. Elige tu régimen" class="sec"><h2>7. Elige tu régimen</h2>
@@ -431,9 +433,8 @@ details>div{padding:0 1rem 1rem}
 <p>Para quien tiene patrón. El patrón calcula, retiene y paga tu ISR cada periodo y te da tu CFDI de nómina. Tú normalmente no presentas declaraciones mensuales. Detalles en <a href="#nomina">Tu nómina, explicada</a>.</p>
 <h3 id="regimen-resico">RESICO personas físicas</h3>
 <p><a class="term" href="#g-resico" data-def="Régimen Simplificado de Confianza: ISR con tasas bajas sobre lo que cobras (personas físicas) o sobre flujo de efectivo (personas morales).">RESICO</a> para quien trabaja por su cuenta, tiene un negocio o renta, con ingresos de hasta $3,500,000 al año. Pagas ISR mensual con una tasa de 1 % a 2.5 % sobre lo que <strong>cobras</strong>, sin restar gastos. Presentas anual. Si una persona moral te paga, te retiene 1.25 % de ISR (art. 113-J LISR).</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Ingresos del mes (sin IVA)</th><th class="n">Tasa</th></tr></thead><tbody>
-<tr><td>Hasta $25,000.00</td><td class="n">1.00 %</td></tr><tr><td>Hasta $50,000.00</td><td class="n">1.10 %</td></tr><tr><td>Hasta $83,333.33</td><td class="n">1.50 %</td></tr><tr><td>Hasta $208,333.33</td><td class="n">2.00 %</td></tr><tr><td>Hasta $3,500,000.00</td><td class="n">2.50 %</td></tr></tbody></table></div>
-<p class="muted">Fuente: art. 113-E LISR. La tasa se aplica a todo el ingreso del mes, no por tramos.</p>
+<details class="det"><summary>Ver más: RESICO personas físicas</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Ingresos del mes (sin IVA)</th><th class="n">Tasa</th></tr></thead><tbody>
+<tr><td>Hasta $25,000.00</td><td class="n">1.00 %</td></tr><tr><td>Hasta $50,000.00</td><td class="n">1.10 %</td></tr><tr><td>Hasta $83,333.33</td><td class="n">1.50 %</td></tr><tr><td>Hasta $208,333.33</td><td class="n">2.00 %</td></tr><tr><td>Hasta $3,500,000.00</td><td class="n">2.50 %</td></tr></tbody></table></div><p class="muted">Fuente: art. 113-E LISR. La tasa se aplica a todo el ingreso del mes, no por tramos.</p></div></details>
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>No pueden estar en RESICO, entre otros: socios o accionistas de personas morales, quienes tengan ingresos sujetos a regímenes fiscales preferentes y residentes en el extranjero. Revisa la lista completa en el art. 113-E LISR <mark class="verif" id="v-14">[VERIFICAR excepciones vigentes 2026]</mark>.</p></div>
 <h3 id="regimen-actividad">Actividad empresarial y profesional</h3>
 <p>Para negocios y profesionistas que prefieren (o deben) pagar sobre <strong>utilidad</strong>: ingresos cobrados menos gastos deducibles pagados. Pagos provisionales mensuales con la tarifa del art. 106 LISR y anual con la del art. 152. Conviene cuando tus gastos son altos (más de 30 % a 40 % de tus ingresos, como regla práctica). Debes llevar contabilidad electrónica sencilla (registros de ingresos y gastos con CFDI).</p>
@@ -442,27 +443,27 @@ details>div{padding:0 1rem 1rem}
 <h3 id="regimen-plataformas">Plataformas tecnológicas</h3>
 <p>Si vendes o das servicios por apps (transporte, entregas, hospedaje, tiendas en línea). La plataforma te retiene ISR e IVA; si tus ingresos por plataformas no pasan de $300,000 al año puedes tomar esas retenciones como <a class="term" href="#g-pago-definitivo" data-def="Pago que ya no se vuelve a calcular en la anual: con él terminas tu obligación por ese ingreso.">Pago definitivo</a>. Ver <a href="#plataformas">Plataformas digitales</a>.</p>
 <h3 id="regimen-tabla">Tabla comparativa</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Régimen</th><th>¿Para quién?</th><th>¿Sobre qué pagas ISR?</th><th>¿Restas gastos?</th><th>Declaraciones</th><th>Factura</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Régimen</th><th>¿Para quién?</th><th>¿Sobre qué pagas ISR?</th><th>¿Restas gastos?</th><th>Declaraciones</th><th>Factura</th></tr></thead><tbody>
 <tr><td>Sueldos y salarios</td><td>Empleados</td><td>Sueldo (lo calcula el patrón)</td><td>Solo deducciones personales en la anual</td><td>Anual si estás obligado o te conviene</td><td>La emite el patrón (nómina)</td></tr>
 <tr><td>RESICO PF</td><td>Negocio o servicios hasta $3.5 M al año</td><td>Lo cobrado, 1 % a 2.5 %</td><td>No</td><td>Mensual y anual</td><td>Sí, a todo cliente</td></tr>
 <tr><td>Actividad empresarial y profesional</td><td>Negocio o servicios de cualquier tamaño</td><td>Utilidad, tarifa 1.92 % a 35 %</td><td>Sí, con CFDI</td><td>Mensual y anual</td><td>Sí</td></tr>
 <tr><td>Arrendamiento</td><td>Quien renta inmuebles</td><td>Renta menos 35 % o gastos reales</td><td>Sí (o 35 % ciego)</td><td>Mensual (o trimestral) y anual</td><td>Sí, por cada renta</td></tr>
 <tr><td>Plataformas</td><td>Vendedores y conductores en apps</td><td>Retención de la plataforma</td><td>No (si eliges pago definitivo)</td><td>Mensual (IVA/ISR si no es definitivo) y anual según el caso</td><td>Solo si te la piden; la plataforma emite CFDI de retenciones</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="regimen-arbol">Árbol de decisión</h3>
-<div class="arbol"><ol>
+<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="arbol"><ol>
 <li>¿Tienes patrón que te paga sueldo? → Sí: <strong>Sueldos y salarios</strong> (además puedes tener otro régimen). Sigue con la 2 si también cobras por tu cuenta.</li>
 <li>¿Rentas un inmueble? → Sí: <strong>Arrendamiento</strong> (o RESICO si cumples). Sigue con la 3 si tienes otros ingresos.</li>
 <li>¿Vendes o das servicios solo por apps y ganas hasta $300,000 al año? → Sí: <strong>Plataformas con pago definitivo</strong>. No: sigue.</li>
 <li>¿Tus ingresos por tu cuenta pasarán de $3.5 millones al año, o eres socio de una empresa? → Sí: <strong>Actividad empresarial y profesional</strong>. No: sigue.</li>
 <li>¿Tus gastos deducibles son más de un tercio de tus ingresos? → Sí: compara con la <a href="#ded-resico">calculadora del ejemplo</a>; quizá te conviene <strong>Actividad empresarial</strong>. No: <strong>RESICO</strong> suele ser más barato y más sencillo.</li>
-</ol></div>
+</ol></div></div></details>
 <div class="av av-pago" role="note"><p class="av-t"><span aria-hidden="true">💰</span> Afecta tu pago</p><p>Cambiar de régimen tiene fechas: la opción por RESICO se presenta normalmente en enero, o al iniciar actividades <mark class="verif" id="v-16">[VERIFICAR plazo 2026]</mark>. Ve <a href="#cambios-vida">Cambios de vida fiscal</a>.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#constancias">← Anterior<span class="sr"> sección: 6. Constancia de Situación Fiscal y Opinión de Cumplimiento</span></a><a href="#ingresos">Siguiente →<span class="sr"> sección: 8. Ingresos que sí y que no pagan impuesto</span></a><label class="leido"><input type="checkbox" data-k="leido-regimen"> Ya leí esta sección</label></nav></section>
 
 <section id="ingresos" data-t="8. Ingresos que sí y que no pagan impuesto" class="sec"><h2>8. Ingresos que sí y que no pagan impuesto</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>No todo el dinero que recibes paga ISR. Préstamos, ciertos regalos, herencias y la venta de tu casa pueden estar exentos, pero a veces debes <strong>informarlos</strong> en tu anual. Los depósitos en efectivo grandes los reportan los bancos.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Ingreso</th><th>¿Paga ISR?</th><th>Qué hacer</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Ingreso</th><th>¿Paga ISR?</th><th>Qué hacer</th></tr></thead><tbody>
 <tr><td>Préstamo (de familiar, amigo o banco)</td><td>No es ingreso</td><td>Haz un contrato o pagaré y recibe por transferencia. Si en el año suman más de $600,000, infórmalos en tu anual (art. 90 LISR).</td></tr>
 <tr><td>Regalo de tu cónyuge, padres, abuelos, hijos o nietos (línea recta)</td><td>Exento</td><td>Guarda prueba del parentesco y de la transferencia. Infórmalo en tu anual si pasa de $600,000 en el año.</td></tr>
 <tr><td>Regalo de otras personas</td><td>Exento hasta 3 UMA anuales (≈ $128,383.92); el excedente paga</td><td>Declara el excedente en la anual como otros ingresos.</td></tr>
@@ -473,29 +474,29 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Intereses bancarios</td><td>Solo los intereses reales; el banco retiene</td><td>Revisa tu constancia anual de intereses; se precarga en la anual.</td></tr>
 <tr><td>Depósitos en efectivo</td><td>Depende de su origen</td><td>Los bancos informan al SAT los depósitos en efectivo que sumen más de $15,000 al mes (art. 55 LISR). Si no tienes con qué explicar el origen, el SAT puede considerarlos ingresos. <mark class="verif" id="v-17">[VERIFICAR retención 2026]</mark></td></tr>
 <tr><td>Ingresos del extranjero (pagos de clientes de otro país)</td><td>Sí</td><td>Declara en tu régimen; emite factura con RFC genérico extranjero XEXX010101000.</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Recibir dinero de familiares en efectivo y sin papeles. Si el SAT detecta depósitos más altos que tus ingresos declarados (discrepancia fiscal), te pedirá explicarlos. Mejor: transferencia y un mensaje o contrato que diga «préstamo» o «donación».</p></div>
-<p class="muted">Fuentes: art. 90, 93 y 55 LISR. La UDI se publica a diario en el DOF.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p class="muted">Fuentes: art. 90, 93 y 55 LISR. La UDI se publica a diario en el DOF.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#regimen">← Anterior<span class="sr"> sección: 7. Elige tu régimen</span></a><a href="#plataformas">Siguiente →<span class="sr"> sección: 9. Plataformas digitales</span></a><label class="leido"><input type="checkbox" data-k="leido-ingresos"> Ya leí esta sección</label></nav></section>
 
 <section id="plataformas" data-t="9. Plataformas digitales" class="sec"><h2>9. Plataformas digitales</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Si vendes o das servicios por una app, la plataforma te retiene ISR e IVA y te da un CFDI de retenciones cada mes. Con hasta $300,000 al año puedes dejar esas retenciones como pago definitivo y no hacer más cálculo.</p></div>
 <h3 id="plat-retenciones">Retenciones que te hacen</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Actividad</th><th class="n">ISR retenido (con RFC)</th><th class="n">IVA retenido</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Retenciones que te hacen</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Actividad</th><th class="n">ISR retenido (con RFC)</th><th class="n">IVA retenido</th></tr></thead><tbody>
 <tr><td>Transporte de pasajeros y entrega de bienes</td><td class="n">2.1 %</td><td class="n">50 % del IVA (8 %)</td></tr>
 <tr><td>Hospedaje</td><td class="n">4 %</td><td class="n">50 % del IVA (8 %)</td></tr>
 <tr><td>Venta de bienes y prestación de servicios</td><td class="n">2.5 % <mark class="verif" id="v-18">[VERIFICAR: subió de 1 % por la Ley de Ingresos 2026]</mark></td><td class="n">50 % del IVA (8 %)</td></tr>
 <tr><td>Si no das tu RFC a la plataforma</td><td class="n">20 %</td><td class="n">100 % del IVA (16 %)</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="muted">Fuentes: art. 113-A LISR, art. 18-J y 18-M LIVA, Ley de Ingresos de la Federación 2026 <mark class="verif" id="v-19">[VERIFICAR artículo exacto]</mark>.</p>
 <div class="av av-pago" role="note"><p class="av-t"><span aria-hidden="true">💰</span> Afecta tu pago</p><p>Da tu RFC a cada plataforma: si no, te retienen 20 % de ISR y todo el IVA.</p></div>
 <h3 id="plat-definitivo">Pago definitivo: cuándo te conviene</h3>
-<ul>
+<details class="det"><summary>Ver más: Qué declarar</summary><div class="det-c"><ul>
 <li>Tus ingresos por plataformas (sin IVA) no pasan de $300,000 al año.</li>
 <li>No quieres restar gastos.</li>
 <li>Presentas un aviso de opción (una sola vez) en el portal <mark class="verif" id="v-20">[VERIFICAR ruta 2026]</mark>.</li>
 <li>Si vendes por tu cuenta además de por la app, esas ventas propias se declaran aparte en el régimen de plataformas (pago provisional) <mark class="verif" id="v-21">[VERIFICAR]</mark>.</li>
-</ul>
+</ul></div></details>
 <h3 id="plat-declarar">Qué declarar</h3>
 <ol>
 <li>Cada mes descarga el CFDI de retenciones que emite cada plataforma (en la app o en tu portal de facturas recibidas).</li>
@@ -503,15 +504,14 @@ details>div{padding:0 1rem 1rem}
 <li>Si no lo eliges: presentas pago provisional mensual y acreditas las retenciones; restas gastos con CFDI; presentas anual.</li>
 <li>Si además tienes sueldo: en tu anual sumas ingresos de plataformas que no sean definitivos.</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Compara la suma de tus CFDI de retenciones con lo que la app te muestra en tus estados de ingresos del mes. Deben coincidir.</p></div>
+<details class="det"><summary>Ver más: Qué declarar</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Compara la suma de tus CFDI de retenciones con lo que la app te muestra en tus estados de ingresos del mes. Deben coincidir.</p></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#ingresos">← Anterior<span class="sr"> sección: 8. Ingresos que sí y que no pagan impuesto</span></a><a href="#facturacion">Siguiente →<span class="sr"> sección: 10. Facturación CFDI 4.0</span></a><label class="leido"><input type="checkbox" data-k="leido-plataformas"> Ya leí esta sección</label></nav></section>
 
 <section id="facturacion" data-t="10. Facturación CFDI 4.0" class="sec"><h2>10. Facturación CFDI 4.0</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Para facturar necesitas: tu e.firma o Contraseña, un <a class="term" href="#g-csd" data-def="Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.">CSD (Certificado de Sello Digital)</a> (para la herramienta gratuita del SAT basta la Contraseña o e.firma) y los datos <strong>exactos</strong> del cliente de su CSF: RFC, nombre, código postal y régimen.</p></div>
 <h3 id="factura-emitir">Emitir una factura</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Media</dd></div><div><dt>Tiempo</dt><dd>5 a 10 minutos por factura</dd></div><div><dt>Qué necesitas a la mano</dt><dd>CSF del cliente, tu Contraseña o e.firma, CSD</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Qué es:</strong> crear el <a class="term" href="#g-cfdi" data-def="Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.">CFDI</a> que prueba tu venta o servicio. El XML es el documento válido.</p>
-<p><strong>Ficha oficial:</strong> «Genera tu factura» en <a class="ext" href="https://portal.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">portal.facturaelectronica.sat.gob.mx</a> <mark class="verif" id="v-23">[VERIFICAR enlace]</mark>.</p>
+<details class="det"><summary>Ver más: Emitir una factura</summary><div class="det-c"><p><strong>Qué es:</strong> crear el <a class="term" href="#g-cfdi" data-def="Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.">CFDI</a> que prueba tu venta o servicio. El XML es el documento válido.</p><p><strong>Ficha oficial:</strong> «Genera tu factura» en <a class="ext" href="https://portal.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">portal.facturaelectronica.sat.gob.mx</a> <mark class="verif" id="v-23">[VERIFICAR enlace]</mark>.</p></div></details>
 <h4>Requisitos</h4>
 <ul class="chk">
 <li><label><input type="checkbox" data-k="fact-req-1"> <span>Tener un régimen que permita facturar (RESICO, actividad empresarial, arrendamiento, plataformas).</span></label></li>
@@ -529,15 +529,15 @@ details>div{padding:0 1rem 1rem}
 <li>Si el cliente es persona moral y tú estás en RESICO o eres profesionista: agrega las retenciones (ISR 1.25 % RESICO o 10 % honorarios; IVA 2/3 = 10.6667 %).</li>
 <li>Oprime <em>Sellar</em>, firma y descarga XML y PDF. Envíalos al cliente.</li>
 </ol>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Valida la factura en <a class="ext" href="https://verificacfdi.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">verificacfdi.facturaelectronica.sat.gob.mx</a> con el <a class="term" href="#g-uuid" data-def="Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.">UUID o folio fiscal</a>, tu RFC, el del cliente y el total: debe decir «Vigente».</p></div>
+<details class="det"><summary>Ver más: Cancelar una factura</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Valida la factura en <a class="ext" href="https://verificacfdi.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">verificacfdi.facturaelectronica.sat.gob.mx</a> con el <a class="term" href="#g-uuid" data-def="Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.">UUID o folio fiscal</a>, tu RFC, el del cliente y el total: debe decir «Vigente».</p></div></div></details>
 <h3 id="factura-cancelar">Cancelar una factura</h3>
 <p>Solo cancela con una de estas cuatro razones (motivos de cancelación):</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Motivo</th><th>Cuándo usarlo</th><th>Qué hacer</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Cancelar una factura</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Motivo</th><th>Cuándo usarlo</th><th>Qué hacer</th></tr></thead><tbody>
 <tr><td>01 Comprobante emitido con errores con relación</td><td>La factura tiene un error y vas a emitir una nueva que la sustituye</td><td>Emite primero la nueva relacionándola (tipo de relación 04 Sustitución) y luego cancela la vieja indicando el UUID nuevo</td></tr>
 <tr><td>02 Comprobante emitido con errores sin relación</td><td>Error, pero no vas a emitir una que la sustituya</td><td>Cancela directamente</td></tr>
 <tr><td>03 No se llevó a cabo la operación</td><td>La venta o el servicio no ocurrió</td><td>Cancela directamente</td></tr>
 <tr><td>04 Operación nominativa relacionada en una factura global</td><td>Hiciste factura global y el cliente pidió su factura individual</td><td>Cancela la global y relaciona</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <ol>
 <li>Factura electrónica &gt; Cancelar factura <mark class="verif" id="v-25">[VERIFICAR ruta 2026]</mark>. Busca por UUID o fechas.</li>
 <li>Elige el motivo y, si es 01, el UUID que la sustituye. Firma con e.firma.</li>
@@ -545,26 +545,24 @@ details>div{padding:0 1rem 1rem}
 </ol>
 <div class="av av-fecha" role="note"><p class="av-t"><span aria-hidden="true">📅</span> Fecha límite</p><p>Plazo para cancelar: a más tardar en el mes en que debes presentar la declaración anual del año en que se emitió la factura (art. 29-A CFF). No requieren aceptación del receptor, entre otros, las facturas de hasta $1,000, las de nómina, egreso y traslado, y las canceladas poco después de emitirse <mark class="verif" id="v-27">[VERIFICAR lista y plazos de la regla 2.7.1.35 RMF 2026]</mark>.</p></div>
 <h3 id="factura-validar">Consultar y validar</h3>
-<ul>
+<details class="det"><summary>Ver más: PUE, PPD y complemento de pago</summary><div class="det-c"><ul>
 <li><strong>Consultar las tuyas:</strong> Factura electrónica &gt; Consultar facturas emitidas o recibidas (por fechas o UUID). Puedes descargar XML y PDF.</li>
 <li><strong>Validar cualquier factura:</strong> verificacfdi.facturaelectronica.sat.gob.mx; también puedes escanear el QR del PDF.</li>
-</ul>
+</ul></div></details>
 <h3 id="factura-pue-ppd">PUE, PPD y complemento de pago</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Método</th><th>Forma de pago</th><th>¿Complemento de pago?</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: PUE, PPD y complemento de pago</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Método</th><th>Forma de pago</th><th>¿Complemento de pago?</th></tr></thead><tbody>
 <tr><td>Ya te pagaron todo al facturar (o te pagan dentro del mismo mes)</td><td>PUE</td><td>La real (03, 04, 01…)</td><td>No</td></tr>
 <tr><td>Te pagarán después del mes, o en partes, o no sabes cuándo</td><td>PPD</td><td>99 Por definir</td><td>Sí, uno por cada pago recibido</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p>El <a class="term" href="#g-rep" data-def="CFDI que se emite cuando recibes un pago de una factura PPD. Acredita cuánto y cuándo te pagaron.">Complemento de pago (REP)</a> se emite a más tardar el día 5 del mes siguiente al que recibiste el pago (regla de la RMF) <mark class="verif" id="v-28">[VERIFICAR plazo 2026]</mark>. Pasos: Factura electrónica &gt; Generar factura &gt; tipo «Pago» &gt; agrega el UUID de la factura PPD, monto pagado, saldo anterior y parcialidad.</p>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Facturar como PUE algo que te pagan dos meses después. El cliente no puede deducir hasta que pague, y tú pagas IVA antes de cobrarlo. Usa PPD y emite el complemento cuando te paguen.</p></div>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>Error de nombre del receptor (por ejemplo CFDI40145) <mark class="verif" id="v-29">[VERIFICAR códigos]</mark></td><td>Nombre distinto al de su CSF</td><td>Copia el nombre exacto de la CSF, sin régimen societario</td><td>Pide siempre la CSF actualizada</td></tr>
 <tr><td>Error de código postal del receptor (por ejemplo CFDI40147) <mark class="verif" id="v-30">[VERIFICAR códigos]</mark></td><td>CP distinto al domicilio fiscal</td><td>Usa el CP de la CSF</td><td>Ídem</td></tr>
 <tr><td>Error de régimen del receptor (por ejemplo CFDI40158) <mark class="verif" id="v-31">[VERIFICAR códigos]</mark></td><td>Régimen no corresponde al RFC</td><td>Usa el régimen que aparece en su CSF</td><td>Ídem</td></tr>
 <tr><td>«Uso de CFDI no válido para el régimen»</td><td>Combinación prohibida en el catálogo</td><td>Pide al cliente otro uso (G03 suele servir) o S01 Sin efectos fiscales</td><td>Pregunta el uso al cliente</td></tr>
 <tr><td>Cancelación «en proceso» o «rechazada»</td><td>El cliente debe aceptar y no lo hizo o rechazó</td><td>Habla con él; si rechazó, no puedes cancelar sin su acuerdo</td><td>Revisa bien antes de timbrar</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> la herramienta del SAT es gratuita; los proveedores privados cobran. Debes emitir la factura al cobrar (o al momento de la operación). No facturar o hacerlo mal tiene multa (art. 83 y 84 CFF) y el cliente no puede deducir.</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> la herramienta del SAT es gratuita; los proveedores privados cobran. Debes emitir la factura al cobrar (o al momento de la operación). No facturar o hacerlo mal tiene multa (art. 83 y 84 CFF) y el cliente no puede deducir.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#plataformas">← Anterior<span class="sr"> sección: 9. Plataformas digitales</span></a><a href="#descarga">Siguiente →<span class="sr"> sección: 11. Descarga masiva de CFDI</span></a><label class="leido"><input type="checkbox" data-k="leido-facturacion"> Ya leí esta sección</label></nav></section>
 
 <section id="descarga" data-t="11. Descarga masiva de CFDI" class="sec"><h2>11. Descarga masiva de CFDI</h2>
@@ -598,7 +596,7 @@ details>div{padding:0 1rem 1rem}
 <li><label><input type="checkbox" data-k="ded-req-6"> <span>Gastos personales: tuyos, de tu cónyuge o concubino, o de tus padres, abuelos, hijos o nietos, si no ganan en el año más de 1 UMA anual ($42,794.64).</span></label></li>
 </ul>
 <h3 id="ded-personales">b) Deducciones personales (en la anual)</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>Tope propio</th><th>Uso de CFDI</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: b) Deducciones personales (en la anual)</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>Tope propio</th><th>Uso de CFDI</th></tr></thead><tbody>
 <tr><td>Honorarios médicos, dentales, psicología y nutrición (con título profesional)</td><td>Solo el tope global</td><td>D01</td></tr>
 <tr><td>Gastos hospitalarios, análisis clínicos, prótesis</td><td>Solo el tope global</td><td>D01</td></tr>
 <tr><td>Lentes ópticos graduados</td><td>$2,500 por persona al año</td><td>D01</td></tr>
@@ -611,11 +609,11 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Transporte escolar obligatorio</td><td>Solo el tope global</td><td>D08</td></tr>
 <tr><td>Depósitos en cuentas especiales para el ahorro</td><td>$100,000 al año</td><td>D09</td></tr>
 <tr><td>Colegiaturas (preescolar a bachillerato)</td><td>Preescolar $14,200; primaria $12,900; secundaria $19,900; profesional técnico $17,100; bachillerato $24,500 por alumno al año</td><td>D10</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <div class="av av-pago" role="note"><p class="av-t"><span aria-hidden="true">💰</span> Afecta tu pago</p><p><strong>Tope global:</strong> la suma de tus deducciones personales no puede pasar de lo que sea menor entre <strong>5 UMA anuales ($213,973.20 en 2026)</strong> o el <strong>15 % de tus ingresos totales</strong> (incluidos los exentos). No entran en ese tope las colegiaturas, las aportaciones voluntarias al retiro, los gastos por discapacidad y los donativos <mark class="verif" id="v-33">[VERIFICAR lista exacta del último párrafo del art. 151 LISR]</mark>. Calcula tu tope con la <a href="#anexo-calculadoras">calculadora del anexo</a>.</p></div>
 <h3 id="ded-actividad">c) Deducciones de tu actividad (cada mes)</h3>
 <p>Solo si estás en Actividad empresarial y profesional, Arrendamiento (gastos reales) o Plataformas sin pago definitivo. En RESICO PF <strong>no</strong> restas gastos para ISR (pero sí acreditas IVA).</p>
-<ul>
+<details class="det"><summary>Ver más: d) Gastos NO deducibles</summary><div class="det-c"><ul>
 <li>Compras de mercancía o materia prima.</li>
 <li>Renta del local u oficina, luz, internet y teléfono (proporción del negocio).</li>
 <li>Sueldos y cuotas del IMSS de tus trabajadores.</li>
@@ -623,9 +621,9 @@ details>div{padding:0 1rem 1rem}
 <li>Equipo de cómputo y mobiliario (se deducen por depreciación anual: por ejemplo 30 % al año el cómputo, 10 % el mobiliario).</li>
 <li>Auto: hasta $175,000 de inversión (eléctricos e híbridos hasta $250,000) <mark class="verif" id="v-34">[VERIFICAR montos 2026]</mark>; gasolina con tarjeta.</li>
 <li>Restaurantes: solo 8.5 % del consumo, pagado con tarjeta (salvo viáticos).</li>
-</ul>
+</ul></div></details>
 <h3 id="ded-no">d) Gastos NO deducibles</h3>
-<ul>
+<details class="det"><summary>Ver más: e) RESICO vs actividad empresarial: ejemplo numérico</summary><div class="det-c"><ul>
 <li>Gastos sin CFDI, o con CFDI a nombre de otra persona.</li>
 <li>Gastos personales en tu negocio (ropa, súper, vacaciones).</li>
 <li>Gastos médicos pagados en efectivo.</li>
@@ -633,18 +631,17 @@ details>div{padding:0 1rem 1rem}
 <li>Facturas de empresas en la lista de operaciones simuladas (<a class="term" href="#g-efos" data-def="Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.">EFOS y EDOS</a>).</li>
 <li>Regalos y obsequios a clientes (salvo excepciones).</li>
 <li>Colegiaturas de universidad o posgrado.</li>
-</ul>
+</ul></div></details>
 <h3 id="ded-resico">e) RESICO vs actividad empresarial: ejemplo numérico</h3>
 <p><strong>Ejemplo</strong>: una diseñadora cobra $40,000 al mes (sin IVA).</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Escenario</th><th class="n">RESICO</th><th class="n">Actividad empresarial (aprox. mensual)</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: f) IVA acreditable</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Escenario</th><th class="n">RESICO</th><th class="n">Actividad empresarial (aprox. mensual)</th></tr></thead><tbody>
 <tr><td>Gastos de $8,000 al mes</td><td class="n">$40,000 × 1.10 % = <strong>$440.00</strong></td><td class="n">Utilidad $32,000 → $1,856.84 + 21.36 % × $14,466.35 = <strong>$4,946.85</strong></td></tr>
 <tr><td>Gastos de $30,000 al mes</td><td class="n"><strong>$440.00</strong> (no cambia)</td><td class="n">Utilidad $10,000 → $420.95 + 10.88 % × $2,831.48 = <strong>$729.02</strong></td></tr>
-</tbody></table></div>
-<p class="muted">Cálculo simplificado con la tarifa mensual 2026 del Anexo 8; en la práctica el pago provisional se acumula desde enero (art. 106 LISR). Aun con gastos muy altos, RESICO suele salir más barato para ingresos medios.</p>
+</tbody></table></div><p class="muted">Cálculo simplificado con la tarifa mensual 2026 del Anexo 8; en la práctica el pago provisional se acumula desde enero (art. 106 LISR). Aun con gastos muy altos, RESICO suele salir más barato para ingresos medios.</p></div></details>
 <h3 id="ded-iva">f) IVA acreditable</h3>
 <p>Si cobras IVA (RESICO, actividad empresarial, local en renta, plataformas sin pago definitivo), puedes restar el <a class="term" href="#g-acreditable" data-def="IVA que pagaste en tus compras del negocio y puedes restar del IVA que cobraste.">IVA acreditable</a> de tus gastos del negocio pagados, con CFDI. IVA a pagar = IVA cobrado − IVA retenido − IVA acreditable. Si sale negativo, es saldo a favor y puedes acreditarlo en meses siguientes o pedir devolución. Ejemplo en el <a href="#anexo-ejemplos">anexo</a>.</p>
 <h3 id="ded-tabla">g) Tabla maestra de gastos</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: g) Tabla maestra de gastos</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
 <tr><td>Consulta médica o dental</td><td>Sí</td><td>Todos (anual)</td><td>Global</td><td>Médico con cédula; paciente familiar válido</td><td>D01</td><td>Tarjeta, transferencia o cheque</td></tr>
 <tr><td>Hospital y laboratorio</td><td>Sí</td><td>Todos (anual)</td><td>Global</td><td>Ídem</td><td>D01</td><td>Ídem</td></tr>
 <tr><td>Lentes graduados</td><td>Sí</td><td>Todos (anual)</td><td>$2,500 por persona</td><td>Diagnóstico de oftalmólogo u optometrista</td><td>D01</td><td>Ídem</td></tr>
@@ -659,7 +656,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Comida en restaurante</td><td>Parcial</td><td>Act. empresarial</td><td>8.5 %</td><td>Relación con el negocio</td><td>G03</td><td>Tarjeta</td></tr>
 <tr><td>Súper, ropa, vacaciones</td><td>No</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
 <tr><td>Cualquier gasto</td><td>No deducible para ISR</td><td>RESICO PF</td><td>—</td><td>Sí sirve para acreditar IVA del negocio</td><td>G03</td><td>—</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="muted">Fuentes: art. 27, 28, 103, 105, 147, 151 LISR; Decreto de colegiaturas. Catálogo c_UsoCFDI del Anexo 20.</p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#descarga">← Anterior<span class="sr"> sección: 11. Descarga masiva de CFDI</span></a><a href="#declaraciones">Siguiente →<span class="sr"> sección: 13. Declaraciones</span></a><label class="leido"><input type="checkbox" data-k="leido-deducibles"> Ya leí esta sección</label></nav></section>
 
@@ -677,10 +674,10 @@ details>div{padding:0 1rem 1rem}
 <li>Envía. Si hay pago, descarga la <a class="term" href="#g-linea-captura" data-def="Número de referencia que genera el SAT cuando tu declaración tiene impuesto a pagar. Con él pagas en tu banco. Tiene fecha de vencimiento.">Línea de captura</a>.</li>
 </ol>
 <div class="av av-fecha" role="note"><p class="av-t"><span aria-hidden="true">📅</span> Fecha límite</p><p>Día 17 del mes siguiente (con un día hábil extra según el sexto dígito numérico de tu RFC, si así lo publica el SAT en la RMF <mark class="verif" id="v-36">[VERIFICAR regla 2026]</mark>).</p></div>
-<p><strong>Bimestrales:</strong> quedan para quien sigue en el antiguo Régimen de Incorporación Fiscal (RIF) y ciertos casos especiales. La mayoría ya declara mensual.</p>
+<details class="det"><summary>Ver más: Anual con devolución</summary><div class="det-c"><p><strong>Bimestrales:</strong> quedan para quien sigue en el antiguo Régimen de Incorporación Fiscal (RIF) y ciertos casos especiales. La mayoría ya declara mensual.</p></div></details>
 <h3 id="decl-anual">Anual con devolución</h3>
 <dl class="ficha"><div><dt>Dificultad</dt><dd>Media</dd></div><div><dt>Tiempo</dt><dd>30 a 60 minutos</dd></div><div><dt>Qué necesitas a la mano</dt><dd>Contraseña o e.firma, CLABE a tu nombre, CFDI de deducciones</dd></div><div><dt>En línea o presencial</dt><dd>En línea</dd></div></dl>
-<p><strong>Quién la presenta:</strong> quien tuvo ingresos por su cuenta (RESICO, actividad, rentas), y asalariados con ingresos de más de $400,000, con dos o más patrones a la vez, que dejaron de trabajar antes del 31 de diciembre, o con otros ingresos (ver <a href="#nom-dos-patrones">Dos patrones</a>). Cualquiera puede presentarla para recuperar saldo a favor.</p>
+<details class="det"><summary>Ver más: Anual con devolución</summary><div class="det-c"><p><strong>Quién la presenta:</strong> quien tuvo ingresos por su cuenta (RESICO, actividad, rentas), y asalariados con ingresos de más de $400,000, con dos o más patrones a la vez, que dejaron de trabajar antes del 31 de diciembre, o con otros ingresos (ver <a href="#nom-dos-patrones">Dos patrones</a>). Cualquiera puede presentarla para recuperar saldo a favor.</p></div></details>
 <ol>
 <li>sat.gob.mx &gt; Declaraciones &gt; Anual &gt; Presenta tu declaración anual de personas físicas <mark class="verif" id="v-37">[VERIFICAR ruta 2026]</mark>. <span class="captura">📷 [CAPTURA: Declaración anual]</span></li>
 <li>Revisa tus datos y elige los regímenes que tuviste.</li>
@@ -691,28 +688,26 @@ details>div{padding:0 1rem 1rem}
 <li>Envía y guarda el acuse.</li>
 </ol>
 <div class="av av-fecha" role="note"><p class="av-t"><span aria-hidden="true">📅</span> Fecha límite</p><p>Del 1 al 30 de abril de 2027 para el ejercicio 2026 (personas físicas).</p></div>
-<div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Consulta el estado de tu devolución en sat.gob.mx &gt; Devoluciones &gt; Consulta el estatus <mark class="verif" id="v-39">[VERIFICAR ruta 2026]</mark>. Las automáticas suelen llegar en días.</p></div>
+<details class="det"><summary>Ver más: Línea de captura y pago</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>Consulta el estado de tu devolución en sat.gob.mx &gt; Devoluciones &gt; Consulta el estatus <mark class="verif" id="v-39">[VERIFICAR ruta 2026]</mark>. Las automáticas suelen llegar en días.</p></div></div></details>
 <h3 id="decl-linea">Línea de captura y pago</h3>
-<ul>
+<details class="det"><summary>Ver más: Declaraciones complementarias</summary><div class="det-c"><ul>
 <li>Paga en tu banca en línea (pago de impuestos federales / SAT) con la línea de captura y el importe exacto.</li>
 <li>Paga antes de la fecha de vigencia de la línea. Si vence, genera otra en Declaraciones &gt; Impresión de acuse y línea de captura (se actualiza con recargos).</li>
 <li>Guarda el recibo bancario con el número de operación.</li>
-</ul>
+</ul></div></details>
 <h3 id="decl-complementaria">Declaraciones complementarias</h3>
 <p>Para corregir una declaración ya enviada. Eliges el mismo periodo y tipo «Complementaria» y «Modificación de obligaciones». Si ya pagaste, el sistema toma en cuenta lo pagado. Si aumenta tu impuesto, pagas la diferencia con <a class="term" href="#g-actualizacion" data-def="Ajuste por inflación que se suma a un impuesto pagado tarde.">Actualización</a> y <a class="term" href="#g-recargos" data-def="Cargo mensual que se suma cuando pagas tarde un impuesto.">Recargos</a>.</p>
-<h4>Si falla</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td>Precarga vacía o incorrecta</td><td>Facturas no timbradas aún, o error del emisor</td><td>Captura manualmente con tus XML; pide corrección al emisor</td><td>Descarga tus CFDI cada mes</td></tr>
 <tr><td>«No se encontraron obligaciones»</td><td>Tu régimen u obligación no está dada de alta</td><td>Revisa tu CSF y presenta aviso de actualización</td><td>Revisa la CSF tras cada cambio</td></tr>
 <tr><td>Línea de captura vencida</td><td>Pasó su vigencia</td><td>Genera una nueva desde «Impresión de acuse»</td><td>Paga el mismo día</td></tr>
-</tbody></table></div>
-<p><strong>Plazo, costo y consecuencias:</strong> presentar es gratis. No presentar a tiempo genera multas, recargos y opinión negativa (ve <a href="#multas">Multas</a>).</p>
+</tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> presentar es gratis. No presentar a tiempo genera multas, recargos y opinión negativa (ve <a href="#multas">Multas</a>).</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#deducibles">← Anterior<span class="sr"> sección: 12. Gastos deducibles</span></a><a href="#nomina">Siguiente →<span class="sr"> sección: 14. Tu nómina, explicada</span></a><label class="leido"><input type="checkbox" data-k="leido-declaraciones"> Ya leí esta sección</label></nav></section>
 
 <section id="nomina" data-t="14. Tu nómina, explicada" class="sec"><h2>14. Tu nómina, explicada</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Tu recibo de nómina es un CFDI. Muestra lo que ganas (percepciones), lo que te descuentan (deducciones) y lo que recibes (neto). Con la <a href="#calculadora">calculadora</a> puedes leer tu XML y revisar que el ISR y el IMSS estén bien.</p></div>
 <h3 id="nom-recibo">Cómo leer tu recibo (CFDI de nómina)</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dato del recibo</th><th>Qué significa</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Prestaciones de ley</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dato del recibo</th><th>Qué significa</th></tr></thead><tbody>
 <tr><td>Periodicidad de pago</td><td>Cada cuánto te pagan: 02 semanal, 03 catorcenal, 04 quincenal, 05 mensual.</td></tr>
 <tr><td>Días pagados</td><td>Días que cubre el recibo (7, 14, 15, 30…). Faltas o incapacidades los reducen.</td></tr>
 <tr><td>Percepciones</td><td>Todo lo que ganas: sueldo (001), aguinaldo (002), PTU (003), horas extra (019), prima vacacional (021), vales de despensa (029)… Cada una se separa en <a class="term" href="#g-gravado" data-def="Parte de lo que te pagan sobre la que sí se calcula ISR.">gravada</a> y <a class="term" href="#g-exento" data-def="Parte de lo que te pagan que la ley libera de ISR, normalmente hasta un tope en UMA.">exenta</a>.</td></tr>
@@ -721,10 +716,9 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Salario base de cotización</td><td>Tu <a class="term" href="#g-sbc" data-def="Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.">SBC (Salario Base de Cotización)</a>: con él se calculan tus cuotas del IMSS, tu AFORE y tu INFONAVIT.</td></tr>
 <tr><td>Salario diario integrado</td><td>Normalmente igual al SBC.</td></tr>
 <tr><td>Neto (total)</td><td>Percepciones + otros pagos − deducciones. Debe coincidir con tu depósito.</td></tr>
-</tbody></table></div>
-<div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Pide a tu patrón el XML de cada recibo o descárgalo tú: Factura electrónica &gt; Consultar facturas recibidas, filtra por tipo «Nómina» <mark class="verif" id="v-40">[VERIFICAR ruta 2026]</mark>.</p></div>
+</tbody></table></div><div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Pide a tu patrón el XML de cada recibo o descárgalo tú: Factura electrónica &gt; Consultar facturas recibidas, filtra por tipo «Nómina» <mark class="verif" id="v-40">[VERIFICAR ruta 2026]</mark>.</p></div></div></details>
 <h3 id="nom-prestaciones">Prestaciones de ley</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Prestación</th><th>Mínimo de ley (LFT)</th><th>Exento de ISR (art. 93 LISR)</th><th>Cuándo se paga</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Prestaciones de ley</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Prestación</th><th>Mínimo de ley (LFT)</th><th>Exento de ISR (art. 93 LISR)</th><th>Cuándo se paga</th></tr></thead><tbody>
 <tr><td>Aguinaldo</td><td>15 días de salario (art. 87)</td><td>Hasta 30 UMA ($3,519.30)</td><td>Antes del 20 de diciembre</td></tr>
 <tr><td>Vacaciones</td><td>12 días el primer año y suben (tabla abajo; art. 76)</td><td>Se pagan como salario normal</td><td>Al tomarlas</td></tr>
 <tr><td>Prima vacacional</td><td>25 % del salario de los días de vacaciones (art. 80)</td><td>Hasta 15 UMA ($1,759.65)</td><td>Al tomar vacaciones</td></tr>
@@ -732,14 +726,11 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Horas extra</td><td>Dobles las primeras 9 a la semana; triples las demás (art. 67–68)</td><td>50 % exento, hasta 5 UMA por semana; 100 % si ganas el salario mínimo</td><td>En la nómina del periodo</td></tr>
 <tr><td>Día de descanso o festivo trabajado</td><td>Salario doble adicional (art. 73–75)</td><td>Igual que horas extra</td><td>En la nómina</td></tr>
 <tr><td>Prima dominical</td><td>25 % adicional si trabajas en domingo (art. 71)</td><td>1 UMA por domingo</td><td>En la nómina</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p>UMA usada: $117.31 diaria (febrero a diciembre de 2026).</p>
-<h4>Vacaciones según antigüedad (LFT reformada, vigente desde 2023)</h4>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Años de servicio</th><th class="n">Días</th></tr></thead><tbody>
-<tr><td>1</td><td class="n">12</td></tr><tr><td>2</td><td class="n">14</td></tr><tr><td>3</td><td class="n">16</td></tr><tr><td>4</td><td class="n">18</td></tr><tr><td>5</td><td class="n">20</td></tr><tr><td>6 a 10</td><td class="n">22</td></tr><tr><td>11 a 15</td><td class="n">24</td></tr><tr><td>16 a 20</td><td class="n">26</td></tr><tr><td>21 a 25</td><td class="n">28</td></tr><tr><td>26 a 30</td><td class="n">30</td></tr><tr><td>31 a 35</td><td class="n">32</td></tr></tbody></table></div>
-<h4 id="nom-otras-prestaciones">Otras prestaciones que puede dar tu empresa</h4>
-<p>No son obligatorias por ley, pero son comunes. La calculadora estima su valor y su ISR:</p>
-<ul>
+<details class="det"><summary>Ver más: Vacaciones según antigüedad (LFT reformada, vigente desde 2023)</summary><div class="det-c"><h4>Vacaciones según antigüedad (LFT reformada, vigente desde 2023)</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Años de servicio</th><th class="n">Días</th></tr></thead><tbody>
+<tr><td>1</td><td class="n">12</td></tr><tr><td>2</td><td class="n">14</td></tr><tr><td>3</td><td class="n">16</td></tr><tr><td>4</td><td class="n">18</td></tr><tr><td>5</td><td class="n">20</td></tr><tr><td>6 a 10</td><td class="n">22</td></tr><tr><td>11 a 15</td><td class="n">24</td></tr><tr><td>16 a 20</td><td class="n">26</td></tr><tr><td>21 a 25</td><td class="n">28</td></tr><tr><td>26 a 30</td><td class="n">30</td></tr><tr><td>31 a 35</td><td class="n">32</td></tr></tbody></table></div></div></details>
+<details class="det"><summary>Ver más: Otras prestaciones que puede dar tu empresa</summary><div class="det-c"><h4 id="nom-otras-prestaciones">Otras prestaciones que puede dar tu empresa</h4><p>No son obligatorias por ley, pero son comunes. La calculadora estima su valor y su ISR:</p><ul>
 <li><strong>Aguinaldo superior a la ley</strong> (por ejemplo 30 días): el exento sigue siendo 30 UMA.</li>
 <li><strong>Prima vacacional superior</strong> (por ejemplo 50 %).</li>
 <li><strong>Vales de despensa</strong>: previsión social; exentos de ISR si cumplen requisitos (y con el límite del último párrafo del art. 93 LISR). Para el IMSS no integran SBC hasta 40 % de la UMA diaria.</li>
@@ -747,35 +738,35 @@ details>div{padding:0 1rem 1rem}
 <li><strong>Bonos de productividad, puntualidad o asistencia</strong>: gravados. Los premios de puntualidad y asistencia no integran SBC hasta 10 % del SBC cada uno.</li>
 <li><strong>Seguro de gastos médicos mayores y seguro de vida</strong>: exentos para ti; no son dinero en tu bolsillo.</li>
 <li><strong>Comedor, transporte y ayuda para útiles</strong>: previsión social con reglas propias.</li>
-</ul>
+</ul></div></details>
 <h3 id="nom-descuentos">Descuentos comunes</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Descuento</th><th>Qué es</th><th>Cómo revisarlo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Subsidio para el empleo en 2026</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Descuento</th><th>Qué es</th><th>Cómo revisarlo</th></tr></thead><tbody>
 <tr><td>ISR</td><td>Impuesto según la tarifa del art. 96 LISR</td><td><a href="#calculadora">Calculadora</a></td></tr>
 <tr><td>IMSS (cuotas obreras)</td><td>Aproximadamente 2.375 % de tu SBC más 0.40 % de lo que pase de 3 UMA</td><td>Calculadora; si ganas el salario mínimo, no te descuentan</td></tr>
 <tr><td>INFONAVIT (crédito)</td><td>Pago de tu crédito de vivienda</td><td>Tu aviso de retención en micuenta.infonavit.org.mx</td></tr>
 <tr><td>FONACOT</td><td>Pago de un crédito FONACOT</td><td>Estado de cuenta en fonacot.gob.mx</td></tr>
 <tr><td>Pensión alimenticia</td><td>Ordenada por un juez</td><td>La resolución judicial (porcentaje o monto)</td></tr>
 <tr><td>Caja o fondo de ahorro</td><td>Tu aportación voluntaria</td><td>Tu contrato o reglamento de la caja</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="nom-subsidio">Subsidio para el empleo en 2026</h3>
 <p>Desde el 1 de enero de 2026 el subsidio es de <strong>15.02 % de la UMA mensual</strong> (15.59 % en enero, porque ese mes rige la UMA 2025) para quien gana hasta <strong>$11,492.66 al mes</strong>. Con la UMA de febrero a diciembre son <strong>$535.65 al mes</strong>; en periodos menores se calcula por día (÷ 30.4 × días). Se resta de tu ISR; si el subsidio es mayor que el ISR, la diferencia no se te paga.</p>
-<p class="muted">Fuente: <a class="ext" href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649" target="_blank" rel="noopener noreferrer">Decreto publicado en el DOF el 31/12/2025</a>.</p>
+<details class="det"><summary>Ver más: AFORE</summary><div class="det-c"><p class="muted">Fuente: <a class="ext" href="https://dof.gob.mx/nota_detalle_popup.php?codigo=5777649" target="_blank" rel="noopener noreferrer">Decreto publicado en el DOF el 31/12/2025</a>.</p></div></details>
 <h3 id="nom-afore">AFORE</h3>
-<ul>
+<details class="det"><summary>Ver más: Semanas cotizadas</summary><div class="det-c"><ul>
 <li><strong>Consulta en qué AFORE estás:</strong> app AforeMóvil o <a class="ext" href="https://www.e-sar.com.mx" target="_blank" rel="noopener noreferrer">e-sar.com.mx</a> con tu CURP.</li>
 <li><strong>Aportaciones voluntarias:</strong> desde la app AforeMóvil, en tiendas de conveniencia o domiciliando. Las <em>complementarias de retiro</em> son deducibles (10 % de tus ingresos, máximo 5 UMA anuales) si no las retiras antes de los 65 años.</li>
 <li>Pide a tu AFORE la constancia de aportaciones; también se precarga en tu anual.</li>
-</ul>
+</ul></div></details>
 <h3 id="nom-semanas">Semanas cotizadas</h3>
 <p>Consulta tu constancia de semanas cotizadas con tu CURP, NSS y correo en el portal del IMSS: <a class="ext" href="https://serviciosdigitales.imss.gob.mx/semanascotizadas-web/usuarios/IngresoAsegurado" target="_blank" rel="noopener noreferrer">Constancia de semanas cotizadas</a> <mark class="verif" id="v-41">[VERIFICAR enlace]</mark>. También en la app IMSS Digital. Revisa que cada patrón y su salario aparezcan correctos.</p>
 <h3 id="nom-finiquito">Finiquito vs liquidación</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th><a class="term" href="#g-finiquito" data-def="Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).">Finiquito</a> (renuncia o fin de contrato)</th><th><a class="term" href="#g-liquidacion" data-def="Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).">Liquidación</a> (despido sin causa)</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Finiquito vs liquidación</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th><a class="term" href="#g-finiquito" data-def="Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).">Finiquito</a> (renuncia o fin de contrato)</th><th><a class="term" href="#g-liquidacion" data-def="Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).">Liquidación</a> (despido sin causa)</th></tr></thead><tbody>
 <tr><td>Salarios pendientes</td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Aguinaldo y vacaciones proporcionales, prima vacacional</td><td>Sí</td><td>Sí</td></tr>
 <tr><td>Prima de antigüedad (12 días por año, salario topado a 2 salarios mínimos)</td><td>Si tienes 15 años o más</td><td>Sí, siempre</td></tr>
 <tr><td>Indemnización de 3 meses de salario</td><td>No</td><td>Sí</td></tr>
 <tr><td>20 días por año</td><td>No</td><td>En ciertos casos (art. 50 LFT)</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p><strong>ISR:</strong> lo ordinario del finiquito se grava como un sueldo (con sus exenciones). Las indemnizaciones y la prima de antigüedad están exentas hasta <strong>90 UMA por año de servicio</strong> ($10,557.90 por año en 2026); el resto se grava con la tasa efectiva de tu último sueldo mensual (art. 93 fr. XIII y art. 96 LISR). Pide tu CFDI de nómina de la liquidación.</p>
 <h3 id="nom-dos-patrones">Dos o más patrones, o sueldo más otros ingresos</h3>
 <p>Debes presentar <strong>declaración anual</strong> si en el año:</p>
@@ -911,19 +902,19 @@ details>div{padding:0 1rem 1rem}
 <li>Cada mes revisa: Notificaciones, Comunicados, y Mis trámites.</li>
 </ol>
 <div class="av av-imp" role="note"><p class="av-t"><span aria-hidden="true">⚠️</span> Importante</p><p>Si no activas tu buzón, el SAT puede considerar que te «opones a la notificación» y notificarte por estrados, además de multarte (art. 86-C CFF).</p></div>
-<p><strong>Qué puede llegar:</strong> <a class="term" href="#g-carta-invitacion" data-def="Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.">cartas invitación</a>, requerimientos (tienen plazo para contestar, normalmente 10 días hábiles), resoluciones, avisos de restricción de sellos, recordatorios.</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p><strong>Qué puede llegar:</strong> <a class="term" href="#g-carta-invitacion" data-def="Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.">cartas invitación</a>, requerimientos (tienen plazo para contestar, normalmente 10 días hábiles), resoluciones, avisos de restricción de sellos, recordatorios.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#rutina">← Anterior<span class="sr"> sección: 15. Rutina mensual de 30 minutos</span></a><a href="#cambios-vida">Siguiente →<span class="sr"> sección: 17. Cambios de vida fiscal</span></a><label class="leido"><input type="checkbox" data-k="leido-buzon"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios-vida" data-t="17. Cambios de vida fiscal" class="sec"><h2>17. Cambios de vida fiscal</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Cuando cambias de domicilio, empiezas o dejas una actividad o cambias de régimen, debes avisar al SAT con un «aviso de actualización». Muchos se hacen en línea; tienes un plazo (normalmente un mes).</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Cambio</th><th>Trámite</th><th>Plazo</th><th>En línea</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Cambio</th><th>Trámite</th><th>Plazo</th><th>En línea</th></tr></thead><tbody>
 <tr><td>Cambio de domicilio fiscal</td><td>Aviso de cambio de domicilio</td><td>Dentro del mes siguiente al cambio <mark class="verif" id="v-44">[VERIFICAR plazo vigente art. 30 RCFF]</mark></td><td>Sí, con Contraseña o e.firma</td></tr>
 <tr><td>Empezar a trabajar por mi cuenta o rentar</td><td>Actualización de actividades económicas y obligaciones</td><td>Al iniciar</td><td>Sí</td></tr>
 <tr><td>Cambiar de régimen (por ejemplo a RESICO)</td><td>Actualización de actividades / opción de régimen</td><td>Normalmente en enero <mark class="verif" id="v-45">[VERIFICAR 2026]</mark></td><td>Sí</td></tr>
 <tr><td>Dejar de tener ingresos</td><td>Suspensión de actividades</td><td>Dentro del mes siguiente</td><td>Sí (persona física)</td></tr>
 <tr><td>Reanudar actividades</td><td>Reanudación de actividades</td><td>Dentro del mes siguiente</td><td>Sí</td></tr>
 <tr><td>Fallecimiento</td><td>Aviso de apertura de sucesión</td><td>Lo presenta el albacea</td><td>Presencial</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <ol>
 <li>sat.gob.mx &gt; Trámites del RFC &gt; Actualización en el RFC <mark class="verif" id="v-46">[VERIFICAR ruta 2026]</mark>. <span class="captura">📷 [CAPTURA: Actualización en el RFC]</span></li>
 <li>Elige el aviso, llena los datos y envía con tu e.firma o Contraseña.</li>
@@ -935,12 +926,12 @@ details>div{padding:0 1rem 1rem}
 <section id="seguridad" data-t="18. Seguridad y fraudes" class="sec"><h2>18. Seguridad y fraudes</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>El SAT nunca te pide tu contraseña, tu e.firma ni pagos por correo, WhatsApp o llamada. Tu .key y su contraseña nunca se comparten, ni con tu contador.</p></div>
 <h3 id="seg-fraudes">Fraudes comunes</h3>
-<ul>
+<details class="det"><summary>Ver más: Resguardo de la e.firma</summary><div class="det-c"><ul>
 <li>Correos «del SAT» con un archivo o enlace para «descargar tu factura» o «aclarar un adeudo». Los correos del SAT salen de @sat.gob.mx y no traen archivos ejecutables.</li>
 <li>Personas que ofrecen «devoluciones garantizadas» cobrando un porcentaje y piden tu e.firma.</li>
 <li>Gestores que cobran por citas (las citas son gratis).</li>
 <li>Llamadas que piden tu código de verificación.</li>
-</ul>
+</ul></div></details>
 <h3 id="seg-resguardo">Resguardo de la e.firma</h3>
 <ul class="chk">
 <li><label><input type="checkbox" data-k="seg-1"> <span>Guardo .cer y .key en mi equipo y en un respaldo (USB) en casa.</span></label></li>
@@ -960,7 +951,7 @@ details>div{padding:0 1rem 1rem}
 
 <section id="calendario" data-t="19. Calendario anual" class="sec"><h2>19. Calendario anual</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Fechas fijas del año. Si el día cae en fin de semana o día inhábil, se recorre al siguiente día hábil.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Qué hacer</th><th>Quién</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Qué hacer</th><th>Quién</th></tr></thead><tbody>
 <tr><td>Día 17 de cada mes</td><td>Declaración y pago mensual del mes anterior (ISR, IVA)</td><td>RESICO, actividad empresarial, arrendamiento, plataformas</td></tr>
 <tr><td>Enero</td><td>Opción o cambio a RESICO; revisa tus deducciones del año anterior</td><td>Quien quiera cambiar de régimen</td></tr>
 <tr><td>15 de febrero aprox.</td><td>Tu patrón te entrega constancia o CFDI de nómina del año</td><td>Asalariados</td></tr>
@@ -970,19 +961,18 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Antes del 20 de diciembre</td><td>Pago del aguinaldo</td><td>Asalariados</td></tr>
 <tr><td>Diciembre</td><td>Últimas compras deducibles del año (pagadas con tarjeta o transferencia)</td><td>Todos</td></tr>
 <tr><td>2 meses antes del vencimiento</td><td>Renueva tu e.firma</td><td>Todos</td></tr>
-</tbody></table></div>
-<p>Para imprimir y marcar, usa el <a href="#anexo-calendario">calendario imprimible</a>.</p>
+</tbody></table></div><p>Para imprimir y marcar, usa el <a href="#anexo-calendario">calendario imprimible</a>.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#seguridad">← Anterior<span class="sr"> sección: 18. Seguridad y fraudes</span></a><a href="#multas">Siguiente →<span class="sr"> sección: 20. Multas, recargos y regularización</span></a><label class="leido"><input type="checkbox" data-k="leido-calendario"> Ya leí esta sección</label></nav></section>
 
 <section id="multas" data-t="20. Multas, recargos y regularización" class="sec"><h2>20. Multas, recargos y regularización</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Si te atrasas, pagas el impuesto actualizado por inflación, más recargos mensuales, y puede haber multa. Si te pones al corriente <strong>antes</strong> de que el SAT te requiera, las multas bajan mucho o no hay.</p></div>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Cómo regularizarte</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
 <tr><td>Pagar tarde</td><td><a class="term" href="#g-actualizacion" data-def="Ajuste por inflación que se suma a un impuesto pagado tarde.">Actualización</a> + <a class="term" href="#g-recargos" data-def="Cargo mensual que se suma cuando pagas tarde un impuesto.">Recargos</a> por cada mes de atraso (tasa mensual fijada en la Ley de Ingresos 2026 <mark class="verif" id="v-48">[VERIFICAR tasa 2026]</mark>)</td><td>Art. 17-A y 21 CFF</td></tr>
 <tr><td>No presentar una declaración</td><td>Multa por cada obligación omitida; se reduce si la presentas espontáneamente <mark class="verif" id="v-49">[VERIFICAR montos actualizados 2026]</mark></td><td>Art. 81 y 82 CFF</td></tr>
 <tr><td>No emitir factura o emitirla mal</td><td>Multa por comprobante</td><td>Art. 83 y 84 CFF</td></tr>
 <tr><td>No activar buzón tributario</td><td>Multa</td><td>Art. 86-C y 86-D CFF</td></tr>
 <tr><td>No inscribirte en el RFC</td><td>Multa</td><td>Art. 79 y 80 CFF</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="multas-regularizar">Cómo regularizarte</h3>
 <ol>
 <li>Descarga tu opinión de cumplimiento para ver qué te falta.</li>
@@ -991,7 +981,7 @@ details>div{padding:0 1rem 1rem}
 <li>Si no puedes pagar todo: solicita pago en parcialidades (hasta 36 meses) en la misma declaración o en Mi portal <mark class="verif" id="v-50">[VERIFICAR ruta 2026]</mark>.</li>
 <li>Si recibiste una multa: puedes pedir reducción (art. 70-A CFF) o un acuerdo conclusivo con PRODECON.</li>
 </ol>
-<div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Presentar espontáneamente (sin que el SAT te lo pida) normalmente evita la multa del art. 73 CFF.</p></div>
+<details class="det"><summary>Ver más: Cómo regularizarte</summary><div class="det-c"><div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Presentar espontáneamente (sin que el SAT te lo pida) normalmente evita la multa del art. 73 CFF.</p></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#calendario">← Anterior<span class="sr"> sección: 19. Calendario anual</span></a><a href="#fallas">Siguiente →<span class="sr"> sección: 21. Fallas y soluciones</span></a><label class="leido"><input type="checkbox" data-k="leido-multas"> Ya leí esta sección</label></nav></section>
 
 <section id="fallas" data-t="21. Fallas y soluciones" class="sec"><h2>21. Fallas y soluciones</h2>
@@ -1015,51 +1005,45 @@ details>div{padding:0 1rem 1rem}
 <li>Me llegó algo al buzón → <a href="#f-requerimiento">Requerimiento o carta invitación</a>, <a href="#f-csd">CSD restringido</a></li>
 <li>Nada funcionó → <a href="#fallas-escalar">A quién acudir</a></li>
 </ul>
-
 <h3 id="fallas-acceso">Acceso</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma (lo que ves)</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: RFC y régimen</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma (lo que ves)</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-pass"><td>«RFC o contraseña inválidos» o «Contraseña bloqueada»</td><td>Contraseña olvidada, vencida o bloqueada por intentos</td><td>Genera una nueva con e.firma o SAT ID (<a href="#contrasena">pasos</a>)</td><td>5 min (e.firma) / hasta 5 días (SAT ID)</td><td>Gestor de contraseñas</td></tr>
 <tr id="f-efirma-pass"><td>«La contraseña de la clave privada es incorrecta»</td><td>Contraseña equivocada (mayúsculas) o .key de otra e.firma</td><td>Revisa Bloq Mayús; prueba con el .key correcto. Sin la contraseña: nueva e.firma (cita)</td><td>5 min / cita</td><td>Guarda la contraseña aparte</td></tr>
 <tr id="f-efirma-par"><td>«El certificado no corresponde con la clave privada»</td><td>.cer y .key de distintas renovaciones</td><td>Usa el par de la misma fecha; descarga el .cer correcto en CertiSAT &gt; Recuperación</td><td>10 min</td><td>Subcarpeta por fecha</td></tr>
 <tr id="f-efirma-vencida"><td>«Certificado caduco» o «revocado»</td><td>Pasaron 4 años o se revocó</td><td>Renueva según el tiempo vencido (<a href="#efirma-renovacion">tabla</a>)</td><td>15 min a cita</td><td>Recordatorio 2 meses antes</td></tr>
 <tr id="f-portal"><td>Página en blanco, «Servicio no disponible», botones que no responden</td><td>Saturación, caché del navegador o bloqueo de ventanas</td><td>Borra caché, usa ventana privada u otro navegador, permite pop-ups, intenta en horario no pico (temprano)</td><td>10 min</td><td>No dejes trámites al último día</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-rfc">RFC y régimen</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Facturación</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-curp"><td>Nombre o fecha en el SAT distintos a tu CURP</td><td>Error de captura o CURP corregida después</td><td>Corrige la CURP en RENAPO si está mal; luego presenta «Aviso de corrección de datos» o cita</td><td>1 a 15 días</td><td>Revisa tu CSF al inscribirte</td></tr>
 <tr id="f-regimen"><td>Tu CSF muestra un régimen que no es el tuyo</td><td>Te inscribieron mal o elegiste mal</td><td>Aviso de actualización de actividades (<a href="#cambios-vida">cómo</a>); presenta declaraciones pendientes del régimen correcto</td><td>30 min</td><td>Usa el <a href="#regimen-arbol">árbol de decisión</a></td></tr>
 <tr id="f-no-localizado"><td>«Domicilio no localizado» en tu CSF u opinión</td><td>El SAT visitó y no te encontró</td><td>Actualiza domicilio y presenta aclaración en Mi portal con comprobante de domicilio</td><td>Hasta 6 días hábiles de respuesta <mark class="verif" id="v-51">[VERIFICAR]</mark></td><td>Avisa cambios de domicilio</td></tr>
 <tr id="f-obligacion"><td>Al declarar no aparece la obligación (por ejemplo, IVA)</td><td>No está dada de alta</td><td>Revisa la CSF; presenta aviso de actualización de obligaciones</td><td>30 min</td><td>Revisa tu CSF tras cada aviso</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-factura">Facturación</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Nómina</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-cfdi-receptor"><td>Error al timbrar por nombre, código postal o régimen del receptor (claves tipo CFDI401xx) <mark class="verif" id="v-52">[VERIFICAR códigos]</mark></td><td>Datos distintos a la CSF del cliente</td><td>Copia nombre, CP y régimen exactos de su CSF (sin «S.A. de C.V.»)</td><td>5 min</td><td>Pide la CSF cada año</td></tr>
 <tr id="f-uso"><td>«El uso de CFDI no corresponde con el régimen del receptor»</td><td>Combinación prohibida</td><td>Usa G03 o el que corresponda; S01 si no hay efectos fiscales</td><td>5 min</td><td>Pregunta el uso al cliente</td></tr>
 <tr id="f-cancelar"><td>Cancelación «En proceso» o «Rechazada»</td><td>El receptor debe aceptar</td><td>Pide al cliente aceptar en su buzón; si rechaza, no se cancela. Si fue error, emite una de egreso (nota de crédito)</td><td>Hasta 72 h</td><td>Revisa antes de sellar</td></tr>
 <tr id="f-pue"><td>Cliente reclama que la factura PUE no está pagada</td><td>Se usó PUE con pago posterior</td><td>Cancela con motivo 01 y emite PPD con complemento al cobrar</td><td>15 min</td><td><a href="#factura-pue-ppd">Regla PUE/PPD</a></td></tr>
 <tr id="f-rep"><td>El cliente pide complemento de pago</td><td>Factura PPD cobrada sin REP</td><td>Emite el complemento con la fecha real del pago</td><td>10 min</td><td>Rutina mensual</td></tr>
 <tr id="f-cfdi-no-aparece"><td>Una factura no aparece en el portal</td><td>El emisor no la timbró, o aún no se refleja</td><td>Valida el UUID; pide al emisor que la timbre o reenvíe</td><td>1 a 3 días</td><td>Pide el XML al pagar</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-nomina">Nómina</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Deducciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-timbra"><td>No hay recibos de nómina en el portal, o tienen errores</td><td>El patrón no timbra o timbra mal</td><td>Pide a RH que timbre o corrija; si no lo hace, queja en sat.gob.mx o asesoría en PRODECON</td><td>1 a 30 días</td><td>Revisa tus XML cada mes</td></tr>
 <tr id="f-ret-anual"><td>En la anual no aparece el ISR que te retuvieron</td><td>Recibos no timbrados o con RFC distinto</td><td>Captura con tus XML; pide corrección al patrón; guarda tus recibos como prueba</td><td>1 a 30 días</td><td>Suma tus XML con la <a href="#calculadora">calculadora</a></td></tr>
 <tr id="f-subsidio"><td>Te descuentan ISR aunque ganas poco, o el neto no cuadra</td><td>Subsidio no aplicado o con regla anterior</td><td>Compara con la calculadora y muestra a RH el decreto de 2026</td><td>1 periodo</td><td>Revisión mensual</td></tr>
 <tr id="f-sbc"><td>Tu SBC en el IMSS es menor a tu sueldo real</td><td>Patrón cotiza con salario menor</td><td>Revisa semanas cotizadas; pide corrección; si no, queja ante el IMSS</td><td>1 a 2 meses</td><td>Revisa tu SBC 2 veces al año</td></tr>
 <tr id="f-semanas"><td>Semanas cotizadas que no cuadran con tu historial</td><td>Altas o bajas tardías, otro NSS</td><td>Solicita aclaración en el IMSS con tus recibos; unifica NSS si tienes dos</td><td>1 a 3 meses</td><td>Un solo NSS</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-deducciones">Deducciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Declaraciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-ded-rechazo"><td>Una deducción no se acepta</td><td>Uso de CFDI distinto a D01–D10, pago en efectivo, RFC de otra persona o tope alcanzado</td><td>Pide refacturar con tu RFC y uso correcto (si es del mismo año); los pagos en efectivo no se pueden corregir</td><td>1 a 5 días</td><td>Al pagar, da tu CSF y paga con tarjeta</td></tr>
 <tr id="f-ded-precarga"><td>Una factura de gasto médico no aparece precargada</td><td>El proveedor no la timbró, o con uso G03</td><td>Agrégala manualmente con su UUID</td><td>10 min</td><td>Descarga tus recibidas en diciembre</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-declaraciones">Declaraciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Constancias</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-precarga"><td>Precarga vacía o con datos raros</td><td>CFDI pendientes, errores de terceros</td><td>Captura manualmente con tus XML</td><td>20 min</td><td>Registro mensual</td></tr>
 <tr id="f-ingresos"><td>Ingresos precargados no cuadran con tus facturas</td><td>Facturas PPD sin cobrar, canceladas o de otros meses</td><td>Declara lo efectivamente cobrado; conserva tu conciliación</td><td>30 min</td><td>Complementos de pago al día</td></tr>
 <tr id="f-obl-no-encontrada"><td>«Obligación no encontrada»</td><td>No dada de alta, o periodo anterior a tu alta</td><td>Revisa CSF y fecha de alta; aviso de actualización</td><td>30 min</td><td>CSF actualizada</td></tr>
@@ -1069,28 +1053,25 @@ details>div{padding:0 1rem 1rem}
 <tr id="f-complementaria"><td>No sabes cómo corregir una declaración</td><td>—</td><td>Mismo periodo, tipo «Complementaria» &gt; «Modificación de obligaciones» (<a href="#decl-complementaria">pasos</a>)</td><td>30 min</td><td>—</td></tr>
 <tr id="f-a-cargo"><td>La anual sale a pagar y no lo esperabas</td><td>Dos patrones, subsidio recibido, ingresos extra, o deducciones faltantes</td><td>Revisa cada renglón; agrega deducciones; si no estás obligado, no la envíes</td><td>30 min</td><td><a href="#nom-dos-patrones">Revisa si estás obligado</a></td></tr>
 <tr id="f-devolucion"><td>Devolución rechazada o «en revisión»</td><td>CLABE de otra persona, deducciones dudosas, sin e.firma</td><td>Corrige y presenta complementaria o solicita la devolución en el FED (Mi portal) con e.firma</td><td>5 a 40 días hábiles</td><td>CLABE a tu nombre</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-constancias">Constancias</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Buzón tributario</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-opinion"><td>Opinión de cumplimiento negativa</td><td>Declaraciones omitidas, adeudos, no localizado, e.firma o buzón</td><td>Lee el detalle del PDF, corrige cada punto y vuelve a generar en 24–72 h</td><td>1 a 7 días</td><td>Rutina mensual</td></tr>
 <tr id="f-csf-descarga"><td>La constancia no se descarga</td><td>Pop-ups, saturación</td><td>Permite ventanas emergentes, otro navegador, o la app SAT Móvil</td><td>10 min</td><td>Descárgala con tiempo</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-buzon">Buzón tributario</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: A quién acudir (escalamiento)</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
 <tr id="f-requerimiento"><td>Te llegó un requerimiento o carta invitación</td><td>El SAT detectó una diferencia o falta</td><td>Lee el plazo; responde en Mi portal o en el mismo buzón con pruebas; corrige si tiene razón</td><td>Según plazo (frecuente: 10 días hábiles)</td><td>Revisa el buzón cada mes</td></tr>
 <tr id="f-csd"><td>«Tu certificado de sello digital fue restringido»</td><td>Inconsistencias graves (art. 17-H Bis CFF)</td><td>Presenta la aclaración en línea en el plazo indicado (ficha 47/CFF <mark class="verif" id="v-53">[VERIFICAR número]</mark>); puede restablecerse mientras se resuelve</td><td>10 días hábiles para respuesta <mark class="verif" id="v-54">[VERIFICAR]</mark></td><td>Declaraciones al día</td></tr>
-</tbody></table></div>
-
+</tbody></table></div></div></details>
 <h3 id="fallas-escalar">A quién acudir (escalamiento)</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: A quién acudir (escalamiento)</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
 <tr><td><a class="term" href="#g-marcasat" data-def="Línea telefónica de orientación del SAT.">MarcaSAT</a></td><td>Orientación general</td><td>55 627 22 728 desde todo el país <mark class="verif" id="v-55">[VERIFICAR número y horario 2026]</mark></td></tr>
 <tr><td>Chat y «Aclaraciones» en Mi portal</td><td>Aclarar opinión, pagos, domicilio</td><td>sat.gob.mx &gt; Mi portal &gt; Servicios por internet &gt; Aclaraciones &gt; Solicitud <mark class="verif" id="v-56">[VERIFICAR ruta 2026]</mark></td></tr>
 <tr><td>PRODECON</td><td>Defensa gratuita si el SAT no te responde o te trata mal; quejas, acuerdos conclusivos</td><td><a class="ext" href="https://www.prodecon.gob.mx" target="_blank" rel="noopener noreferrer">prodecon.gob.mx</a>, 55 1205 9000 <mark class="verif" id="v-57">[VERIFICAR]</mark></td></tr>
 <tr><td>IMSS</td><td>Semanas cotizadas, SBC, alta por tu patrón</td><td>Subdelegación con cita, o <a class="ext" href="https://www.imss.gob.mx" target="_blank" rel="noopener noreferrer">imss.gob.mx</a></td></tr>
 <tr><td>Cita presencial SAT</td><td>e.firma, correcciones, casos que no salen en línea</td><td><a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-58">[VERIFICAR enlace]</mark></td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#multas">← Anterior<span class="sr"> sección: 20. Multas, recargos y regularización</span></a><a href="#casos">Siguiente →<span class="sr"> sección: 22. Casos prácticos completos</span></a><label class="leido"><input type="checkbox" data-k="leido-fallas"> Ya leí esta sección</label></nav></section>
 
 <section id="casos" data-t="22. Casos prácticos completos" class="sec"><h2>22. Casos prácticos completos</h2>
@@ -1115,14 +1096,13 @@ details>div{padding:0 1rem 1rem}
 </ol>
 <h3 id="caso-renta">Persona que renta una casa</h3>
 <p><strong>Rosa</strong> renta una casa a una familia en $12,000 al mes. Paga $3,600 de predial al año ($300 al mes).</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th class="n">Arrendamiento (deducción ciega 35 %)</th><th class="n">RESICO</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Vendedor en plataformas</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th class="n">Arrendamiento (deducción ciega 35 %)</th><th class="n">RESICO</th></tr></thead><tbody>
 <tr><td>Renta del mes</td><td class="n">$12,000.00</td><td class="n">$12,000.00</td></tr>
 <tr><td>Deducción</td><td class="n">35 % = $4,200.00 + predial $300.00</td><td class="n">No aplica</td></tr>
 <tr><td>Base</td><td class="n">$7,500.00</td><td class="n">$12,000.00</td></tr>
 <tr><td>ISR del mes</td><td class="n">$420.95 + 10.88 % × $331.48 = <strong>$457.02</strong></td><td class="n">1.00 % = <strong>$120.00</strong></td></tr>
 <tr><td>IVA</td><td class="n">Exento (casa habitación)</td><td class="n">Exento</td></tr>
-</tbody></table></div>
-<p>Rosa factura cada mes la renta (clave de servicio de arrendamiento) y declara antes del día 17. Si el inquilino fuera una empresa, le retendría 10 % de ISR (en arrendamiento) o 1.25 % (en RESICO).</p>
+</tbody></table></div><p>Rosa factura cada mes la renta (clave de servicio de arrendamiento) y declara antes del día 17. Si el inquilino fuera una empresa, le retendría 10 % de ISR (en arrendamiento) o 1.25 % (en RESICO).</p></div></details>
 <h3 id="caso-plataformas">Vendedor en plataformas</h3>
 <p><strong>Jorge</strong> vende artesanías en una tienda en línea: $15,000 al mes sin IVA ($180,000 al año). Dio su RFC a la plataforma.</p>
 <ol>
@@ -1170,7 +1150,7 @@ details>div{padding:0 1rem 1rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#casos">← Anterior<span class="sr"> sección: 22. Casos prácticos completos</span></a><a href="#contador">Siguiente →<span class="sr"> sección: 24. Cuándo sí conviene un contador</span></a><label class="leido"><input type="checkbox" data-k="leido-faq"> Ya leí esta sección</label></nav></section>
 
 <section id="contador" data-t="24. Cuándo sí conviene un contador" class="sec"><h2>24. Cuándo sí conviene un contador</h2>
-<ul>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><ul>
 <li>Tus ingresos por tu cuenta pasan de $3.5 millones o tienes varios negocios.</li>
 <li>Recibiste un requerimiento, auditoría o multa importante.</li>
 <li>Vas a vender un inmueble que no es tu casa, o recibiste una herencia grande.</li>
@@ -1178,12 +1158,11 @@ details>div{padding:0 1rem 1rem}
 <li>Tienes empleados (además de esta guía, ve la de pequeñas empresas).</li>
 <li>Llevas años sin declarar y necesitas regularizarte.</li>
 <li>Te negaron una devolución grande.</li>
-</ul>
-<div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Aunque contrates contador: el correo, el celular y la e.firma deben seguir siendo tuyos. Pide copia de cada acuse.</p></div>
+</ul><div class="av av-tip" role="note"><p class="av-t"><span aria-hidden="true">💡</span> Tip</p><p>Aunque contrates contador: el correo, el celular y la e.firma deben seguir siendo tuyos. Pide copia de cada acuse.</p></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#faq">← Anterior<span class="sr"> sección: 23. Preguntas frecuentes</span></a><a href="#glosario">Siguiente →<span class="sr"> sección: 25. Glosario</span></a><label class="leido"><input type="checkbox" data-k="leido-contador"> Ya leí esta sección</label></nav></section>
 
 <section id="glosario" data-t="25. Glosario" class="sec"><h2>25. Glosario</h2>
-<dl class="glos"><dt id="g-actualizacion">Actualización</dt><dd>Ajuste por inflación que se suma a un impuesto pagado tarde.</dd><dt id="g-acuse">Acuse</dt><dd>Comprobante que te da el SAT cuando terminas un trámite o envías una declaración. Guárdalo en PDF: es tu prueba de que cumpliste.</dd><dt id="g-afore">AFORE</dt><dd>Administradora de Fondos para el Retiro: guarda y administra el dinero de tu cuenta individual para tu pensión.</dd><dt id="g-buzon">Buzón tributario</dt><dd>Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.</dd><dt id="g-carta-invitacion">Carta invitación</dt><dd>Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.</dd><dt id="g-certisat">CertiSAT Web</dt><dd>Sitio del SAT para renovar la e.firma vigente, solicitar CSD y revisar tus certificados.</dd><dt id="g-cfdi">CFDI</dt><dd>Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.</dd><dt id="g-rep">Complemento de pago (REP)</dt><dd>CFDI que se emite cuando recibes un pago de una factura PPD. Acredita cuánto y cuándo te pagaron.</dd><dt id="g-contrasena">Contraseña del SAT</dt><dd>Clave de acceso de 8 caracteres o más que, junto con tu RFC, te deja entrar al portal y presentar la mayoría de declaraciones.</dd><dt id="g-csd">CSD (Certificado de Sello Digital)</dt><dd>Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.</dd><dt id="g-csf">CSF (Constancia de Situación Fiscal)</dt><dd>Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.</dd><dt id="g-curp">CURP</dt><dd>Clave Única de Registro de Población. Con ella el SAT te inscribe y valida tu nombre.</dd><dt id="g-anual">Declaración anual</dt><dd>Declaración donde se suma todo el año, se aplican deducciones personales y sale saldo a favor o a cargo.</dd><dt id="g-complementaria">Declaración complementaria</dt><dd>Declaración que corrige o completa una que ya presentaste del mismo periodo.</dd><dt id="g-deduccion">Deducción</dt><dd>Gasto que la ley te permite restar de tus ingresos para pagar menos ISR, si cumple requisitos.</dd><dt id="g-domicilio-fiscal">Domicilio fiscal</dt><dd>Dirección que registraste en el SAT. Su código postal debe coincidir con el que pones en las facturas.</dd><dt id="g-efirma">e.firma</dt><dd>Firma electrónica avanzada: archivos .cer y .key más una contraseña. Vale lo mismo que tu firma autógrafa. Dura 4 años.</dd><dt id="g-efos">EFOS y EDOS</dt><dd>Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.</dd><dt id="g-factor-integracion">Factor de integración</dt><dd>Número (por ejemplo 1.0493) por el que se multiplica tu salario diario para obtener el SBC. Incluye aguinaldo y prima vacacional.</dd><dt id="g-finiquito">Finiquito</dt><dd>Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).</dd><dt id="g-fonacot">FONACOT</dt><dd>Instituto que da créditos a trabajadores formales; el pago se descuenta de tu nómina.</dd><dt id="g-infonavit">INFONAVIT</dt><dd>Instituto del Fondo Nacional de la Vivienda para los Trabajadores. Tu patrón aporta 5 % de tu SBC y, si tienes crédito, te descuenta los pagos.</dd><dt id="g-acreditable">IVA acreditable</dt><dd>IVA que pagaste en tus compras del negocio y puedes restar del IVA que cobraste.</dd><dt id="g-linea-captura">Línea de captura</dt><dd>Número de referencia que genera el SAT cuando tu declaración tiene impuesto a pagar. Con él pagas en tu banco. Tiene fecha de vencimiento.</dd><dt id="g-liquidacion">Liquidación</dt><dd>Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).</dd><dt id="g-marcasat">MarcaSAT</dt><dd>Línea telefónica de orientación del SAT.</dd><dt id="g-obligacion">Obligación fiscal</dt><dd>Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.</dd><dt id="g-opinion">Opinión de cumplimiento</dt><dd>Documento del SAT que dice si estás al corriente (positiva) o tienes pendientes (negativa). Se basa en el artículo 32-D del Código Fiscal.</dd><dt id="g-pago-definitivo">Pago definitivo</dt><dd>Pago que ya no se vuelve a calcular en la anual: con él terminas tu obligación por ese ingreso.</dd><dt id="g-pago-provisional">Pago provisional</dt><dd>Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.</dd><dt id="g-exento">Percepción exenta</dt><dd>Parte de lo que te pagan que la ley libera de ISR, normalmente hasta un tope en UMA.</dd><dt id="g-gravado">Percepción gravada</dt><dd>Parte de lo que te pagan sobre la que sí se calcula ISR.</dd><dt id="g-ppd">PPD</dt><dd>Pago en Parcialidades o Diferido: la factura se paga después o en partes. Cada pago requiere un complemento de pago.</dd><dt id="g-precarga">Precarga</dt><dd>Datos que el SAT ya llena en tu declaración a partir de facturas y retenciones. Debes revisarlos antes de enviar.</dd><dt id="g-prodecon">PRODECON</dt><dd>Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.</dd><dt id="g-ptu">PTU</dt><dd>Participación de los Trabajadores en las Utilidades: reparto de 10 % de la utilidad de la empresa a sus trabajadores, a más tardar en mayo (personas morales) o junio (personas físicas).</dd><dt id="g-pue">PUE</dt><dd>Pago en Una Exhibición: la factura ya está pagada completa al emitirse (o en el mismo mes).</dd><dt id="g-recargos">Recargos</dt><dd>Cargo mensual que se suma cuando pagas tarde un impuesto.</dd><dt id="g-regimen">Régimen fiscal</dt><dd>Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.</dd><dt id="g-resico">RESICO</dt><dd>Régimen Simplificado de Confianza: ISR con tasas bajas sobre lo que cobras (personas físicas) o sobre flujo de efectivo (personas morales).</dd><dt id="g-retencion">Retención</dt><dd>Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).</dd><dt id="g-rfc">RFC (Registro Federal de Contribuyentes)</dt><dd>Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.</dd><dt id="g-satid">SAT ID</dt><dd>Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.</dd><dt id="g-sbc">SBC (Salario Base de Cotización)</dt><dd>Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.</dd><dt id="g-subsidio">Subsidio para el empleo</dt><dd>Apoyo que reduce el ISR de quienes ganan poco. En 2026 aplica a sueldos de hasta $11,492.66 al mes. No se entrega en efectivo.</dd><dt id="g-uma">UMA (Unidad de Medida y Actualización)</dt><dd>Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).</dd><dt id="g-uso-cfdi">Uso del CFDI</dt><dd>Clave que indica para qué usará la factura quien la recibe (por ejemplo G03 gastos en general, D01 honorarios médicos).</dd><dt id="g-uuid">UUID o folio fiscal</dt><dd>Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.</dd><dt id="g-xml-pdf">XML y PDF</dt><dd>El XML es la factura real con validez fiscal. El PDF es solo una representación impresa para leerla. Siempre guarda el XML.</dd></dl>
+<details class="det"><summary>Ver el glosario completo</summary><div class="det-c"><dl class="glos"><dt id="g-actualizacion">Actualización</dt><dd>Ajuste por inflación que se suma a un impuesto pagado tarde.</dd><dt id="g-acuse">Acuse</dt><dd>Comprobante que te da el SAT cuando terminas un trámite o envías una declaración. Guárdalo en PDF: es tu prueba de que cumpliste.</dd><dt id="g-afore">AFORE</dt><dd>Administradora de Fondos para el Retiro: guarda y administra el dinero de tu cuenta individual para tu pensión.</dd><dt id="g-buzon">Buzón tributario</dt><dd>Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.</dd><dt id="g-carta-invitacion">Carta invitación</dt><dd>Aviso del SAT que te pide corregir o aclarar algo. No es multa, pero conviene atenderla pronto.</dd><dt id="g-certisat">CertiSAT Web</dt><dd>Sitio del SAT para renovar la e.firma vigente, solicitar CSD y revisar tus certificados.</dd><dt id="g-cfdi">CFDI</dt><dd>Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.</dd><dt id="g-rep">Complemento de pago (REP)</dt><dd>CFDI que se emite cuando recibes un pago de una factura PPD. Acredita cuánto y cuándo te pagaron.</dd><dt id="g-contrasena">Contraseña del SAT</dt><dd>Clave de acceso de 8 caracteres o más que, junto con tu RFC, te deja entrar al portal y presentar la mayoría de declaraciones.</dd><dt id="g-csd">CSD (Certificado de Sello Digital)</dt><dd>Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.</dd><dt id="g-csf">CSF (Constancia de Situación Fiscal)</dt><dd>Documento del SAT que muestra tu RFC, nombre, domicilio fiscal, régimen y obligaciones. Te la piden para facturarte o contratarte.</dd><dt id="g-curp">CURP</dt><dd>Clave Única de Registro de Población. Con ella el SAT te inscribe y valida tu nombre.</dd><dt id="g-anual">Declaración anual</dt><dd>Declaración donde se suma todo el año, se aplican deducciones personales y sale saldo a favor o a cargo.</dd><dt id="g-complementaria">Declaración complementaria</dt><dd>Declaración que corrige o completa una que ya presentaste del mismo periodo.</dd><dt id="g-deduccion">Deducción</dt><dd>Gasto que la ley te permite restar de tus ingresos para pagar menos ISR, si cumple requisitos.</dd><dt id="g-domicilio-fiscal">Domicilio fiscal</dt><dd>Dirección que registraste en el SAT. Su código postal debe coincidir con el que pones en las facturas.</dd><dt id="g-efirma">e.firma</dt><dd>Firma electrónica avanzada: archivos .cer y .key más una contraseña. Vale lo mismo que tu firma autógrafa. Dura 4 años.</dd><dt id="g-efos">EFOS y EDOS</dt><dd>Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.</dd><dt id="g-factor-integracion">Factor de integración</dt><dd>Número (por ejemplo 1.0493) por el que se multiplica tu salario diario para obtener el SBC. Incluye aguinaldo y prima vacacional.</dd><dt id="g-finiquito">Finiquito</dt><dd>Pago de lo que se te debe al terminar el trabajo (salarios pendientes, aguinaldo y vacaciones proporcionales, prima vacacional).</dd><dt id="g-fonacot">FONACOT</dt><dd>Instituto que da créditos a trabajadores formales; el pago se descuenta de tu nómina.</dd><dt id="g-infonavit">INFONAVIT</dt><dd>Instituto del Fondo Nacional de la Vivienda para los Trabajadores. Tu patrón aporta 5 % de tu SBC y, si tienes crédito, te descuenta los pagos.</dd><dt id="g-acreditable">IVA acreditable</dt><dd>IVA que pagaste en tus compras del negocio y puedes restar del IVA que cobraste.</dd><dt id="g-linea-captura">Línea de captura</dt><dd>Número de referencia que genera el SAT cuando tu declaración tiene impuesto a pagar. Con él pagas en tu banco. Tiene fecha de vencimiento.</dd><dt id="g-liquidacion">Liquidación</dt><dd>Finiquito más indemnización cuando te despiden sin causa justificada (3 meses, 20 días por año en ciertos casos y prima de antigüedad).</dd><dt id="g-marcasat">MarcaSAT</dt><dd>Línea telefónica de orientación del SAT.</dd><dt id="g-obligacion">Obligación fiscal</dt><dd>Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.</dd><dt id="g-opinion">Opinión de cumplimiento</dt><dd>Documento del SAT que dice si estás al corriente (positiva) o tienes pendientes (negativa). Se basa en el artículo 32-D del Código Fiscal.</dd><dt id="g-pago-definitivo">Pago definitivo</dt><dd>Pago que ya no se vuelve a calcular en la anual: con él terminas tu obligación por ese ingreso.</dd><dt id="g-pago-provisional">Pago provisional</dt><dd>Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.</dd><dt id="g-exento">Percepción exenta</dt><dd>Parte de lo que te pagan que la ley libera de ISR, normalmente hasta un tope en UMA.</dd><dt id="g-gravado">Percepción gravada</dt><dd>Parte de lo que te pagan sobre la que sí se calcula ISR.</dd><dt id="g-ppd">PPD</dt><dd>Pago en Parcialidades o Diferido: la factura se paga después o en partes. Cada pago requiere un complemento de pago.</dd><dt id="g-precarga">Precarga</dt><dd>Datos que el SAT ya llena en tu declaración a partir de facturas y retenciones. Debes revisarlos antes de enviar.</dd><dt id="g-prodecon">PRODECON</dt><dd>Procuraduría de la Defensa del Contribuyente: organismo gratuito que te defiende frente al SAT.</dd><dt id="g-ptu">PTU</dt><dd>Participación de los Trabajadores en las Utilidades: reparto de 10 % de la utilidad de la empresa a sus trabajadores, a más tardar en mayo (personas morales) o junio (personas físicas).</dd><dt id="g-pue">PUE</dt><dd>Pago en Una Exhibición: la factura ya está pagada completa al emitirse (o en el mismo mes).</dd><dt id="g-recargos">Recargos</dt><dd>Cargo mensual que se suma cuando pagas tarde un impuesto.</dd><dt id="g-regimen">Régimen fiscal</dt><dd>Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.</dd><dt id="g-resico">RESICO</dt><dd>Régimen Simplificado de Confianza: ISR con tasas bajas sobre lo que cobras (personas físicas) o sobre flujo de efectivo (personas morales).</dd><dt id="g-retencion">Retención</dt><dd>Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).</dd><dt id="g-rfc">RFC (Registro Federal de Contribuyentes)</dt><dd>Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.</dd><dt id="g-satid">SAT ID</dt><dd>Aplicación y sitio del SAT para hacer trámites básicos con tu celular (selfie, video e identificación), sin cita.</dd><dt id="g-sbc">SBC (Salario Base de Cotización)</dt><dd>Salario diario integrado con el que el IMSS calcula tus cuotas, tu pensión y tus incapacidades. Incluye la parte proporcional de aguinaldo, vacaciones y otras prestaciones.</dd><dt id="g-subsidio">Subsidio para el empleo</dt><dd>Apoyo que reduce el ISR de quienes ganan poco. En 2026 aplica a sueldos de hasta $11,492.66 al mes. No se entrega en efectivo.</dd><dt id="g-uma">UMA (Unidad de Medida y Actualización)</dt><dd>Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).</dd><dt id="g-uso-cfdi">Uso del CFDI</dt><dd>Clave que indica para qué usará la factura quien la recibe (por ejemplo G03 gastos en general, D01 honorarios médicos).</dd><dt id="g-uuid">UUID o folio fiscal</dt><dd>Código único de 36 caracteres que identifica cada CFDI. Con él se consulta y se valida.</dd><dt id="g-xml-pdf">XML y PDF</dt><dd>El XML es la factura real con validez fiscal. El PDF es solo una representación impresa para leerla. Siempre guarda el XML.</dd></dl></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#contador">← Anterior<span class="sr"> sección: 24. Cuándo sí conviene un contador</span></a><a href="#anexo-plantillas">Siguiente →<span class="sr"> sección: A1. Plantillas</span></a><label class="leido"><input type="checkbox" data-k="leido-glosario"> Ya leí esta sección</label></nav></section>
 
 <section id="anexo-plantillas" data-t="A1. Plantillas" class="sec"><h2>A1. Plantillas</h2>
@@ -1191,15 +1170,15 @@ details>div{padding:0 1rem 1rem}
 <p>Está en la <a href="#rutina">Rutina mensual</a>, con casillas que se guardan. Para imprimir, usa Imprimir de tu navegador en esa sección.</p>
 <h3 id="anexo-registro">Registro de ingresos y gastos</h3>
 <p>Imprímelo o descárgalo como CSV para abrirlo en Excel, Numbers o Google Sheets.</p>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Registro de ingresos y gastos</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
 <tr><td>05/03/2026</td><td>XAXX010101000</td><td>1A2B…</td><td>Ejemplo: servicio de diseño</td><td class="n">$10,000.00</td><td class="n">$1,600.00</td><td>03 Transferencia</td><td>Ingreso</td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <p class="needs-js"><button type="button" data-plantilla="registro_ingresos_gastos_2026.csv" data-cols="Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible">⬇️ Descargar plantilla CSV</button></p>
 <h3 id="anexo-calendario">Calendario imprimible 2026–2027</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17: mensual</th><th>Otras fechas</th><th>✔️</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Calendario imprimible 2026–2027</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17: mensual</th><th>Otras fechas</th><th>✔️</th></tr></thead><tbody>
 <tr><td>Enero 2026</td><td>Declaración de diciembre 2025</td><td>Opción por RESICO</td><td>☐</td></tr>
 <tr><td>Febrero</td><td>Enero</td><td>Constancias de nómina del patrón; desde el 1 rige UMA 2026</td><td>☐</td></tr>
 <tr><td>Marzo</td><td>Febrero</td><td>Anual de personas morales (31)</td><td>☐</td></tr>
@@ -1214,7 +1193,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>Diciembre</td><td>Noviembre</td><td>Aguinaldo (antes del 20); últimas deducciones</td><td>☐</td></tr>
 <tr><td>Enero 2027</td><td>Diciembre 2026</td><td>—</td><td>☐</td></tr>
 <tr><td>Abril 2027</td><td>Marzo 2027</td><td><strong>Anual de personas físicas 2026 (1–30)</strong></td><td>☐</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#glosario">← Anterior<span class="sr"> sección: 25. Glosario</span></a><a href="#anexo-ejemplos">Siguiente →<span class="sr"> sección: A2. Ejemplos de cálculo paso a paso</span></a><label class="leido"><input type="checkbox" data-k="leido-anexo-plantillas"> Ya leí esta sección</label></nav></section>
 
 <section id="anexo-ejemplos" data-t="A2. Ejemplos de cálculo paso a paso" class="sec"><h2>A2. Ejemplos de cálculo paso a paso</h2>
@@ -1224,7 +1203,7 @@ details>div{padding:0 1rem 1rem}
 <h3 id="ej-iva">Ejemplo: IVA a pagar o a favor</h3>
 <ol><li>Cobraste $50,000 + IVA $8,000.</li><li>Pagaste gastos del negocio por $10,000 + IVA $1,600 (con CFDI, pagados).</li><li>IVA a pagar = $8,000 − $1,600 = <strong>$6,400.00</strong>.</li><li>Si los gastos hubieran sido $60,000 + IVA $9,600: $8,000 − $9,600 = <strong>−$1,600.00 a favor</strong>, que acreditas el mes siguiente o pides en devolución.</li></ol>
 <h3 id="ej-anual">Ejemplo: anual con y sin deducciones</h3>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Paso</th><th class="n">Sin deducciones</th><th class="n">Con $30,000 de deducciones</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Ejemplo: nómina quincenal</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Paso</th><th class="n">Sin deducciones</th><th class="n">Con $30,000 de deducciones</th></tr></thead><tbody>
 <tr><td>Ingresos gravados</td><td class="n">$300,000.00</td><td class="n">$300,000.00</td></tr>
 <tr><td>Deducciones personales</td><td class="n">$0.00</td><td class="n">$30,000.00</td></tr>
 <tr><td>Base</td><td class="n">$300,000.00</td><td class="n">$270,000.00</td></tr>
@@ -1232,7 +1211,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>ISR del año</td><td class="n">$41,419.91</td><td class="n">$35,011.91</td></tr>
 <tr><td>ISR retenido en el año</td><td class="n">$41,000.00</td><td class="n">$41,000.00</td></tr>
 <tr class="tot"><td>Resultado</td><td class="n">$419.91 a cargo</td><td class="n">$5,988.09 a favor</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <h3 id="ej-nomina">Ejemplo: nómina quincenal</h3>
 <p>Sueldo de $8,000 por quincena, 2 años de antigüedad (14 días de vacaciones), prestaciones de ley, febrero a diciembre.</p>
 <ol>
@@ -1266,15 +1245,14 @@ details>div{padding:0 1rem 1rem}
 
 <section id="verificar" data-t="Pendientes por verificar" class="sec"><h2>Pendientes por verificar</h2>
 <p>Estos datos no se pudieron confirmar en una fuente oficial al revisar la guía. Cada enlace te lleva al lugar exacto. Confírmalos en sat.gob.mx, imss.gob.mx o el DOF antes de usarlos.</p>
-<p>Hay <strong>59</strong> datos marcados como pendientes de confirmar en una fuente oficial.</p><ol class="vlist"><li><a href="#v-1">3. Inscripción al RFC</a>: enlace directo a la ficha 2026</li><li><a href="#v-2">3. Inscripción al RFC</a>: ruta 2026</li><li><a href="#v-3">4. Contraseña y SAT ID</a>: enlace</li><li><a href="#v-4">4. Contraseña y SAT ID</a>: ruta 2026</li><li><a href="#v-5">4. Contraseña y SAT ID</a></li><li><a href="#v-6">5. e.firma</a>: enlace</li><li><a href="#v-7">5. e.firma</a>: plazo exacto en la ficha 2026</li><li><a href="#v-8">5. e.firma</a>: ruta 2026</li><li><a href="#v-9">5. e.firma</a>: ruta 2026</li><li><a href="#v-10">5. e.firma</a>: ruta 2026</li><li><a href="#v-11">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: enlace</li><li><a href="#v-12">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: ruta 2026</li><li><a href="#v-13">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: ruta 2026</li><li><a href="#v-14">7. Elige tu régimen</a>: excepciones vigentes 2026</li><li><a href="#v-15">7. Elige tu régimen</a>: monto 2026</li><li><a href="#v-16">7. Elige tu régimen</a>: plazo 2026</li><li><a href="#v-17">8. Ingresos que sí y que no pagan impuesto</a>: retención 2026</li><li><a href="#v-18">9. Plataformas digitales</a>: subió de 1 % por la Ley de Ingresos 2026</li><li><a href="#v-19">9. Plataformas digitales</a>: artículo exacto</li><li><a href="#v-20">9. Plataformas digitales</a>: ruta 2026</li><li><a href="#v-21">9. Plataformas digitales</a></li><li><a href="#v-22">9. Plataformas digitales</a>: obligación 2026</li><li><a href="#v-23">10. Facturación CFDI 4.0</a>: enlace</li><li><a href="#v-24">10. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-25">10. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-26">10. Facturación CFDI 4.0</a></li><li><a href="#v-27">10. Facturación CFDI 4.0</a>: lista y plazos de la regla 2.7.1.35 RMF 2026</li><li><a href="#v-28">10. Facturación CFDI 4.0</a>: plazo 2026</li><li><a href="#v-29">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-30">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-31">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-32">11. Descarga masiva de CFDI</a>: ruta 2026</li><li><a href="#v-33">12. Gastos deducibles</a>: lista exacta del último párrafo del art. 151 LISR</li><li><a href="#v-34">12. Gastos deducibles</a>: montos 2026</li><li><a href="#v-35">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-36">13. Declaraciones</a>: regla 2026</li><li><a href="#v-37">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-38">13. Declaraciones</a>: monto 2026</li><li><a href="#v-39">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-40">14. Tu nómina, explicada</a>: ruta 2026</li><li><a href="#v-41">14. Tu nómina, explicada</a>: enlace</li><li><a href="#v-42">14. Tu nómina, explicada</a></li><li><a href="#v-43">16. Buzón tributario</a>: ruta 2026</li><li><a href="#v-44">17. Cambios de vida fiscal</a>: plazo vigente art. 30 RCFF</li><li><a href="#v-45">17. Cambios de vida fiscal</a>: 2026</li><li><a href="#v-46">17. Cambios de vida fiscal</a>: ruta 2026</li><li><a href="#v-47">18. Seguridad y fraudes</a>: ruta 2026</li><li><a href="#v-48">20. Multas, recargos y regularización</a>: tasa 2026</li><li><a href="#v-49">20. Multas, recargos y regularización</a>: montos actualizados 2026</li><li><a href="#v-50">20. Multas, recargos y regularización</a>: ruta 2026</li><li><a href="#v-51">21. Fallas y soluciones</a></li><li><a href="#v-52">21. Fallas y soluciones</a>: códigos</li><li><a href="#v-53">21. Fallas y soluciones</a>: número</li><li><a href="#v-54">21. Fallas y soluciones</a></li><li><a href="#v-55">21. Fallas y soluciones</a>: número y horario 2026</li><li><a href="#v-56">21. Fallas y soluciones</a>: ruta 2026</li><li><a href="#v-57">21. Fallas y soluciones</a></li><li><a href="#v-58">21. Fallas y soluciones</a>: enlace</li><li><a href="#v-59">22. Casos prácticos completos</a>: tasa 2026</li></ol>
-<p><strong>Sí se confirmaron</strong> en fuente oficial: tarifas ISR 2026 (Anexo 8 RMF, DOF 28/12/2025), subsidio para el empleo 2026 (DOF 31/12/2025), UMA 2026 (INEGI) y salario mínimo 2026 (CONASAMI).</p>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><p>Hay <strong>59</strong> datos marcados como pendientes de confirmar en una fuente oficial.</p><ol class="vlist"><li><a href="#v-1">3. Inscripción al RFC</a>: enlace directo a la ficha 2026</li><li><a href="#v-2">3. Inscripción al RFC</a>: ruta 2026</li><li><a href="#v-3">4. Contraseña y SAT ID</a>: enlace</li><li><a href="#v-4">4. Contraseña y SAT ID</a>: ruta 2026</li><li><a href="#v-5">4. Contraseña y SAT ID</a></li><li><a href="#v-6">5. e.firma</a>: enlace</li><li><a href="#v-7">5. e.firma</a>: plazo exacto en la ficha 2026</li><li><a href="#v-8">5. e.firma</a>: ruta 2026</li><li><a href="#v-9">5. e.firma</a>: ruta 2026</li><li><a href="#v-10">5. e.firma</a>: ruta 2026</li><li><a href="#v-11">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: enlace</li><li><a href="#v-12">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: ruta 2026</li><li><a href="#v-13">6. Constancia de Situación Fiscal y Opinión de Cumplimiento</a>: ruta 2026</li><li><a href="#v-14">7. Elige tu régimen</a>: excepciones vigentes 2026</li><li><a href="#v-15">7. Elige tu régimen</a>: monto 2026</li><li><a href="#v-16">7. Elige tu régimen</a>: plazo 2026</li><li><a href="#v-17">8. Ingresos que sí y que no pagan impuesto</a>: retención 2026</li><li><a href="#v-18">9. Plataformas digitales</a>: subió de 1 % por la Ley de Ingresos 2026</li><li><a href="#v-19">9. Plataformas digitales</a>: artículo exacto</li><li><a href="#v-20">9. Plataformas digitales</a>: ruta 2026</li><li><a href="#v-21">9. Plataformas digitales</a></li><li><a href="#v-22">9. Plataformas digitales</a>: obligación 2026</li><li><a href="#v-23">10. Facturación CFDI 4.0</a>: enlace</li><li><a href="#v-24">10. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-25">10. Facturación CFDI 4.0</a>: ruta 2026</li><li><a href="#v-26">10. Facturación CFDI 4.0</a></li><li><a href="#v-27">10. Facturación CFDI 4.0</a>: lista y plazos de la regla 2.7.1.35 RMF 2026</li><li><a href="#v-28">10. Facturación CFDI 4.0</a>: plazo 2026</li><li><a href="#v-29">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-30">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-31">10. Facturación CFDI 4.0</a>: códigos</li><li><a href="#v-32">11. Descarga masiva de CFDI</a>: ruta 2026</li><li><a href="#v-33">12. Gastos deducibles</a>: lista exacta del último párrafo del art. 151 LISR</li><li><a href="#v-34">12. Gastos deducibles</a>: montos 2026</li><li><a href="#v-35">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-36">13. Declaraciones</a>: regla 2026</li><li><a href="#v-37">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-38">13. Declaraciones</a>: monto 2026</li><li><a href="#v-39">13. Declaraciones</a>: ruta 2026</li><li><a href="#v-40">14. Tu nómina, explicada</a>: ruta 2026</li><li><a href="#v-41">14. Tu nómina, explicada</a>: enlace</li><li><a href="#v-42">14. Tu nómina, explicada</a></li><li><a href="#v-43">16. Buzón tributario</a>: ruta 2026</li><li><a href="#v-44">17. Cambios de vida fiscal</a>: plazo vigente art. 30 RCFF</li><li><a href="#v-45">17. Cambios de vida fiscal</a>: 2026</li><li><a href="#v-46">17. Cambios de vida fiscal</a>: ruta 2026</li><li><a href="#v-47">18. Seguridad y fraudes</a>: ruta 2026</li><li><a href="#v-48">20. Multas, recargos y regularización</a>: tasa 2026</li><li><a href="#v-49">20. Multas, recargos y regularización</a>: montos actualizados 2026</li><li><a href="#v-50">20. Multas, recargos y regularización</a>: ruta 2026</li><li><a href="#v-51">21. Fallas y soluciones</a></li><li><a href="#v-52">21. Fallas y soluciones</a>: códigos</li><li><a href="#v-53">21. Fallas y soluciones</a>: número</li><li><a href="#v-54">21. Fallas y soluciones</a></li><li><a href="#v-55">21. Fallas y soluciones</a>: número y horario 2026</li><li><a href="#v-56">21. Fallas y soluciones</a>: ruta 2026</li><li><a href="#v-57">21. Fallas y soluciones</a></li><li><a href="#v-58">21. Fallas y soluciones</a>: enlace</li><li><a href="#v-59">22. Casos prácticos completos</a>: tasa 2026</li></ol><p><strong>Sí se confirmaron</strong> en fuente oficial: tarifas ISR 2026 (Anexo 8 RMF, DOF 28/12/2025), subsidio para el empleo 2026 (DOF 31/12/2025), UMA 2026 (INEGI) y salario mínimo 2026 (CONASAMI).</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#anexo-calculadoras">← Anterior<span class="sr"> sección: A3. Calculadoras simples</span></a><a href="#cambios">Siguiente →<span class="sr"> sección: Qué cambió</span></a><label class="leido"><input type="checkbox" data-k="leido-verificar"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios" data-t="Qué cambió" class="sec"><h2>Qué cambió</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
 <tr><td>24/12/2026</td><td>Versión 1.0 para el ejercicio 2026: guía completa, calculadora de nómina con lectura de XML, captura manual y cálculo inverso desde el depósito; estimación de aguinaldo, prima vacacional, PTU, vales, fondo de ahorro, prima dominical y bonos; calculadoras simples.</td></tr>
 <tr><td>2026 (referencia)</td><td>Novedades del año reflejadas: nuevas tarifas de ISR actualizadas (Anexo 8 RMF 2026), subsidio para el empleo de 15.02 % de la UMA con límite de $11,492.66, salario mínimo de $315.04 y UMA de $117.31, retención de 2.5 % en plataformas para venta de bienes y servicios (por confirmar).</td></tr>
-</tbody></table></div>
+</tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#verificar">← Anterior<span class="sr"> sección: Pendientes por verificar</span></a><a href="#actualizar">Siguiente →<span class="sr"> sección: Cómo actualizar esta guía cada año</span></a><label class="leido"><input type="checkbox" data-k="leido-cambios"> Ya leí esta sección</label></nav></section>
 
 <section id="actualizar" data-t="Cómo actualizar esta guía cada año" class="sec"><h2>Cómo actualizar esta guía cada año</h2>
@@ -1396,6 +1374,29 @@ window.STOREKEY = "msat-pf";
   function setFz(v) { fz = Math.min(1.6, Math.max(0.85, Math.round(v * 100) / 100)); root.style.setProperty('--fz', fz); Store.set('fz', fz); }
   d.getElementById('a-mas').addEventListener('click', function () { setFz(fz + 0.1); });
   d.getElementById('a-menos').addEventListener('click', function () { setFz(fz - 0.1); });
+
+  // ---- Versión sencilla / completa ----
+  // Por omisión se ve lo necesario; «Ver todo» abre todos los desplegables de detalle.
+  var bModo = d.getElementById('modo'), dets = d.querySelectorAll('details.det');
+  function ponModo(todo, guardar) {
+    root.classList.toggle('m-todo', todo);
+    dets.forEach(function (x) { x.open = todo; });
+    bModo.setAttribute('aria-pressed', todo ? 'true' : 'false');
+    bModo.textContent = todo ? '📄 Sencillo' : '📖 Ver todo';
+    if (guardar) Store.set('modo', todo ? 'todo' : 'sencillo');
+  }
+  ponModo(Store.get('modo') === 'todo');
+  bModo.addEventListener('click', function () { ponModo(!root.classList.contains('m-todo'), true); });
+  // Un enlace interno a algo que está dentro de un desplegable lo abre primero.
+  function abreHasta(id) {
+    var t = id && d.getElementById(id); if (!t) return null;
+    for (var p = t.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    return t;
+  }
+  function idDe(h) { try { return decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return ''; } }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) abreHasta(idDe(a.getAttribute('href'))); }, true);
+  addEventListener('hashchange', function () { var t = abreHasta(idDe(location.hash)); if (t) t.scrollIntoView(); });
+  if (location.hash) { var t0 = abreHasta(idDe(location.hash)); if (t0) setTimeout(function () { t0.scrollIntoView(); }, 0); }
 
   // ---- Casillas que se recuerdan ----
   var toc = d.getElementById('indice');

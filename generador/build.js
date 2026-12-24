@@ -16,6 +16,7 @@ function build(cfg) {
   const dir = path.join(SRC, cfg.dir);
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.html')).sort();
   let body = files.map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
+  body = require('./simple.js')(body); // versión sencilla con detalle desplegable
   const glos = Object.assign({}, JSON.parse(fs.readFileSync(path.join(SRC, 'glos.json'), 'utf8')),
     fs.existsSync(path.join(dir, 'glos.json')) ? JSON.parse(fs.readFileSync(path.join(dir, 'glos.json'), 'utf8')) : {});
 

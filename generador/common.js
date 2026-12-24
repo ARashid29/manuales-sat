@@ -27,6 +27,29 @@
   d.getElementById('a-mas').addEventListener('click', function () { setFz(fz + 0.1); });
   d.getElementById('a-menos').addEventListener('click', function () { setFz(fz - 0.1); });
 
+  // ---- Versión sencilla / completa ----
+  // Por omisión se ve lo necesario; «Ver todo» abre todos los desplegables de detalle.
+  var bModo = d.getElementById('modo'), dets = d.querySelectorAll('details.det');
+  function ponModo(todo, guardar) {
+    root.classList.toggle('m-todo', todo);
+    dets.forEach(function (x) { x.open = todo; });
+    bModo.setAttribute('aria-pressed', todo ? 'true' : 'false');
+    bModo.textContent = todo ? '📄 Sencillo' : '📖 Ver todo';
+    if (guardar) Store.set('modo', todo ? 'todo' : 'sencillo');
+  }
+  ponModo(Store.get('modo') === 'todo');
+  bModo.addEventListener('click', function () { ponModo(!root.classList.contains('m-todo'), true); });
+  // Un enlace interno a algo que está dentro de un desplegable lo abre primero.
+  function abreHasta(id) {
+    var t = id && d.getElementById(id); if (!t) return null;
+    for (var p = t.parentElement; p; p = p.parentElement) if (p.tagName === 'DETAILS') p.open = true;
+    return t;
+  }
+  function idDe(h) { try { return decodeURIComponent(h.replace(/^#/, '')); } catch (e) { return ''; } }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) abreHasta(idDe(a.getAttribute('href'))); }, true);
+  addEventListener('hashchange', function () { var t = abreHasta(idDe(location.hash)); if (t) t.scrollIntoView(); });
+  if (location.hash) { var t0 = abreHasta(idDe(location.hash)); if (t0) setTimeout(function () { t0.scrollIntoView(); }, 0); }
+
   // ---- Casillas que se recuerdan ----
   var toc = d.getElementById('indice');
   function marcaLeidos() {

@@ -136,3 +136,17 @@ details>div{padding:0 1rem 1rem}
   body.imprime-calc #calculadora>*:not(.calc),body.imprime-calc .calc fieldset,body.imprime-calc .calc>.no-print{display:none!important}
   body.imprime-calc #calculadora{break-before:auto}
 }
+
+/* ---- Versión sencilla: desplegables de detalle ---- */
+details.det{margin:1rem 0;border:1px dashed var(--line);border-radius:10px;background:var(--card)}
+details.det>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.55rem 1rem;font-weight:600;color:var(--link);list-style:none}
+details.det>summary::-webkit-details-marker{display:none}
+details.det>summary::before{content:"\25B8";display:inline-block;transition:transform .15s}
+details.det[open]>summary::before{transform:rotate(90deg)}
+details.det>summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:10px}
+details.det>.det-c{padding:0 1rem .5rem}
+.m-todo details.det{border:0;background:none;margin:0}
+.m-todo details.det>summary{display:none}
+.m-todo details.det>.det-c{padding:0}
+#modo[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
+@media print{details.det{border:0}details.det>summary{display:none}details.det>.det-c{padding:0}}

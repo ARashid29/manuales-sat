@@ -2,6 +2,8 @@
 
 Dos guías autocontenidas (un archivo HTML cada una) para hacer trámites ante el SAT sin contador. Se abren con doble clic, funcionan sin internet y no envían datos.
 
+**Versión sencilla:** los manuales abren mostrando solo lo necesario (resumen, ficha, requisitos, pasos y avisos importantes). El resto queda en desplegables «Ver más…» y el botón «📖 Ver todo» los abre todos. Lo decide `generador/simple.js` a partir de la estructura de cada sección; las secciones que siempre se ven completas están en `COMPLETAS`.
+
 **Consulta en línea:** https://arashid29.github.io/manuales-sat/ (portada con los dos manuales).
 
 | Archivo | Para quién |
