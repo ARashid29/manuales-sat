@@ -32,3 +32,64 @@ export function sanear(v, clave = '', prof = 0) {
   }
   return null;
 }
+
+// ---------- Esquema del estado: tipos, fechas, enumeraciones y límites ----------
+const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado',
+  'salario', 'otrosIngresosFijos', 'diaPagoMensual', 'miParte', 'antiguedadAnios', 'diasAguinaldo', 'primaVacacionalPct', 'ptuEstimada', 'ingreso', 'plazo']);
+const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio']);
+const RE_FECHA = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
+export const LIMITES = { movimientos: 100000, cuentas: 200, recurrentes: 500, metas: 200, deudas: 200, reducir: 500 };
+const ENUMS = {
+  periodicidad: ['semanal', 'catorcenal', 'quincenal', 'mensual'],
+  tipo: ['neto', 'bruto'], modo: ['simple', 'detallado'], zona: ['general', 'zlfn'], objetivo: ['ahorrar', 'deudas', 'controlar'],
+};
+
+export const esFechaISO = (v) => typeof v === 'string' && RE_FECHA.test(v);
+
+/** Convierte números y fechas por nombre de campo en todo el árbol (in situ). */
+function tipar(v, prof = 0) {
+  if (prof > 12 || !v || typeof v !== 'object') return;
+  for (const [k, x] of Object.entries(v)) {
+    if (CLAVES_NUMERO.has(k) && x !== null && typeof x !== 'object') { const n = Number(x); v[k] = Number.isFinite(n) ? n : 0; }
+    else if (CLAVES_FECHA.has(k) && x !== null && typeof x !== 'object' && !esFechaISO(x)) v[k] = null;
+    else if (typeof x === 'object') tipar(x, prof + 1);
+  }
+}
+
+/**
+ * Normaliza un estado de perfil contra el esquema de la app. Corrige o descarta lo inválido
+ * para que ningún dato importado rompa el arranque ni llegue a la vista con un tipo inesperado.
+ * base: un estadoInicial() con los valores por omisión.
+ */
+export function normalizarEstado(e, base) {
+  if (!e || typeof e !== 'object' || Array.isArray(e)) e = {};
+  tipar(e);
+  for (const [k, def] of Object.entries(base)) {
+    const ok = Array.isArray(def) ? Array.isArray(e[k]) : def && typeof def === 'object' ? e[k] && typeof e[k] === 'object' && !Array.isArray(e[k]) : e[k] !== undefined;
+    if (!ok) e[k] = structuredClone(def);
+  }
+  for (const k of Object.keys(base.config)) if (e.config[k] === undefined || e.config[k] === null) e.config[k] = base.config[k];
+  for (const [k, vals] of Object.entries(ENUMS)) if (!vals.includes(e.config[k])) e.config[k] = base.config[k];
+  if (!esFechaISO(e.config.fechaAncla)) e.config.fechaAncla = base.config.fechaAncla;
+  e.config.diaPagoMensual = Math.min(31, Math.max(1, Math.round(e.config.diaPagoMensual) || 30));
+  e.nombre = typeof e.nombre === 'string' && e.nombre ? e.nombre : base.nombre;
+  e.configurado = e.configurado === true;
+  if (!esFechaISO(e.creado)) e.creado = base.creado;
+  for (const [k, max] of Object.entries(LIMITES)) e[k] = e[k].slice(0, max);
+  const obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const conId = (x) => obj(x) && typeof x.id === 'string' && x.id !== '';
+  e.cuentas = e.cuentas.filter(conId);
+  if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
+  e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
+  e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
+  e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
+  e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);
+  for (const d of e.deudas) { if (d.diaPago) d.diaPago = Math.min(31, Math.max(1, Math.round(d.diaPago))); }
+  if (!obj(e.presupuesto.porcentajes)) e.presupuesto.porcentajes = structuredClone(base.presupuesto.porcentajes);
+  if (!obj(e.presupuesto.montos)) e.presupuesto.montos = {};
+  if (!Array.isArray(e.familia.personas) || !e.familia.personas.length) e.familia.personas = structuredClone(base.familia.personas);
+  e.familia.personas = e.familia.personas.filter((p) => typeof p === 'string').slice(0, 20);
+  if (!Array.isArray(e.familia.compartidos)) e.familia.compartidos = [];
+  if (!Array.isArray(e.retos.logros)) e.retos.logros = [];
+  return e;
+}

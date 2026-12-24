@@ -36,6 +36,8 @@ export function esCifrado(obj) { return obj && obj.app === 'mi-sueldo' && obj.ti
 
 export async function descifrar(paquete, contrasena) {
   if (!esCifrado(paquete)) throw new Error('El archivo no es un respaldo cifrado de Mi Sueldo.');
+  const iter = Number(paquete.kdf?.iter);
+  if (!Number.isInteger(iter) || iter < 100000 || iter > 2000000) throw new Error('El archivo cifrado no es válido.');
   try {
     const clave = await derivarClave(contrasena, deB64(paquete.kdf.salt), paquete.kdf.iter);
     const pt = await subtle.decrypt({ name: 'AES-GCM', iv: deB64(paquete.cifrado.iv) }, clave, deB64(paquete.cifrado.datos));

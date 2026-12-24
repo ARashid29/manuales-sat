@@ -13,7 +13,9 @@ import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar } from '../js/store.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
-import { sanear } from '../js/sanear.js';
+import { sanear, normalizarEstado } from '../js/sanear.js';
+import { montoPropio } from '../js/presupuesto.js';
+import { gastoMensualPromedio } from '../js/finanzas.js';
 import { validarPaquetePresupuesto } from '../js/familia.js';
 
 export async function correr(cargar, informar = () => {}) {
@@ -243,6 +245,33 @@ export async function correr(cargar, informar = () => {}) {
   await prueba('Seguridad: CSV exportado no ejecuta fórmulas', () => {
     const t = movimientosACSV([{ fecha: '2026-12-01', tipo: 'gasto', categoria: 'otros', nota: '=HYPERLINK("x")', monto: 10 }]);
     verdad(t.includes("\"'=HYPERLINK(\"\"x\"\")\"")); verdad(t.includes(',10.00,'));
+  });
+
+  await prueba('Seguridad: respaldo con tipos equivocados no rompe el estado', () => {
+    const e = migrar({ nombre: 5, config: 'x', cuentas: 'x', movimientos: [{ id: 'a', tipo: 'gasto', monto: '"><b>', fecha: '<x>' }, { id: 'b', tipo: 'gasto', monto: '25', fecha: '2026-12-01', categoria: 'comida' }], recurrentes: {}, ultimoRespaldo: 12, presupuesto: [] });
+    igual(e.movimientos.length, 1); igual(e.movimientos[0].monto, 25); verdad(Array.isArray(e.recurrentes)); verdad(Array.isArray(e.cuentas) && e.cuentas.length > 0);
+    igual(e.config.periodicidad, 'quincenal'); igual(e.ultimoRespaldo, null); igual(typeof e.nombre, 'string'); verdad(!Array.isArray(e.presupuesto));
+  });
+  await prueba('Seguridad: límite de recurrentes evita congelar el arranque', () => {
+    const recurrentes = Array.from({ length: 5000 }, (_, i) => ({ id: 'r' + i, nombre: 'x', monto: 1, frecuencia: 'semanal', proxima: '1900-01-01' }));
+    const e = normalizarEstado({ recurrentes }, estadoInicial('X')); igual(e.recurrentes.length, 500);
+  });
+  await prueba('Seguridad: fecha() solo pinta fechas ISO', () => { igual(fecha('<img>x'), ''); igual(fecha('2026-12-24'), '24/12/2026'); igual(fecha(5), ''); });
+  await prueba('Seguridad: CSV exportado sin saltos de línea que inyecten filas', () => {
+    const t = movimientosACSV([{ fecha: '2026-12-01', tipo: 'gasto', categoria: 'otros', nota: 'Tacos\r=1+1\n@x', monto: 5 }]);
+    igual(t.split('\r\n').length, 2); verdad(!/\r=1/.test(t));
+  });
+  await prueba('Seguridad: .ics sin retornos de carro que agreguen propiedades', () => {
+    const t = generarICS([{ uid: 'x', fecha: '2027-01-05', titulo: 'Renta\rATTACH:https://x.example', frecuencia: 'mensual' }]);
+    verdad(!/\r\nATTACH/.test(t)); verdad(t.includes('Renta\\nATTACH'));
+  });
+  await prueba('Seguridad: archivo cifrado con iteraciones fuera de rango se rechaza', async () => {
+    const p = await cifrar({ a: 1 }, 'clave-larga'); p.kdf.iter = 4e9;
+    let msg = ''; try { await descifrar(p, 'clave-larga'); } catch (e) { msg = e.message; } verdad(/no es válido/.test(msg));
+  });
+  await prueba('Gastos compartidos: todas las sumas usan solo tu parte', () => {
+    const m = { tipo: 'gasto', monto: 300, miParte: 100, compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana', 'Luis'] }, fecha: '2026-10-05', categoria: 'comida' };
+    igual(montoPropio(m), 100); igual(gastoMensualPromedio([m], '2026-12-24'), 100);
   });
 
   return resultados;

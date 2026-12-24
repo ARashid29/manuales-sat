@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, sumarMeses, mesClave, nombreMes, fechaLarga } from '../format.js';
 import { legal, porque } from '../ui.js';
-import { CATEGORIAS, semaforo } from '../presupuesto.js';
+import { CATEGORIAS, semaforo, montoPropio } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
 import { calcularAlertas } from '../alertas.js';
@@ -16,7 +16,7 @@ function tendencia(e, cfg) {
   const netoMes = netoDelUsuario(e.config, cfg) * PERIODOS[e.config.periodicidad].porMes;
   for (let i = 5; i >= 0; i--) {
     const k = mesClave(sumarMeses(hoy.slice(0, 7) + '-01', -i));
-    const gastos = e.movimientos.filter((m) => m.tipo === 'gasto' && mesClave(m.fecha) === k).reduce((a, m) => a + (m.compartido ? m.miParte ?? m.monto : m.monto), 0);
+    const gastos = e.movimientos.filter((m) => m.tipo === 'gasto' && mesClave(m.fecha) === k).reduce((a, m) => a + montoPropio(m), 0);
     const ingReg = e.movimientos.filter((m) => m.tipo === 'ingreso' && mesClave(m.fecha) === k).reduce((a, m) => a + m.monto, 0);
     const sueldoReg = e.movimientos.some((m) => m.tipo === 'ingreso' && m.categoria === 'sueldo' && mesClave(m.fecha) === k);
     const ingresos = ingReg + (!sueldoReg && k >= mesClave(e.creado) ? netoMes : 0);

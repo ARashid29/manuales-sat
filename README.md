@@ -51,7 +51,7 @@ Se revisó sin desbordes horizontales en 320, 375, 768, 1024 y 1440 px, en ambos
 
 ## Seguridad
 
-Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md). Resumen: CSP estricta sin scripts en línea, cero dependencias, escapado de todo dato al pintarlo, saneo de archivos importados (límite de 10 MB), CSV sin fórmulas ejecutables, cifrado AES-GCM + PBKDF2 y sin rastreo.
+Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md). Método, resultados y cómo repetir las pruebas de ataque: [docs/pruebas-seguridad.md](docs/pruebas-seguridad.md) (`node tests/ataques/ataques.mjs`). Resumen: CSP estricta sin scripts en línea, cero dependencias, escapado de todo dato al pintarlo, saneo de archivos importados (límite de 10 MB), CSV sin fórmulas ejecutables, cifrado AES-GCM + PBKDF2 y sin rastreo.
 
 ## Estructura
 

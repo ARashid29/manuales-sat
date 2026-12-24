@@ -1,7 +1,7 @@
 // Estado de la app por perfil, guardado en IndexedDB.
 import { db } from './db.js';
 import { uid, hoyISO } from './format.js';
-import { sanear } from './sanear.js';
+import { sanear, normalizarEstado } from './sanear.js';
 
 export const VERSION_DATOS = 1;
 
@@ -54,9 +54,8 @@ export async function iniciar() {
 
 /** Completa campos que falten en datos guardados por versiones anteriores. */
 export function migrar(e) {
-  const base = estadoInicial(e.nombre);
-  for (const k of Object.keys(base)) if (e[k] === undefined) e[k] = base[k];
-  for (const k of Object.keys(base.config)) if (e.config[k] === undefined) e.config[k] = base.config[k];
+  const base = estadoInicial(typeof e?.nombre === 'string' ? e.nombre : 'Yo');
+  e = normalizarEstado(e, base);
   e.version = VERSION_DATOS;
   return e;
 }
@@ -136,21 +135,24 @@ export async function importarTodo(entrada) {
   validarRespaldo(entrada);
   const obj = sanear(entrada);
   validarRespaldo(obj);
-  for (const p of obj.perfiles) { if (!p.id) p.id = uid(); p.nombre = p.nombre || 'Perfil'; }
+  // Todo se valida y normaliza ANTES de borrar los datos actuales: un archivo malo no deja la app vacía.
+  const perfiles = obj.perfiles.slice(0, 20).map((p) => ({ id: p.id || uid(), nombre: typeof p.nombre === 'string' && p.nombre ? p.nombre : 'Perfil', datos: migrar(p.datos) }));
   const pin = meta?.pin || null;
+  const nuevoMeta = { perfiles: perfiles.map((p) => ({ id: p.id, nombre: p.nombre })), activo: obj.activo, pin };
+  if (!nuevoMeta.perfiles.some((p) => p.id === nuevoMeta.activo)) nuevoMeta.activo = nuevoMeta.perfiles[0].id;
   await db.borrarTodo();
-  meta = { perfiles: obj.perfiles.map((p) => ({ id: p.id, nombre: p.nombre })), activo: obj.activo, pin };
-  if (!meta.perfiles.some((p) => p.id === meta.activo)) meta.activo = meta.perfiles[0].id;
-  for (const p of obj.perfiles) await db.set('perfil:' + p.id, migrar(p.datos));
+  meta = nuevoMeta;
+  for (const p of perfiles) await db.set('perfil:' + p.id, p.datos);
   await guardarMeta();
-  estado = migrar(await db.get('perfil:' + meta.activo));
+  estado = perfiles.find((p) => p.id === meta.activo).datos;
   oyentes.forEach((o) => o(estado));
 }
 
 export async function borrarTodo() {
   clearTimeout(temporizador);
   await db.borrarTodo();
-  try { localStorage.clear(); } catch { /* */ }
+  // Solo las llaves de esta app: el origen puede ser compartido con otros sitios.
+  try { Object.keys(localStorage).filter((k) => k.startsWith('ms-')).forEach((k) => localStorage.removeItem(k)); } catch { /* */ }
   meta = null; estado = null;
 }
 

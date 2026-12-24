@@ -70,7 +70,8 @@ export function ir(ruta) { location.hash = '#/' + ruta; }
 
 function leerRuta() {
   const [nombre, ...resto] = location.hash.replace(/^#\/?/, '').split('/');
-  return { nombre: RUTAS[nombre] ? nombre : 'inicio', params: resto.map(decodeURIComponent) };
+  const decodificar = (s) => { try { return decodeURIComponent(s); } catch { return ''; } };
+  return { nombre: RUTAS[nombre] ? nombre : 'inicio', params: resto.map(decodificar) };
 }
 
 export async function pintar() {
@@ -216,7 +217,12 @@ async function arrancar() {
     await atenderAccionURL();
   } catch (err) {
     console.error(err);
-    $('#contenido').innerHTML = `<div class="aviso rojo"><p><strong>No se pudo iniciar la app.</strong></p><p>${esc(err.message)}</p><p>Revisa que tu navegador permita guardar datos (no uses modo incógnito) y vuelve a abrirla.</p></div>`;
+    $('#contenido').innerHTML = `<div class="aviso rojo"><p><strong>No se pudo iniciar la app.</strong></p><p>${esc(err.message)}</p><p>Revisa que tu navegador permita guardar datos (no uses modo incógnito) y vuelve a abrirla.</p><p>Si el problema sigue, puedes borrar los datos guardados en este dispositivo y empezar de nuevo.</p><button type="button" class="btn peligro" id="restablecer">Borrar datos y empezar de nuevo</button></div>`;
+    $('#restablecer')?.addEventListener('click', () => {
+      if (!window.confirm('Se borrarán todos los datos de Mi Sueldo en este dispositivo. No se puede deshacer. ¿Continuar?')) return;
+      const r = indexedDB.deleteDatabase('mi-sueldo');
+      r.onsuccess = r.onerror = r.onblocked = () => location.reload();
+    });
   }
   registrarSW();
 }

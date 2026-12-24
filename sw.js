@@ -1,6 +1,6 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.1.0';
+const VERSION = 'v1.2.0';
 const CACHE = 'mi-sueldo-' + VERSION;
 
 const ARCHIVOS = [
@@ -87,14 +87,14 @@ self.addEventListener('fetch', (e) => {
   if (req.mode === 'navigate') {
     // Navegación: la página exacta desde caché (la app y sus atajos ?accion=), si no la red, y sin internet la app.
     e.respondWith((async () => {
-      const enCache = await caches.match(req, { ignoreSearch: true });
+      const enCache = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
       if (enCache) return enCache;
-      try { return await fetch(req); } catch { return (await caches.match('./index.html')) || Response.error(); }
+      try { return await fetch(req); } catch { return (await (await caches.open(CACHE)).match('./index.html')) || Response.error(); }
     })());
     return;
   }
   e.respondWith((async () => {
-    const enCache = await caches.match(req, { ignoreSearch: true });
+    const enCache = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
     if (enCache) return enCache;
     try {
       const resp = await fetch(req);

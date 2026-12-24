@@ -44,7 +44,7 @@ export function aISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${
 export function deISO(iso) { const [y, m, d] = String(iso).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d); }
 export function hoyISO() { return aISO(new Date()); }
 /** dd/mm/aaaa */
-export function fecha(iso) { if (!iso) return ''; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
+export function fecha(iso) { const t = String(iso ?? ''); if (!/^\d{4}-\d{2}-\d{2}/.test(t)) return ''; const [y, m, d] = t.slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 export function nombreMes(i, corto = false) { return (corto ? MESES_C : MESES)[i]; }

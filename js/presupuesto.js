@@ -57,12 +57,15 @@ export function totalesPorGrupo(montos) {
   return t;
 }
 
+/** Lo que el gasto le cuesta al usuario: en gastos compartidos solo su parte. */
+export function montoPropio(m) { return m.compartido ? (m.miParte ?? m.monto) : m.monto; }
+
 /** Suma de gastos por categoría dentro de un rango de fechas. */
 export function gastoPorCategoria(movimientos, inicio, fin) {
   const r = {};
   for (const m of movimientos) {
     if (m.tipo !== 'gasto' || m.fecha < inicio || m.fecha > fin) continue;
-    const monto = m.compartido ? (m.miParte ?? m.monto) : m.monto;
+    const monto = montoPropio(m);
     r[m.categoria] = (r[m.categoria] || 0) + monto;
   }
   return r;

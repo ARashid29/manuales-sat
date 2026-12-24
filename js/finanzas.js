@@ -1,6 +1,7 @@
 // Cálculos financieros puros: saldos, tarjetas, recurrentes, metas, deudas y crédito.
 import { redondear as r2, sumarDias, sumarMeses, difDias, deISO, aISO, diasDelMes, uid, mesClave } from './format.js';
 import { PERIODOS } from './fiscal.js';
+import { montoPropio } from './presupuesto.js';
 
 // ---------------- Cuentas ----------------
 export const TIPOS_CUENTA = {
@@ -122,7 +123,7 @@ export function metaAtrasada(meta, hoy) {
 /** Gasto mensual promedio de los últimos meses completos con datos (o null si no hay). */
 export function gastoMensualPromedio(movimientos, hoy, meses = 3) {
   const actual = mesClave(hoy), porMes = {};
-  for (const m of movimientos) if (m.tipo === 'gasto') { const k = mesClave(m.fecha); if (k < actual) porMes[k] = (porMes[k] || 0) + m.monto; }
+  for (const m of movimientos) if (m.tipo === 'gasto') { const k = mesClave(m.fecha); if (k < actual) porMes[k] = (porMes[k] || 0) + montoPropio(m); }
   const claves = Object.keys(porMes).sort().slice(-meses);
   if (!claves.length) return null;
   return r2(claves.reduce((a, k) => a + porMes[k], 0) / claves.length);

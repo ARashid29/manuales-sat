@@ -110,12 +110,12 @@ function compartirPresupuesto(ctx) {
   const paquete = paquetePresupuesto(e, r.presupuesto, r.base);
   abrirDialogo(`<h2>Compartir mi presupuesto</h2>
     <form novalidate>
-      <label for="cp1">Contraseña para el archivo <span class="ayuda">Mínimo 6 caracteres. Díctala en persona o por llamada; no la envíes junto con el archivo.</span></label>
+      <label for="cp1">Contraseña para el archivo <span class="ayuda">Mínimo 8 caracteres. Díctala en persona o por llamada; no la envíes junto con el archivo.</span></label>
       <input id="cp1" name="p" type="password" autocomplete="new-password" autofocus>
       <div class="acciones"><button class="btn">Crear archivo cifrado</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
     </form><div id="cp-cod"></div>`, {
     onSubmit: async (d, form, dlg) => {
-      if ((d.p || '').length < 6) return errorCampo(form.p, 'Usa al menos 6 caracteres.');
+      if ((d.p || '').length < 8) return errorCampo(form.p, 'Usa al menos 8 caracteres.');
       const cif = await cifrar(paquete, d.p, 'presupuesto');
       const r2 = await compartirArchivo(`presupuesto-${e.nombre.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-${hoyISO()}.json`, JSON.stringify(cif), 'application/json', 'Presupuesto de Mi Sueldo');
       const codigo = paqueteACodigo(cif);

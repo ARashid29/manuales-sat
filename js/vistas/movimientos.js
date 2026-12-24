@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, parseMonto, uid, normalizar, redondear } from '../format.js';
 import { $, $$, abrirDialogo, toast, confirmar, errorCampo, vacio } from '../ui.js';
-import { CATEGORIAS, CATEGORIAS_INGRESO, categoria } from '../presupuesto.js';
+import { CATEGORIAS, CATEGORIAS_INGRESO, categoria, montoPropio } from '../presupuesto.js';
 import { periodoDesplazado, nombrePeriodo } from '../periodos.js';
 import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes } from '../finanzas.js';
 
@@ -38,7 +38,7 @@ export default {
     movs = q
       ? movs.filter((m) => normalizar(`${m.nota} ${categoria(m.categoria).nombre} ${m.monto}`).includes(q))
       : movs.filter((m) => m.fecha >= p.inicio && m.fecha <= p.fin);
-    const gastos = movs.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + m.monto, 0);
+    const gastos = movs.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0);
     const ingresos = movs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0);
     return `
       <div class="fila"><h1>Movimientos</h1><button class="btn chico2 sec2" type="button" id="btn-recurrentes">🔁 Recurrentes</button></div>

@@ -163,7 +163,7 @@ export function marcarDuplicados(nuevos, existentes) {
 // ---------------- Exportar ----------------
 // Evita inyección de fórmulas al abrir el CSV en Excel o Sheets.
 const celda = (v) => {
-  let s = String(v ?? '');
+  let s = String(v ?? '').replace(/[\r\n]+/g, ' ');
   if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(\.\d+)?$/.test(s)) s = "'" + s;
   return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };

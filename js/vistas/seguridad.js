@@ -12,7 +12,13 @@ export function bloquearSiHayPin() {
   if (!pin || bloqueada) return Promise.resolve();
   bloqueada = true;
   return new Promise((resolve) => {
-    let valor = '', fallos = 0, esperaHasta = 0;
+    // Los intentos fallidos y la espera sobreviven a recargar la página; la espera crece en cada bloqueo.
+    const INTENTOS = 'ms-pin-intentos';
+    const leerIntentos = () => { try { const x = JSON.parse(localStorage.getItem(INTENTOS)); return { fallos: +x?.fallos || 0, esperaHasta: +x?.esperaHasta || 0, bloqueos: +x?.bloqueos || 0 }; } catch { return { fallos: 0, esperaHasta: 0, bloqueos: 0 }; } };
+    const guardarIntentos = (x) => { try { localStorage.setItem(INTENTOS, JSON.stringify(x)); } catch { /* sin almacenamiento */ } };
+    let valor = '';
+    // Un <dialog> modal queda por encima de cualquier capa: se cierran todos antes de bloquear.
+    document.querySelectorAll('dialog[open]').forEach((d) => d.close());
     const capa = document.createElement('div');
     capa.className = 'bloqueo'; capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-modal', 'true'); capa.setAttribute('aria-labelledby', 'blq-t');
     capa.innerHTML = `
@@ -25,17 +31,19 @@ export function bloquearSiHayPin() {
       <div class="teclado">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-borrar aria-label="Borrar">⌫</button><button type="button" data-n="0">0</button><button type="button" data-ok aria-label="Entrar">✓</button></div>
       <button type="button" class="btn sec2" style="margin-top:1.5rem" data-olvide>Olvidé mi PIN</button>`;
     document.body.appendChild(capa);
-    const fondo = document.querySelectorAll('body > header, body > main, body > nav, body > .fab');
+    const fondo = document.querySelectorAll('body > header, body > main, body > nav, body > .fab, body > #avisos');
     fondo.forEach((el) => { el.inert = true; });
     const input = $('#blq-in', capa), msg = $('#blq-msg', capa);
     const pintar = () => capa.querySelectorAll('.puntos span').forEach((s, i) => s.classList.toggle('lleno', i < valor.length));
     const intentar = async () => {
-      if (Date.now() < esperaHasta) { msg.textContent = `Espera ${Math.ceil((esperaHasta - Date.now()) / 1000)} segundos para intentar de nuevo.`; return; }
+      const it = leerIntentos();
+      if (Date.now() < it.esperaHasta) { msg.textContent = `Espera ${Math.ceil((it.esperaHasta - Date.now()) / 1000)} segundos para intentar de nuevo.`; return; }
       if (valor.length < 4) { msg.textContent = 'El PIN tiene de 4 a 6 dígitos.'; return; }
-      if (await verificarPIN(valor, pin)) { capa.remove(); fondo.forEach((el) => { el.inert = false; }); bloqueada = false; resolve(); return; }
-      fallos++; valor = ''; input.value = ''; pintar();
-      if (fallos >= 5) { esperaHasta = Date.now() + 30000; fallos = 0; msg.textContent = 'Demasiados intentos. Espera 30 segundos.'; }
-      else msg.textContent = 'PIN incorrecto. Intenta de nuevo.';
+      if (await verificarPIN(valor, pin)) { guardarIntentos({ fallos: 0, esperaHasta: 0, bloqueos: 0 }); capa.remove(); fondo.forEach((el) => { el.inert = false; }); bloqueada = false; resolve(); return; }
+      it.fallos++; valor = ''; input.value = ''; pintar();
+      if (it.fallos >= 5) { const seg = Math.min(30 * 2 ** it.bloqueos, 3600); it.esperaHasta = Date.now() + seg * 1000; it.fallos = 0; it.bloqueos++; guardarIntentos(it); msg.textContent = `Demasiados intentos. Espera ${seg >= 60 ? Math.round(seg / 60) + ' minutos' : seg + ' segundos'}.`; return; }
+      guardarIntentos(it);
+      msg.textContent = 'PIN incorrecto. Intenta de nuevo.';
     };
     input.addEventListener('input', () => { valor = input.value.replace(/\D/g, '').slice(0, 6); input.value = valor; pintar(); if (valor.length === 6) intentar(); });
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') intentar(); });
