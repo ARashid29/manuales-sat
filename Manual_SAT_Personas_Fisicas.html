@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-4Xyr50naCJF1/oF5qYPkSNz0xlRHGj1sAfos0uluqSk='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Manual SAT para personas físicas 2026</title>
 <style>
 :root{--fs:1rem;--bg:#ffffff;--fg:#1c2430;--muted:#4f5b6b;--line:#d5dbe3;--card:#f4f6f9;--acc:#0b5cad;--acc-fg:#ffffff;--link:#0a58a8;
@@ -898,7 +898,7 @@ details>div{padding:0 1rem 1rem}
 <li><label><input type="checkbox" data-k="rutina-6"> <span>(10 min) Presenta tu declaración mensual y paga antes del día 17. <a href="#decl-mensual">Cómo</a></span></label></li>
 <li><label><input type="checkbox" data-k="rutina-7"> <span>(2 min) Si eres asalariado: guarda tus XML de nómina y compáralos con tu depósito. <a href="#calculadora">Calculadora</a></span></label></li>
 </ul>
-<p class="needs-js"><button type="button" onclick="document.querySelectorAll('[data-k^=rutina-]').forEach(function(c){c.checked=false;c.dispatchEvent(new Event('change'))})">↺ Reiniciar la lista para el próximo mes</button></p>
+<p class="needs-js"><button type="button" data-desmarcar="rutina-">↺ Reiniciar la lista para el próximo mes</button></p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#calculadora">← Anterior<span class="sr"> sección: 14 bis. Calculadora de nómina y prestaciones</span></a><a href="#buzon">Siguiente →<span class="sr"> sección: 16. Buzón tributario</span></a><label class="leido"><input type="checkbox" data-k="leido-rutina"> Ya leí esta sección</label></nav></section>
 
 <section id="buzon" data-t="16. Buzón tributario" class="sec"><h2>16. Buzón tributario</h2>
@@ -1197,7 +1197,7 @@ details>div{padding:0 1rem 1rem}
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 <tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
 </tbody></table></div>
-<p class="needs-js"><button type="button" onclick="descarga('registro_ingresos_gastos_2026.csv','Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible\r\n')">⬇️ Descargar plantilla CSV</button></p>
+<p class="needs-js"><button type="button" data-plantilla="registro_ingresos_gastos_2026.csv" data-cols="Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible">⬇️ Descargar plantilla CSV</button></p>
 <h3 id="anexo-calendario">Calendario imprimible 2026–2027</h3>
 <div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17: mensual</th><th>Otras fechas</th><th>✔️</th></tr></thead><tbody>
 <tr><td>Enero 2026</td><td>Declaración de diciembre 2025</td><td>Opción por RESICO</td><td>☐</td></tr>
@@ -1407,6 +1407,13 @@ window.STOREKEY = "msat-pf";
     c.addEventListener('change', function () { Store.set(c.getAttribute('data-k'), c.checked); marcaLeidos(); });
   });
   marcaLeidos();
+  // Botones sin código en el HTML (permite una CSP estricta)
+  d.querySelectorAll('[data-desmarcar]').forEach(function (b) {
+    b.addEventListener('click', function () { var p = b.getAttribute('data-desmarcar'); d.querySelectorAll('[data-k]').forEach(function (c) { if (c.getAttribute('data-k').indexOf(p) === 0) { c.checked = false; c.dispatchEvent(new Event('change')); } }); });
+  });
+  d.querySelectorAll('[data-plantilla]').forEach(function (b) {
+    b.addEventListener('click', function () { window.descarga(b.getAttribute('data-plantilla'), b.getAttribute('data-cols') + '\r\n'); });
+  });
   d.querySelectorAll('[data-borrar]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (!confirm('¿Borrar todo lo que esta guía guardó en este navegador (casillas, preferencias y datos de las calculadoras)?')) return;
@@ -1907,7 +1914,7 @@ window.STOREKEY = "msat-pf";
         movs.push({ i: i, desc: desc, monto: monto, nom: /n[oó]mina|sueldo|salario|pago de nom|payroll/i.test(desc) });
       });
       if (!movs.length) { aviso('No se encontraron depósitos en el archivo. Revisa que sea un CSV exportado de tu banco.'); return; }
-      $('csv-lista').innerHTML = '<p>Marca los depósitos que son tu nómina:</p><ul class="chk">' + movs.map(function (m, k) { return '<li><label><input type="checkbox" data-m="' + k + '"' + (m.nom ? ' checked' : '') + '> <span>' + m.desc.replace(/[<>&]/g, '') + ' — <strong>' + F(m.monto) + '</strong></span></label></li>'; }).join('') + '</ul>';
+      $('csv-lista').innerHTML = '<p>Marca los depósitos que son tu nómina:</p><ul class="chk">' + movs.map(function (m, k) { return '<li><label><input type="checkbox" data-m="' + k + '"' + (m.nom ? ' checked' : '') + '> <span>' + escH(m.desc) + ' — <strong>' + F(m.monto) + '</strong></span></label></li>'; }).join('') + '</ul>';
       $('c-usar-csv').hidden = false;
       aviso('Se encontraron ' + movs.length + ' depósitos. Marca los de nómina y oprime «Usar el promedio».', true);
     };

@@ -37,6 +37,13 @@
     c.addEventListener('change', function () { Store.set(c.getAttribute('data-k'), c.checked); marcaLeidos(); });
   });
   marcaLeidos();
+  // Botones sin código en el HTML (permite una CSP estricta)
+  d.querySelectorAll('[data-desmarcar]').forEach(function (b) {
+    b.addEventListener('click', function () { var p = b.getAttribute('data-desmarcar'); d.querySelectorAll('[data-k]').forEach(function (c) { if (c.getAttribute('data-k').indexOf(p) === 0) { c.checked = false; c.dispatchEvent(new Event('change')); } }); });
+  });
+  d.querySelectorAll('[data-plantilla]').forEach(function (b) {
+    b.addEventListener('click', function () { window.descarga(b.getAttribute('data-plantilla'), b.getAttribute('data-cols') + '\r\n'); });
+  });
   d.querySelectorAll('[data-borrar]').forEach(function (b) {
     b.addEventListener('click', function () {
       if (!confirm('¿Borrar todo lo que esta guía guardó en este navegador (casillas, preferencias y datos de las calculadoras)?')) return;

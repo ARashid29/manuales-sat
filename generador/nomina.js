@@ -406,7 +406,7 @@
         movs.push({ i: i, desc: desc, monto: monto, nom: /n[oó]mina|sueldo|salario|pago de nom|payroll/i.test(desc) });
       });
       if (!movs.length) { aviso('No se encontraron depósitos en el archivo. Revisa que sea un CSV exportado de tu banco.'); return; }
-      $('csv-lista').innerHTML = '<p>Marca los depósitos que son tu nómina:</p><ul class="chk">' + movs.map(function (m, k) { return '<li><label><input type="checkbox" data-m="' + k + '"' + (m.nom ? ' checked' : '') + '> <span>' + m.desc.replace(/[<>&]/g, '') + ' — <strong>' + F(m.monto) + '</strong></span></label></li>'; }).join('') + '</ul>';
+      $('csv-lista').innerHTML = '<p>Marca los depósitos que son tu nómina:</p><ul class="chk">' + movs.map(function (m, k) { return '<li><label><input type="checkbox" data-m="' + k + '"' + (m.nom ? ' checked' : '') + '> <span>' + escH(m.desc) + ' — <strong>' + F(m.monto) + '</strong></span></label></li>'; }).join('') + '</ul>';
       $('c-usar-csv').hidden = false;
       aviso('Se encontraron ' + movs.length + ' depósitos. Marca los de nómina y oprime «Usar el promedio».', true);
     };

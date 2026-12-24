@@ -97,6 +97,13 @@ function build(cfg) {
   JSON.parse(conf);
   const rep = { TITLE: cfg.title, SHORT: cfg.short, CSS: css, JS: js, CONFIG: conf, TOC: toc, BODY: body, STOREKEY: cfg.key };
   tpl = tpl.replace(/\{\{(\w+)\}\}/g, (m, k) => rep[k] !== undefined ? rep[k] : m);
+  tpl = tpl.replace(/\r\n?/g, "\n"); // saltos LF: el navegador los normaliza así y el hash debe coincidir
+  // CSP estricta: solo se ejecuta el script propio del manual (hash SHA-256), nunca código inyectado.
+  if (/<[a-z][^>]*\son[a-z]+=/i.test(tpl)) throw new Error(cfg.out + ": hay atributos on* (onclick, etc.) en el HTML; usa data-* y common.js");
+  const scripts = [...tpl.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
+  const hashes = scripts.map(s => "'sha256-" + require("crypto").createHash("sha256").update(s, "utf8").digest("base64") + "'").join(" ");
+  tpl = tpl.replace("script-src 'unsafe-inline'", "script-src " + hashes).replace("form-action 'none'", "form-action 'none'; base-uri 'none'");
+  if (tpl.includes("script-src 'unsafe-inline'")) throw new Error("CSP sin reemplazar");
 
   // Validación de ids y enlaces internos
   const ids = new Set(); const dup = [];
