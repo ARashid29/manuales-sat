@@ -38,3 +38,10 @@ h2{font-weight:650;letter-spacing:-.01em}
 .pwa-aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + 4.5rem);z-index:90;display:flex;gap:.8rem;align-items:center;background:var(--text);color:var(--bg);padding:.6rem .6rem .6rem 1rem;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.2);max-width:calc(100vw - 2rem)}
 .pwa-aviso button{background:var(--bg);color:var(--text);border:0;min-height:40px;border-radius:999px;padding:0 1rem;font:inherit}
 [data-instalar][hidden]{display:none!important}
+/* Texto sobre el color de acento: blanco en claro, oscuro en modo oscuro (contraste ≥ 4.5:1) */
+:root{--on-brand:#ffffff}
+html[data-theme="dark"]{--on-brand:#0f1115}
+@media (prefers-color-scheme: dark){html:not([data-theme="light"]){--on-brand:#0f1115}}
+.skip,.btn.primary,html[data-theme="dark"] .btn.primary,.como ol > li::before{color:var(--on-brand)}
+
+@media (max-width:767px){[data-instalar] .bt{display:none}}

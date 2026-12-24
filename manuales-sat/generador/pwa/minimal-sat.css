@@ -37,3 +37,5 @@ a.brand{color:var(--fg);text-decoration:none}
 .movil-nav,.js .movil-nav{box-shadow:none}
 .movil-nav button>span.mi{font-size:1.1rem}
 .totop{display:inline-flex;align-items:center;gap:.3rem}
+
+@media (max-width:767px){[data-instalar] .bt{display:none}}

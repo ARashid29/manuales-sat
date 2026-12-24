@@ -37,7 +37,7 @@
     </div>
     <div class="tools js-only" aria-label="Opciones de lectura">
       <button type="button" class="btn" id="btnModo" aria-pressed="false" title="Abre o cierra todos los «Ver a detalle»"><span class="mi i-menu-book" aria-hidden="true"></span> <span>Modo simple</span></button>
-      <button type="button" class="btn" data-instalar hidden><span class="mi i-install-mobile" aria-hidden="true"></span> Instalar app</button>
+      <button type="button" class="btn" data-instalar hidden aria-label="Instalar app" title="Instalar app"><span class="mi i-install-mobile" aria-hidden="true"></span> <span class="bt">Instalar app</span></button>
       <button type="button" class="btn" id="btnTema" aria-label="Cambiar modo claro u oscuro" title="Claro / oscuro"><span class="mi i-dark-mode" aria-hidden="true"></span></button>
       <button type="button" class="btn" id="btnMenos" aria-label="Reducir tamaño de letra">A−</button>
       <button type="button" class="btn" id="btnMas" aria-label="Aumentar tamaño de letra">A+</button>
@@ -272,7 +272,7 @@
   </div>
   <div class="aviso error"><span class="mi i-cancel" aria-hidden="true"></span><b class="tipo">Error común</b><p>Invertir en bolsa mientras pagas solo el mínimo de la tarjeta.</p></div>
   <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
-    <h4>¿Por qué este orden?</h4>
+    <h4 aria-level="3">¿Por qué este orden?</h4>
     <p>Una tarjeta de crédito puede tener un CAT de dos o tres dígitos. Ninguna inversión normal compensa ese costo.</p>
     <p>El fondo de emergencia evita que vendas tu inversión en mal momento cuando surge un imprevisto.</p>
     <h4>¿Dónde guardar el fondo de emergencia?</h4>
@@ -302,7 +302,7 @@
   </div>
   <div class="dos-col">
     <div class="tarjetas">
-      <div class="tarjeta"><h4><span class="mi i-trending-up" aria-hidden="true"></span> <a class="term" href="#g-interes-compuesto" data-tip="Ganar rendimiento sobre el capital y también sobre los rendimientos ya ganados.">Interés compuesto</a></h4><p>$10,000 al 10 % anual durante 10 años, capitalizable mensualmente, llegan a unos $27,070.</p></div>
+      <div class="tarjeta"><h4 aria-level="3"><span class="mi i-trending-up" aria-hidden="true"></span> <a class="term" href="#g-interes-compuesto" data-tip="Ganar rendimiento sobre el capital y también sobre los rendimientos ya ganados.">Interés compuesto</a></h4><p>$10,000 al 10 % anual durante 10 años, capitalizable mensualmente, llegan a unos $27,070.</p></div>
       <div class="tarjeta"><h4><span class="mi i-shopping-cart" aria-hidden="true"></span> <a class="term" href="#g-inflacion" data-tip="Aumento general de precios; reduce lo que puedes comprar con el mismo dinero.">Inflación</a></h4><p>Con 4 % anual, $100,000 de hoy compran lo que $67,556 en 10 años.</p></div>
       <div class="tarjeta"><h4><span class="mi i-info" aria-hidden="true"></span> Riesgo vs rendimiento</h4><p>Si algo promete ganar mucho, también puede perder mucho.</p></div>
       <div class="tarjeta"><h4> Liquidez</h4><p>Qué tan rápido recuperas tu dinero sin perder valor.</p></div>
@@ -428,7 +428,7 @@
     </tbody>
   </table></div>
   <details class="detalle"><summary>Ver a detalle: notas sobre cada opción</summary><div class="cuerpo">
-    <h4>Apps con rendimiento: banco o SOFIPO</h4>
+    <h4 aria-level="3">Apps con rendimiento: banco o SOFIPO</h4>
     <p>Una app puede verse igual, pero la protección cambia según su figura legal.</p>
     <p>Busca en la app o en el contrato si es "institución de banca múltiple" (banco) o "sociedad financiera popular" (SOFIPO).</p>
     <p>Lee las condiciones del rendimiento: muchas tasas altas tienen tope de saldo o son promocionales.</p>
@@ -492,7 +492,7 @@
         <tr><td>BONDES</td><td>Tasa variable</td><td>Varios</td><td>Seguir la tasa de mercado</td></tr>
       </tbody>
     </table></div>
-    <h4>Escalera de vencimientos</h4>
+    <h4 aria-level="3">Escalera de vencimientos</h4>
     <p>Divides tu dinero en partes que vencen en fechas distintas (por ejemplo 28, 91, 182 y 364 días). Así siempre tienes algo por vencer. Ver <a href="#escalera">Escalera de CETES</a>.</p>
     <h4>Límites de la cuenta</h4>
     <p>Las cuentas de Cetesdirecto tienen un límite de depósitos mensuales en UDIS según el nivel de cuenta <mark class="verificar" id="v4">[VERIFICAR monto vigente]</mark>.</p>
@@ -534,7 +534,7 @@
   </div>
   <div class="aviso riesgo"><span class="mi i-warning" aria-hidden="true"></span><b class="tipo">Riesgo</b><p>No confundas "regulada" con "sin riesgo". Si superas 25,000 UDIS en una SOFIPO, lo que exceda no está protegido.</p></div>
   <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
-    <h4>¿Cuánto es 25,000 UDIS?</h4>
+    <h4 aria-level="3">¿Cuánto es 25,000 UDIS?</h4>
     <p>Depende del valor diario de la UDI que publica Banxico. En 2026 equivale a poco más de $200,000 <mark class="verificar" id="v5">[VERIFICAR con la UDI del día]</mark>.</p>
     <p>La cobertura incluye capital e intereses, por persona y por SOFIPO.</p>
     <h4>Niveles de operación</h4>
@@ -581,7 +581,7 @@
     <div><strong>Para quién sí / no</strong><p>Sí: largo plazo (5+ años), aportaciones periódicas. No: dinero que necesitas en meses.</p></div>
   </div>
   <details class="detalle"><summary>Ver a detalle: ETF vs fondo vs acción, BMV y SIC, tipos y ficha</summary><div class="cuerpo">
-    <h4>ETF vs fondo vs acción</h4>
+    <h4 aria-level="3">ETF vs fondo vs acción</h4>
     <div class="tabla"><table class="cmp">
       <thead><tr><th>Característica</th><th>ETF</th><th>Fondo de inversión</th><th>Acción</th></tr></thead>
       <tbody>
@@ -653,7 +653,7 @@
     <div><strong>Para quién sí / no</strong><p>Sí: quien estudia empresas y tolera caídas. No: principiantes con todo su ahorro en pocas emisoras.</p></div>
   </div>
   <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
-    <h4>Qué revisar de una empresa</h4>
+    <h4 aria-level="3">Qué revisar de una empresa</h4>
     <ul><li>Ingresos y utilidades de varios años.</li><li>Deuda.</li><li>Ventaja frente a competidores.</li><li>Valuación (por ejemplo, la relación precio/utilidad).</li></ul>
     <div class="aviso error"><span class="mi i-cancel" aria-hidden="true"></span><b class="tipo">Error común</b><p>Comprar porque "todos hablan de ella" en redes sociales.</p></div>
     <p class="fuente">BMV y BIVA, información de emisoras (bmv.com.mx, biva.mx). LISR arts. 129 y 140.</p>
@@ -772,7 +772,7 @@
     <div><strong>Para quién sí / no</strong><p>Sí: quien ahorra a 10+ años y paga ISR. No: dinero que podrías necesitar antes.</p></div>
   </div>
   <details class="detalle"><summary>Ver a detalle: IRN, comisiones, tope y penalización</summary><div class="cuerpo">
-    <h4>AFORE</h4>
+    <h4 aria-level="3">AFORE</h4>
     <ul>
       <li><b>IRN (Indicador de Rendimiento Neto):</b> rendimiento ya descontada la comisión, publicado por la CONSAR por SIEFORE generacional.</li>
       <li><b>Comisión:</b> la CONSAR fijó un máximo de 0.54 % para 2026. Para 2027 anunció 0.53 % <mark class="verificar" id="v8">[VERIFICAR publicación oficial]</mark>.</li>
@@ -1106,7 +1106,7 @@
     </ul>
   </div>
   <div class="tarjetas">
-    <div class="tarjeta"><h4> Pánico</h4><p>Vender en la caída convierte una baja temporal en pérdida real.</p></div>
+    <div class="tarjeta"><h4 aria-level="3"> Pánico</h4><p>Vender en la caída convierte una baja temporal en pérdida real.</p></div>
     <div class="tarjeta"><h4> Modas</h4><p>Entrar a lo que "todos compran" suele ser entrar caro.</p></div>
     <div class="tarjeta"><h4><span class="mi i-timer" aria-hidden="true"></span> Timing</h4><p>Nadie sabe con certeza cuándo sube o baja el mercado.</p></div>
     <div class="tarjeta"><h4> Exceso de confianza</h4><p>Unos aciertos no significan que sabes más que el mercado.</p></div>
@@ -1273,7 +1273,7 @@
     </ul>
   </div>
   <div class="tarjetas">
-    <div class="tarjeta"><h4><span class="mi i-warning" aria-hidden="true"></span> Pirámides</h4><p>Pagan a los primeros con el dinero de los nuevos. Colapsan.</p></div>
+    <div class="tarjeta"><h4 aria-level="3"><span class="mi i-warning" aria-hidden="true"></span> Pirámides</h4><p>Pagan a los primeros con el dinero de los nuevos. Colapsan.</p></div>
     <div class="tarjeta"><h4><span class="mi i-payments" aria-hidden="true"></span> "Rendimiento garantizado"</h4><p>Nadie legítimo garantiza ganancias altas en bolsa o cripto.</p></div>
     <div class="tarjeta"><h4><span class="mi i-person" aria-hidden="true"></span> Falsos asesores</h4><p>Perfiles en redes que "manejan tu cuenta" o piden depósitos a cuentas personales.</p></div>
     <div class="tarjeta"><h4><span class="mi i-install-mobile" aria-hidden="true"></span> Apps no autorizadas</h4><p>Apps de inversión o trading que imitan marcas reales.</p></div>
@@ -1378,7 +1378,7 @@
     </tbody>
   </table></div>
   <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
-    <h4>Interés real</h4>
+    <h4 aria-level="3">Interés real</h4>
     <p>Interés real = interés cobrado − ajuste por inflación. Si la inflación fue mayor que el interés, puede haber pérdida real deducible.</p>
     <h4>Pérdidas en bolsa</h4>
     <p>Las pérdidas por venta de acciones en bolsa se pueden restar de ganancias del mismo tipo del año o de los diez siguientes.</p>

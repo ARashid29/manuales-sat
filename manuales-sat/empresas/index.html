@@ -21,7 +21,7 @@
     <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false"><span class="mi i-menu" aria-hidden="true"></span> Índice</a>
     <a class="brand" href="../" title="Volver a todas las guías"><span class="mi i-business" aria-hidden="true"></span>SAT · Pequeñas empresas</a>
     <button type="button" id="modo" class="btn needs-js" aria-pressed="false"><span class="mi i-menu-book" aria-hidden="true"></span> <span>Ver todo</span></button>
-    <button type="button" class="btn needs-js" data-instalar hidden><span class="mi i-install-mobile" aria-hidden="true"></span> Instalar app</button>
+    <button type="button" class="btn needs-js" data-instalar hidden aria-label="Instalar app" title="Instalar app"><span class="mi i-install-mobile" aria-hidden="true"></span> <span class="bt">Instalar app</span></button>
     <div class="tools needs-js" id="ajustes" role="group" aria-label="Preferencias de lectura">
       <button type="button" id="a-menos" class="btn" aria-label="Letra más chica"><span class="mi i-text-decrease" aria-hidden="true"></span></button>
       <button type="button" id="a-mas" class="btn" aria-label="Letra más grande"><span class="mi i-text-increase" aria-hidden="true"></span></button>
@@ -215,7 +215,7 @@
 <li>Carga .cer y .key del CSD en tu sistema de facturación (o en el de tu proveedor).</li>
 </ol>
 <details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span class="mi i-check-circle" aria-hidden="true"></span> Cómo comprobar</p><p>CertiSAT Web &gt; Consulta de certificados: el CSD aparece «Activo». Timbra una factura de prueba de $1 a tu propio RFC y cancélala.</p></div></div></details>
-<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4 aria-level="3">Si falla</h4><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
 <tr><td data-label="Síntoma o mensaje">«No se puede emitir el certificado»</td><td data-label="Causa">Opinión negativa, domicilio no localizado o e.firma vencida</td><td data-label="Solución">Corrige el motivo y vuelve a solicitar</td><td data-label="Prevención">Revisa tu opinión antes</td></tr>
 <tr><td data-label="Síntoma o mensaje">«Certificado restringido» al timbrar</td><td data-label="Causa">El SAT dejó sin efecto el CSD (art. 17-H Bis CFF)</td><td data-label="Solución">Ve <a href="#f-csd">CSD restringido</a></td><td data-label="Prevención">Declaraciones al día</td></tr>
 <tr><td data-label="Síntoma o mensaje">Tu proveedor de facturación rechaza el CSD</td><td data-label="Causa">Subiste la e.firma en lugar del CSD, o par incorrecto</td><td data-label="Solución">Sube el .cer y .key del CSD con su contraseña</td><td data-label="Prevención">Nombra los archivos con claridad</td></tr>

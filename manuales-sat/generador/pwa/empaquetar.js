@@ -49,6 +49,26 @@ function emojisEnJs(js) {
   }).replace(/[➕]/g, '+').replace(/[➖]/g, '−');
 }
 
+/** Al imprimir se usan siempre los colores claros, aunque el usuario tenga el modo oscuro (si no, quedan cajas oscuras o texto claro en papel). */
+function impresionClara(css) {
+  const decl = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/(?:^|})\s*:root\s*\{([^}]*)\}/g)].map(m => m[1]).join(";")
+    .split(";").map(s => s.trim()).filter(s => /^--[\w-]+\s*:/.test(s) && !/!important/.test(s))
+    .filter(s => /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(|transparent|var\(--/i.test(s.slice(s.indexOf(':') + 1))); // solo colores: respeta A−/A+
+  if (!decl.length) return "";
+  return "\n@media print{:root,:root[data-theme],html[data-theme]{" + decl.map(s => s + " !important").join(";") + ";color-scheme:light}}\n";
+}
+
+/** Si un título salta niveles (h2 → h4), le pone aria-level para que el lector de pantalla oiga niveles seguidos; el estilo no cambia. */
+function nivelesTitulos(html) {
+  let prev = 1;
+  return html.replace(/<h([1-6])(\s[^>]*)?>/g, (m, n, at) => {
+    n = +n; at = at || "";
+    const nivel = n > prev + 1 ? prev + 1 : n;
+    prev = nivel;
+    return nivel === n || /aria-level=/.test(at) ? m : "<h" + n + at + " aria-level=\"" + nivel + "\">";
+  });
+}
+
 /**
  * @param {string} raiz   carpeta del sitio (repo)
  * @param {{carpeta:string, nombre:string, corto:string, descripcion:string, color:string, fondo:string, icono:string}} app
@@ -57,11 +77,14 @@ function emojisEnJs(js) {
 function empaquetar(raiz, app, f) {
   const dir = path.join(raiz, app.carpeta);
   fs.mkdirSync(path.join(dir, 'icons'), { recursive: true });
+  usados.add(app.icono);
+  f.css += impresionClara(f.css);
   const css = f.css + '\n/* Íconos: Material Icons (Google), licencia Apache 2.0 */\n' + iconos.css([...usados].sort());
   const head = `<meta http-equiv="Content-Security-Policy" content="${CSP}">\n<meta name="theme-color" content="${app.color}">\n` +
     `<link rel="manifest" href="manifest.json">\n<link rel="icon" href="icons/favicon-32.png" type="image/png">\n` +
     `<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">\n<meta name="apple-mobile-web-app-title" content="${app.corto}">\n` +
     `<link rel="stylesheet" href="app.css">\n`;
+  f.html = nivelesTitulos(f.html);
   let html = f.html.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>\n?/, '').replace('</title>', '</title>\n' + head.trimEnd());
   if (/<script>(?![\s]*<\/script>)/.test(html)) throw new Error(app.carpeta + ': quedan scripts en línea');
   if (/<style>/.test(html)) throw new Error(app.carpeta + ': quedan estilos en línea');

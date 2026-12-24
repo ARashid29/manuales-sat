@@ -155,7 +155,7 @@ function buildInv() {
   h = h.replace(/<(div|p) class="aviso (\w+)">/g, (m, tag, t) => m + PWA.icon(AVI[t]));
   h = h.replace(/href="https:\/\/arashid29\.github\.io\/manuales-sat\/" rel="noopener"/, 'href="../manuales-sat/personas/"');
   h = h.replace('· <a href="#verificar">Datos por verificar</a></p>', '· <a href="#verificar">Datos por verificar</a> · <a href="../manuales-sat/">Guías SAT</a></p>');
-  h = h.replace(/(<button type="button" class="btn" id="btnModo"[\s\S]*?<\/button>)/, '$1\n      <button type="button" class="btn" data-instalar hidden><span class="mi i-install-mobile" aria-hidden="true"></span> Instalar app</button>');
+  h = h.replace(/(<button type="button" class="btn" id="btnModo"[\s\S]*?<\/button>)/, '$1\n      <button type="button" class="btn" data-instalar hidden aria-label="Instalar app" title="Instalar app"><span class="mi i-install-mobile" aria-hidden="true"></span> <span class="bt">Instalar app</span></button>');
   h = PWA.emojisAIconos(h);
   const RE = /\p{Extended_Pictographic}\uFE0F?/gu;
   const cssFinal = css.replace(/content:"[^"]*\p{Extended_Pictographic}[^"]*"/gu, 'content:none') + '\n' + fs.readFileSync(path.join(SRC, 'pwa/minimal-inv.css'), 'utf8');
