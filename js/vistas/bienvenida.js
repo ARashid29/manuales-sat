@@ -78,7 +78,7 @@ export default {
     };
     form.addEventListener('change', pintarExtra);
     pintarExtra();
-    raiz.querySelector('[data-atras]')?.addEventListener('click', () => { paso--; store.cambiar(() => {}, {}); });
+    raiz.querySelector('[data-atras]')?.addEventListener('click', () => { paso--; store.refrescar(); });
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(form));
@@ -88,7 +88,7 @@ export default {
         if (m > 5000000) return errorCampo(form.salario, 'Ese monto parece muy alto. Revisa que esté bien escrito.');
         Object.assign(borrador, d, { salario: m });
       } else Object.assign(borrador, d);
-      if (paso < 3) { paso++; store.cambiar(() => {}); return; }
+      if (paso < 3) { paso++; store.refrescar(); return; }
       store.cambiar((s) => {
         Object.assign(s.config, {
           salario: +borrador.salario, periodicidad: borrador.periodicidad, tipo: borrador.tipo || 'neto', objetivo: borrador.objetivo || 'controlar',

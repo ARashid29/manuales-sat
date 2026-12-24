@@ -25,6 +25,7 @@ const ARCHIVOS = [
   './js/fiscal.js',
   './js/periodos.js',
   './js/presupuesto.js',
+  './js/resumen.js',
   './js/finanzas.js',
   './js/cripto.js',
   './js/csv.js',

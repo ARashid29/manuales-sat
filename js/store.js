@@ -148,3 +148,6 @@ export async function borrarTodo() {
   try { localStorage.clear(); } catch { /* */ }
   meta = null; estado = null;
 }
+
+/** Vuelve a pintar sin guardar (cambios solo de interfaz). */
+export function refrescar() { oyentes.forEach((o) => o(estado)); }

@@ -2,7 +2,7 @@
 import * as store from './store.js';
 import { pedirPersistencia } from './db.js';
 import { $, $$, toast } from './ui.js';
-import { esc } from './format.js';
+import { esc, hoyISO } from './format.js';
 
 export const contexto = { fiscal: null, marca: null };
 
@@ -166,6 +166,8 @@ async function arrancar() {
     contexto.fiscal = fiscal; contexto.marca = marca;
     aplicarMarca();
     await store.iniciar();
+    const { aplicarRecurrentes } = await import('./finanzas.js');
+    store.cambiar((s) => aplicarRecurrentes(s, hoyISO()), { silencioso: true });
     aplicarTema();
     pedirPersistencia();
     store.suscribir(() => pintar());
