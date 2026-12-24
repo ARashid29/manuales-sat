@@ -1,0 +1,4 @@
+body{padding-bottom:2rem}
+.ok{color:var(--verde)}
+.mal{color:var(--rojo)}
+li{padding:.25rem 0}

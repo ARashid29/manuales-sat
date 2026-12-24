@@ -1,0 +1,233 @@
+// Arranque de Mi Sueldo: datos, tema, marca, rutas, service worker y bloqueo con PIN.
+import * as store from './store.js';
+import { pedirPersistencia } from './db.js';
+import { $, $$, toast } from './ui.js';
+import { esc, hoyISO } from './format.js';
+
+export const contexto = { fiscal: null, marca: null };
+
+// Ruta -> [módulo, pestaña que se marca en la barra inferior]
+const RUTAS = {
+  inicio: ['inicio', 'inicio'],
+  movimientos: ['movimientos', 'movimientos'],
+  presupuesto: ['presupuesto', 'presupuesto'],
+  metas: ['metas', 'metas'],
+  mas: ['mas', 'mas'],
+  deudas: ['deudas', 'metas'],
+  credito: ['credito', 'metas'],
+  calculadora: ['calculadora', 'mas'],
+  cuentas: ['cuentas', 'mas'],
+  respaldo: ['respaldo', 'mas'],
+  seguridad: ['seguridad', 'mas'],
+  importar: ['importar', 'mas'],
+  hormiga: ['hormiga', 'mas'],
+  simulador: ['simulador', 'mas'],
+  prestaciones: ['prestaciones', 'mas'],
+  comparador: ['comparador', 'mas'],
+  recordatorios: ['recordatorios', 'mas'],
+  retos: ['retos', 'mas'],
+  familia: ['familia', 'mas'],
+  aprende: ['aprende', 'mas'],
+  ayuda: ['ayuda', 'mas'],
+  ajustes: ['ajustes', 'mas'],
+};
+
+// ---------- Tema ----------
+export function aplicarTema(pref = localStorage.getItem('ms-tema') || 'auto') {
+  localStorage.setItem('ms-tema', pref);
+  const oscuro = pref === 'oscuro' || (pref === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.tema = oscuro ? 'oscuro' : 'claro';
+  aplicarColoresMarca();
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => aplicarTema());
+
+// ---------- Marca ----------
+function aplicarColoresMarca() {
+  const m = contexto.marca; if (!m?.colores) return;
+  const oscuro = document.documentElement.dataset.tema === 'oscuro';
+  const c = oscuro ? m.colores.primarioOscuro : m.colores.primario;
+  if (c) document.documentElement.style.setProperty('--primario', c);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta && m.colores.primario) meta.content = m.colores.primario;
+}
+function aplicarMarca() {
+  const m = contexto.marca; if (!m) return;
+  document.title = m.nombre || 'Mi Sueldo';
+  $('#titulo').textContent = m.nombreCorto || m.nombre || 'Mi Sueldo';
+  if (m.logo) $('.barra .logo').src = m.logo;
+  aplicarColoresMarca();
+}
+
+async function cargarJSON(ruta) {
+  const r = await fetch(ruta);
+  if (!r.ok) throw new Error('No se pudo leer ' + ruta);
+  return r.json();
+}
+
+// ---------- Router ----------
+let rutaActual = null;
+export function ir(ruta) { location.hash = '#/' + ruta; }
+
+function leerRuta() {
+  const [nombre, ...resto] = location.hash.replace(/^#\/?/, '').split('/');
+  const decodificar = (s) => { try { return decodeURIComponent(s); } catch { return ''; } };
+  return { nombre: RUTAS[nombre] ? nombre : 'inicio', params: resto.map(decodificar) };
+}
+
+export async function pintar() {
+  const e = store.obtener();
+  const main = $('#contenido');
+  const nav = $('#nav'), fab = $('#btn-mas');
+  if (!e.configurado) {
+    nav.hidden = true; fab.hidden = true; $('#btn-voz').hidden = true; $('#btn-modo').hidden = true;
+    const v = (await import('./vistas/bienvenida.js')).default;
+    montarVista(main, v, e, []);
+    return;
+  }
+  nav.hidden = false; fab.hidden = false;
+  aplicarModo(e);
+  const voz = await import('./voz.js');
+  $('#btn-voz').hidden = !voz.soportaVoz();
+  const { nombre, params } = leerRuta();
+  const [modulo, pestana] = RUTAS[nombre];
+  $$('#nav a').forEach((a) => a.removeAttribute('aria-current'));
+  ($(`#nav a[data-ruta="${nombre}"]`) || $(`#nav a[data-ruta="${pestana}"]`))?.setAttribute('aria-current', 'page');
+  try {
+    const v = (await import(`./vistas/${modulo}.js`)).default;
+    const cambioRuta = rutaActual !== location.hash;
+    rutaActual = location.hash;
+    montarVista(main, v, e, params);
+    if (cambioRuta) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
+  } catch (err) {
+    console.error(err);
+    main.innerHTML = `<div class="aviso rojo"><p><strong>No se pudo abrir esta sección.</strong></p><p>${esc(err.message)}</p></div>`;
+  }
+  const perfiles = store.obtenerMeta().perfiles;
+  $('#btn-perfil').hidden = perfiles.length < 2;
+  $('#btn-perfil').setAttribute('aria-label', `Perfil actual: ${e.nombre}. Cambiar de perfil`);
+}
+
+function montarVista(main, vista, e, params) {
+  const div = document.createElement('div');
+  div.className = 'entra';
+  div.innerHTML = vista.render(e, params, contexto);
+  main.replaceChildren(div);
+  vista.montar?.(div, e, params, contexto);
+  if (vista.titulo) document.title = `${typeof vista.titulo === 'function' ? vista.titulo(e, params) : vista.titulo} · ${contexto.marca?.nombre || 'Mi Sueldo'}`;
+}
+
+// ---------- Service worker y aviso de versión nueva ----------
+function registrarSW() {
+  if (!('serviceWorker' in navigator)) return;
+  let recargando = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargando) { recargando = true; location.reload(); } });
+  navigator.serviceWorker.register('./sw.js').then((reg) => {
+    const avisar = (sw) => mostrarAvisoVersion(() => sw.postMessage('actualizar'));
+    if (reg.waiting && navigator.serviceWorker.controller) avisar(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const nuevo = reg.installing;
+      nuevo?.addEventListener('statechange', () => {
+        if (nuevo.state === 'installed' && navigator.serviceWorker.controller) avisar(nuevo);
+      });
+    });
+    // Busca actualizaciones al volver a la app.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
+  }).catch((err) => console.warn('Service worker no registrado:', err.message));
+}
+function mostrarAvisoVersion(fn) {
+  if ($('.banner-update')) return;
+  const b = document.createElement('div');
+  b.className = 'banner-update'; b.setAttribute('role', 'alert');
+  b.innerHTML = '<span>Hay una versión nueva de la app.</span><button type="button" class="btn chico2">Recargar</button>';
+  b.querySelector('button').onclick = () => { b.querySelector('button').disabled = true; fn(); };
+  document.body.appendChild(b);
+}
+
+// ---------- Acciones desde atajos (?accion=gasto | saldo) ----------
+async function atenderAccionURL() {
+  const p = new URLSearchParams(location.search);
+  const accion = p.get('accion');
+  if (!accion || !store.obtener().configurado) return;
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (accion === 'gasto' || accion === 'ingreso') {
+    const { abrirRegistro } = await import('./vistas/movimientos.js');
+    abrirRegistro({ tipo: accion });
+  } else if (accion === 'saldo') ir('inicio');
+}
+
+// ---------- Modo simple / detallado ----------
+export function aplicarModo(e = store.obtener()) {
+  const modo = e?.config?.modo === 'detallado' ? 'detallado' : 'simple';
+  document.documentElement.dataset.modo = modo;
+  const b = $('#btn-modo');
+  b.hidden = false;
+  b.setAttribute('aria-pressed', String(modo === 'detallado'));
+  b.setAttribute('aria-label', `Modo ${modo}. Cambiar a modo ${modo === 'simple' ? 'detallado' : 'simple'}`);
+  $('#btn-modo-txt').textContent = modo === 'simple' ? 'Simple' : 'Detallado';
+}
+export function alternarModo() {
+  let nuevo;
+  store.cambiar((s) => { nuevo = s.config.modo === 'detallado' ? 'simple' : 'detallado'; s.config.modo = nuevo; });
+  toast(nuevo === 'detallado' ? 'Modo detallado: verás el porqué de cada cifra.' : 'Modo simple: solo lo esencial.');
+}
+
+// ---------- Atajos de teclado (escritorio) ----------
+function atajosTeclado() {
+  const pestanas = ['inicio', 'movimientos', 'presupuesto', 'metas', 'mas'];
+  document.addEventListener('keydown', async (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented) return;
+    const t = ev.target;
+    if (t.closest?.('input, textarea, select, [contenteditable], dialog') || document.querySelector('dialog[open]')) return;
+    if (!store.obtener()?.configurado || document.querySelector('.bloqueo')) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'n') { ev.preventDefault(); (await import('./vistas/movimientos.js')).abrirRegistro(); }
+    else if (k === 'm') { ev.preventDefault(); alternarModo(); }
+    else if (/^[1-5]$/.test(k)) { ev.preventDefault(); ir(pestanas[+k - 1]); }
+  });
+}
+
+// ---------- Perfiles ----------
+async function elegirPerfil() {
+  const { abrirSelectorPerfil } = await import('./vistas/familia.js');
+  abrirSelectorPerfil();
+}
+
+// ---------- Arranque ----------
+async function arrancar() {
+  try {
+    const [fiscal, marca] = await Promise.all([cargarJSON('config/2026.json'), cargarJSON('config/marca.json').catch(() => null)]);
+    contexto.fiscal = fiscal; contexto.marca = marca;
+    aplicarMarca();
+    await store.iniciar();
+    const { aplicarRecurrentes } = await import('./finanzas.js');
+    store.cambiar((s) => aplicarRecurrentes(s, hoyISO()), { silencioso: true });
+    aplicarTema();
+    pedirPersistencia();
+    store.suscribir(() => pintar());
+    window.addEventListener('hashchange', () => pintar());
+    $('#btn-mas').addEventListener('click', async () => (await import('./vistas/movimientos.js')).abrirRegistro());
+    $('#btn-voz').addEventListener('click', async () => (await import('./voz.js')).registrarPorVoz());
+    $('#btn-perfil').addEventListener('click', elegirPerfil);
+    $('#btn-modo').addEventListener('click', alternarModo);
+    atajosTeclado();
+    const seg = await import('./vistas/seguridad.js');
+    await seg.bloquearSiHayPin();
+    seg.vigilarInactividad();
+    await pintar();
+    await atenderAccionURL();
+  } catch (err) {
+    console.error(err);
+    $('#contenido').innerHTML = `<div class="aviso rojo"><p><strong>No se pudo iniciar la app.</strong></p><p>${esc(err.message)}</p><p>Revisa que tu navegador permita guardar datos (no uses modo incógnito) y vuelve a abrirla.</p><p>Si el problema sigue, puedes borrar los datos guardados en este dispositivo y empezar de nuevo.</p><button type="button" class="btn peligro" id="restablecer">Borrar datos y empezar de nuevo</button></div>`;
+    $('#restablecer')?.addEventListener('click', () => {
+      if (!window.confirm('Se borrarán todos los datos de Mi Sueldo en este dispositivo. No se puede deshacer. ¿Continuar?')) return;
+      const r = indexedDB.deleteDatabase('mi-sueldo');
+      r.onsuccess = r.onerror = r.onblocked = () => location.reload();
+    });
+  }
+  registrarSW();
+}
+
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__promptInstalar = e; });
+window.addEventListener('appinstalled', () => toast('¡Listo! La app quedó instalada.'));
+
+arrancar();

@@ -1,0 +1,37 @@
+{
+  "id": "./",
+  "name": "Mi Sueldo",
+  "short_name": "Mi Sueldo",
+  "description": "Gestiona tu sueldo y tus finanzas personales. Funciona sin internet y tus datos se quedan en tu teléfono.",
+  "lang": "es-MX",
+  "dir": "ltr",
+  "start_url": "./?origen=app",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "categories": ["finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Registrar gasto",
+      "short_name": "Gasto",
+      "description": "Anota un gasto en segundos",
+      "url": "./?accion=gasto",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Ver saldo",
+      "short_name": "Saldo",
+      "description": "Cuánto te queda hasta tu próximo pago",
+      "url": "./?accion=saldo",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

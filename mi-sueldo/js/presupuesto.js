@@ -1,0 +1,84 @@
+// Presupuesto 50/30/20 por periodo de pago y categorías. Funciones puras.
+import { redondear } from './format.js';
+
+export const CATEGORIAS = [
+  { id: 'vivienda', nombre: 'Vivienda', ico: '🏠', grupo: 'necesidades', peso: 40, color: '#2563eb' },
+  { id: 'comida', nombre: 'Comida', ico: '🛒', grupo: 'necesidades', peso: 30, color: '#16a34a' },
+  { id: 'transporte', nombre: 'Transporte', ico: '🚌', grupo: 'necesidades', peso: 12, color: '#9333ea' },
+  { id: 'servicios', nombre: 'Servicios', ico: '💡', grupo: 'necesidades', peso: 10, color: '#0891b2' },
+  { id: 'salud', nombre: 'Salud', ico: '🩺', grupo: 'necesidades', peso: 5, color: '#dc2626' },
+  { id: 'educacion', nombre: 'Educación', ico: '📚', grupo: 'necesidades', peso: 3, color: '#ca8a04' },
+  { id: 'ocio', nombre: 'Ocio', ico: '🎉', grupo: 'gustos', peso: 60, color: '#db2777' },
+  { id: 'otros', nombre: 'Otros', ico: '📦', grupo: 'gustos', peso: 40, color: '#64748b' },
+  { id: 'deudas', nombre: 'Deudas', ico: '💳', grupo: 'ahorro', peso: 50, color: '#ea580c' },
+  { id: 'ahorro', nombre: 'Ahorro', ico: '🐷', grupo: 'ahorro', peso: 50, color: '#0d9488' },
+];
+export const CATEGORIAS_INGRESO = [
+  { id: 'sueldo', nombre: 'Sueldo', ico: '💼' },
+  { id: 'extra', nombre: 'Ingreso extra', ico: '✨' },
+  { id: 'prestacion', nombre: 'Aguinaldo/PTU', ico: '🎁' },
+  { id: 'otros_ingresos', nombre: 'Otros ingresos', ico: '➕' },
+];
+export const GRUPOS = {
+  necesidades: { nombre: 'Necesidades', desc: 'Lo indispensable: casa, comida, transporte, servicios, salud y escuela.' },
+  gustos: { nombre: 'Gustos', desc: 'Salidas, antojos, entretenimiento y otros.' },
+  ahorro: { nombre: 'Ahorro y deudas', desc: 'Tu yo del futuro: metas, fondo de emergencia y pagar deudas.' },
+};
+
+export const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS_INGRESO.find((c) => c.id === id) || { id, nombre: id || 'Sin categoría', ico: '❔', color: '#64748b' };
+
+/**
+ * Propuesta automática 50/30/20 para un ingreso por periodo.
+ * Dentro de "ahorro y deudas" se reparte según el objetivo y si hay deudas.
+ */
+export function propuesta(ingreso, porcentajes = { necesidades: 50, gustos: 30, ahorro: 20 }, { objetivo = 'controlar', tieneDeudas = false } = {}) {
+  const montos = {};
+  const pesoAhorro = !tieneDeudas ? { deudas: 0, ahorro: 100 } : objetivo === 'deudas' ? { deudas: 70, ahorro: 30 } : { deudas: 50, ahorro: 50 };
+  for (const g of Object.keys(GRUPOS)) {
+    const total = ingreso * (porcentajes[g] || 0) / 100;
+    const cats = CATEGORIAS.filter((c) => c.grupo === g);
+    const pesos = cats.map((c) => (g === 'ahorro' ? pesoAhorro[c.id] : c.peso));
+    const suma = pesos.reduce((a, b) => a + b, 0) || 1;
+    cats.forEach((c, i) => { montos[c.id] = redondear(total * pesos[i] / suma, 0); });
+  }
+  return montos;
+}
+
+/** Presupuesto vigente: el personalizado del usuario o la propuesta automática. */
+export function presupuestoVigente(e, ingreso) {
+  const p = e.presupuesto;
+  if (p.personalizado && p.montos && Object.keys(p.montos).length) return { ...p.montos };
+  return propuesta(ingreso, p.porcentajes, { objetivo: e.config.objetivo, tieneDeudas: (e.deudas || []).length > 0 });
+}
+
+export function totalesPorGrupo(montos) {
+  const t = { necesidades: 0, gustos: 0, ahorro: 0 };
+  for (const c of CATEGORIAS) t[c.grupo] += +montos[c.id] || 0;
+  return t;
+}
+
+/** Lo que el gasto le cuesta al usuario: en gastos compartidos solo su parte. */
+export function montoPropio(m) { return m.compartido ? (m.miParte ?? m.monto) : m.monto; }
+
+/** Suma de gastos por categoría dentro de un rango de fechas. */
+export function gastoPorCategoria(movimientos, inicio, fin) {
+  const r = {};
+  for (const m of movimientos) {
+    if (m.tipo !== 'gasto' || m.fecha < inicio || m.fecha > fin) continue;
+    const monto = montoPropio(m);
+    r[m.categoria] = (r[m.categoria] || 0) + monto;
+  }
+  return r;
+}
+
+/** verde < 80 %, amarillo 80–100 %, rojo > 100 % */
+export function semaforo(gastado, presupuesto) {
+  if (!presupuesto) return gastado > 0 ? 'rojo' : 'verde';
+  const p = gastado / presupuesto;
+  return p > 1 ? 'rojo' : p >= 0.8 ? 'amarillo' : 'verde';
+}
+
+export function validarPorcentajes(p) {
+  const suma = (+p.necesidades || 0) + (+p.gustos || 0) + (+p.ahorro || 0);
+  return Math.abs(suma - 100) < 0.01 ? null : `Los porcentajes deben sumar 100 % (ahora suman ${suma} %).`;
+}

@@ -1,0 +1,278 @@
+// Pruebas de Mi Sueldo sin dependencias. Se ejecutan en el navegador (tests/index.html) o con Node (tests/correr-node.mjs).
+// `cargar(ruta)` devuelve el texto de un archivo relativo a la raíz de la app.
+import { brutoANeto, netoABruto } from '../js/fiscal.js';
+import { propuesta, totalesPorGrupo, semaforo, validarPorcentajes, gastoPorCategoria } from '../js/presupuesto.js';
+import { periodoDe } from '../js/periodos.js';
+import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida } from '../js/finanzas.js';
+import { cifrar, descifrar, hashPIN, verificarPIN, paqueteACodigo, codigoAPaquete } from '../js/cripto.js';
+import { parseCSV, filaEncabezado, sugerirMapeo, convertirFilas, detectarOrdenFecha, categorizar, aprenderRegla, marcarDuplicados, movimientosACSV } from '../js/csv.js';
+import { detectarHormiga } from '../js/hormiga.js';
+import { balances, quienDebe } from '../js/familia.js';
+import { interpretarFrase } from '../js/voz.js';
+import { generarICS } from '../js/ics.js';
+import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
+import { estadoInicial, validarRespaldo, migrar } from '../js/store.js';
+import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
+import { sanear, normalizarEstado } from '../js/sanear.js';
+import { montoPropio } from '../js/presupuesto.js';
+import { gastoMensualPromedio } from '../js/finanzas.js';
+import { validarPaquetePresupuesto } from '../js/familia.js';
+
+export async function correr(cargar, informar = () => {}) {
+  const resultados = [];
+  let grupo = '';
+  const prueba = async (nombre, fn) => {
+    try { await fn(); resultados.push({ grupo, nombre, ok: true }); }
+    catch (e) { resultados.push({ grupo, nombre, ok: false, error: e.message }); }
+    informar(resultados[resultados.length - 1]);
+  };
+  const igual = (a, b, msg = '') => { if (a !== b) throw new Error(`${msg} esperado ${JSON.stringify(b)}, obtenido ${JSON.stringify(a)}`); };
+  const cerca = (a, b, tol = 0.01, msg = '') => { if (Math.abs(a - b) > tol) throw new Error(`${msg} esperado ${b}, obtenido ${a}`); };
+  const verdad = (v, msg = 'condición falsa') => { if (!v) throw new Error(msg); };
+
+  const cfg = JSON.parse(await cargar('config/2026.json'));
+
+  // ------------------------------------------------------------------
+  grupo = 'Calculadora de sueldo 2026';
+  // Caso 1: salario mínimo general 2026 = $315.04 diarios × 30.4 = $9,577.22 al mes.
+  // Quien gana el mínimo no paga ISR (Art. 96 LISR) y el patrón cubre su cuota IMSS (Art. 36 LSS): neto = bruto.
+  await prueba('Salario mínimo mensual ($9,577.22): neto $9,577.22, ISR $0, IMSS $0', () => {
+    const r = brutoANeto(9577.22, 'mensual', cfg);
+    verdad(r.esMinimo, 'debe detectarse como salario mínimo');
+    igual(r.isrRetenido, 0, 'ISR'); igual(r.imss, 0, 'IMSS'); cerca(r.neto, 9577.22, 0.01, 'neto');
+  });
+  // Caso 2: $15,000 brutos mensuales.
+  // ISR: renglón 14,644.65 → 1,339.14 + 17.92 % × (15,000 − 14,644.65) = 1,402.82. Sin subsidio (> $11,492.66).
+  // IMSS: SBC = 15,000 × 1.0493 = 15,739.50; 2.375 % × SBC = 373.81; 0.40 % × (SBC − 3 UMA×30.4 = 10,698.67) = 20.16 → 393.97.
+  // Neto = 15,000 − 1,402.82 − 393.97 = 13,203.21.
+  await prueba('$15,000 brutos mensuales: ISR $1,402.82, IMSS $393.97, neto $13,203.21', () => {
+    const r = brutoANeto(15000, 'mensual', cfg);
+    cerca(r.isrRetenido, 1402.82, 0.01, 'ISR'); cerca(r.imss, 393.97, 0.02, 'IMSS'); cerca(r.neto, 13203.21, 0.02, 'neto');
+  });
+  // Caso 3: $40,000 brutos mensuales.
+  // ISR: renglón 35,362.84 → 5,665.16 + 23.52 % × 4,637.16 = 6,755.82.
+  // IMSS: SBC = 41,972; 2.375 % = 996.84; 0.40 % × 31,273.33 = 125.09 → 1,121.93 (±0.02 por redondeo).
+  // Neto ≈ 32,122.24.
+  await prueba('$40,000 brutos mensuales: ISR $6,755.82, IMSS ≈ $1,121.94, neto ≈ $32,122.24', () => {
+    const r = brutoANeto(40000, 'mensual', cfg);
+    cerca(r.isrRetenido, 6755.82, 0.01, 'ISR'); cerca(r.imss, 1121.94, 0.02, 'IMSS'); cerca(r.neto, 32122.24, 0.02, 'neto');
+  });
+  await prueba('Subsidio para el empleo aplica bajo $11,492.66 (ej. $10,000 → subsidio $535.65)', () => {
+    const r = brutoANeto(10000, 'mensual', cfg);
+    cerca(r.mensual.subsidio, 535.65, 0.01, 'subsidio');
+  });
+  await prueba('Neto → bruto es inverso de bruto → neto', () => {
+    const r = netoABruto(13203.21, 'mensual', cfg);
+    cerca(r.bruto, 15000, 0.05, 'bruto');
+  });
+  await prueba('Quincenal equivale a la mitad del mensual', () => {
+    cerca(brutoANeto(7500, 'quincenal', cfg).neto, 13203.21 / 2, 0.02);
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Presupuesto y modo quincena';
+  await prueba('Propuesta 50/30/20 de $10,000 reparte 5,000 / 3,000 / 2,000', () => {
+    const t = totalesPorGrupo(propuesta(10000));
+    cerca(t.necesidades, 5000, 2); cerca(t.gustos, 3000, 2); cerca(t.ahorro, 2000, 2);
+  });
+  await prueba('Sin deudas, el 20 % va completo a ahorro', () => { const p = propuesta(10000); igual(p.deudas, 0); cerca(p.ahorro, 2000, 1); });
+  await prueba('Semáforo: 79 % verde, 80 % amarillo, 101 % rojo', () => {
+    igual(semaforo(79, 100), 'verde'); igual(semaforo(80, 100), 'amarillo'); igual(semaforo(101, 100), 'rojo');
+  });
+  await prueba('Porcentajes que no suman 100 dan error claro', () => { verdad(validarPorcentajes({ necesidades: 50, gustos: 30, ahorro: 10 })); igual(validarPorcentajes({ necesidades: 60, gustos: 20, ahorro: 20 }), null); });
+  await prueba('Gasto por categoría usa solo tu parte en gastos compartidos', () => {
+    const g = gastoPorCategoria([{ tipo: 'gasto', categoria: 'comida', monto: 300, fecha: '2026-12-20', compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana'] }, miParte: 150 }], '2026-12-15', '2026-12-30');
+    igual(g.comida, 150);
+  });
+  await prueba('Quincenal: 24/12/2026 está en el periodo 15/12–30/12 y el próximo pago es el 31/12', () => {
+    const p = periodoDe({ periodicidad: 'quincenal' }, '2026-12-24');
+    igual(p.inicio, '2026-12-15'); igual(p.fin, '2026-12-30'); igual(p.proximoPago, '2026-12-31'); igual(p.diasRestantes, 7);
+  });
+  await prueba('Mensual (último día): 10/02/2026 → periodo 31/01–27/02, pago 28/02', () => {
+    const p = periodoDe({ periodicidad: 'mensual', diaPagoMensual: 30 }, '2026-02-10');
+    igual(p.inicio, '2026-01-31'); igual(p.proximoPago, '2026-02-28');
+  });
+  await prueba('Semanal con ancla 04/12/2026: el 24/12 pertenece al periodo 18/12–24/12', () => {
+    const p = periodoDe({ periodicidad: 'semanal', fechaAncla: '2026-12-04' }, '2026-12-24');
+    igual(p.inicio, '2026-12-18'); igual(p.proximoPago, '2026-12-25');
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Cuentas, recurrentes y metas';
+  await prueba('Saldo de cuenta con ingresos, gastos y transferencias', () => {
+    const movs = [{ tipo: 'ingreso', cuentaId: 'a', monto: 1000 }, { tipo: 'gasto', cuentaId: 'a', monto: 200 }, { tipo: 'transferencia', cuentaId: 'a', cuentaDestinoId: 'b', monto: 300 }];
+    igual(saldoCuenta({ id: 'a', saldoInicial: 100 }, movs), 600); igual(saldoCuenta({ id: 'b', saldoInicial: 0 }, movs), 300);
+  });
+  await prueba('Tarjeta: pago para no generar intereses = deuda al corte − pagos posteriores', () => {
+    const c = { id: 't', tipo: 'credito', saldoInicial: 0, diaCorte: 5, diaLimite: 25 };
+    const movs = [{ tipo: 'gasto', cuentaId: 't', monto: 1000, fecha: '2026-12-01' }, { tipo: 'gasto', cuentaId: 't', monto: 500, fecha: '2026-12-10' }, { tipo: 'transferencia', cuentaId: 'x', cuentaDestinoId: 't', monto: 400, fecha: '2026-12-12' }];
+    const i = infoTarjeta(c, movs, '2026-12-15');
+    igual(i.ultimoCorte, '2026-12-05'); igual(i.fechaLimite, '2026-12-25'); igual(i.pagoNoIntereses, 600); igual(i.deudaActual, 1100);
+  });
+  await prueba('Recurrentes vencidos se registran solos y avanzan su fecha', () => {
+    const e = { recurrentes: [{ id: 'r', nombre: 'Renta', monto: 5000, categoria: 'vivienda', frecuencia: 'mensual', proxima: '2026-10-01' }], movimientos: [] };
+    igual(aplicarRecurrentes(e, '2026-12-24'), 3); igual(e.recurrentes[0].proxima, '2027-01-01');
+  });
+  await prueba('Meta: $6,000 en ~3 meses quincenales ≈ $1,000 por quincena', () => {
+    cerca(aportacionSugerida({ monto: 6000, ahorrado: 0, fecha: '2027-03-24' }, 'quincenal', '2026-12-24'), 1000, 1);
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Deudas: bola de nieve y avalancha';
+  const deudas = [
+    { id: 'a', nombre: 'Tienda', saldo: 2000, tasa: 60, pagoMinimo: 100 },
+    { id: 'b', nombre: 'Préstamo', saldo: 10000, tasa: 30, pagoMinimo: 300 },
+    { id: 'c', nombre: 'Tarjeta', saldo: 5000, tasa: 90, pagoMinimo: 200 },
+  ];
+  await prueba('Bola de nieve liquida primero la deuda más pequeña', () => { const r = simularDeudas(deudas, 1000, 'bola', '2026-12-24'); verdad(r.factible); igual(r.orden[0].id, 'a'); });
+  await prueba('Avalancha liquida primero la de mayor tasa', () => { const r = simularDeudas(deudas, 1000, 'avalancha', '2026-12-24'); verdad(r.factible); igual(r.orden[0].id, 'c'); });
+  await prueba('Avalancha paga igual o menos intereses que bola de nieve', () => { const c = compararEstrategias(deudas, 1000, '2026-12-24'); verdad(c.avalancha.intereses <= c.bola.intereses, `${c.avalancha.intereses} > ${c.bola.intereses}`); });
+  await prueba('Pago menor a los mínimos se reporta como no factible', () => { verdad(!simularDeudas(deudas, 500, 'bola').factible); });
+  await prueba('Una deuda sin interés de $1,000 con $100 al mes tarda 10 meses', () => { const r = simularDeudas([{ id: 'x', nombre: 'x', saldo: 1000, tasa: 0, pagoMinimo: 100 }], 100, 'avalancha', '2026-01-15'); igual(r.meses, 10); igual(r.intereses, 0); igual(r.fecha, '2026-11-15'); });
+
+  // ------------------------------------------------------------------
+  grupo = 'Calculadora de crédito';
+  // Caso documentado: préstamo de $10,000 a 12 meses con 36 % anual (3 % mensual), sin IVA.
+  // Pago = 10,000 × 0.03 / (1 − 1.03^−12) = $1,004.62; total $12,055.45; intereses $2,055.45.
+  await prueba('Préstamo $10,000, 12 meses, 36 % anual: pago $1,004.62, intereses $2,055.45', () => {
+    const r = pagoFijo(10000, 36, 12);
+    cerca(r.pago, 1004.62, 0.01); cerca(r.intereses, 2055.45, 0.05);
+  });
+  await prueba('Meses sin intereses: $12,000 a 12 meses = $1,000', () => { igual(pagoFijo(12000, 0, 12).pago, 1000); });
+  await prueba('Pago menor que el interés del mes: nunca se liquida', () => { verdad(!plazoConPagoFijo(10000, 60, 400).factible); });
+
+  // ------------------------------------------------------------------
+  grupo = 'Respaldo: exportar, importar y cifrado';
+  await prueba('Cifrar y descifrar un respaldo devuelve los mismos datos', async () => {
+    const datos = { app: 'mi-sueldo', tipo: 'respaldo', perfiles: [{ id: 'p', nombre: 'Yo', datos: estadoInicial() }], fecha: '2026-12-24T00:00:00Z', activo: 'p' };
+    const c = await cifrar(datos, 'contraseña segura 123');
+    verdad(!JSON.stringify(c).includes('Efectivo'), 'el texto cifrado no debe contener datos legibles');
+    const d = await descifrar(c, 'contraseña segura 123');
+    igual(JSON.stringify(d), JSON.stringify(datos));
+  });
+  await prueba('Contraseña incorrecta no descifra', async () => {
+    const c = await cifrar({ x: 1 }, 'correcta1');
+    let fallo = false; try { await descifrar(c, 'incorrecta'); } catch { fallo = true; }
+    verdad(fallo, 'debía fallar');
+  });
+  await prueba('Archivo cifrado alterado no se acepta (AES-GCM autentica)', async () => {
+    const c = await cifrar({ x: 1 }, 'clave1234');
+    const b = c.cifrado.datos; c.cifrado.datos = (b[0] === 'A' ? 'B' : 'A') + b.slice(1);
+    let fallo = false; try { await descifrar(c, 'clave1234'); } catch { fallo = true; }
+    verdad(fallo);
+  });
+  await prueba('Código de texto MS1 ida y vuelta', async () => { const c = await cifrar({ y: 2 }, 'abcdef'); igual(JSON.stringify(codigoAPaquete(paqueteACodigo(c))), JSON.stringify(c)); });
+  await prueba('Validar respaldo acepta uno correcto y rechaza otro archivo', () => {
+    verdad(validarRespaldo({ app: 'mi-sueldo', tipo: 'respaldo', perfiles: [{ datos: estadoInicial() }] }));
+    let fallo = false; try { validarRespaldo({ hola: 1 }); } catch { fallo = true; } verdad(fallo);
+  });
+  await prueba('Migrar completa campos faltantes de versiones anteriores', () => { const e = migrar({ nombre: 'X', config: { salario: 1 }, movimientos: [] }); verdad(Array.isArray(e.metas)); igual(e.config.periodicidad, 'quincenal'); });
+  await prueba('PIN: hash con salt verifica el correcto y rechaza otro', async () => {
+    const h = await hashPIN('4821'); verdad(await verificarPIN('4821', h)); verdad(!(await verificarPIN('1234', h))); verdad(!JSON.stringify(h).includes('4821'));
+  });
+  await prueba('Exportar CSV de movimientos y volver a leerlo', () => {
+    const movs = [{ tipo: 'gasto', categoria: 'comida', monto: 150.5, fecha: '2026-12-20', nota: 'Tacos, "El Güero"', cuentaId: 'e' }, { tipo: 'ingreso', categoria: 'sueldo', monto: 7500, fecha: '2026-12-15', nota: 'Nómina', cuentaId: 'e' }];
+    const csv = movimientosACSV(movs, [{ id: 'e', nombre: 'Efectivo' }]);
+    const filas = parseCSV(csv), h = filaEncabezado(filas);
+    const conv = convertirFilas(filas.slice(h + 1), sugerirMapeo(filas[h]));
+    igual(conv.length, 2); igual(conv[0].fecha, '2026-12-15'); igual(conv[0].tipo, 'ingreso'); igual(conv[1].monto, 150.5); igual(conv[1].concepto, 'Tacos, "El Güero"');
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Importar CSV de bancos';
+  const leerBanco = async (archivo) => {
+    const filas = parseCSV(await cargar('tests/fixtures/' + archivo));
+    const h = filaEncabezado(filas), m = sugerirMapeo(filas[h]);
+    return convertirFilas(filas.slice(h + 1), m, { orden: detectarOrdenFecha(filas.slice(h + 1).map((f) => f[m.fecha])) });
+  };
+  await prueba('Banco A (comas, Cargo/Abono, dd/mm/aaaa, líneas de encabezado extra)', async () => {
+    const r = await leerBanco('banco-a.csv');
+    igual(r.length, 8); igual(r[0].tipo, 'ingreso'); igual(r[0].monto, 7500); igual(r[1].fecha, '2026-12-02'); igual(r[1].monto, 45.5);
+  });
+  await prueba('Banco B (punto y coma, Importe con signo y $, fechas "02-dic-2026")', async () => {
+    const r = await leerBanco('banco-b.csv');
+    igual(r.length, 6); igual(r[0].monto, 1234.5); igual(r[0].tipo, 'gasto'); igual(r[0].fecha, '2026-12-02'); igual(r[4].tipo, 'ingreso');
+  });
+  await prueba('Categorización automática por palabras clave', () => {
+    igual(categorizar('OXXO SUC 1234'), 'comida'); igual(categorizar('CFE SUMINISTRADOR'), 'servicios'); igual(categorizar('UBER *TRIP'), 'transporte'); igual(categorizar('PAGO DE NOMINA', 'ingreso'), 'sueldo');
+  });
+  await prueba('La app aprende la corrección del usuario', () => {
+    const reglas = {}; aprenderRegla(reglas, 'COMPRA TIENDA LUPITA 0042', 'comida');
+    igual(categorizar('TIENDA LUPITA 0099', 'gasto', reglas), 'comida');
+  });
+  await prueba('Duplicados: repetido en el archivo y ya registrado', async () => {
+    const r = marcarDuplicados(await leerBanco('banco-b.csv'), [{ tipo: 'gasto', monto: 129, fecha: '2026-12-10', nota: 'SPOTIFY P1234' }]);
+    igual(r[2].duplicado, 'archivo'); igual(r[3].duplicado, 'exacto'); igual(r[0].duplicado, null);
+  });
+  await prueba('Duplicado posible: misma fecha y monto con otro concepto', () => {
+    const r = marcarDuplicados([{ tipo: 'gasto', monto: 95, fecha: '2026-12-16', concepto: 'TAQ EL PASTOR' }], [{ tipo: 'gasto', monto: 95, fecha: '2026-12-16', nota: 'Tacos' }]);
+    igual(r[0].duplicado, 'posible');
+  });
+  await prueba('Lectura de montos y fechas en formatos comunes', () => {
+    igual(parseMonto('$1,234.56'), 1234.56); igual(parseMonto('-1.234,56'), -1234.56); igual(parseMonto('(500)'), -500); igual(parseMonto('12,5'), 12.5);
+    igual(parseFecha('31/12/2026'), '2026-12-31'); igual(parseFecha('2026-01-05'), '2026-01-05'); igual(parseFecha('5 ene 2026'), '2026-01-05'); igual(parseFecha('31/02/2026'), null);
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Otras funciones';
+  await prueba('Gastos hormiga: 6 cafés de $60 en 30 días ≈ $4,320 al año', () => {
+    const movs = Array.from({ length: 6 }, (_, i) => ({ tipo: 'gasto', categoria: 'comida', monto: 60, fecha: `2026-12-${String(10 + i * 2).padStart(2, '0')}`, nota: 'Cafe Esquina' }));
+    const h = detectarHormiga(movs, '2026-12-24'); igual(h.length, 1); cerca(h[0].anual, 4320, 0.5);
+  });
+  await prueba('Quién le debe a quién', () => {
+    const movs = [{ monto: 300, compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana', 'Luis'] } }, { monto: 90, compartido: { pagoPor: 'Ana', entre: ['Ana', 'Luis'] } }];
+    const p = quienDebe(balances(['Yo', 'Ana', 'Luis'], movs));
+    const total = p.filter((x) => x.a === 'Yo').reduce((a, x) => a + x.monto, 0);
+    cerca(total, 200, 0.01); verdad(p.some((x) => x.de === 'Luis'));
+  });
+  await prueba('Voz: "gasté 150 en comida" → gasto, $150, comida', () => { const r = interpretarFrase('gasté 150 en comida', {}, '2026-12-24'); igual(r.tipo, 'gasto'); igual(r.monto, 150); igual(r.categoria, 'comida'); igual(r.fecha, '2026-12-24'); });
+  await prueba('Voz: "ayer gasté mil quinientos en el súper"', () => { const r = interpretarFrase('ayer gasté mil quinientos en el súper', {}, '2026-12-24'); igual(r.monto, 1500); igual(r.categoria, 'comida'); igual(r.fecha, '2026-12-23'); });
+  await prueba('Calendario .ics con repetición mensual y aviso', () => { const t = generarICS([{ uid: 'x', fecha: '2027-01-05', titulo: 'Renta, depto', frecuencia: 'mensual' }]); verdad(t.includes('RRULE:FREQ=MONTHLY')); verdad(t.includes('DTSTART;VALUE=DATE:20270105')); verdad(t.includes('Renta\\, depto')); verdad(t.includes('TRIGGER:-P1D')); });
+  await prueba('Aguinaldo de 15 días con $15,000 mensuales: $7,401.32 bruto, exento 30 UMA', () => { const a = aguinaldo(15000, cfg); cerca(a.bruto, 7401.32, 0.01); cerca(a.exento, 3519.3, 0.01); verdad(a.isr > 0); });
+  await prueba('Valor futuro sin tasa = suma de aportaciones', () => { igual(valorFuturo(1000, 500, 12, 0).final, 7000); });
+  await prueba('Formato MXN y fecha dd/mm/aaaa', () => { igual(mxn(1234.5), '$1,234.50'); igual(fecha('2026-12-24'), '24/12/2026'); });
+
+  // ---------- Seguridad ----------
+  await prueba('Seguridad: esc() neutraliza HTML', () => { igual(esc('<img src=x onerror=alert(1)>"\''), '&lt;img src=x onerror=alert(1)&gt;&quot;&#39;'); });
+  await prueba('Seguridad: sanear() limpia ids, claves peligrosas y números inválidos', () => {
+    const r = sanear(JSON.parse('{"__proto__":{"x":1},"perfiles":[{"id":"\\"><script>","nombre":"Ana\\u0000","saldo":"NaN"}],"n":1e999}'));
+    igual(r.perfiles[0].id, ''); igual(r.perfiles[0].nombre, 'Ana'); verdad(!Object.prototype.x); igual(({}).x, undefined); igual(r.n === Infinity, false);
+  });
+  await prueba('Seguridad: presupuesto importado solo acepta montos válidos', () => {
+    const p = { app: 'mi-sueldo', tipo: 'presupuesto', de: 'X', montos: { comida: '-5', ocio: 'abc', renta: 100 }, porcentajes: { necesidades: 500 } };
+    validarPaquetePresupuesto(p); igual(p.montos.comida, 0); igual(p.montos.ocio, 0); igual(p.montos.renta, 100); igual(p.porcentajes.necesidades, 100);
+  });
+  await prueba('Seguridad: CSV exportado no ejecuta fórmulas', () => {
+    const t = movimientosACSV([{ fecha: '2026-12-01', tipo: 'gasto', categoria: 'otros', nota: '=HYPERLINK("x")', monto: 10 }]);
+    verdad(t.includes("\"'=HYPERLINK(\"\"x\"\")\"")); verdad(t.includes(',10.00,'));
+  });
+
+  await prueba('Seguridad: respaldo con tipos equivocados no rompe el estado', () => {
+    const e = migrar({ nombre: 5, config: 'x', cuentas: 'x', movimientos: [{ id: 'a', tipo: 'gasto', monto: '"><b>', fecha: '<x>' }, { id: 'b', tipo: 'gasto', monto: '25', fecha: '2026-12-01', categoria: 'comida' }], recurrentes: {}, ultimoRespaldo: 12, presupuesto: [] });
+    igual(e.movimientos.length, 1); igual(e.movimientos[0].monto, 25); verdad(Array.isArray(e.recurrentes)); verdad(Array.isArray(e.cuentas) && e.cuentas.length > 0);
+    igual(e.config.periodicidad, 'quincenal'); igual(e.ultimoRespaldo, null); igual(typeof e.nombre, 'string'); verdad(!Array.isArray(e.presupuesto));
+  });
+  await prueba('Seguridad: límite de recurrentes evita congelar el arranque', () => {
+    const recurrentes = Array.from({ length: 5000 }, (_, i) => ({ id: 'r' + i, nombre: 'x', monto: 1, frecuencia: 'semanal', proxima: '1900-01-01' }));
+    const e = normalizarEstado({ recurrentes }, estadoInicial('X')); igual(e.recurrentes.length, 500);
+  });
+  await prueba('Seguridad: fecha() solo pinta fechas ISO', () => { igual(fecha('<img>x'), ''); igual(fecha('2026-12-24'), '24/12/2026'); igual(fecha(5), ''); });
+  await prueba('Seguridad: CSV exportado sin saltos de línea que inyecten filas', () => {
+    const t = movimientosACSV([{ fecha: '2026-12-01', tipo: 'gasto', categoria: 'otros', nota: 'Tacos\r=1+1\n@x', monto: 5 }]);
+    igual(t.split('\r\n').length, 2); verdad(!/\r=1/.test(t));
+  });
+  await prueba('Seguridad: .ics sin retornos de carro que agreguen propiedades', () => {
+    const t = generarICS([{ uid: 'x', fecha: '2027-01-05', titulo: 'Renta\rATTACH:https://x.example', frecuencia: 'mensual' }]);
+    verdad(!/\r\nATTACH/.test(t)); verdad(t.includes('Renta\\nATTACH'));
+  });
+  await prueba('Seguridad: archivo cifrado con iteraciones fuera de rango se rechaza', async () => {
+    const p = await cifrar({ a: 1 }, 'clave-larga'); p.kdf.iter = 4e9;
+    let msg = ''; try { await descifrar(p, 'clave-larga'); } catch (e) { msg = e.message; } verdad(/no es válido/.test(msg));
+  });
+  await prueba('Gastos compartidos: todas las sumas usan solo tu parte', () => {
+    const m = { tipo: 'gasto', monto: 300, miParte: 100, compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana', 'Luis'] }, fecha: '2026-10-05', categoria: 'comida' };
+    igual(montoPropio(m), 100); igual(gastoMensualPromedio([m], '2026-12-24'), 100);
+  });
+
+  return resultados;
+}

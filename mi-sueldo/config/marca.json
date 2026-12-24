@@ -1,0 +1,19 @@
+{
+  "_ayuda": "Personaliza la app para una empresa. Cambia nombre, colores, logo y prestaciones internas. Si cambias el nombre, cambia también name y short_name en manifest.json. Deja logo en null para usar el ícono por defecto.",
+  "nombre": "Mi Sueldo",
+  "nombreCorto": "Mi Sueldo",
+  "logo": null,
+  "colores": {
+    "primario": "#0f766e",
+    "primarioOscuro": "#5eead4"
+  },
+  "mensajeBienvenida": "Te ayudamos a que tu sueldo te rinda más.",
+  "prestacionesInternas": {
+    "titulo": "Prestaciones internas",
+    "mostrar": false,
+    "elementos": [
+      { "titulo": "Ejemplo: Vales de despensa", "descripcion": "Describe aquí la prestación, montos y cómo se solicita." },
+      { "titulo": "Ejemplo: Caja de ahorro", "descripcion": "Porcentaje de aportación, fechas de reparto y contacto de RH." }
+    ]
+  }
+}

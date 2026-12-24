@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas · Mi Sueldo</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <link rel="stylesheet" href="tests.css">
+</head>
+<body>
+  <main>
+    <h1>Pruebas de Mi Sueldo</h1>
+    <p class="sec">Sin dependencias. No tocan tus datos guardados.</p>
+    <p id="resumen" role="status" aria-live="polite">Ejecutando…</p>
+    <div id="lista"></div>
+  </main>
+  <script type="module" src="runner.js"></script>
+</body>
+</html>

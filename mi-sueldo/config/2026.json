@@ -1,0 +1,90 @@
+{
+  "anio": 2026,
+  "actualizado": "2026-12-24",
+  "nota": "Valores para estimar. Revisa cada año. Lo marcado con verificar=true se muestra al usuario como estimación [VERIFICAR].",
+  "diasMes": 30.4,
+  "uma": {
+    "diaria": 117.31,
+    "mensual": 3566.22,
+    "anual": 42794.64,
+    "vigencia": "2026-02-01",
+    "fuente": "INEGI, comunicado 1/26 y DOF 09/01/2026",
+    "verificar": false
+  },
+  "salarioMinimo": {
+    "general": 315.04,
+    "zlfn": 440.87,
+    "fuente": "CONASAMI, resolución publicada en el DOF en diciembre de 2025",
+    "verificar": true
+  },
+  "isrMensual": {
+    "fuente": "Anexo 8 de la RMF 2026 (DOF 28/12/2025), tarifa mensual Art. 96 LISR. Renglones 1 y 2 confirmados; el resto se calculó con los límites publicados.",
+    "verificar": true,
+    "tramos": [
+      { "inferior": 0.01,      "superior": 844.59,    "cuota": 0,         "tasa": 1.92 },
+      { "inferior": 844.60,    "superior": 7168.51,   "cuota": 16.22,     "tasa": 6.40 },
+      { "inferior": 7168.52,   "superior": 12598.02,  "cuota": 420.95,    "tasa": 10.88 },
+      { "inferior": 12598.03,  "superior": 14644.64,  "cuota": 1011.68,   "tasa": 16.00 },
+      { "inferior": 14644.65,  "superior": 17533.64,  "cuota": 1339.14,   "tasa": 17.92 },
+      { "inferior": 17533.65,  "superior": 35362.83,  "cuota": 1856.85,   "tasa": 21.36 },
+      { "inferior": 35362.84,  "superior": 55736.68,  "cuota": 5665.16,   "tasa": 23.52 },
+      { "inferior": 55736.69,  "superior": 106410.50, "cuota": 10457.09,  "tasa": 30.00 },
+      { "inferior": 106410.51, "superior": 141880.66, "cuota": 25659.23,  "tasa": 32.00 },
+      { "inferior": 141880.67, "superior": 425641.99, "cuota": 37009.68,  "tasa": 34.00 },
+      { "inferior": 425642.00, "superior": null,      "cuota": 133488.53, "tasa": 35.00 }
+    ]
+  },
+  "subsidioEmpleo": {
+    "porcentajeUMA": 15.02,
+    "porcentajeEnero": 15.59,
+    "notaEnero": "En enero de 2026 se aplicó 15.59 % de la UMA 2025 (la UMA 2026 entró en vigor el 1 de febrero).",
+    "ingresoMaximoMensual": 11492.66,
+    "fuente": "Decreto que modifica el diverso que otorga el subsidio para el empleo, DOF 31/12/2025",
+    "verificar": true
+  },
+  "imss": {
+    "fuente": "Ley del Seguro Social, arts. 25, 106, 107, 147 y 168 (cuotas obreras). El patrón paga la cuota obrera de quien gana el salario mínimo (art. 36).",
+    "verificar": false,
+    "factorIntegracionMinimo": 1.0493,
+    "notaFactor": "Prestaciones mínimas de ley: 15 días de aguinaldo, 12 días de vacaciones y 25 % de prima vacacional ((365+15+3)/365).",
+    "topeSBCenUMA": 25,
+    "cuotasObreras": [
+      { "concepto": "Enfermedad y maternidad (excedente de 3 UMA)", "tasa": 0.40, "base": "excedente3UMA" },
+      { "concepto": "Enfermedad y maternidad (prestaciones en dinero)", "tasa": 0.25, "base": "sbc" },
+      { "concepto": "Gastos médicos de pensionados", "tasa": 0.375, "base": "sbc" },
+      { "concepto": "Invalidez y vida", "tasa": 0.625, "base": "sbc" },
+      { "concepto": "Cesantía en edad avanzada y vejez", "tasa": 1.125, "base": "sbc" }
+    ]
+  },
+  "prestaciones": {
+    "aguinaldoDiasMinimo": 15,
+    "aguinaldoExentoUMA": 30,
+    "primaVacacionalExentaUMA": 15,
+    "ptuExentaUMA": 15,
+    "primaVacacionalMinimaPct": 25,
+    "vacacionesPorAnio": [12, 14, 16, 18, 20, 22, 22, 22, 22, 22, 24, 24, 24, 24, 24, 26, 26, 26, 26, 26, 28, 28, 28, 28, 28, 30, 30, 30, 30, 30, 32],
+    "fechas": {
+      "aguinaldo": "Antes del 20 de diciembre",
+      "ptuEmpresa": "A más tardar el 30 de mayo (empresas) o el 29 de junio (patrones persona física)",
+      "primaVacacional": "Cuando tomas tus vacaciones"
+    },
+    "fuente": "Ley Federal del Trabajo arts. 76, 80, 87, 117–122 (reforma de vacaciones 2023) y LISR art. 93",
+    "verificar": false
+  },
+  "comparador": {
+    "fecha": "2026-12-24",
+    "verificar": true,
+    "nota": "Tasas anuales aproximadas para ilustrar. Cámbialas por las vigentes; no son una recomendación.",
+    "retencionISRInteresesAnual": 0.9,
+    "instrumentos": [
+      { "id": "cetes", "nombre": "CETES a 28 días (gobierno)", "tasaAnual": 7.0, "retieneISR": true, "descripcion": "Préstamo al gobierno federal a plazo corto. Se puede comprar desde $100." },
+      { "id": "ahorro", "nombre": "Cuenta de ahorro con rendimiento", "tasaAnual": 4.0, "retieneISR": true, "descripcion": "Promedio ilustrativo de cuentas que pagan intereses. Varía mucho entre instituciones." },
+      { "id": "afore", "nombre": "AFORE (aportación voluntaria)", "tasaAnual": 8.0, "retieneISR": false, "descripcion": "Rendimiento histórico ilustrativo a largo plazo. Puede subir o bajar; pensado para el retiro." }
+    ]
+  },
+  "tiendas": {
+    "googlePlayUSD": 25,
+    "appleAnualUSD": 99,
+    "verificar": true
+  }
+}
