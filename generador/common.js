@@ -107,13 +107,16 @@
   function onScroll() {
     ticking = false;
     var h = d.documentElement, max = h.scrollHeight - h.clientHeight, p = max > 0 ? Math.round(h.scrollTop / max * 100) : 0;
+    if (root.classList.contains('paginado') && actual) p = Math.round((secs.indexOf(actual) + (max > 0 ? h.scrollTop / max : 1)) / secs.length * 100);
     bar.style.width = p + '%'; pb.setAttribute('aria-valuenow', p);
     var top = 140, sec = null, sub = null;
     for (var i = 0; i < heads.length; i++) {
-      var el = heads[i]; if (el.closest('[hidden]')) continue;
+      var el = heads[i]; if (el.closest('[hidden]') || !el.getClientRects().length) continue;
       if (el.getBoundingClientRect().top <= top) { if (el.tagName === 'SECTION') { sec = el; sub = null; } else if (sec && sec.contains(el)) sub = el; } else break;
     }
+    if (!sec && actual && root.classList.contains('paginado')) sec = actual;
     var txt = sec ? sec.getAttribute('data-t') + (sub ? ' › ' + sub.textContent : '') : 'Inicio';
+    if (typeof pintaRail === 'function') pintaRail(sec || secs[0], sub);
     if (crumb.textContent !== txt) {
       crumb.textContent = txt;
       toc.querySelectorAll('a.activo').forEach(function (a) { a.classList.remove('activo'); a.removeAttribute('aria-current'); });
@@ -121,6 +124,75 @@
     }
   }
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  // ---- Versión celular (una sección por pantalla) y escritorio (panel «En esta sección») ----
+  // Cambia sola según el ancho de la pantalla: <48rem celular, 48–64rem tableta, ≥64rem escritorio.
+  var mqMovil = matchMedia('(max-width: 47.99rem)'), actual = null;
+  var bAnt = d.getElementById('mv-ant'), bSig = d.getElementById('mv-sig'), bIdx = d.getElementById('mv-indice');
+  var bBus = d.getElementById('mv-buscar'), bAju = d.getElementById('mv-ajustes'), ajustes = d.getElementById('ajustes');
+  function paginado() { return root.classList.contains('paginado'); }
+  function secDe(el) { return !el ? null : (el.matches && el.matches('section.sec')) ? el : (el.closest ? el.closest('section.sec') : null); }
+  function activa(sec) {
+    if (!sec || sec === actual) return;
+    secs.forEach(function (s) { s.classList.toggle('actual', s === sec); });
+    actual = sec; Store.set('ultima', sec.id);
+    root.classList.toggle('en-primera', sec === secs[0]);
+    var i = secs.indexOf(sec); bAnt.disabled = i <= 0; bSig.disabled = i >= secs.length - 1;
+  }
+  function vePorId(id, alTope) {
+    var t = id && d.getElementById(id), s = secDe(t); if (!s || !paginado()) return;
+    activa(s);
+    if (alTope || t === s) scrollTo(0, 0); else t.scrollIntoView();
+    onScroll();
+  }
+  function aplicaVista() {
+    if (mqMovil.matches) {
+      var ini = secDe(d.getElementById(idDe(location.hash))) || d.getElementById(Store.get('ultima', '')) || actual || secs[0];
+      var nuevo = !paginado(); root.classList.add('paginado'); actual = null; activa(secDe(ini) || secs[0]);
+      if (nuevo && !location.hash) scrollTo(0, 0);
+    } else if (paginado()) {
+      root.classList.remove('paginado', 'en-primera'); cierraAjustes();
+      if (actual) actual.scrollIntoView();
+    }
+    onScroll();
+  }
+  // Enlaces internos: en celular primero se muestra la sección de destino
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !paginado()) return;
+    if (a.classList.contains('term') && !a.classList.contains('ver')) return; // primer toque: solo muestra la definición
+    var id = idDe(a.getAttribute('href'));
+    if (id === 'indice') { e.preventDefault(); abrir(true); return; }
+    var s = secDe(d.getElementById(id)); if (s) activa(s);
+  }, true);
+  addEventListener('hashchange', function () { vePorId(idDe(location.hash)); });
+  function paso(n) { var i = secs.indexOf(actual) + n; if (i >= 0 && i < secs.length) { activa(secs[i]); scrollTo(0, 0); onScroll(); if (history.replaceState) history.replaceState(null, '', '#' + secs[i].id); } }
+  bAnt.addEventListener('click', function () { paso(-1); });
+  bSig.addEventListener('click', function () { paso(1); });
+  bIdx.addEventListener('click', function () { cierraAjustes(); abrir(!aside.classList.contains('abierto')); });
+  bBus.addEventListener('click', function () { cierraAjustes(); abrir(true); q.focus(); });
+  function cierraAjustes() { ajustes.classList.remove('abierto'); bAju.setAttribute('aria-expanded', 'false'); }
+  bAju.addEventListener('click', function (e) { e.stopPropagation(); if (aside.classList.contains('abierto')) abrir(false); var si = !ajustes.classList.contains('abierto'); ajustes.classList.toggle('abierto', si); bAju.setAttribute('aria-expanded', si ? 'true' : 'false'); if (si) ajustes.querySelector('button').focus(); });
+  d.addEventListener('click', function (e) { if (ajustes.classList.contains('abierto') && !e.target.closest('#ajustes')) cierraAjustes(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ajustes.classList.contains('abierto')) { cierraAjustes(); bAju.focus(); } });
+  // El cajón del índice refleja su estado también en la barra inferior
+  new MutationObserver(function () { bIdx.setAttribute('aria-expanded', aside.classList.contains('abierto') ? 'true' : 'false'); }).observe(aside, { attributes: true, attributeFilter: ['class'] });
+  // Al buscar en celular, la sección actual no se oculta mientras eliges un resultado
+  if (mqMovil.addEventListener) mqMovil.addEventListener('change', aplicaVista); else mqMovil.addListener(aplicaVista);
+  aplicaVista();
+
+  // Panel lateral de escritorio
+  var rail = d.getElementById('rail'), railL = d.getElementById('rail-l'), railSec = d.getElementById('rail-sec'), railSig = d.getElementById('rail-sig'), railDe = null;
+  function pintaRail(sec, sub) {
+    if (!rail || !sec) return;
+    if (railDe !== sec) {
+      railDe = sec; railSec.textContent = sec.getAttribute('data-t'); railL.textContent = '';
+      sec.querySelectorAll('h3[id]').forEach(function (h) { var li = d.createElement('li'), a = d.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; li.appendChild(a); railL.appendChild(li); });
+      railL.hidden = !railL.children.length; railSig.textContent = '';
+      var nx = secs[secs.indexOf(sec) + 1];
+      if (nx) { var a = d.createElement('a'); a.href = '#' + nx.id; a.textContent = 'Siguiente: ' + nx.getAttribute('data-t') + ' →'; railSig.appendChild(a); }
+    }
+    railL.querySelectorAll('a').forEach(function (a) { if (sub && a.getAttribute('href') === '#' + sub.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
   onScroll();
 
   // ---- Tooltips del glosario: primer toque muestra, segundo lleva al glosario ----

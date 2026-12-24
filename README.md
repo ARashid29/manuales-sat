@@ -4,6 +4,8 @@ Dos guías autocontenidas (un archivo HTML cada una) para hacer trámites ante e
 
 **Versión sencilla:** los manuales abren mostrando solo lo necesario (resumen, ficha, requisitos, pasos y avisos importantes). El resto queda en desplegables «Ver más…» y el botón «📖 Ver todo» los abre todos. Lo decide `generador/simple.js` a partir de la estructura de cada sección; las secciones que siempre se ven completas están en `COMPLETAS`.
 
+**Celular, tableta y escritorio:** el diseño cambia solo según el ancho de pantalla. En celular (< 768 px) se ve una sección por pantalla, con barra inferior (Anterior · Índice · Buscar · Ajustes · Siguiente), tablas convertidas en tarjetas y memoria de la última sección. En tableta es una página continua con índice desplegable. En escritorio el índice queda fijo a la izquierda y, desde 1280 px, se agrega a la derecha el panel «En esta sección».
+
 **Consulta en línea:** https://arashid29.github.io/manuales-sat/ (portada con los dos manuales).
 
 | Archivo | Para quién |

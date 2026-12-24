@@ -47,8 +47,23 @@ function build(cfg) {
   });
   // Capturas
   body = body.replace(/\[CAPTURA: ([^\]]+)\]/g, '<span class="captura">📷 [CAPTURA: $1]</span>');
-  // Tablas con scroll
-  body = body.replace(/<table/g, '<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table').replace(/<\/table>/g, '</table></div>');
+  // Tablas: con encabezado se vuelven tarjetas en celular (cada celda lleva su etiqueta); sin encabezado, scroll
+  body = body.replace(/<table([^>]*)>([\s\S]*?)<\/table>/g, (m, at, inner) => {
+    const th = /<thead>([\s\S]*?)<\/thead>/.exec(inner); if (!th) return m;
+    const labels = [...th[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map(x => esc(strip(x[1])));
+    const tb = inner.replace(/<tbody>([\s\S]*?)<\/tbody>/g, (mb, rows) => '<tbody>' + rows.replace(/<tr\b([^>]*)>([\s\S]*?)<\/tr>/g, (mt, ta, cells) => {
+      let i = 0;
+      return `<tr${ta}>` + cells.replace(/<(td|th)\b([^>]*)>/g, (mc, tag, ca) => {
+        const l = labels[i]; i += +((/colspan="(\d+)"/.exec(ca) || [])[1] || 1);
+        return tag === 'td' && l && !/data-label/.test(ca) ? `<td${ca} data-label="${l}">` : mc;
+      }) + '</tr>';
+    }) + '</tbody>');
+    const cls = /class="/.test(at) ? at.replace(/class="([^"]*)"/, 'class="$1 tc"') : at + ' class="tc"';
+    return `<table${cls}>${tb}</table>`;
+  });
+  body = body.replace(/<table\b([^>]*)>/g, (m, a) => /\btc\b/.test(a)
+    ? `<div class="tw twc" role="region" aria-label="Tabla"><table${a}>`
+    : `<div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table${a}>`).replace(/<\/table>/g, '</table></div>');
   // Enlaces externos
   body = body.replace(/<a href="(https?:[^"]+)"/g, '<a class="ext" href="$1" target="_blank" rel="noopener noreferrer"');
 

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-5XDjJkfdO4xn92tlzy9POTimI09TNoOI3pFAxECiX+A='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GkEB8tdlTfpcubo+TVSlab3b5OZSEQz/jVJchM6YSsI='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Manual SAT para pequeñas empresas 2026</title>
 <style>
 :root{--fs:1rem;--bg:#ffffff;--fg:#1c2430;--muted:#4f5b6b;--line:#d5dbe3;--card:#f4f6f9;--acc:#0b5cad;--acc-fg:#ffffff;--link:#0a58a8;
@@ -161,6 +161,57 @@ details.det>.det-c{padding:0 1rem .5rem}
 #modo[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 @media print{details.det{border:0}details.det>summary{display:none}details.det>.det-c{padding:0}}
 
+/* ======== Escritorio amplio: panel «En esta sección» ======== */
+.rail{display:none}
+@media (min-width:80rem){
+  .layout{grid-template-columns:20rem minmax(0,1fr) 16rem}
+  .js .rail{display:block;position:sticky;top:6.2rem;align-self:start;max-height:calc(100vh - 7rem);overflow-y:auto;padding:1.5rem 1rem;font-size:.92rem;border-left:1px solid var(--line)}
+  .rail-t{margin:0 0 .25rem;color:var(--muted);text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;font-weight:700}
+  .rail-sec{margin:0 0 .5rem;font-weight:700}
+  .rail ol{list-style:none;margin:0 0 1rem;padding:0}
+  .rail ol a{display:block;padding:.35rem .6rem;border-left:3px solid var(--line);text-decoration:none;color:var(--fg)}
+  .rail ol a:hover{color:var(--link)}
+  .rail ol a[aria-current]{border-left-color:var(--acc);color:var(--link);font-weight:600}
+  .rail-sig a{display:block;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none}
+  .totop{right:17rem}
+}
+
+/* ======== Celular: una sección por pantalla, barra inferior y tablas en tarjetas ======== */
+.movil-nav{display:none}
+@media (max-width:47.99rem){
+  .js .movil-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.12);padding:.2rem .2rem calc(.2rem + env(safe-area-inset-bottom))}
+  .movil-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:54px;border:0;background:none;color:var(--fg);font:inherit;padding:.2rem;border-radius:10px;cursor:pointer}
+  .movil-nav button>span{font-size:1.35rem;line-height:1}
+  .movil-nav small{font-size:.72rem;font-weight:600}
+  .movil-nav button:disabled{opacity:.3;cursor:default}
+  .movil-nav button[aria-expanded=true]{color:var(--link);background:var(--card)}
+  .js body{padding-bottom:5.5rem}
+  .js #btn-indice,.js .totop{display:none}
+  .js .bar{flex-wrap:nowrap}
+  .js .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .js .tools{display:none}
+  .js .tools.abierto{display:flex;position:fixed;right:.5rem;bottom:calc(4.6rem + env(safe-area-inset-bottom));z-index:61;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem;box-shadow:var(--shadow);gap:.5rem}
+  .js aside{padding-bottom:6rem}
+  .paginado main section.sec:not(.actual){display:none}
+  .paginado:not(.en-primera) main>h1,.paginado:not(.en-primera) main>.rev{display:none}
+  .paginado .secnav a{flex:1 1 40%;justify-content:center}
+  .paginado .secnav a[href="#indice"]{display:none}
+  .paginado .secnav .leido{flex:1 1 100%;margin:0;justify-content:center;border:1px solid var(--line);border-radius:10px}
+  /* tablas con encabezado: cada fila es una tarjeta */
+  .tw.twc{border:0;overflow:visible}
+  table.tc{min-width:0}
+  table.tc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  table.tc,table.tc tbody{display:block}
+  table.tc tr{display:block;border:1px solid var(--line);border-radius:10px;margin:0 0 .6rem;background:var(--card);padding:.15rem .75rem}
+  table.tc td{display:grid;grid-template-columns:minmax(6rem,36%) 1fr;gap:.6rem;border:0;border-bottom:1px dashed var(--line);padding:.45rem 0;text-align:left;white-space:normal}
+  table.tc td:last-child{border-bottom:0}
+  table.tc td[data-label]::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:.82rem;line-height:1.35}
+  table.tc td:not([data-label]){display:block}
+  table.tc tr.tot{border-width:2px;border-color:var(--fg)}
+  table.tc tr.tot td{border-top:0}
+}
+@media print{.paginado main section.sec{display:block!important}.paginado main>h1,.paginado main>.rev{display:block!important}.movil-nav,.rail{display:none!important}}
+
 </style>
 </head>
 <body id="top">
@@ -169,8 +220,8 @@ details.det>.det-c{padding:0 1rem .5rem}
   <div class="bar">
     <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false">☰ Índice</a>
     <span class="brand">SAT · Pequeñas empresas</span>
-    <div class="tools needs-js" role="group" aria-label="Preferencias de lectura">
-      <button type="button" id="modo" class="btn" aria-pressed="false">📖 Ver todo</button>
+    <button type="button" id="modo" class="btn needs-js" aria-pressed="false">📖 Ver todo</button>
+    <div class="tools needs-js" id="ajustes" role="group" aria-label="Preferencias de lectura">
       <button type="button" id="a-menos" class="btn" aria-label="Letra más chica">A−</button>
       <button type="button" id="a-mas" class="btn" aria-label="Letra más grande">A+</button>
       <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
@@ -244,15 +295,15 @@ details.det>.det-c{padding:0 1rem .5rem}
 
 <section id="conceptos" data-t="2. Conceptos básicos" class="sec"><h2>2. Conceptos básicos</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Lo mismo que para personas: <a class="term" href="#g-rfc" data-def="Clave de 13 caracteres (personas físicas) o 12 (personas morales) que te identifica ante el SAT.">RFC (Registro Federal de Contribuyentes)</a>, <a class="term" href="#g-regimen" data-def="Grupo de reglas según cómo ganas tu dinero (sueldo, negocio, renta…). Define qué impuestos pagas y cuándo.">Régimen fiscal</a>, <a class="term" href="#g-cfdi" data-def="Comprobante Fiscal Digital por Internet: la factura electrónica. También hay CFDI de nómina, de pago y de retenciones.">CFDI</a>, <a class="term" href="#g-obligacion" data-def="Algo que el SAT te pide hacer de forma periódica: presentar una declaración, emitir facturas, llevar contabilidad, etc.">obligaciones</a>, <a class="term" href="#g-buzon" data-def="Bandeja oficial dentro del portal del SAT donde te notifican y donde puedes enviar promociones. Lo que llega ahí cuenta como notificación legal.">Buzón tributario</a> y <a class="term" href="#g-uma" data-def="Valor en pesos que publica el INEGI cada año y se usa para topes, multas y exenciones. En 2026: $117.31 diarios, $3,566.22 mensuales y $42,794.64 anuales (desde el 1 de febrero).">UMA (Unidad de Medida y Actualización)</a>; y además: <a class="term" href="#g-persona-moral" data-def="Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios.">Persona moral</a>, <a class="term" href="#g-csd" data-def="Archivos .cer y .key, distintos a la e.firma, que solo sirven para sellar (firmar) tus facturas.">CSD (Certificado de Sello Digital)</a>, <a class="term" href="#g-pago-provisional" data-def="Pago a cuenta del impuesto anual que haces cada mes. Al final del año se compara con el impuesto anual.">Pago provisional</a>, <a class="term" href="#g-coeficiente" data-def="Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general.">Coeficiente de utilidad</a>, <a class="term" href="#g-contabilidad-e" data-def="Catálogo de cuentas y balanza de comprobación en archivos XML que se envían al SAT (y pólizas, si te las piden).">Contabilidad electrónica</a>, <a class="term" href="#g-diot" data-def="Declaración Informativa de Operaciones con Terceros: lista mensual de tus proveedores y el IVA que les pagaste.">DIOT</a> y <a class="term" href="#g-retencion" data-def="Impuesto que otra persona te descuenta y paga al SAT por ti (tu patrón, una empresa o una plataforma).">retenciones</a>.</p></div>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>En simple</th></tr></thead><tbody>
-<tr><td>Persona moral</td><td>La empresa como «persona» distinta de sus dueños. RFC de 12 caracteres.</td></tr>
-<tr><td>CSD</td><td>Sellos para facturar. No es la e.firma.</td></tr>
-<tr><td>Pago provisional</td><td>Pago mensual a cuenta del ISR del año.</td></tr>
-<tr><td>Coeficiente de utilidad</td><td>Porcentaje de utilidad del año pasado con el que se calcula el pago provisional (régimen general).</td></tr>
-<tr><td>Contabilidad electrónica</td><td>Catálogo y balanza que se envían al SAT.</td></tr>
-<tr><td>DIOT</td><td>Informe mensual de proveedores e IVA pagado.</td></tr>
-<tr><td>Retención</td><td>Impuesto que tú descuentas a otro y pagas al SAT por él (sueldos, honorarios, rentas).</td></tr>
-<tr><td>UMA 2026</td><td>$117.31 diaria · $3,566.22 mensual · $42,794.64 anual.</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Concepto</th><th>En simple</th></tr></thead><tbody>
+<tr><td data-label="Concepto">Persona moral</td><td data-label="En simple">La empresa como «persona» distinta de sus dueños. RFC de 12 caracteres.</td></tr>
+<tr><td data-label="Concepto">CSD</td><td data-label="En simple">Sellos para facturar. No es la e.firma.</td></tr>
+<tr><td data-label="Concepto">Pago provisional</td><td data-label="En simple">Pago mensual a cuenta del ISR del año.</td></tr>
+<tr><td data-label="Concepto">Coeficiente de utilidad</td><td data-label="En simple">Porcentaje de utilidad del año pasado con el que se calcula el pago provisional (régimen general).</td></tr>
+<tr><td data-label="Concepto">Contabilidad electrónica</td><td data-label="En simple">Catálogo y balanza que se envían al SAT.</td></tr>
+<tr><td data-label="Concepto">DIOT</td><td data-label="En simple">Informe mensual de proveedores e IVA pagado.</td></tr>
+<tr><td data-label="Concepto">Retención</td><td data-label="En simple">Impuesto que tú descuentas a otro y pagas al SAT por él (sueldos, honorarios, rentas).</td></tr>
+<tr><td data-label="Concepto">UMA 2026</td><td data-label="En simple">$117.31 diaria · $3,566.22 mensual · $42,794.64 anual.</td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#antes">← Anterior<span class="sr"> sección: 1. Antes de empezar</span></a><a href="#regimen">Siguiente →<span class="sr"> sección: 3. Persona física o moral, RESICO o Régimen General</span></a><label class="leido"><input type="checkbox" data-k="leido-conceptos"> Ya leí esta sección</label></nav></section>
 
@@ -276,14 +327,14 @@ details.det>.det-c{padding:0 1rem .5rem}
 <li>Contabilidad electrónica completa.</li>
 </ul></div></details>
 <h3 id="regimen-tabla">Tabla comparativa</h3>
-<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th>PF RESICO</th><th>PF Actividad empresarial</th><th>PM RESICO</th><th>PM Régimen General</th></tr></thead><tbody>
-<tr><td>Límite de ingresos</td><td>$3.5 M</td><td>Sin límite</td><td>$35 M</td><td>Sin límite</td></tr>
-<tr><td>ISR</td><td>1 % a 2.5 % de lo cobrado</td><td>Tarifa 1.92 % a 35 % sobre utilidad</td><td>30 % sobre flujo</td><td>30 % sobre utilidad fiscal</td></tr>
-<tr><td>¿Resta gastos?</td><td>No</td><td>Sí</td><td>Sí (pagados)</td><td>Sí (devengados)</td></tr>
-<tr><td>Pago provisional</td><td>Mensual, definitivo por mes</td><td>Mensual acumulado</td><td>Mensual acumulado (flujo)</td><td>Mensual con coeficiente</td></tr>
-<tr><td>Contabilidad electrónica</td><td>No</td><td>Sí (sencilla si ingresos ≤ $4 M <mark class="verif" id="v-4">[VERIFICAR]</mark>)</td><td>Sí <mark class="verif" id="v-5">[VERIFICAR si envía balanza]</mark></td><td>Sí</td></tr>
-<tr><td>Responsabilidad</td><td>Personal</td><td>Personal</td><td>Limitada a la empresa</td><td>Limitada a la empresa</td></tr>
-<tr><td>Anual</td><td>Abril</td><td>Abril</td><td>31 de marzo</td><td>31 de marzo</td></tr>
+<details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Concepto</th><th>PF RESICO</th><th>PF Actividad empresarial</th><th>PM RESICO</th><th>PM Régimen General</th></tr></thead><tbody>
+<tr><td data-label="Concepto">Límite de ingresos</td><td data-label="PF RESICO">$3.5 M</td><td data-label="PF Actividad empresarial">Sin límite</td><td data-label="PM RESICO">$35 M</td><td data-label="PM Régimen General">Sin límite</td></tr>
+<tr><td data-label="Concepto">ISR</td><td data-label="PF RESICO">1 % a 2.5 % de lo cobrado</td><td data-label="PF Actividad empresarial">Tarifa 1.92 % a 35 % sobre utilidad</td><td data-label="PM RESICO">30 % sobre flujo</td><td data-label="PM Régimen General">30 % sobre utilidad fiscal</td></tr>
+<tr><td data-label="Concepto">¿Resta gastos?</td><td data-label="PF RESICO">No</td><td data-label="PF Actividad empresarial">Sí</td><td data-label="PM RESICO">Sí (pagados)</td><td data-label="PM Régimen General">Sí (devengados)</td></tr>
+<tr><td data-label="Concepto">Pago provisional</td><td data-label="PF RESICO">Mensual, definitivo por mes</td><td data-label="PF Actividad empresarial">Mensual acumulado</td><td data-label="PM RESICO">Mensual acumulado (flujo)</td><td data-label="PM Régimen General">Mensual con coeficiente</td></tr>
+<tr><td data-label="Concepto">Contabilidad electrónica</td><td data-label="PF RESICO">No</td><td data-label="PF Actividad empresarial">Sí (sencilla si ingresos ≤ $4 M <mark class="verif" id="v-4">[VERIFICAR]</mark>)</td><td data-label="PM RESICO">Sí <mark class="verif" id="v-5">[VERIFICAR si envía balanza]</mark></td><td data-label="PM Régimen General">Sí</td></tr>
+<tr><td data-label="Concepto">Responsabilidad</td><td data-label="PF RESICO">Personal</td><td data-label="PF Actividad empresarial">Personal</td><td data-label="PM RESICO">Limitada a la empresa</td><td data-label="PM Régimen General">Limitada a la empresa</td></tr>
+<tr><td data-label="Concepto">Anual</td><td data-label="PF RESICO">Abril</td><td data-label="PF Actividad empresarial">Abril</td><td data-label="PM RESICO">31 de marzo</td><td data-label="PM Régimen General">31 de marzo</td></tr>
 </tbody></table></div></div></details>
 <h3 id="regimen-arbol">Árbol de decisión</h3>
 <details class="det"><summary>Ver más: Árbol de decisión</summary><div class="det-c"><div class="arbol"><ol>
@@ -350,10 +401,10 @@ details.det>.det-c{padding:0 1rem .5rem}
 <li>Carga .cer y .key del CSD en tu sistema de facturación (o en el de tu proveedor).</li>
 </ol>
 <details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="av av-ok" role="note"><p class="av-t"><span aria-hidden="true">✅</span> Cómo comprobar</p><p>CertiSAT Web &gt; Consulta de certificados: el CSD aparece «Activo». Timbra una factura de prueba de $1 a tu propio RFC y cancélala.</p></div></div></details>
-<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
-<tr><td>«No se puede emitir el certificado»</td><td>Opinión negativa, domicilio no localizado o e.firma vencida</td><td>Corrige el motivo y vuelve a solicitar</td><td>Revisa tu opinión antes</td></tr>
-<tr><td>«Certificado restringido» al timbrar</td><td>El SAT dejó sin efecto el CSD (art. 17-H Bis CFF)</td><td>Ve <a href="#f-csd">CSD restringido</a></td><td>Declaraciones al día</td></tr>
-<tr><td>Tu proveedor de facturación rechaza el CSD</td><td>Subiste la e.firma en lugar del CSD, o par incorrecto</td><td>Sube el .cer y .key del CSD con su contraseña</td><td>Nombra los archivos con claridad</td></tr>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td data-label="Síntoma o mensaje">«No se puede emitir el certificado»</td><td data-label="Causa">Opinión negativa, domicilio no localizado o e.firma vencida</td><td data-label="Solución">Corrige el motivo y vuelve a solicitar</td><td data-label="Prevención">Revisa tu opinión antes</td></tr>
+<tr><td data-label="Síntoma o mensaje">«Certificado restringido» al timbrar</td><td data-label="Causa">El SAT dejó sin efecto el CSD (art. 17-H Bis CFF)</td><td data-label="Solución">Ve <a href="#f-csd">CSD restringido</a></td><td data-label="Prevención">Declaraciones al día</td></tr>
+<tr><td data-label="Síntoma o mensaje">Tu proveedor de facturación rechaza el CSD</td><td data-label="Causa">Subiste la e.firma en lugar del CSD, o par incorrecto</td><td data-label="Solución">Sube el .cer y .key del CSD con su contraseña</td><td data-label="Prevención">Nombra los archivos con claridad</td></tr>
 </tbody></table></div><p><strong>Plazo, costo y consecuencias:</strong> gratis; vigencia de 4 años. Sin CSD vigente no puedes facturar.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#contrasena">← Anterior<span class="sr"> sección: 5. Contraseña de la empresa</span></a><a href="#constancias">Siguiente →<span class="sr"> sección: 7. Constancias y opinión para clientes</span></a><label class="leido"><input type="checkbox" data-k="leido-csd"> Ya leí esta sección</label></nav></section>
 
@@ -374,14 +425,14 @@ details.det>.det-c{padding:0 1rem .5rem}
 
 <section id="ingresos" data-t="8. Qué sí es ingreso para tu negocio" class="sec"><h2>8. Qué sí es ingreso para tu negocio</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Todo lo que cobras por vender o dar servicios es ingreso. Las aportaciones de capital de los <a class="term" href="#g-socios" data-def="Dueños de la persona moral. Sus aportaciones de capital no son ingresos de la empresa.">Socios o accionistas</a> y los préstamos no lo son, si están documentados.</p></div>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Entrada de dinero</th><th>¿Es ingreso?</th><th>Qué documentar</th></tr></thead><tbody>
-<tr><td>Ventas y servicios</td><td>Sí</td><td>CFDI de ingreso</td></tr>
-<tr><td>Anticipos de clientes</td><td>Sí, cuando los cobras</td><td>CFDI de anticipo y luego la factura con relación</td></tr>
-<tr><td>Aportación de capital de socios</td><td>No</td><td>Acta de asamblea y transferencia desde la cuenta del socio</td></tr>
-<tr><td>Préstamo de socio o de banco</td><td>No</td><td>Contrato de préstamo y transferencia. Si es de socio y pasa de $600,000, infórmalo <mark class="verif" id="v-14">[VERIFICAR obligación]</mark></td></tr>
-<tr><td>Intereses ganados</td><td>Sí</td><td>Estado de cuenta</td></tr>
-<tr><td>Venta de un activo de la empresa</td><td>Sí (la ganancia)</td><td>CFDI de venta; cálculo de la ganancia</td></tr>
-<tr><td>Depósitos en efectivo</td><td>Depende del origen</td><td>Los bancos informan al SAT los depósitos en efectivo de más de $15,000 al mes; documenta su origen</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Entrada de dinero</th><th>¿Es ingreso?</th><th>Qué documentar</th></tr></thead><tbody>
+<tr><td data-label="Entrada de dinero">Ventas y servicios</td><td data-label="¿Es ingreso?">Sí</td><td data-label="Qué documentar">CFDI de ingreso</td></tr>
+<tr><td data-label="Entrada de dinero">Anticipos de clientes</td><td data-label="¿Es ingreso?">Sí, cuando los cobras</td><td data-label="Qué documentar">CFDI de anticipo y luego la factura con relación</td></tr>
+<tr><td data-label="Entrada de dinero">Aportación de capital de socios</td><td data-label="¿Es ingreso?">No</td><td data-label="Qué documentar">Acta de asamblea y transferencia desde la cuenta del socio</td></tr>
+<tr><td data-label="Entrada de dinero">Préstamo de socio o de banco</td><td data-label="¿Es ingreso?">No</td><td data-label="Qué documentar">Contrato de préstamo y transferencia. Si es de socio y pasa de $600,000, infórmalo <mark class="verif" id="v-14">[VERIFICAR obligación]</mark></td></tr>
+<tr><td data-label="Entrada de dinero">Intereses ganados</td><td data-label="¿Es ingreso?">Sí</td><td data-label="Qué documentar">Estado de cuenta</td></tr>
+<tr><td data-label="Entrada de dinero">Venta de un activo de la empresa</td><td data-label="¿Es ingreso?">Sí (la ganancia)</td><td data-label="Qué documentar">CFDI de venta; cálculo de la ganancia</td></tr>
+<tr><td data-label="Entrada de dinero">Depósitos en efectivo</td><td data-label="¿Es ingreso?">Depende del origen</td><td data-label="Qué documentar">Los bancos informan al SAT los depósitos en efectivo de más de $15,000 al mes; documenta su origen</td></tr>
 </tbody></table></div></div></details>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Usar la cuenta de la empresa para gastos personales o recibir pagos del negocio en tu cuenta personal. Se mezclan ingresos y el SAT puede considerarlos tuyos o de la empresa.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#constancias">← Anterior<span class="sr"> sección: 7. Constancias y opinión para clientes</span></a><a href="#facturacion">Siguiente →<span class="sr"> sección: 9. Facturación CFDI 4.0</span></a><label class="leido"><input type="checkbox" data-k="leido-ingresos"> Ya leí esta sección</label></nav></section>
@@ -416,10 +467,10 @@ details.det>.det-c{padding:0 1rem .5rem}
 <p>Valida cada factura que recibes en <a class="ext" href="https://verificacfdi.facturaelectronica.sat.gob.mx" target="_blank" rel="noopener noreferrer">verificacfdi.facturaelectronica.sat.gob.mx</a> antes de pagarla: debe estar «Vigente» y el emisor no debe estar en la lista de <a class="term" href="#g-efos" data-def="Empresas que facturan operaciones simuladas (EFOS) y quienes deducen esas facturas (EDOS). Usar facturas de EFOS te quita la deducción.">EFOS y EDOS</a>.</p>
 <h3 id="factura-pue-ppd">PUE, PPD y complemento de pago</h3>
 <p>PUE si te pagan completo en el mismo mes; PPD (forma de pago 99) si te pagan después o en partes. Por cada pago de una PPD emite un complemento de pago a más tardar el día 5 del mes siguiente <mark class="verif" id="v-18">[VERIFICAR plazo]</mark>. En RESICO PM, el ISR depende de lo cobrado: los complementos son la prueba.</p>
-<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
-<tr><td>Error de nombre, CP o régimen del receptor <mark class="verif" id="v-19">[VERIFICAR códigos CFDI40145, CFDI40147, CFDI40158]</mark></td><td>Datos distintos a la CSF</td><td>Copia exacto de la CSF del cliente</td><td>Pide CSF al dar de alta clientes</td></tr>
-<tr><td>Uso de CFDI inválido</td><td>No corresponde al régimen</td><td>Cambia a G03 o el que aplique</td><td>Catálogo actualizado</td></tr>
-<tr><td>Cancelación pendiente o rechazada</td><td>El cliente no acepta</td><td>Contacta al cliente; si no procede, emite nota de crédito</td><td>Revisa antes de timbrar</td></tr>
+<details class="det"><summary>Ver más: Si falla</summary><div class="det-c"><h4>Si falla</h4><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td data-label="Síntoma">Error de nombre, CP o régimen del receptor <mark class="verif" id="v-19">[VERIFICAR códigos CFDI40145, CFDI40147, CFDI40158]</mark></td><td data-label="Causa">Datos distintos a la CSF</td><td data-label="Solución">Copia exacto de la CSF del cliente</td><td data-label="Prevención">Pide CSF al dar de alta clientes</td></tr>
+<tr><td data-label="Síntoma">Uso de CFDI inválido</td><td data-label="Causa">No corresponde al régimen</td><td data-label="Solución">Cambia a G03 o el que aplique</td><td data-label="Prevención">Catálogo actualizado</td></tr>
+<tr><td data-label="Síntoma">Cancelación pendiente o rechazada</td><td data-label="Causa">El cliente no acepta</td><td data-label="Solución">Contacta al cliente; si no procede, emite nota de crédito</td><td data-label="Prevención">Revisa antes de timbrar</td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#ingresos">← Anterior<span class="sr"> sección: 8. Qué sí es ingreso para tu negocio</span></a><a href="#descarga">Siguiente →<span class="sr"> sección: 10. Descarga masiva de CFDI</span></a><label class="leido"><input type="checkbox" data-k="leido-facturacion"> Ya leí esta sección</label></nav></section>
 
@@ -456,12 +507,12 @@ details.det>.det-c{padding:0 1rem .5rem}
 <li>Combustible de vehículos de la empresa (pagado sin efectivo).</li>
 </ul></div></details>
 <h3 id="ded-inversiones">Inversiones (se deducen en partes cada año)</h3>
-<details class="det"><summary>Ver más: No deducibles o parcialmente deducibles</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Bien</th><th class="n">% anual (régimen general)</th><th>Nota</th></tr></thead><tbody>
-<tr><td>Equipo de cómputo</td><td class="n">30 %</td><td>Art. 34 LISR</td></tr>
-<tr><td>Mobiliario y equipo de oficina</td><td class="n">10 %</td><td></td></tr>
-<tr><td>Automóviles</td><td class="n">25 %</td><td>Tope de $175,000 por auto ($250,000 eléctricos o híbridos) <mark class="verif" id="v-21">[VERIFICAR]</mark></td></tr>
-<tr><td>Construcciones</td><td class="n">5 %</td><td></td></tr>
-<tr><td>Maquinaria (según actividad)</td><td class="n">10 % aprox.</td><td>Varía por giro</td></tr>
+<details class="det"><summary>Ver más: No deducibles o parcialmente deducibles</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Bien</th><th class="n">% anual (régimen general)</th><th>Nota</th></tr></thead><tbody>
+<tr><td data-label="Bien">Equipo de cómputo</td><td class="n" data-label="% anual (régimen general)">30 %</td><td data-label="Nota">Art. 34 LISR</td></tr>
+<tr><td data-label="Bien">Mobiliario y equipo de oficina</td><td class="n" data-label="% anual (régimen general)">10 %</td><td data-label="Nota"></td></tr>
+<tr><td data-label="Bien">Automóviles</td><td class="n" data-label="% anual (régimen general)">25 %</td><td data-label="Nota">Tope de $175,000 por auto ($250,000 eléctricos o híbridos) <mark class="verif" id="v-21">[VERIFICAR]</mark></td></tr>
+<tr><td data-label="Bien">Construcciones</td><td class="n" data-label="% anual (régimen general)">5 %</td><td data-label="Nota"></td></tr>
+<tr><td data-label="Bien">Maquinaria (según actividad)</td><td class="n" data-label="% anual (régimen general)">10 % aprox.</td><td data-label="Nota">Varía por giro</td></tr>
 </tbody></table></div></div></details>
 <h3 id="ded-no">No deducibles o parcialmente deducibles</h3>
 <details class="det"><summary>Ver más: IVA acreditable</summary><div class="det-c"><ul>
@@ -476,30 +527,30 @@ details.det>.det-c{padding:0 1rem .5rem}
 <h3 id="ded-iva">IVA acreditable</h3>
 <p>Resta del IVA que cobraste el IVA de tus gastos deducibles pagados, con CFDI y (si aplica) con la retención enterada. Si sale a favor, acredítalo después o pide devolución con e.firma (FED en Mi portal).</p>
 <h3 id="ded-tabla">Tabla maestra de gastos de la empresa</h3>
-<details class="det"><summary>Ver más: Tabla maestra de gastos de la empresa</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
-<tr><td>Mercancía para venta</td><td>Sí</td><td>General (costo de lo vendido) / RESICO PM (al pagar)</td><td>—</td><td>Inventario</td><td>G01</td><td>Sin efectivo si &gt; $2,000</td></tr>
-<tr><td>Sueldos</td><td>Sí</td><td>Ambos</td><td>Parte exenta: 47 % o 53 %</td><td>CFDI de nómina timbrado, ISR retenido enterado</td><td>CN01 (nómina)</td><td>Transferencia</td></tr>
-<tr><td>Cuotas IMSS e INFONAVIT</td><td>Sí</td><td>Ambos</td><td>—</td><td>Pagadas</td><td>—</td><td>Línea de captura</td></tr>
-<tr><td>Renta de local</td><td>Sí</td><td>Ambos</td><td>—</td><td>Contrato; retener 10 % ISR y 2/3 IVA si el arrendador es persona física</td><td>G03</td><td>Transferencia</td></tr>
-<tr><td>Honorarios de contador</td><td>Sí</td><td>Ambos</td><td>—</td><td>Retener 10 % ISR y 2/3 IVA (o 1.25 % ISR si está en RESICO)</td><td>G03</td><td>Transferencia</td></tr>
-<tr><td>Computadora</td><td>Sí (inversión)</td><td>Ambos</td><td>30 % anual</td><td>Activo de la empresa</td><td>I04</td><td>Sin efectivo</td></tr>
-<tr><td>Automóvil</td><td>Sí (inversión)</td><td>Ambos</td><td>$175,000 <mark class="verif" id="v-22">[VERIFICAR]</mark></td><td>A nombre de la empresa</td><td>I03</td><td>Sin efectivo</td></tr>
-<tr><td>Gasolina</td><td>Sí</td><td>Ambos</td><td>—</td><td>Vehículo de la empresa</td><td>G03</td><td>Tarjeta o monedero electrónico</td></tr>
-<tr><td>Comida con clientes</td><td>Parcial</td><td>Ambos</td><td>8.5 %</td><td>—</td><td>G03</td><td>Tarjeta</td></tr>
-<tr><td>Viáticos</td><td>Sí</td><td>Ambos</td><td>Topes diarios</td><td>Fuera de 50 km; a nombre del empleado relacionado</td><td>G03</td><td>Tarjeta</td></tr>
-<tr><td>Multas y recargos</td><td>No</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<details class="det"><summary>Ver más: Tabla maestra de gastos de la empresa</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
+<tr><td data-label="Gasto">Mercancía para venta</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">General (costo de lo vendido) / RESICO PM (al pagar)</td><td data-label="Tope">—</td><td data-label="Requisitos">Inventario</td><td data-label="Uso de CFDI">G01</td><td data-label="Forma de pago">Sin efectivo si &gt; $2,000</td></tr>
+<tr><td data-label="Gasto">Sueldos</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">Parte exenta: 47 % o 53 %</td><td data-label="Requisitos">CFDI de nómina timbrado, ISR retenido enterado</td><td data-label="Uso de CFDI">CN01 (nómina)</td><td data-label="Forma de pago">Transferencia</td></tr>
+<tr><td data-label="Gasto">Cuotas IMSS e INFONAVIT</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">—</td><td data-label="Requisitos">Pagadas</td><td data-label="Uso de CFDI">—</td><td data-label="Forma de pago">Línea de captura</td></tr>
+<tr><td data-label="Gasto">Renta de local</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">—</td><td data-label="Requisitos">Contrato; retener 10 % ISR y 2/3 IVA si el arrendador es persona física</td><td data-label="Uso de CFDI">G03</td><td data-label="Forma de pago">Transferencia</td></tr>
+<tr><td data-label="Gasto">Honorarios de contador</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">—</td><td data-label="Requisitos">Retener 10 % ISR y 2/3 IVA (o 1.25 % ISR si está en RESICO)</td><td data-label="Uso de CFDI">G03</td><td data-label="Forma de pago">Transferencia</td></tr>
+<tr><td data-label="Gasto">Computadora</td><td data-label="¿Deducible?">Sí (inversión)</td><td data-label="Régimen">Ambos</td><td data-label="Tope">30 % anual</td><td data-label="Requisitos">Activo de la empresa</td><td data-label="Uso de CFDI">I04</td><td data-label="Forma de pago">Sin efectivo</td></tr>
+<tr><td data-label="Gasto">Automóvil</td><td data-label="¿Deducible?">Sí (inversión)</td><td data-label="Régimen">Ambos</td><td data-label="Tope">$175,000 <mark class="verif" id="v-22">[VERIFICAR]</mark></td><td data-label="Requisitos">A nombre de la empresa</td><td data-label="Uso de CFDI">I03</td><td data-label="Forma de pago">Sin efectivo</td></tr>
+<tr><td data-label="Gasto">Gasolina</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">—</td><td data-label="Requisitos">Vehículo de la empresa</td><td data-label="Uso de CFDI">G03</td><td data-label="Forma de pago">Tarjeta o monedero electrónico</td></tr>
+<tr><td data-label="Gasto">Comida con clientes</td><td data-label="¿Deducible?">Parcial</td><td data-label="Régimen">Ambos</td><td data-label="Tope">8.5 %</td><td data-label="Requisitos">—</td><td data-label="Uso de CFDI">G03</td><td data-label="Forma de pago">Tarjeta</td></tr>
+<tr><td data-label="Gasto">Viáticos</td><td data-label="¿Deducible?">Sí</td><td data-label="Régimen">Ambos</td><td data-label="Tope">Topes diarios</td><td data-label="Requisitos">Fuera de 50 km; a nombre del empleado relacionado</td><td data-label="Uso de CFDI">G03</td><td data-label="Forma de pago">Tarjeta</td></tr>
+<tr><td data-label="Gasto">Multas y recargos</td><td data-label="¿Deducible?">No</td><td data-label="Régimen">—</td><td data-label="Tope">—</td><td data-label="Requisitos">—</td><td data-label="Uso de CFDI">—</td><td data-label="Forma de pago">—</td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#descarga">← Anterior<span class="sr"> sección: 10. Descarga masiva de CFDI</span></a><a href="#retenciones">Siguiente →<span class="sr"> sección: 12. Retenciones</span></a><label class="leido"><input type="checkbox" data-k="leido-deducibles"> Ya leí esta sección</label></nav></section>
 
 <section id="retenciones" data-t="12. Retenciones" class="sec"><h2>12. Retenciones</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Cuando pagas sueldos, honorarios o rentas a personas físicas, tu empresa debe retener impuestos, pagarlos al SAT antes del día 17 del mes siguiente y reflejarlos en el CFDI.</p></div>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Pagas a…</th><th class="n">ISR a retener</th><th class="n">IVA a retener</th><th>Fundamento</th></tr></thead><tbody>
-<tr><td>Trabajadores (sueldos)</td><td class="n">Tarifa del art. 96 (menos subsidio)</td><td class="n">—</td><td>Art. 96 LISR</td></tr>
-<tr><td>Profesionista persona física (honorarios) en régimen general</td><td class="n">10 %</td><td class="n">2/3 del IVA (10.6667 %)</td><td>Art. 106 LISR, art. 1-A LIVA, art. 3 RLIVA</td></tr>
-<tr><td>Persona física en RESICO</td><td class="n">1.25 %</td><td class="n">2/3 del IVA si es servicio o uso de bienes</td><td>Art. 113-J LISR</td></tr>
-<tr><td>Arrendador persona física</td><td class="n">10 %</td><td class="n">2/3 del IVA (locales)</td><td>Art. 116 LISR</td></tr>
-<tr><td>Autotransporte terrestre de carga</td><td class="n">—</td><td class="n">4 % del valor</td><td>Art. 1-A fr. III LIVA</td></tr>
-<tr><td>Compras de desperdicios a personas físicas</td><td class="n">—</td><td class="n">100 % del IVA</td><td>Art. 1-A LIVA</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Pagas a…</th><th class="n">ISR a retener</th><th class="n">IVA a retener</th><th>Fundamento</th></tr></thead><tbody>
+<tr><td data-label="Pagas a…">Trabajadores (sueldos)</td><td class="n" data-label="ISR a retener">Tarifa del art. 96 (menos subsidio)</td><td class="n" data-label="IVA a retener">—</td><td data-label="Fundamento">Art. 96 LISR</td></tr>
+<tr><td data-label="Pagas a…">Profesionista persona física (honorarios) en régimen general</td><td class="n" data-label="ISR a retener">10 %</td><td class="n" data-label="IVA a retener">2/3 del IVA (10.6667 %)</td><td data-label="Fundamento">Art. 106 LISR, art. 1-A LIVA, art. 3 RLIVA</td></tr>
+<tr><td data-label="Pagas a…">Persona física en RESICO</td><td class="n" data-label="ISR a retener">1.25 %</td><td class="n" data-label="IVA a retener">2/3 del IVA si es servicio o uso de bienes</td><td data-label="Fundamento">Art. 113-J LISR</td></tr>
+<tr><td data-label="Pagas a…">Arrendador persona física</td><td class="n" data-label="ISR a retener">10 %</td><td class="n" data-label="IVA a retener">2/3 del IVA (locales)</td><td data-label="Fundamento">Art. 116 LISR</td></tr>
+<tr><td data-label="Pagas a…">Autotransporte terrestre de carga</td><td class="n" data-label="ISR a retener">—</td><td class="n" data-label="IVA a retener">4 % del valor</td><td data-label="Fundamento">Art. 1-A fr. III LIVA</td></tr>
+<tr><td data-label="Pagas a…">Compras de desperdicios a personas físicas</td><td class="n" data-label="ISR a retener">—</td><td class="n" data-label="IVA a retener">100 % del IVA</td><td data-label="Fundamento">Art. 1-A LIVA</td></tr>
 </tbody></table></div></div></details>
 <ol>
 <li>Registra la retención en el CFDI que te emite el proveedor (él la incluye) o en el CFDI de nómina.</li>
@@ -531,14 +582,14 @@ details.det>.det-c{padding:0 1rem .5rem}
 <li>Timbra a más tardar en la fecha de pago <mark class="verif" id="v-25">[VERIFICAR plazo de la RMF 2026]</mark> y entrega XML y PDF al trabajador.</li>
 </ol>
 <h3 id="nom-pagos">Pagos del patrón</h3>
-<details class="det"><summary>Ver más: Pagos del patrón</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Qué</th><th>Cuándo</th><th>Cómo</th></tr></thead><tbody>
-<tr><td>ISR retenido a trabajadores</td><td>Día 17 del mes siguiente</td><td>Declaración mensual (retenciones por salarios)</td></tr>
-<tr><td>Cuotas IMSS (enfermedad, invalidez, riesgos, guarderías)</td><td>Día 17 del mes siguiente</td><td>SUA o SIPARE</td></tr>
-<tr><td>Retiro, cesantía y vejez + INFONAVIT 5 %</td><td>Día 17 del mes siguiente a cada bimestre</td><td>SUA o SIPARE</td></tr>
-<tr><td>Descuentos de créditos INFONAVIT y FONACOT</td><td>Con las cuotas</td><td>SUA / portal FONACOT</td></tr>
-<tr><td>Impuesto sobre nómina estatal</td><td>Según tu estado</td><td>Portal de finanzas estatal</td></tr>
-<tr><td>Cálculo anual del ISR de cada trabajador</td><td>A más tardar en febrero</td><td>En la nómina; refleja ajustes en CFDI</td></tr>
-<tr><td>PTU</td><td>Mayo (personas morales) / junio (personas físicas)</td><td>CFDI de nómina con percepción 003</td></tr>
+<details class="det"><summary>Ver más: Pagos del patrón</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Qué</th><th>Cuándo</th><th>Cómo</th></tr></thead><tbody>
+<tr><td data-label="Qué">ISR retenido a trabajadores</td><td data-label="Cuándo">Día 17 del mes siguiente</td><td data-label="Cómo">Declaración mensual (retenciones por salarios)</td></tr>
+<tr><td data-label="Qué">Cuotas IMSS (enfermedad, invalidez, riesgos, guarderías)</td><td data-label="Cuándo">Día 17 del mes siguiente</td><td data-label="Cómo">SUA o SIPARE</td></tr>
+<tr><td data-label="Qué">Retiro, cesantía y vejez + INFONAVIT 5 %</td><td data-label="Cuándo">Día 17 del mes siguiente a cada bimestre</td><td data-label="Cómo">SUA o SIPARE</td></tr>
+<tr><td data-label="Qué">Descuentos de créditos INFONAVIT y FONACOT</td><td data-label="Cuándo">Con las cuotas</td><td data-label="Cómo">SUA / portal FONACOT</td></tr>
+<tr><td data-label="Qué">Impuesto sobre nómina estatal</td><td data-label="Cuándo">Según tu estado</td><td data-label="Cómo">Portal de finanzas estatal</td></tr>
+<tr><td data-label="Qué">Cálculo anual del ISR de cada trabajador</td><td data-label="Cuándo">A más tardar en febrero</td><td data-label="Cómo">En la nómina; refleja ajustes en CFDI</td></tr>
+<tr><td data-label="Qué">PTU</td><td data-label="Cuándo">Mayo (personas morales) / junio (personas físicas)</td><td data-label="Cómo">CFDI de nómina con percepción 003</td></tr>
 </tbody></table></div></div></details>
 <p>Estima cuánto cuesta un trabajador con la <a href="#calc-empleado">calculadora de costo de un empleado</a>. Cuotas de referencia: <a href="#caso-empleados">caso práctico</a>.</p>
 <div class="av av-pago" role="note"><p class="av-t"><span aria-hidden="true">💰</span> Afecta tu pago</p><p>La cuota patronal de cesantía y vejez sube cada año hasta 2030 (reforma de 2020). En 2026 va de 3.150 % (salario mínimo) a 7.513 % (más de 4 UMA) del SBC <mark class="verif" id="v-26">[VERIFICAR tabla 2026 en imss.gob.mx]</mark>.</p></div>
@@ -592,11 +643,11 @@ details.det>.det-c{padding:0 1rem .5rem}
 
 <section id="contabilidad" data-t="16. Contabilidad electrónica" class="sec"><h2>16. Contabilidad electrónica</h2>
 <div class="s30" role="note"><p class="av-t"><span aria-hidden="true">⏱️</span> En 30 segundos</p><p>Las empresas llevan contabilidad en un sistema y envían al SAT su catálogo de cuentas (una vez y cuando cambie) y su balanza de comprobación cada mes. Las pólizas solo cuando el SAT las pide.</p></div>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Archivo</th><th>Cuándo se envía</th><th>Quién</th></tr></thead><tbody>
-<tr><td>Catálogo de cuentas (XML, código agrupador del SAT)</td><td>Con la primera balanza y cada vez que lo modificas</td><td>Personas morales; personas físicas en actividad empresarial</td></tr>
-<tr><td>Balanza de comprobación mensual</td><td>Personas morales: a más tardar el día 3 del segundo mes siguiente (enero → 3 de marzo); personas físicas: día 5 del segundo mes siguiente</td><td>Ídem</td></tr>
-<tr><td>Balanza de cierre (ajustes)</td><td>Hasta el 20 de abril del año siguiente (PM)</td><td>Personas morales</td></tr>
-<tr><td>Pólizas y auxiliares</td><td>Solo si el SAT los requiere</td><td>Todos</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Archivo</th><th>Cuándo se envía</th><th>Quién</th></tr></thead><tbody>
+<tr><td data-label="Archivo">Catálogo de cuentas (XML, código agrupador del SAT)</td><td data-label="Cuándo se envía">Con la primera balanza y cada vez que lo modificas</td><td data-label="Quién">Personas morales; personas físicas en actividad empresarial</td></tr>
+<tr><td data-label="Archivo">Balanza de comprobación mensual</td><td data-label="Cuándo se envía">Personas morales: a más tardar el día 3 del segundo mes siguiente (enero → 3 de marzo); personas físicas: día 5 del segundo mes siguiente</td><td data-label="Quién">Ídem</td></tr>
+<tr><td data-label="Archivo">Balanza de cierre (ajustes)</td><td data-label="Cuándo se envía">Hasta el 20 de abril del año siguiente (PM)</td><td data-label="Quién">Personas morales</td></tr>
+<tr><td data-label="Archivo">Pólizas y auxiliares</td><td data-label="Cuándo se envía">Solo si el SAT los requiere</td><td data-label="Quién">Todos</td></tr>
 </tbody></table></div><p class="muted">Fuente: art. 28 CFF, Anexo 24 RMF. Personas físicas en RESICO no llevan contabilidad electrónica; RESICO PM y personas físicas con ingresos bajos pueden tener facilidades <mark class="verif" id="v-32">[VERIFICAR reglas 2026]</mark>.</p></div></details>
 <ol>
 <li>Usa un sistema contable que genere los XML del Anexo 24.</li>
@@ -665,14 +716,14 @@ details.det>.det-c{padding:0 1rem .5rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#rutina">← Anterior<span class="sr"> sección: 19. Rutina mensual</span></a><a href="#cambios-vida">Siguiente →<span class="sr"> sección: 21. Cambios en la empresa</span></a><label class="leido"><input type="checkbox" data-k="leido-buzon"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios-vida" data-t="21. Cambios en la empresa" class="sec"><h2>21. Cambios en la empresa</h2>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Cambio</th><th>Aviso</th><th>Plazo</th></tr></thead><tbody>
-<tr><td>Domicilio fiscal</td><td>Aviso de cambio de domicilio (en línea con e.firma)</td><td>Dentro del mes siguiente <mark class="verif" id="v-36">[VERIFICAR plazo]</mark></td></tr>
-<tr><td>Cambio de régimen (General ↔ RESICO PM)</td><td>Actualización de actividades / opción</td><td>En enero, o al iniciar operaciones <mark class="verif" id="v-37">[VERIFICAR 2026]</mark></td></tr>
-<tr><td>Nuevas actividades u obligaciones</td><td>Actualización de actividades económicas</td><td>Al iniciar</td></tr>
-<tr><td>Abrir o cerrar sucursal</td><td>Aviso de apertura o cierre de establecimiento</td><td>Dentro del mes siguiente</td></tr>
-<tr><td>Cambio de socios o representante</td><td>Aviso de actualización de socios; acta protocolizada</td><td>Dentro del mes siguiente; en la anual se informan socios</td></tr>
-<tr><td>Dejar de operar</td><td>Suspensión de actividades (PM: solo una vez y con requisitos) o inicio de liquidación</td><td>Dentro del mes siguiente</td></tr>
-<tr><td>Cerrar la empresa</td><td>Inicio de liquidación y cancelación en el RFC</td><td>Según el proceso de liquidación</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Cambio</th><th>Aviso</th><th>Plazo</th></tr></thead><tbody>
+<tr><td data-label="Cambio">Domicilio fiscal</td><td data-label="Aviso">Aviso de cambio de domicilio (en línea con e.firma)</td><td data-label="Plazo">Dentro del mes siguiente <mark class="verif" id="v-36">[VERIFICAR plazo]</mark></td></tr>
+<tr><td data-label="Cambio">Cambio de régimen (General ↔ RESICO PM)</td><td data-label="Aviso">Actualización de actividades / opción</td><td data-label="Plazo">En enero, o al iniciar operaciones <mark class="verif" id="v-37">[VERIFICAR 2026]</mark></td></tr>
+<tr><td data-label="Cambio">Nuevas actividades u obligaciones</td><td data-label="Aviso">Actualización de actividades económicas</td><td data-label="Plazo">Al iniciar</td></tr>
+<tr><td data-label="Cambio">Abrir o cerrar sucursal</td><td data-label="Aviso">Aviso de apertura o cierre de establecimiento</td><td data-label="Plazo">Dentro del mes siguiente</td></tr>
+<tr><td data-label="Cambio">Cambio de socios o representante</td><td data-label="Aviso">Aviso de actualización de socios; acta protocolizada</td><td data-label="Plazo">Dentro del mes siguiente; en la anual se informan socios</td></tr>
+<tr><td data-label="Cambio">Dejar de operar</td><td data-label="Aviso">Suspensión de actividades (PM: solo una vez y con requisitos) o inicio de liquidación</td><td data-label="Plazo">Dentro del mes siguiente</td></tr>
+<tr><td data-label="Cambio">Cerrar la empresa</td><td data-label="Aviso">Inicio de liquidación y cancelación en el RFC</td><td data-label="Plazo">Según el proceso de liquidación</td></tr>
 </tbody></table></div></div></details>
 <div class="av av-err" role="note"><p class="av-t"><span aria-hidden="true">❌</span> Error común</p><p>Dejar una empresa sin operaciones «abandonada»: siguen corriendo obligaciones mensuales y multas. Suspende o liquida formalmente.</p></div>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#buzon">← Anterior<span class="sr"> sección: 20. Buzón tributario</span></a><a href="#seguridad">Siguiente →<span class="sr"> sección: 22. Seguridad</span></a><label class="leido"><input type="checkbox" data-k="leido-cambios-vida"> Ya leí esta sección</label></nav></section>
@@ -691,30 +742,30 @@ details.det>.det-c{padding:0 1rem .5rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#cambios-vida">← Anterior<span class="sr"> sección: 21. Cambios en la empresa</span></a><a href="#calendario">Siguiente →<span class="sr"> sección: 23. Calendario anual</span></a><label class="leido"><input type="checkbox" data-k="leido-seguridad"> Ya leí esta sección</label></nav></section>
 
 <section id="calendario" data-t="23. Calendario anual" class="sec"><h2>23. Calendario anual</h2>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Obligación</th><th>Quién</th></tr></thead><tbody>
-<tr><td>Día 17 de cada mes</td><td>ISR provisional, IVA, retenciones; cuotas IMSS</td><td>Todos</td></tr>
-<tr><td>Día 17 de ene, mar, may, jul, sep, nov</td><td>RCV e INFONAVIT del bimestre anterior</td><td>Patrones</td></tr>
-<tr><td>Último día de cada mes</td><td>DIOT del mes anterior <mark class="verif" id="v-38">[VERIFICAR]</mark></td><td>Con obligación de IVA</td></tr>
-<tr><td>Día 3 del segundo mes</td><td>Balanza de comprobación (PM)</td><td>Personas morales</td></tr>
-<tr><td>Enero</td><td>Opción por RESICO PM; tablas nuevas de nómina</td><td>Todos</td></tr>
-<tr><td>Febrero</td><td>Cálculo anual de ISR de trabajadores; desde el 1, UMA nueva</td><td>Patrones</td></tr>
-<tr><td>Febrero (aprox.)</td><td>Revisión anual de la prima de riesgo de trabajo (IMSS)</td><td>Patrones con más de 10 trabajadores <mark class="verif" id="v-39">[VERIFICAR]</mark></td></tr>
-<tr><td>31 de marzo</td><td>Anual de personas morales</td><td>PM</td></tr>
-<tr><td>30 de abril</td><td>Anual de personas físicas</td><td>PF con negocio</td></tr>
-<tr><td>30 de mayo / 29 de junio</td><td>PTU</td><td>PM / PF</td></tr>
-<tr><td>20 de diciembre</td><td>Aguinaldo</td><td>Patrones</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Fecha</th><th>Obligación</th><th>Quién</th></tr></thead><tbody>
+<tr><td data-label="Fecha">Día 17 de cada mes</td><td data-label="Obligación">ISR provisional, IVA, retenciones; cuotas IMSS</td><td data-label="Quién">Todos</td></tr>
+<tr><td data-label="Fecha">Día 17 de ene, mar, may, jul, sep, nov</td><td data-label="Obligación">RCV e INFONAVIT del bimestre anterior</td><td data-label="Quién">Patrones</td></tr>
+<tr><td data-label="Fecha">Último día de cada mes</td><td data-label="Obligación">DIOT del mes anterior <mark class="verif" id="v-38">[VERIFICAR]</mark></td><td data-label="Quién">Con obligación de IVA</td></tr>
+<tr><td data-label="Fecha">Día 3 del segundo mes</td><td data-label="Obligación">Balanza de comprobación (PM)</td><td data-label="Quién">Personas morales</td></tr>
+<tr><td data-label="Fecha">Enero</td><td data-label="Obligación">Opción por RESICO PM; tablas nuevas de nómina</td><td data-label="Quién">Todos</td></tr>
+<tr><td data-label="Fecha">Febrero</td><td data-label="Obligación">Cálculo anual de ISR de trabajadores; desde el 1, UMA nueva</td><td data-label="Quién">Patrones</td></tr>
+<tr><td data-label="Fecha">Febrero (aprox.)</td><td data-label="Obligación">Revisión anual de la prima de riesgo de trabajo (IMSS)</td><td data-label="Quién">Patrones con más de 10 trabajadores <mark class="verif" id="v-39">[VERIFICAR]</mark></td></tr>
+<tr><td data-label="Fecha">31 de marzo</td><td data-label="Obligación">Anual de personas morales</td><td data-label="Quién">PM</td></tr>
+<tr><td data-label="Fecha">30 de abril</td><td data-label="Obligación">Anual de personas físicas</td><td data-label="Quién">PF con negocio</td></tr>
+<tr><td data-label="Fecha">30 de mayo / 29 de junio</td><td data-label="Obligación">PTU</td><td data-label="Quién">PM / PF</td></tr>
+<tr><td data-label="Fecha">20 de diciembre</td><td data-label="Obligación">Aguinaldo</td><td data-label="Quién">Patrones</td></tr>
 </tbody></table></div></div></details>
 <p>Versión para imprimir: <a href="#anexo-calendario">calendario imprimible</a>.</p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#seguridad">← Anterior<span class="sr"> sección: 22. Seguridad</span></a><a href="#multas">Siguiente →<span class="sr"> sección: 24. Multas, recargos y regularización</span></a><label class="leido"><input type="checkbox" data-k="leido-calendario"> Ya leí esta sección</label></nav></section>
 
 <section id="multas" data-t="24. Multas, recargos y regularización" class="sec"><h2>24. Multas, recargos y regularización</h2>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
-<tr><td>Pago tardío</td><td>Actualización + recargos mensuales <mark class="verif" id="v-40">[VERIFICAR tasa 2026]</mark></td><td>Art. 17-A y 21 CFF</td></tr>
-<tr><td>Declaración no presentada</td><td>Multa por obligación; menor si es espontánea <mark class="verif" id="v-41">[VERIFICAR montos 2026]</mark></td><td>Art. 81–82 CFF</td></tr>
-<tr><td>No facturar o facturar mal</td><td>Multa; posible clausura del establecimiento</td><td>Art. 83–84 CFF</td></tr>
-<tr><td>No enviar contabilidad electrónica</td><td>Multa y posible restricción de CSD</td><td>Art. 83–84 y 17-H Bis CFF</td></tr>
-<tr><td>No retener o no enterar retenciones</td><td>La empresa paga el impuesto omitido, multa, y puede haber delito</td><td>Art. 26 y 76 CFF</td></tr>
-<tr><td>Omitir cuotas IMSS</td><td>Capitales constitutivos, multas y recargos del IMSS</td><td>LSS</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
+<tr><td data-label="Situación">Pago tardío</td><td data-label="Consecuencia">Actualización + recargos mensuales <mark class="verif" id="v-40">[VERIFICAR tasa 2026]</mark></td><td data-label="Fundamento">Art. 17-A y 21 CFF</td></tr>
+<tr><td data-label="Situación">Declaración no presentada</td><td data-label="Consecuencia">Multa por obligación; menor si es espontánea <mark class="verif" id="v-41">[VERIFICAR montos 2026]</mark></td><td data-label="Fundamento">Art. 81–82 CFF</td></tr>
+<tr><td data-label="Situación">No facturar o facturar mal</td><td data-label="Consecuencia">Multa; posible clausura del establecimiento</td><td data-label="Fundamento">Art. 83–84 CFF</td></tr>
+<tr><td data-label="Situación">No enviar contabilidad electrónica</td><td data-label="Consecuencia">Multa y posible restricción de CSD</td><td data-label="Fundamento">Art. 83–84 y 17-H Bis CFF</td></tr>
+<tr><td data-label="Situación">No retener o no enterar retenciones</td><td data-label="Consecuencia">La empresa paga el impuesto omitido, multa, y puede haber delito</td><td data-label="Fundamento">Art. 26 y 76 CFF</td></tr>
+<tr><td data-label="Situación">Omitir cuotas IMSS</td><td data-label="Consecuencia">Capitales constitutivos, multas y recargos del IMSS</td><td data-label="Fundamento">LSS</td></tr>
 </tbody></table></div></div></details>
 <p><strong>Regularizarte:</strong> descarga la opinión, presenta omisiones en orden, paga con línea de captura o pide parcialidades (hasta 36 meses), y si recibiste multas, solicita reducción (art. 70-A CFF) o un acuerdo conclusivo en PRODECON.</p>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#calendario">← Anterior<span class="sr"> sección: 23. Calendario anual</span></a><a href="#fallas">Siguiente →<span class="sr"> sección: 25. Fallas y soluciones</span></a><label class="leido"><input type="checkbox" data-k="leido-multas"> Ya leí esta sección</label></nav></section>
@@ -734,71 +785,71 @@ details.det>.det-c{padding:0 1rem .5rem}
 <li>Nada funcionó → <a href="#fallas-escalar">A quién acudir</a></li>
 </ul>
 <h3 id="fallas-acceso">Acceso</h3>
-<details class="det"><summary>Ver más: RFC y régimen</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-pass"><td>«Contraseña bloqueada» o inválida</td><td>Intentos fallidos o caducidad</td><td>Regenera con la e.firma de la empresa (<a href="#contrasena">pasos</a>)</td><td>5 min</td><td>Gestor de contraseñas</td></tr>
-<tr id="f-efirma-pass"><td>«Contraseña de la clave privada incorrecta»</td><td>Contraseña o .key equivocados</td><td>Prueba el .key correcto; sin la contraseña: nueva e.firma con cita</td><td>5 min / cita</td><td>Resguardo por el representante</td></tr>
-<tr id="f-efirma-par"><td>«El certificado no corresponde»</td><td>.cer y .key de distintas emisiones, o CSD en lugar de e.firma</td><td>Usa el par correcto; descarga el .cer en CertiSAT</td><td>10 min</td><td>Nombra carpetas «eFirma_AAAA» y «CSD_sucursal_AAAA»</td></tr>
-<tr id="f-efirma-vencida"><td>«Certificado caduco o revocado»</td><td>Pasaron 4 años o se revocó</td><td>Vigente: CertiSAT Web; vencida: cita presencial con el representante <mark class="verif" id="v-42">[VERIFICAR opciones en línea para PM]</mark></td><td>15 min / cita</td><td>Recordatorio 2 meses antes</td></tr>
-<tr id="f-portal"><td>Portal lento, en blanco o sin respuesta</td><td>Saturación, caché, pop-ups</td><td>Otro navegador, ventana privada, permitir pop-ups, horario temprano</td><td>10 min</td><td>No dejar al día 17</td></tr>
+<details class="det"><summary>Ver más: RFC y régimen</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-pass"><td data-label="Síntoma">«Contraseña bloqueada» o inválida</td><td data-label="Causa">Intentos fallidos o caducidad</td><td data-label="Solución">Regenera con la e.firma de la empresa (<a href="#contrasena">pasos</a>)</td><td data-label="Tiempo">5 min</td><td data-label="Prevención">Gestor de contraseñas</td></tr>
+<tr id="f-efirma-pass"><td data-label="Síntoma">«Contraseña de la clave privada incorrecta»</td><td data-label="Causa">Contraseña o .key equivocados</td><td data-label="Solución">Prueba el .key correcto; sin la contraseña: nueva e.firma con cita</td><td data-label="Tiempo">5 min / cita</td><td data-label="Prevención">Resguardo por el representante</td></tr>
+<tr id="f-efirma-par"><td data-label="Síntoma">«El certificado no corresponde»</td><td data-label="Causa">.cer y .key de distintas emisiones, o CSD en lugar de e.firma</td><td data-label="Solución">Usa el par correcto; descarga el .cer en CertiSAT</td><td data-label="Tiempo">10 min</td><td data-label="Prevención">Nombra carpetas «eFirma_AAAA» y «CSD_sucursal_AAAA»</td></tr>
+<tr id="f-efirma-vencida"><td data-label="Síntoma">«Certificado caduco o revocado»</td><td data-label="Causa">Pasaron 4 años o se revocó</td><td data-label="Solución">Vigente: CertiSAT Web; vencida: cita presencial con el representante <mark class="verif" id="v-42">[VERIFICAR opciones en línea para PM]</mark></td><td data-label="Tiempo">15 min / cita</td><td data-label="Prevención">Recordatorio 2 meses antes</td></tr>
+<tr id="f-portal"><td data-label="Síntoma">Portal lento, en blanco o sin respuesta</td><td data-label="Causa">Saturación, caché, pop-ups</td><td data-label="Solución">Otro navegador, ventana privada, permitir pop-ups, horario temprano</td><td data-label="Tiempo">10 min</td><td data-label="Prevención">No dejar al día 17</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-rfc">RFC y régimen</h3>
-<details class="det"><summary>Ver más: Facturación</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-datos"><td>Razón social o datos distintos al acta (o, en PF, a la CURP)</td><td>Error de captura en la inscripción</td><td>Aviso de corrección con cita y acta</td><td>1 a 15 días</td><td>Revisar la CSF al recibirla</td></tr>
-<tr id="f-regimen"><td>Régimen equivocado en la CSF</td><td>Inscripción o aviso mal hecho</td><td>Aviso de actualización; si cambias a RESICO PM, en enero</td><td>30 min</td><td><a href="#regimen-arbol">Árbol de decisión</a></td></tr>
-<tr id="f-no-localizado"><td>«No localizado»</td><td>El SAT no encontró el domicilio</td><td>Actualiza domicilio y presenta aclaración en Mi portal con pruebas</td><td>Hasta 6 días hábiles <mark class="verif" id="v-43">[VERIFICAR]</mark></td><td>Domicilio con letrero y alguien que atienda</td></tr>
-<tr id="f-obligacion"><td>Falta una obligación (IVA, retenciones de salarios)</td><td>No se dio de alta</td><td>Aviso de actualización de obligaciones</td><td>30 min</td><td>CSF tras cada cambio</td></tr>
+<details class="det"><summary>Ver más: Facturación</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-datos"><td data-label="Síntoma">Razón social o datos distintos al acta (o, en PF, a la CURP)</td><td data-label="Causa">Error de captura en la inscripción</td><td data-label="Solución">Aviso de corrección con cita y acta</td><td data-label="Tiempo">1 a 15 días</td><td data-label="Prevención">Revisar la CSF al recibirla</td></tr>
+<tr id="f-regimen"><td data-label="Síntoma">Régimen equivocado en la CSF</td><td data-label="Causa">Inscripción o aviso mal hecho</td><td data-label="Solución">Aviso de actualización; si cambias a RESICO PM, en enero</td><td data-label="Tiempo">30 min</td><td data-label="Prevención"><a href="#regimen-arbol">Árbol de decisión</a></td></tr>
+<tr id="f-no-localizado"><td data-label="Síntoma">«No localizado»</td><td data-label="Causa">El SAT no encontró el domicilio</td><td data-label="Solución">Actualiza domicilio y presenta aclaración en Mi portal con pruebas</td><td data-label="Tiempo">Hasta 6 días hábiles <mark class="verif" id="v-43">[VERIFICAR]</mark></td><td data-label="Prevención">Domicilio con letrero y alguien que atienda</td></tr>
+<tr id="f-obligacion"><td data-label="Síntoma">Falta una obligación (IVA, retenciones de salarios)</td><td data-label="Causa">No se dio de alta</td><td data-label="Solución">Aviso de actualización de obligaciones</td><td data-label="Tiempo">30 min</td><td data-label="Prevención">CSF tras cada cambio</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-factura">Facturación</h3>
-<details class="det"><summary>Ver más: Nómina (como patrón)</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-cfdi-receptor"><td>Rechazo por nombre, CP o régimen del receptor <mark class="verif" id="v-44">[VERIFICAR códigos]</mark></td><td>No coincide con la CSF del cliente</td><td>Datos exactos de la CSF</td><td>5 min</td><td>Alta de clientes con CSF</td></tr>
-<tr id="f-uso"><td>Uso de CFDI inválido</td><td>No permitido para el régimen del receptor</td><td>G03 u otro válido</td><td>5 min</td><td>Catálogo actualizado</td></tr>
-<tr id="f-cancelar"><td>Cancelación en proceso o rechazada</td><td>El receptor debe aceptar</td><td>Gestiona con el cliente; si no, nota de crédito</td><td>Hasta 72 h</td><td>Revisión antes de timbrar</td></tr>
-<tr id="f-pue"><td>Factura PUE cobrada meses después</td><td>Método mal elegido</td><td>Sustituye con motivo 01 por una PPD y emite complemento</td><td>20 min</td><td>Política de crédito clara</td></tr>
-<tr id="f-rep"><td>Falta complemento de pago</td><td>Cobro de PPD no documentado</td><td>Emite el REP con la fecha real de cobro</td><td>10 min</td><td>Rutina mensual</td></tr>
-<tr id="f-cfdi-no-aparece"><td>CFDI recibido que no aparece en el portal</td><td>No timbrado por el proveedor</td><td>Valida UUID; pide el timbrado correcto; no pagues sin factura válida</td><td>1 a 3 días</td><td>Validar antes de pagar</td></tr>
+<details class="det"><summary>Ver más: Nómina (como patrón)</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-cfdi-receptor"><td data-label="Síntoma">Rechazo por nombre, CP o régimen del receptor <mark class="verif" id="v-44">[VERIFICAR códigos]</mark></td><td data-label="Causa">No coincide con la CSF del cliente</td><td data-label="Solución">Datos exactos de la CSF</td><td data-label="Tiempo">5 min</td><td data-label="Prevención">Alta de clientes con CSF</td></tr>
+<tr id="f-uso"><td data-label="Síntoma">Uso de CFDI inválido</td><td data-label="Causa">No permitido para el régimen del receptor</td><td data-label="Solución">G03 u otro válido</td><td data-label="Tiempo">5 min</td><td data-label="Prevención">Catálogo actualizado</td></tr>
+<tr id="f-cancelar"><td data-label="Síntoma">Cancelación en proceso o rechazada</td><td data-label="Causa">El receptor debe aceptar</td><td data-label="Solución">Gestiona con el cliente; si no, nota de crédito</td><td data-label="Tiempo">Hasta 72 h</td><td data-label="Prevención">Revisión antes de timbrar</td></tr>
+<tr id="f-pue"><td data-label="Síntoma">Factura PUE cobrada meses después</td><td data-label="Causa">Método mal elegido</td><td data-label="Solución">Sustituye con motivo 01 por una PPD y emite complemento</td><td data-label="Tiempo">20 min</td><td data-label="Prevención">Política de crédito clara</td></tr>
+<tr id="f-rep"><td data-label="Síntoma">Falta complemento de pago</td><td data-label="Causa">Cobro de PPD no documentado</td><td data-label="Solución">Emite el REP con la fecha real de cobro</td><td data-label="Tiempo">10 min</td><td data-label="Prevención">Rutina mensual</td></tr>
+<tr id="f-cfdi-no-aparece"><td data-label="Síntoma">CFDI recibido que no aparece en el portal</td><td data-label="Causa">No timbrado por el proveedor</td><td data-label="Solución">Valida UUID; pide el timbrado correcto; no pagues sin factura válida</td><td data-label="Tiempo">1 a 3 días</td><td data-label="Prevención">Validar antes de pagar</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-nomina">Nómina (como patrón)</h3>
-<details class="det"><summary>Ver más: Deducciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-timbra"><td>Trabajador reclama que no tiene recibos o están mal</td><td>No se timbró o con datos erróneos</td><td>Timbra o sustituye los CFDI de nómina (motivo 01)</td><td>1 día</td><td>Timbrar en cada pago</td></tr>
-<tr id="f-ret-anual"><td>El trabajador no ve sus retenciones en su anual</td><td>CFDI con RFC equivocado o sin timbrar</td><td>Corrige y reemite</td><td>1 día</td><td>Validar RFC con su CSF</td></tr>
-<tr id="f-subsidio"><td>ISR mal calculado en sueldos bajos</td><td>Subsidio con parámetros de otro año</td><td>Actualiza tu sistema: 15.02 % UMA, límite $11,492.66</td><td>1 día</td><td>Actualizar tablas en enero</td></tr>
-<tr id="f-sbc"><td>Diferencias del IMSS (cédulas de diferencias)</td><td>SBC mal integrado o modificaciones tardías</td><td>Corrige el SBC en IDSE y paga diferencias</td><td>1 a 2 semanas</td><td>Revisar factor de integración</td></tr>
-<tr id="f-semanas"><td>Trabajador con semanas que no cuadran</td><td>Alta tardía o baja no presentada</td><td>Presenta movimientos afiliatorios y aclara en la subdelegación</td><td>1 a 2 meses</td><td>Alta antes de empezar</td></tr>
+<details class="det"><summary>Ver más: Deducciones</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-timbra"><td data-label="Síntoma">Trabajador reclama que no tiene recibos o están mal</td><td data-label="Causa">No se timbró o con datos erróneos</td><td data-label="Solución">Timbra o sustituye los CFDI de nómina (motivo 01)</td><td data-label="Tiempo">1 día</td><td data-label="Prevención">Timbrar en cada pago</td></tr>
+<tr id="f-ret-anual"><td data-label="Síntoma">El trabajador no ve sus retenciones en su anual</td><td data-label="Causa">CFDI con RFC equivocado o sin timbrar</td><td data-label="Solución">Corrige y reemite</td><td data-label="Tiempo">1 día</td><td data-label="Prevención">Validar RFC con su CSF</td></tr>
+<tr id="f-subsidio"><td data-label="Síntoma">ISR mal calculado en sueldos bajos</td><td data-label="Causa">Subsidio con parámetros de otro año</td><td data-label="Solución">Actualiza tu sistema: 15.02 % UMA, límite $11,492.66</td><td data-label="Tiempo">1 día</td><td data-label="Prevención">Actualizar tablas en enero</td></tr>
+<tr id="f-sbc"><td data-label="Síntoma">Diferencias del IMSS (cédulas de diferencias)</td><td data-label="Causa">SBC mal integrado o modificaciones tardías</td><td data-label="Solución">Corrige el SBC en IDSE y paga diferencias</td><td data-label="Tiempo">1 a 2 semanas</td><td data-label="Prevención">Revisar factor de integración</td></tr>
+<tr id="f-semanas"><td data-label="Síntoma">Trabajador con semanas que no cuadran</td><td data-label="Causa">Alta tardía o baja no presentada</td><td data-label="Solución">Presenta movimientos afiliatorios y aclara en la subdelegación</td><td data-label="Tiempo">1 a 2 meses</td><td data-label="Prevención">Alta antes de empezar</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-deducciones">Deducciones</h3>
-<details class="det"><summary>Ver más: Declaraciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-ded-rechazo"><td>Gasto rechazado en revisión</td><td>Uso de CFDI, efectivo &gt; $2,000, RFC incorrecto, proveedor EFOS, o tope</td><td>Si es del mismo año, pide refacturar; si es EFOS, no se deduce</td><td>1 a 5 días</td><td>Checklist de requisitos</td></tr>
-<tr id="f-ded-precarga"><td>Gasto que no aparece en la precarga</td><td>Factura no timbrada o pendiente de complemento</td><td>Captura con tu contabilidad</td><td>10 min</td><td>Complementos al día</td></tr>
+<details class="det"><summary>Ver más: Declaraciones</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-ded-rechazo"><td data-label="Síntoma">Gasto rechazado en revisión</td><td data-label="Causa">Uso de CFDI, efectivo &gt; $2,000, RFC incorrecto, proveedor EFOS, o tope</td><td data-label="Solución">Si es del mismo año, pide refacturar; si es EFOS, no se deduce</td><td data-label="Tiempo">1 a 5 días</td><td data-label="Prevención">Checklist de requisitos</td></tr>
+<tr id="f-ded-precarga"><td data-label="Síntoma">Gasto que no aparece en la precarga</td><td data-label="Causa">Factura no timbrada o pendiente de complemento</td><td data-label="Solución">Captura con tu contabilidad</td><td data-label="Tiempo">10 min</td><td data-label="Prevención">Complementos al día</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-declaraciones">Declaraciones</h3>
-<details class="det"><summary>Ver más: Constancias</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-precarga"><td>Precarga vacía o incorrecta</td><td>Facturas pendientes de timbrar o canceladas</td><td>Usa tu contabilidad, no la precarga</td><td>30 min</td><td>Conciliación mensual</td></tr>
-<tr id="f-ingresos"><td>Ingresos que no cuadran con los CFDI</td><td>PPD sin cobrar, anticipos, notas de crédito</td><td>Concilia y conserva papel de trabajo</td><td>1 h</td><td>Registro de cobranza</td></tr>
-<tr id="f-obl-no-encontrada"><td>«Obligación no encontrada»</td><td>Obligación no registrada o periodo previo a su alta</td><td>Aviso de actualización</td><td>30 min</td><td>CSF actualizada</td></tr>
-<tr id="f-linea"><td>Línea de captura vencida</td><td>Pasó su vigencia</td><td>Genera otra desde Impresión de acuse</td><td>5 min</td><td>Pagar el mismo día</td></tr>
-<tr id="f-pago"><td>Pago no reflejado</td><td>Banco aún no informa o línea equivocada</td><td>Espera 72 h; aclaración con comprobante bancario</td><td>3 a 10 días</td><td>Guardar comprobante</td></tr>
-<tr id="f-ceros"><td>Declaración en ceros con operaciones</td><td>Error de captura</td><td>Complementaria con datos reales</td><td>30 min</td><td>Revisión previa</td></tr>
-<tr id="f-complementaria"><td>Necesitas corregir</td><td>—</td><td>Complementaria, «Modificación de obligaciones»</td><td>30 min</td><td>—</td></tr>
-<tr id="f-a-cargo"><td>ISR anual a cargo muy alto</td><td>Coeficiente bajo, gastos no deducibles, ingresos no registrados</td><td>Revisa ajustes y deducciones; ajusta coeficiente a la baja solo con autorización (art. 14 LISR)</td><td>1 a 3 h</td><td>Revisión trimestral</td></tr>
-<tr id="f-devolucion"><td>Devolución de IVA rechazada</td><td>Falta de soporte, proveedores no localizados, DIOT incompleta</td><td>Atiende el requerimiento con papeles; presenta nueva solicitud</td><td>20 a 40 días hábiles</td><td>Expediente de cada factura</td></tr>
+<details class="det"><summary>Ver más: Constancias</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-precarga"><td data-label="Síntoma">Precarga vacía o incorrecta</td><td data-label="Causa">Facturas pendientes de timbrar o canceladas</td><td data-label="Solución">Usa tu contabilidad, no la precarga</td><td data-label="Tiempo">30 min</td><td data-label="Prevención">Conciliación mensual</td></tr>
+<tr id="f-ingresos"><td data-label="Síntoma">Ingresos que no cuadran con los CFDI</td><td data-label="Causa">PPD sin cobrar, anticipos, notas de crédito</td><td data-label="Solución">Concilia y conserva papel de trabajo</td><td data-label="Tiempo">1 h</td><td data-label="Prevención">Registro de cobranza</td></tr>
+<tr id="f-obl-no-encontrada"><td data-label="Síntoma">«Obligación no encontrada»</td><td data-label="Causa">Obligación no registrada o periodo previo a su alta</td><td data-label="Solución">Aviso de actualización</td><td data-label="Tiempo">30 min</td><td data-label="Prevención">CSF actualizada</td></tr>
+<tr id="f-linea"><td data-label="Síntoma">Línea de captura vencida</td><td data-label="Causa">Pasó su vigencia</td><td data-label="Solución">Genera otra desde Impresión de acuse</td><td data-label="Tiempo">5 min</td><td data-label="Prevención">Pagar el mismo día</td></tr>
+<tr id="f-pago"><td data-label="Síntoma">Pago no reflejado</td><td data-label="Causa">Banco aún no informa o línea equivocada</td><td data-label="Solución">Espera 72 h; aclaración con comprobante bancario</td><td data-label="Tiempo">3 a 10 días</td><td data-label="Prevención">Guardar comprobante</td></tr>
+<tr id="f-ceros"><td data-label="Síntoma">Declaración en ceros con operaciones</td><td data-label="Causa">Error de captura</td><td data-label="Solución">Complementaria con datos reales</td><td data-label="Tiempo">30 min</td><td data-label="Prevención">Revisión previa</td></tr>
+<tr id="f-complementaria"><td data-label="Síntoma">Necesitas corregir</td><td data-label="Causa">—</td><td data-label="Solución">Complementaria, «Modificación de obligaciones»</td><td data-label="Tiempo">30 min</td><td data-label="Prevención">—</td></tr>
+<tr id="f-a-cargo"><td data-label="Síntoma">ISR anual a cargo muy alto</td><td data-label="Causa">Coeficiente bajo, gastos no deducibles, ingresos no registrados</td><td data-label="Solución">Revisa ajustes y deducciones; ajusta coeficiente a la baja solo con autorización (art. 14 LISR)</td><td data-label="Tiempo">1 a 3 h</td><td data-label="Prevención">Revisión trimestral</td></tr>
+<tr id="f-devolucion"><td data-label="Síntoma">Devolución de IVA rechazada</td><td data-label="Causa">Falta de soporte, proveedores no localizados, DIOT incompleta</td><td data-label="Solución">Atiende el requerimiento con papeles; presenta nueva solicitud</td><td data-label="Tiempo">20 a 40 días hábiles</td><td data-label="Prevención">Expediente de cada factura</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-constancias">Constancias</h3>
-<details class="det"><summary>Ver más: Buzón</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-opinion"><td>Opinión negativa</td><td>Declaraciones, DIOT o contabilidad omitidas; adeudos; no localizado; e.firma vencida</td><td>Corrige cada punto del PDF y regenera en 24–72 h</td><td>1 a 7 días</td><td>Rutina mensual</td></tr>
-<tr id="f-csf-descarga"><td>Constancia que no descarga</td><td>Pop-ups o saturación</td><td>Otro navegador o app SAT Móvil</td><td>10 min</td><td>Descargar con tiempo</td></tr>
+<details class="det"><summary>Ver más: Buzón</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-opinion"><td data-label="Síntoma">Opinión negativa</td><td data-label="Causa">Declaraciones, DIOT o contabilidad omitidas; adeudos; no localizado; e.firma vencida</td><td data-label="Solución">Corrige cada punto del PDF y regenera en 24–72 h</td><td data-label="Tiempo">1 a 7 días</td><td data-label="Prevención">Rutina mensual</td></tr>
+<tr id="f-csf-descarga"><td data-label="Síntoma">Constancia que no descarga</td><td data-label="Causa">Pop-ups o saturación</td><td data-label="Solución">Otro navegador o app SAT Móvil</td><td data-label="Tiempo">10 min</td><td data-label="Prevención">Descargar con tiempo</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-buzon">Buzón</h3>
-<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
-<tr id="f-requerimiento"><td>Requerimiento o carta invitación</td><td>Diferencias detectadas por el SAT</td><td>Contesta en plazo con pruebas (Mi portal o buzón); corrige si procede</td><td>Según plazo</td><td>Revisión semanal del buzón</td></tr>
-<tr id="f-csd"><td>«CSD restringido»: no puedes facturar</td><td>Supuestos del art. 17-H Bis CFF (omisión de declaraciones, no localizado, discrepancias)</td><td>Presenta la solicitud de aclaración en línea (ficha 47/CFF <mark class="verif" id="v-45">[VERIFICAR]</mark>); se puede restablecer el CSD el día siguiente mientras se resuelve <mark class="verif" id="v-46">[VERIFICAR]</mark></td><td>Respuesta en 10 días hábiles <mark class="verif" id="v-47">[VERIFICAR]</mark></td><td>Obligaciones al día</td></tr>
+<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-requerimiento"><td data-label="Síntoma">Requerimiento o carta invitación</td><td data-label="Causa">Diferencias detectadas por el SAT</td><td data-label="Solución">Contesta en plazo con pruebas (Mi portal o buzón); corrige si procede</td><td data-label="Tiempo">Según plazo</td><td data-label="Prevención">Revisión semanal del buzón</td></tr>
+<tr id="f-csd"><td data-label="Síntoma">«CSD restringido»: no puedes facturar</td><td data-label="Causa">Supuestos del art. 17-H Bis CFF (omisión de declaraciones, no localizado, discrepancias)</td><td data-label="Solución">Presenta la solicitud de aclaración en línea (ficha 47/CFF <mark class="verif" id="v-45">[VERIFICAR]</mark>); se puede restablecer el CSD el día siguiente mientras se resuelve <mark class="verif" id="v-46">[VERIFICAR]</mark></td><td data-label="Tiempo">Respuesta en 10 días hábiles <mark class="verif" id="v-47">[VERIFICAR]</mark></td><td data-label="Prevención">Obligaciones al día</td></tr>
 </tbody></table></div></div></details>
 <h3 id="fallas-escalar">A quién acudir</h3>
-<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
-<tr><td><a class="term" href="#g-marcasat" data-def="Línea telefónica de orientación del SAT.">MarcaSAT</a></td><td>Orientación</td><td>55 627 22 728 <mark class="verif" id="v-48">[VERIFICAR]</mark></td></tr>
-<tr><td>Mi portal: chat y aclaraciones</td><td>Opinión, pagos, domicilio, CSD</td><td>sat.gob.mx &gt; Mi portal &gt; Aclaraciones <mark class="verif" id="v-49">[VERIFICAR ruta 2026]</mark></td></tr>
-<tr><td>PRODECON</td><td>Defensa gratuita, quejas, acuerdos conclusivos</td><td><a class="ext" href="https://www.prodecon.gob.mx" target="_blank" rel="noopener noreferrer">prodecon.gob.mx</a></td></tr>
-<tr><td>IMSS</td><td>Registro patronal, SBC, cédulas de diferencias</td><td>Subdelegación con cita o <a class="ext" href="https://www.imss.gob.mx" target="_blank" rel="noopener noreferrer">imss.gob.mx</a></td></tr>
-<tr><td>Cita SAT</td><td>e.firma de la empresa, correcciones</td><td><a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-50">[VERIFICAR enlace]</mark></td></tr>
+<details class="det"><summary>Ver más: A quién acudir</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+<tr><td data-label="Dónde"><a class="term" href="#g-marcasat" data-def="Línea telefónica de orientación del SAT.">MarcaSAT</a></td><td data-label="Para qué">Orientación</td><td data-label="Cómo">55 627 22 728 <mark class="verif" id="v-48">[VERIFICAR]</mark></td></tr>
+<tr><td data-label="Dónde">Mi portal: chat y aclaraciones</td><td data-label="Para qué">Opinión, pagos, domicilio, CSD</td><td data-label="Cómo">sat.gob.mx &gt; Mi portal &gt; Aclaraciones <mark class="verif" id="v-49">[VERIFICAR ruta 2026]</mark></td></tr>
+<tr><td data-label="Dónde">PRODECON</td><td data-label="Para qué">Defensa gratuita, quejas, acuerdos conclusivos</td><td data-label="Cómo"><a class="ext" href="https://www.prodecon.gob.mx" target="_blank" rel="noopener noreferrer">prodecon.gob.mx</a></td></tr>
+<tr><td data-label="Dónde">IMSS</td><td data-label="Para qué">Registro patronal, SBC, cédulas de diferencias</td><td data-label="Cómo">Subdelegación con cita o <a class="ext" href="https://www.imss.gob.mx" target="_blank" rel="noopener noreferrer">imss.gob.mx</a></td></tr>
+<tr><td data-label="Dónde">Cita SAT</td><td data-label="Para qué">e.firma de la empresa, correcciones</td><td data-label="Cómo"><a class="ext" href="https://citas.sat.gob.mx" target="_blank" rel="noopener noreferrer">citas.sat.gob.mx</a> <mark class="verif" id="v-50">[VERIFICAR enlace]</mark></td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#multas">← Anterior<span class="sr"> sección: 24. Multas, recargos y regularización</span></a><a href="#casos">Siguiente →<span class="sr"> sección: 26. Casos prácticos</span></a><label class="leido"><input type="checkbox" data-k="leido-fallas"> Ya leí esta sección</label></nav></section>
 
@@ -824,16 +875,16 @@ details.det>.det-c{padding:0 1rem .5rem}
 </ol>
 <h3 id="caso-empleados">Empresa con 2 empleados</h3>
 <p><strong>Taller Ruiz</strong> contrata a Pedro ($12,000 al mes) y a Laura ($18,000 al mes), prestaciones de ley, prima de riesgo 0.54355 %, impuesto estatal sobre nómina supuesto de 3 % <mark class="verif" id="v-51">[VERIFICAR tasa de tu estado]</mark>.</p>
-<details class="det"><summary>Ver más: Empresa con 2 empleados</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto mensual</th><th class="n">Pedro</th><th class="n">Laura</th></tr></thead><tbody>
-<tr><td>Sueldo bruto</td><td class="n">$12,000.00</td><td class="n">$18,000.00</td></tr>
-<tr><td>ISR retenido</td><td class="n">$946.62</td><td class="n">$1,956.45</td></tr>
-<tr><td>IMSS retenido al trabajador</td><td class="n">$306.63</td><td class="n">$481.34</td></tr>
-<tr><td>Neto que recibe</td><td class="n">$10,746.75</td><td class="n">$15,562.21</td></tr>
-<tr><td>Cuotas patronales IMSS + SAR + INFONAVIT</td><td class="n">$3,097.49</td><td class="n">$4,511.34</td></tr>
-<tr><td>Cesantía y vejez patronal (dentro de lo anterior)</td><td class="n">6.613 % <mark class="verif" id="v-52">[VERIFICAR]</mark></td><td class="n">7.513 % <mark class="verif" id="v-53">[VERIFICAR]</mark></td></tr>
-<tr><td>Impuesto estatal sobre nómina (3 %)</td><td class="n">$360.00</td><td class="n">$540.00</td></tr>
-<tr><td>Aguinaldo y prima vacacional (1/12)</td><td class="n">$592.11</td><td class="n">$888.16</td></tr>
-<tr class="tot"><td>Costo mensual aproximado</td><td class="n">$16,049.60</td><td class="n">$23,939.50</td></tr>
+<details class="det"><summary>Ver más: Empresa con 2 empleados</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Concepto mensual</th><th class="n">Pedro</th><th class="n">Laura</th></tr></thead><tbody>
+<tr><td data-label="Concepto mensual">Sueldo bruto</td><td class="n" data-label="Pedro">$12,000.00</td><td class="n" data-label="Laura">$18,000.00</td></tr>
+<tr><td data-label="Concepto mensual">ISR retenido</td><td class="n" data-label="Pedro">$946.62</td><td class="n" data-label="Laura">$1,956.45</td></tr>
+<tr><td data-label="Concepto mensual">IMSS retenido al trabajador</td><td class="n" data-label="Pedro">$306.63</td><td class="n" data-label="Laura">$481.34</td></tr>
+<tr><td data-label="Concepto mensual">Neto que recibe</td><td class="n" data-label="Pedro">$10,746.75</td><td class="n" data-label="Laura">$15,562.21</td></tr>
+<tr><td data-label="Concepto mensual">Cuotas patronales IMSS + SAR + INFONAVIT</td><td class="n" data-label="Pedro">$3,097.49</td><td class="n" data-label="Laura">$4,511.34</td></tr>
+<tr><td data-label="Concepto mensual">Cesantía y vejez patronal (dentro de lo anterior)</td><td class="n" data-label="Pedro">6.613 % <mark class="verif" id="v-52">[VERIFICAR]</mark></td><td class="n" data-label="Laura">7.513 % <mark class="verif" id="v-53">[VERIFICAR]</mark></td></tr>
+<tr><td data-label="Concepto mensual">Impuesto estatal sobre nómina (3 %)</td><td class="n" data-label="Pedro">$360.00</td><td class="n" data-label="Laura">$540.00</td></tr>
+<tr><td data-label="Concepto mensual">Aguinaldo y prima vacacional (1/12)</td><td class="n" data-label="Pedro">$592.11</td><td class="n" data-label="Laura">$888.16</td></tr>
+<tr class="tot"><td data-label="Concepto mensual">Costo mensual aproximado</td><td class="n" data-label="Pedro">$16,049.60</td><td class="n" data-label="Laura">$23,939.50</td></tr>
 </tbody></table></div><p>Cada mes: timbra 2 CFDI de nómina por pago, entera $2,903.07 de ISR retenido, paga cuotas IMSS por SUA el día 17 y, cada bimestre, RCV e INFONAVIT. Recalcula con la <a href="#calc-empleado">calculadora</a>.</p></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#fallas">← Anterior<span class="sr"> sección: 25. Fallas y soluciones</span></a><a href="#faq">Siguiente →<span class="sr"> sección: 27. Preguntas frecuentes</span></a><label class="leido"><input type="checkbox" data-k="leido-casos"> Ya leí esta sección</label></nav></section>
 
@@ -881,27 +932,27 @@ details.det>.det-c{padding:0 1rem .5rem}
 <h3 id="anexo-checklist">Checklist mensual</h3>
 <p>Está en la <a href="#rutina">Rutina mensual</a> con casillas que se guardan.</p>
 <h3 id="anexo-registro">Registro de ingresos y gastos</h3>
-<details class="det"><summary>Ver más: Registro de ingresos y gastos</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
-<tr><td>02/03/2026</td><td>PRO850101AB1</td><td>3F4A…</td><td>Ejemplo: compra de papel</td><td class="n">$25,000.00</td><td class="n">$4,000.00</td><td>03 Transferencia</td><td>Sí</td></tr>
-<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<details class="det"><summary>Ver más: Registro de ingresos y gastos</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
+<tr><td data-label="Fecha">02/03/2026</td><td data-label="RFC">PRO850101AB1</td><td data-label="UUID">3F4A…</td><td data-label="Concepto">Ejemplo: compra de papel</td><td class="n" data-label="Importe">$25,000.00</td><td class="n" data-label="IVA">$4,000.00</td><td data-label="Forma de pago">03 Transferencia</td><td data-label="¿Deducible?">Sí</td></tr>
+<tr><td data-label="Fecha">&nbsp;</td><td data-label="RFC"></td><td data-label="UUID"></td><td data-label="Concepto"></td><td data-label="Importe"></td><td data-label="IVA"></td><td data-label="Forma de pago"></td><td data-label="¿Deducible?"></td></tr>
+<tr><td data-label="Fecha">&nbsp;</td><td data-label="RFC"></td><td data-label="UUID"></td><td data-label="Concepto"></td><td data-label="Importe"></td><td data-label="IVA"></td><td data-label="Forma de pago"></td><td data-label="¿Deducible?"></td></tr>
 </tbody></table></div></div></details>
 <p class="needs-js"><button type="button" data-plantilla="registro_ingresos_gastos_empresa_2026.csv" data-cols="Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible">⬇️ Descargar plantilla CSV</button></p>
 <h3 id="anexo-calendario">Calendario imprimible 2026–2027</h3>
-<details class="det"><summary>Ver más: Calendario imprimible 2026–2027</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Mes</th><th>Día 17</th><th>Fin de mes / otras</th><th>✔️</th></tr></thead><tbody>
-<tr><td>Enero 2026</td><td>ISR, IVA, retenciones, IMSS; RCV-INFONAVIT (nov–dic)</td><td>DIOT diciembre; opción RESICO PM</td><td>☐</td></tr>
-<tr><td>Febrero</td><td>Mensuales de enero</td><td>Cálculo anual de trabajadores; DIOT enero</td><td>☐</td></tr>
-<tr><td>Marzo</td><td>Mensuales; RCV-INFONAVIT (ene–feb)</td><td>Anual PM 2025 (31); balanza de enero (3)</td><td>☐</td></tr>
-<tr><td>Abril</td><td>Mensuales</td><td>Anual PF (30); balanza de cierre (20)</td><td>☐</td></tr>
-<tr><td>Mayo</td><td>Mensuales; RCV-INFONAVIT (mar–abr)</td><td>PTU (30)</td><td>☐</td></tr>
-<tr><td>Junio</td><td>Mensuales</td><td>PTU de PF (29)</td><td>☐</td></tr>
-<tr><td>Julio</td><td>Mensuales; RCV-INFONAVIT (may–jun)</td><td>DIOT</td><td>☐</td></tr>
-<tr><td>Agosto</td><td>Mensuales</td><td>DIOT</td><td>☐</td></tr>
-<tr><td>Septiembre</td><td>Mensuales; RCV-INFONAVIT (jul–ago)</td><td>DIOT</td><td>☐</td></tr>
-<tr><td>Octubre</td><td>Mensuales</td><td>DIOT</td><td>☐</td></tr>
-<tr><td>Noviembre</td><td>Mensuales; RCV-INFONAVIT (sep–oct)</td><td>DIOT</td><td>☐</td></tr>
-<tr><td>Diciembre</td><td>Mensuales</td><td>Aguinaldo (20); DIOT</td><td>☐</td></tr>
-<tr><td>Marzo 2027</td><td>Mensuales</td><td><strong>Anual PM 2026 (31)</strong></td><td>☐</td></tr>
+<details class="det"><summary>Ver más: Calendario imprimible 2026–2027</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Mes</th><th>Día 17</th><th>Fin de mes / otras</th><th>✔️</th></tr></thead><tbody>
+<tr><td data-label="Mes">Enero 2026</td><td data-label="Día 17">ISR, IVA, retenciones, IMSS; RCV-INFONAVIT (nov–dic)</td><td data-label="Fin de mes / otras">DIOT diciembre; opción RESICO PM</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Febrero</td><td data-label="Día 17">Mensuales de enero</td><td data-label="Fin de mes / otras">Cálculo anual de trabajadores; DIOT enero</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Marzo</td><td data-label="Día 17">Mensuales; RCV-INFONAVIT (ene–feb)</td><td data-label="Fin de mes / otras">Anual PM 2025 (31); balanza de enero (3)</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Abril</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras">Anual PF (30); balanza de cierre (20)</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Mayo</td><td data-label="Día 17">Mensuales; RCV-INFONAVIT (mar–abr)</td><td data-label="Fin de mes / otras">PTU (30)</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Junio</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras">PTU de PF (29)</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Julio</td><td data-label="Día 17">Mensuales; RCV-INFONAVIT (may–jun)</td><td data-label="Fin de mes / otras">DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Agosto</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras">DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Septiembre</td><td data-label="Día 17">Mensuales; RCV-INFONAVIT (jul–ago)</td><td data-label="Fin de mes / otras">DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Octubre</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras">DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Noviembre</td><td data-label="Día 17">Mensuales; RCV-INFONAVIT (sep–oct)</td><td data-label="Fin de mes / otras">DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Diciembre</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras">Aguinaldo (20); DIOT</td><td data-label="✔️">☐</td></tr>
+<tr><td data-label="Mes">Marzo 2027</td><td data-label="Día 17">Mensuales</td><td data-label="Fin de mes / otras"><strong>Anual PM 2026 (31)</strong></td><td data-label="✔️">☐</td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#glosario">← Anterior<span class="sr"> sección: 29. Glosario</span></a><a href="#anexo-ejemplos">Siguiente →<span class="sr"> sección: A2. Ejemplos de cálculo paso a paso</span></a><label class="leido"><input type="checkbox" data-k="leido-anexo-plantillas"> Ya leí esta sección</label></nav></section>
 
@@ -912,13 +963,13 @@ details.det>.det-c{padding:0 1rem .5rem}
 <h3 id="ej-iva">Ejemplo: IVA a pagar o a favor</h3>
 <p>IVA cobrado $48,000 − IVA acreditable $40,000 − IVA retenido $0 = <strong>$8,000 a pagar</strong>. Si el acreditable fuera $52,000: <strong>$4,000 a favor</strong>.</p>
 <h3 id="ej-anual">Ejemplo: anual de persona moral, con y sin deducciones</h3>
-<details class="det"><summary>Ver más: Ejemplo: anual de persona moral, con y sin deducciones</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Concepto</th><th class="n">Sin deducción adicional</th><th class="n">Con $100,000 más de gastos deducibles</th></tr></thead><tbody>
-<tr><td>Ingresos acumulables</td><td class="n">$3,000,000.00</td><td class="n">$3,000,000.00</td></tr>
-<tr><td>Deducciones autorizadas</td><td class="n">$2,600,000.00</td><td class="n">$2,700,000.00</td></tr>
-<tr><td>Utilidad fiscal</td><td class="n">$400,000.00</td><td class="n">$300,000.00</td></tr>
-<tr><td>ISR 30 %</td><td class="n">$120,000.00</td><td class="n">$90,000.00</td></tr>
-<tr><td>Pagos provisionales</td><td class="n">$100,000.00</td><td class="n">$100,000.00</td></tr>
-<tr class="tot"><td>Resultado</td><td class="n">$20,000.00 a cargo</td><td class="n">$10,000.00 a favor</td></tr>
+<details class="det"><summary>Ver más: Ejemplo: anual de persona moral, con y sin deducciones</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Concepto</th><th class="n">Sin deducción adicional</th><th class="n">Con $100,000 más de gastos deducibles</th></tr></thead><tbody>
+<tr><td data-label="Concepto">Ingresos acumulables</td><td class="n" data-label="Sin deducción adicional">$3,000,000.00</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$3,000,000.00</td></tr>
+<tr><td data-label="Concepto">Deducciones autorizadas</td><td class="n" data-label="Sin deducción adicional">$2,600,000.00</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$2,700,000.00</td></tr>
+<tr><td data-label="Concepto">Utilidad fiscal</td><td class="n" data-label="Sin deducción adicional">$400,000.00</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$300,000.00</td></tr>
+<tr><td data-label="Concepto">ISR 30 %</td><td class="n" data-label="Sin deducción adicional">$120,000.00</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$90,000.00</td></tr>
+<tr><td data-label="Concepto">Pagos provisionales</td><td class="n" data-label="Sin deducción adicional">$100,000.00</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$100,000.00</td></tr>
+<tr class="tot"><td data-label="Concepto">Resultado</td><td class="n" data-label="Sin deducción adicional">$20,000.00 a cargo</td><td class="n" data-label="Con $100,000 más de gastos deducibles">$10,000.00 a favor</td></tr>
 </tbody></table></div></div></details>
 <p class="muted">Simplificado: sin PTU pagada, pérdidas ni ajuste anual por inflación.</p>
 <h3 id="ej-nomina">Ejemplo: nómina quincenal</h3>
@@ -974,8 +1025,8 @@ details.det>.det-c{padding:0 1rem .5rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#anexo-calculadoras">← Anterior<span class="sr"> sección: A3. Calculadoras simples</span></a><a href="#cambios">Siguiente →<span class="sr"> sección: Qué cambió</span></a><label class="leido"><input type="checkbox" data-k="leido-verificar"> Ya leí esta sección</label></nav></section>
 
 <section id="cambios" data-t="Qué cambió" class="sec"><h2>Qué cambió</h2>
-<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw" tabindex="0" role="region" aria-label="Tabla: desliza para ver más"><table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
-<tr><td>24/12/2026</td><td>Versión 1.0 para el ejercicio 2026: guía completa, calculadoras de pago provisional (general y RESICO PM), RESICO PF, IVA, tope de deducciones y costo de un empleado.</td></tr>
+<details class="det"><summary>Ver más detalle</summary><div class="det-c"><div class="tw twc" role="region" aria-label="Tabla"><table class="tc"><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
+<tr><td data-label="Fecha">24/12/2026</td><td data-label="Cambio">Versión 1.0 para el ejercicio 2026: guía completa, calculadoras de pago provisional (general y RESICO PM), RESICO PF, IVA, tope de deducciones y costo de un empleado.</td></tr>
 </tbody></table></div></div></details>
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#verificar">← Anterior<span class="sr"> sección: Pendientes por verificar</span></a><a href="#actualizar">Siguiente →<span class="sr"> sección: Cómo actualizar esta guía cada año</span></a><label class="leido"><input type="checkbox" data-k="leido-cambios"> Ya leí esta sección</label></nav></section>
 
@@ -990,7 +1041,20 @@ details.det>.det-c{padding:0 1rem .5rem}
 <nav class="secnav" aria-label="Navegación entre secciones"><a href="#indice">↑ Índice</a><a href="#cambios">← Anterior<span class="sr"> sección: Qué cambió</span></a><span></span><label class="leido"><input type="checkbox" data-k="leido-actualizar"> Ya leí esta sección</label></nav></section>
 
   </main>
+  <aside id="rail" class="rail needs-js" aria-label="En esta sección">
+    <p class="rail-t">En esta sección</p>
+    <p id="rail-sec" class="rail-sec"></p>
+    <ol id="rail-l"></ol>
+    <p id="rail-sig" class="rail-sig"></p>
+  </aside>
 </div>
+<nav class="movil-nav needs-js" aria-label="Navegación del manual">
+  <button type="button" id="mv-ant"><span aria-hidden="true">‹</span><small>Anterior</small></button>
+  <button type="button" id="mv-indice" aria-controls="aside" aria-expanded="false"><span aria-hidden="true">☰</span><small>Índice</small></button>
+  <button type="button" id="mv-buscar" aria-controls="aside"><span aria-hidden="true">🔎</span><small>Buscar</small></button>
+  <button type="button" id="mv-ajustes" aria-controls="ajustes" aria-expanded="false"><span aria-hidden="true">⚙️</span><small>Ajustes</small></button>
+  <button type="button" id="mv-sig"><span aria-hidden="true">›</span><small>Siguiente</small></button>
+</nav>
 <a href="#top" class="totop" aria-label="Volver al inicio de la página">↑ Inicio</a>
 <script type="application/json" id="config">
 {
@@ -1363,13 +1427,16 @@ window.STOREKEY = "msat-pyme";
   function onScroll() {
     ticking = false;
     var h = d.documentElement, max = h.scrollHeight - h.clientHeight, p = max > 0 ? Math.round(h.scrollTop / max * 100) : 0;
+    if (root.classList.contains('paginado') && actual) p = Math.round((secs.indexOf(actual) + (max > 0 ? h.scrollTop / max : 1)) / secs.length * 100);
     bar.style.width = p + '%'; pb.setAttribute('aria-valuenow', p);
     var top = 140, sec = null, sub = null;
     for (var i = 0; i < heads.length; i++) {
-      var el = heads[i]; if (el.closest('[hidden]')) continue;
+      var el = heads[i]; if (el.closest('[hidden]') || !el.getClientRects().length) continue;
       if (el.getBoundingClientRect().top <= top) { if (el.tagName === 'SECTION') { sec = el; sub = null; } else if (sec && sec.contains(el)) sub = el; } else break;
     }
+    if (!sec && actual && root.classList.contains('paginado')) sec = actual;
     var txt = sec ? sec.getAttribute('data-t') + (sub ? ' › ' + sub.textContent : '') : 'Inicio';
+    if (typeof pintaRail === 'function') pintaRail(sec || secs[0], sub);
     if (crumb.textContent !== txt) {
       crumb.textContent = txt;
       toc.querySelectorAll('a.activo').forEach(function (a) { a.classList.remove('activo'); a.removeAttribute('aria-current'); });
@@ -1377,6 +1444,75 @@ window.STOREKEY = "msat-pyme";
     }
   }
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+  // ---- Versión celular (una sección por pantalla) y escritorio (panel «En esta sección») ----
+  // Cambia sola según el ancho de la pantalla: <48rem celular, 48–64rem tableta, ≥64rem escritorio.
+  var mqMovil = matchMedia('(max-width: 47.99rem)'), actual = null;
+  var bAnt = d.getElementById('mv-ant'), bSig = d.getElementById('mv-sig'), bIdx = d.getElementById('mv-indice');
+  var bBus = d.getElementById('mv-buscar'), bAju = d.getElementById('mv-ajustes'), ajustes = d.getElementById('ajustes');
+  function paginado() { return root.classList.contains('paginado'); }
+  function secDe(el) { return !el ? null : (el.matches && el.matches('section.sec')) ? el : (el.closest ? el.closest('section.sec') : null); }
+  function activa(sec) {
+    if (!sec || sec === actual) return;
+    secs.forEach(function (s) { s.classList.toggle('actual', s === sec); });
+    actual = sec; Store.set('ultima', sec.id);
+    root.classList.toggle('en-primera', sec === secs[0]);
+    var i = secs.indexOf(sec); bAnt.disabled = i <= 0; bSig.disabled = i >= secs.length - 1;
+  }
+  function vePorId(id, alTope) {
+    var t = id && d.getElementById(id), s = secDe(t); if (!s || !paginado()) return;
+    activa(s);
+    if (alTope || t === s) scrollTo(0, 0); else t.scrollIntoView();
+    onScroll();
+  }
+  function aplicaVista() {
+    if (mqMovil.matches) {
+      var ini = secDe(d.getElementById(idDe(location.hash))) || d.getElementById(Store.get('ultima', '')) || actual || secs[0];
+      var nuevo = !paginado(); root.classList.add('paginado'); actual = null; activa(secDe(ini) || secs[0]);
+      if (nuevo && !location.hash) scrollTo(0, 0);
+    } else if (paginado()) {
+      root.classList.remove('paginado', 'en-primera'); cierraAjustes();
+      if (actual) actual.scrollIntoView();
+    }
+    onScroll();
+  }
+  // Enlaces internos: en celular primero se muestra la sección de destino
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !paginado()) return;
+    if (a.classList.contains('term') && !a.classList.contains('ver')) return; // primer toque: solo muestra la definición
+    var id = idDe(a.getAttribute('href'));
+    if (id === 'indice') { e.preventDefault(); abrir(true); return; }
+    var s = secDe(d.getElementById(id)); if (s) activa(s);
+  }, true);
+  addEventListener('hashchange', function () { vePorId(idDe(location.hash)); });
+  function paso(n) { var i = secs.indexOf(actual) + n; if (i >= 0 && i < secs.length) { activa(secs[i]); scrollTo(0, 0); onScroll(); if (history.replaceState) history.replaceState(null, '', '#' + secs[i].id); } }
+  bAnt.addEventListener('click', function () { paso(-1); });
+  bSig.addEventListener('click', function () { paso(1); });
+  bIdx.addEventListener('click', function () { cierraAjustes(); abrir(!aside.classList.contains('abierto')); });
+  bBus.addEventListener('click', function () { cierraAjustes(); abrir(true); q.focus(); });
+  function cierraAjustes() { ajustes.classList.remove('abierto'); bAju.setAttribute('aria-expanded', 'false'); }
+  bAju.addEventListener('click', function (e) { e.stopPropagation(); if (aside.classList.contains('abierto')) abrir(false); var si = !ajustes.classList.contains('abierto'); ajustes.classList.toggle('abierto', si); bAju.setAttribute('aria-expanded', si ? 'true' : 'false'); if (si) ajustes.querySelector('button').focus(); });
+  d.addEventListener('click', function (e) { if (ajustes.classList.contains('abierto') && !e.target.closest('#ajustes')) cierraAjustes(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ajustes.classList.contains('abierto')) { cierraAjustes(); bAju.focus(); } });
+  // El cajón del índice refleja su estado también en la barra inferior
+  new MutationObserver(function () { bIdx.setAttribute('aria-expanded', aside.classList.contains('abierto') ? 'true' : 'false'); }).observe(aside, { attributes: true, attributeFilter: ['class'] });
+  // Al buscar en celular, la sección actual no se oculta mientras eliges un resultado
+  if (mqMovil.addEventListener) mqMovil.addEventListener('change', aplicaVista); else mqMovil.addListener(aplicaVista);
+  aplicaVista();
+
+  // Panel lateral de escritorio
+  var rail = d.getElementById('rail'), railL = d.getElementById('rail-l'), railSec = d.getElementById('rail-sec'), railSig = d.getElementById('rail-sig'), railDe = null;
+  function pintaRail(sec, sub) {
+    if (!rail || !sec) return;
+    if (railDe !== sec) {
+      railDe = sec; railSec.textContent = sec.getAttribute('data-t'); railL.textContent = '';
+      sec.querySelectorAll('h3[id]').forEach(function (h) { var li = d.createElement('li'), a = d.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent; li.appendChild(a); railL.appendChild(li); });
+      railL.hidden = !railL.children.length; railSig.textContent = '';
+      var nx = secs[secs.indexOf(sec) + 1];
+      if (nx) { var a = d.createElement('a'); a.href = '#' + nx.id; a.textContent = 'Siguiente: ' + nx.getAttribute('data-t') + ' →'; railSig.appendChild(a); }
+    }
+    railL.querySelectorAll('a').forEach(function (a) { if (sub && a.getAttribute('href') === '#' + sub.id) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current'); });
+  }
   onScroll();
 
   // ---- Tooltips del glosario: primer toque muestra, segundo lleva al glosario ----

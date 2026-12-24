@@ -150,3 +150,54 @@ details.det>.det-c{padding:0 1rem .5rem}
 .m-todo details.det>.det-c{padding:0}
 #modo[aria-pressed="true"]{background:var(--acc);color:var(--acc-fg);border-color:var(--acc)}
 @media print{details.det{border:0}details.det>summary{display:none}details.det>.det-c{padding:0}}
+
+/* ======== Escritorio amplio: panel «En esta sección» ======== */
+.rail{display:none}
+@media (min-width:80rem){
+  .layout{grid-template-columns:20rem minmax(0,1fr) 16rem}
+  .js .rail{display:block;position:sticky;top:6.2rem;align-self:start;max-height:calc(100vh - 7rem);overflow-y:auto;padding:1.5rem 1rem;font-size:.92rem;border-left:1px solid var(--line)}
+  .rail-t{margin:0 0 .25rem;color:var(--muted);text-transform:uppercase;font-size:.75rem;letter-spacing:.05em;font-weight:700}
+  .rail-sec{margin:0 0 .5rem;font-weight:700}
+  .rail ol{list-style:none;margin:0 0 1rem;padding:0}
+  .rail ol a{display:block;padding:.35rem .6rem;border-left:3px solid var(--line);text-decoration:none;color:var(--fg)}
+  .rail ol a:hover{color:var(--link)}
+  .rail ol a[aria-current]{border-left-color:var(--acc);color:var(--link);font-weight:600}
+  .rail-sig a{display:block;padding:.6rem .75rem;border:1px solid var(--line);border-radius:10px;background:var(--card);text-decoration:none}
+  .totop{right:17rem}
+}
+
+/* ======== Celular: una sección por pantalla, barra inferior y tablas en tarjetas ======== */
+.movil-nav{display:none}
+@media (max-width:47.99rem){
+  .js .movil-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -2px 12px rgba(0,0,0,.12);padding:.2rem .2rem calc(.2rem + env(safe-area-inset-bottom))}
+  .movil-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.1rem;min-height:54px;border:0;background:none;color:var(--fg);font:inherit;padding:.2rem;border-radius:10px;cursor:pointer}
+  .movil-nav button>span{font-size:1.35rem;line-height:1}
+  .movil-nav small{font-size:.72rem;font-weight:600}
+  .movil-nav button:disabled{opacity:.3;cursor:default}
+  .movil-nav button[aria-expanded=true]{color:var(--link);background:var(--card)}
+  .js body{padding-bottom:5.5rem}
+  .js #btn-indice,.js .totop{display:none}
+  .js .bar{flex-wrap:nowrap}
+  .js .brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .js .tools{display:none}
+  .js .tools.abierto{display:flex;position:fixed;right:.5rem;bottom:calc(4.6rem + env(safe-area-inset-bottom));z-index:61;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.6rem;box-shadow:var(--shadow);gap:.5rem}
+  .js aside{padding-bottom:6rem}
+  .paginado main section.sec:not(.actual){display:none}
+  .paginado:not(.en-primera) main>h1,.paginado:not(.en-primera) main>.rev{display:none}
+  .paginado .secnav a{flex:1 1 40%;justify-content:center}
+  .paginado .secnav a[href="#indice"]{display:none}
+  .paginado .secnav .leido{flex:1 1 100%;margin:0;justify-content:center;border:1px solid var(--line);border-radius:10px}
+  /* tablas con encabezado: cada fila es una tarjeta */
+  .tw.twc{border:0;overflow:visible}
+  table.tc{min-width:0}
+  table.tc thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  table.tc,table.tc tbody{display:block}
+  table.tc tr{display:block;border:1px solid var(--line);border-radius:10px;margin:0 0 .6rem;background:var(--card);padding:.15rem .75rem}
+  table.tc td{display:grid;grid-template-columns:minmax(6rem,36%) 1fr;gap:.6rem;border:0;border-bottom:1px dashed var(--line);padding:.45rem 0;text-align:left;white-space:normal}
+  table.tc td:last-child{border-bottom:0}
+  table.tc td[data-label]::before{content:attr(data-label);font-weight:700;color:var(--muted);font-size:.82rem;line-height:1.35}
+  table.tc td:not([data-label]){display:block}
+  table.tc tr.tot{border-width:2px;border-color:var(--fg)}
+  table.tc tr.tot td{border-top:0}
+}
+@media print{.paginado main section.sec{display:block!important}.paginado main>h1,.paginado main>.rev{display:block!important}.movil-nav,.rail{display:none!important}}
