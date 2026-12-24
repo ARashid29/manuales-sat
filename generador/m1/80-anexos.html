@@ -1,0 +1,102 @@
+<section id="anexo-plantillas" data-t="A1. Plantillas">
+<h3 id="anexo-checklist">Checklist mensual</h3>
+<p>Está en la <a href="#rutina">Rutina mensual</a>, con casillas que se guardan. Para imprimir, usa Imprimir de tu navegador en esa sección.</p>
+<h3 id="anexo-registro">Registro de ingresos y gastos</h3>
+<p>Imprímelo o descárgalo como CSV para abrirlo en Excel, Numbers o Google Sheets.</p>
+<table><thead><tr><th>Fecha</th><th>RFC</th><th>UUID</th><th>Concepto</th><th class="n">Importe</th><th class="n">IVA</th><th>Forma de pago</th><th>¿Deducible?</th></tr></thead><tbody>
+<tr><td>05/03/2026</td><td>XAXX010101000</td><td>1A2B…</td><td>Ejemplo: servicio de diseño</td><td class="n">$10,000.00</td><td class="n">$1,600.00</td><td>03 Transferencia</td><td>Ingreso</td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="needs-js"><button type="button" onclick="descarga('registro_ingresos_gastos_2026.csv','Fecha,RFC,UUID,Concepto,Importe,IVA,Forma de pago,Deducible\r\n')">⬇️ Descargar plantilla CSV</button></p>
+<h3 id="anexo-calendario">Calendario imprimible 2026–2027</h3>
+<table><thead><tr><th>Mes</th><th>Día 17: mensual</th><th>Otras fechas</th><th>✔️</th></tr></thead><tbody>
+<tr><td>Enero 2026</td><td>Declaración de diciembre 2025</td><td>Opción por RESICO</td><td>☐</td></tr>
+<tr><td>Febrero</td><td>Enero</td><td>Constancias de nómina del patrón; desde el 1 rige UMA 2026</td><td>☐</td></tr>
+<tr><td>Marzo</td><td>Febrero</td><td>Anual de personas morales (31)</td><td>☐</td></tr>
+<tr><td>Abril</td><td>Marzo</td><td>Anual de personas físicas 2025 (1–30)</td><td>☐</td></tr>
+<tr><td>Mayo</td><td>Abril</td><td>PTU de empresas</td><td>☐</td></tr>
+<tr><td>Junio</td><td>Mayo</td><td>PTU de patrones personas físicas</td><td>☐</td></tr>
+<tr><td>Julio</td><td>Junio</td><td>—</td><td>☐</td></tr>
+<tr><td>Agosto</td><td>Julio</td><td>—</td><td>☐</td></tr>
+<tr><td>Septiembre</td><td>Agosto</td><td>—</td><td>☐</td></tr>
+<tr><td>Octubre</td><td>Septiembre</td><td>—</td><td>☐</td></tr>
+<tr><td>Noviembre</td><td>Octubre</td><td>—</td><td>☐</td></tr>
+<tr><td>Diciembre</td><td>Noviembre</td><td>Aguinaldo (antes del 20); últimas deducciones</td><td>☐</td></tr>
+<tr><td>Enero 2027</td><td>Diciembre 2026</td><td>—</td><td>☐</td></tr>
+<tr><td>Abril 2027</td><td>Marzo 2027</td><td><strong>Anual de personas físicas 2026 (1–30)</strong></td><td>☐</td></tr>
+</tbody></table>
+</section>
+
+<section id="anexo-ejemplos" data-t="A2. Ejemplos de cálculo paso a paso">
+<av t="imp"><p>Todos son <strong>ejemplos</strong> con tarifas 2026. Tus números serán distintos.</p></av>
+<h3 id="ej-resico">Ejemplo: ISR de RESICO</h3>
+<ol><li>Cobraste $60,000 en el mes (sin IVA).</li><li>$60,000 cae en «hasta $83,333.33» → tasa 1.50 %.</li><li>ISR = $60,000 × 1.50 % = <strong>$900.00</strong>.</li><li>Si una empresa te retuvo $250 (1.25 % de $20,000), pagas $650.00.</li></ol>
+<h3 id="ej-iva">Ejemplo: IVA a pagar o a favor</h3>
+<ol><li>Cobraste $50,000 + IVA $8,000.</li><li>Pagaste gastos del negocio por $10,000 + IVA $1,600 (con CFDI, pagados).</li><li>IVA a pagar = $8,000 − $1,600 = <strong>$6,400.00</strong>.</li><li>Si los gastos hubieran sido $60,000 + IVA $9,600: $8,000 − $9,600 = <strong>−$1,600.00 a favor</strong>, que acreditas el mes siguiente o pides en devolución.</li></ol>
+<h3 id="ej-anual">Ejemplo: anual con y sin deducciones</h3>
+<table><thead><tr><th>Paso</th><th class="n">Sin deducciones</th><th class="n">Con $30,000 de deducciones</th></tr></thead><tbody>
+<tr><td>Ingresos gravados</td><td class="n">$300,000.00</td><td class="n">$300,000.00</td></tr>
+<tr><td>Deducciones personales</td><td class="n">$0.00</td><td class="n">$30,000.00</td></tr>
+<tr><td>Base</td><td class="n">$300,000.00</td><td class="n">$270,000.00</td></tr>
+<tr><td>Renglón de la tarifa anual</td><td class="n">$210,403.70 · $22,282.14 · 21.36 %</td><td class="n">Mismo renglón</td></tr>
+<tr><td>ISR del año</td><td class="n">$41,419.91</td><td class="n">$35,011.91</td></tr>
+<tr><td>ISR retenido en el año</td><td class="n">$41,000.00</td><td class="n">$41,000.00</td></tr>
+<tr class="tot"><td>Resultado</td><td class="n">$419.91 a cargo</td><td class="n">$5,988.09 a favor</td></tr>
+</tbody></table>
+<h3 id="ej-nomina">Ejemplo: nómina quincenal</h3>
+<p>Sueldo de $8,000 por quincena, 2 años de antigüedad (14 días de vacaciones), prestaciones de ley, febrero a diciembre.</p>
+<ol>
+<li><strong>ISR:</strong> tarifa quincenal; $8,000 cae en el renglón $7,225.96 · cuota fija $660.75 · 17.92 %. Excedente $774.04 × 17.92 % = $138.71. ISR = $799.46.</li>
+<li><strong>Subsidio:</strong> el límite quincenal es $11,492.66 ÷ 30.4 × 15 = $5,670.72. $8,000 lo pasa: no hay subsidio. ISR retenido = <strong>$799.46</strong>.</li>
+<li><strong>SBC:</strong> salario diario $8,000 ÷ 15 = $533.33; factor = 1 + (15 + 14 × 25 %) ÷ 365 = 1.0507; SBC = $533.33 × 1.0507 = <strong>$560.37</strong>.</li>
+<li><strong>IMSS:</strong> excedente $12.51 + dinero $21.01 + gastos médicos de pensionados $31.52 + invalidez y vida $52.53 + cesantía y vejez $94.56 = <strong>$212.13</strong>.</li>
+<li><strong>Neto:</strong> $8,000 − $799.46 − $212.13 = <strong>$6,988.41</strong>.</li>
+</ol>
+</section>
+
+<section id="anexo-calculadoras" data-t="A3. Calculadoras simples">
+<av t="imp"><p><strong>Estimaciones informativas.</strong> Revisa tu cálculo real en el portal del SAT.</p></av>
+<noscript><p class="msg e">Estas calculadoras necesitan JavaScript. Usa los <a href="#anexo-ejemplos">ejemplos</a> para calcular a mano.</p></noscript>
+<div class="calc needs-js">
+<h3 id="calc-resico">ISR RESICO mensual</h3>
+<div class="campos"><div class="campo"><label for="m-resico-ing">Ingresos cobrados del mes (sin IVA)</label><input id="m-resico-ing" inputmode="decimal"></div><div class="campo"><label for="m-resico-ret">ISR que te retuvieron</label><input id="m-resico-ret" inputmode="decimal"></div></div>
+<div class="botones"><button type="button" id="m-resico-b" class="btn-p">Calcular</button></div><div id="m-resico-o" aria-live="polite"></div>
+</div>
+<div class="calc needs-js">
+<h3 id="calc-tope">Tope de deducciones personales</h3>
+<div class="campos"><div class="campo"><label for="m-tope-ing">Ingresos totales del año (incluye exentos)</label><input id="m-tope-ing" inputmode="decimal"></div><div class="campo"><label for="m-tope-ded">Deducciones personales que tienes</label><input id="m-tope-ded" inputmode="decimal"></div></div>
+<div class="botones"><button type="button" id="m-tope-b" class="btn-p">Calcular</button></div><div id="m-tope-o" aria-live="polite"></div>
+</div>
+<div class="calc needs-js">
+<h3 id="calc-iva">IVA a pagar o a favor</h3>
+<div class="campos"><div class="campo"><label for="m-iva-tasa">Tasa</label><select id="m-iva-tasa"><option value="16">16 % general</option><option value="8">8 % región fronteriza (con estímulo)</option></select></div><div class="campo"><label for="m-iva-cob">Ventas o cobros del mes (sin IVA)</label><input id="m-iva-cob" inputmode="decimal"></div><div class="campo"><label for="m-iva-pag">IVA de tus gastos pagados (acreditable)</label><input id="m-iva-pag" inputmode="decimal"></div><div class="campo"><label for="m-iva-ret">IVA que te retuvieron</label><input id="m-iva-ret" inputmode="decimal"></div><div class="campo"><label for="m-iva-fav">Saldo a favor de meses anteriores</label><input id="m-iva-fav" inputmode="decimal"></div></div>
+<div class="botones"><button type="button" id="m-iva-b" class="btn-p">Calcular</button></div><div id="m-iva-o" aria-live="polite"></div>
+</div>
+</section>
+
+<section id="verificar" data-t="Pendientes por verificar">
+<p>Estos datos no se pudieron confirmar en una fuente oficial al revisar la guía. Cada enlace te lleva al lugar exacto. Confírmalos en sat.gob.mx, imss.gob.mx o el DOF antes de usarlos.</p>
+<!--VERIFICAR-->
+<p><strong>Sí se confirmaron</strong> en fuente oficial: tarifas ISR 2026 (Anexo 8 RMF, DOF 28/12/2025), subsidio para el empleo 2026 (DOF 31/12/2025), UMA 2026 (INEGI) y salario mínimo 2026 (CONASAMI).</p>
+</section>
+
+<section id="cambios" data-t="Qué cambió">
+<table><thead><tr><th>Fecha</th><th>Cambio</th></tr></thead><tbody>
+<tr><td>24/12/2026</td><td>Versión 1.0 para el ejercicio 2026: guía completa, calculadora de nómina con lectura de XML, captura manual y cálculo inverso desde el depósito; estimación de aguinaldo, prima vacacional, PTU, vales, fondo de ahorro, prima dominical y bonos; calculadoras simples.</td></tr>
+<tr><td>2026 (referencia)</td><td>Novedades del año reflejadas: nuevas tarifas de ISR actualizadas (Anexo 8 RMF 2026), subsidio para el empleo de 15.02 % de la UMA con límite de $11,492.66, salario mínimo de $315.04 y UMA de $117.31, retención de 2.5 % en plataformas para venta de bienes y servicios (por confirmar).</td></tr>
+</tbody></table>
+</section>
+
+<section id="actualizar" data-t="Cómo actualizar esta guía cada año">
+<ol>
+<li>Abre este archivo con un editor de texto (Bloc de notas, TextEdit o VS Code). No uses Word.</li>
+<li>Busca <code>id="config"</code>. Ahí está el bloque de configuración en formato JSON con todas las cifras.</li>
+<li>Cambia <code>ejercicio</code> y <code>revisado</code>. Copia las tarifas del Anexo 8 de la nueva RMF (cada renglón: límite inferior, cuota fija, porcentaje), la nueva UMA, el salario mínimo, el decreto del subsidio y las cuotas del IMSS.</li>
+<li>No borres comas ni comillas. Si algo queda mal, la calculadora mostrará un error.</li>
+<li>Abre la guía, ve a <a href="#calc-pruebas">Casos de prueba</a>, recalcula los resultados esperados a mano y actualiza la tabla y el arreglo <code>CASOS_PRUEBA</code>.</li>
+<li>Revisa la lista de <a href="#verificar">pendientes</a> y la de cifras escritas en el texto (por ejemplo, montos en UMA) y anota el cambio en <a href="#cambios">Qué cambió</a>.</li>
+</ol>
+<av t="imp"><p><strong>Aviso legal:</strong> este material es informativo y no constituye asesoría fiscal, laboral ni legal. Las leyes y reglas cambian; prevalece lo publicado en el DOF y por las autoridades. Ante casos complejos consulta al SAT, al IMSS o a PRODECON.</p></av>
+</section>

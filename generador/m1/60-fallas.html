@@ -1,0 +1,98 @@
+<section id="fallas" data-t="21. Fallas y soluciones">
+<s30><p>Busca tu problema en el diagnóstico rápido: cada respuesta te lleva a la solución exacta. Cada falla trae síntoma, causa, solución, tiempo estimado y cómo evitarla.</p></s30>
+<h3 id="fallas-diagnostico">Diagnóstico rápido</h3>
+<ul>
+<li>No puedo entrar al portal → <a href="#f-pass">Contraseña bloqueada</a> o <a href="#f-portal">falla del portal</a></li>
+<li>Mi e.firma no funciona → <a href="#f-efirma-pass">contraseña incorrecta</a>, <a href="#f-efirma-par">archivos que no corresponden</a>, <a href="#f-efirma-vencida">vencida o revocada</a></li>
+<li>Mi nombre o datos no coinciden → <a href="#f-curp">Datos distintos a la CURP</a></li>
+<li>Me dieron de alta en otro régimen → <a href="#f-regimen">Régimen equivocado</a></li>
+<li>Opinión negativa por domicilio → <a href="#f-no-localizado">Domicilio no localizado</a></li>
+<li>No aparece mi obligación al declarar → <a href="#f-obligacion">Obligación que no aparece</a></li>
+<li>La factura no se timbra → <a href="#f-cfdi-receptor">Errores de nombre, CP o régimen</a> o <a href="#f-uso">Uso de CFDI inválido</a></li>
+<li>No puedo cancelar una factura → <a href="#f-cancelar">Cancelación rechazada o pendiente</a></li>
+<li>Mi cliente dice que mi factura está mal por PUE/PPD → <a href="#f-pue">PUE/PPD mal aplicado</a> o <a href="#f-rep">falta complemento de pago</a></li>
+<li>No encuentro una factura → <a href="#f-cfdi-no-aparece">CFDI que no aparece</a></li>
+<li>Problemas con mi recibo de nómina → <a href="#f-timbra">Patrón no timbra</a>, <a href="#f-ret-anual">Retención no aparece</a>, <a href="#f-subsidio">Subsidio mal aplicado</a>, <a href="#f-sbc">SBC incorrecto</a>, <a href="#f-semanas">Semanas que no cuadran</a></li>
+<li>Me rechazaron una deducción → <a href="#f-ded-rechazo">Gasto rechazado</a> o <a href="#f-ded-precarga">No precargada</a></li>
+<li>Problemas al declarar → <a href="#f-precarga">Precarga</a>, <a href="#f-ingresos">Ingresos que no cuadran</a>, <a href="#f-obl-no-encontrada">Obligación no encontrada</a>, <a href="#f-linea">Línea vencida</a>, <a href="#f-pago">Pago no reflejado</a>, <a href="#f-ceros">Ceros mal presentada</a>, <a href="#f-complementaria">Complementaria</a>, <a href="#f-a-cargo">Saldo a cargo inesperado</a>, <a href="#f-devolucion">Devolución rechazada</a></li>
+<li>Constancias → <a href="#f-opinion">Opinión negativa</a>, <a href="#f-csf-descarga">Constancia que no descarga</a></li>
+<li>Me llegó algo al buzón → <a href="#f-requerimiento">Requerimiento o carta invitación</a>, <a href="#f-csd">CSD restringido</a></li>
+<li>Nada funcionó → <a href="#fallas-escalar">A quién acudir</a></li>
+</ul>
+
+<h3 id="fallas-acceso">Acceso</h3>
+<table><thead><tr><th>Síntoma (lo que ves)</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-pass"><td>«RFC o contraseña inválidos» o «Contraseña bloqueada»</td><td>Contraseña olvidada, vencida o bloqueada por intentos</td><td>Genera una nueva con e.firma o SAT ID (<a href="#contrasena">pasos</a>)</td><td>5 min (e.firma) / hasta 5 días (SAT ID)</td><td>Gestor de contraseñas</td></tr>
+<tr id="f-efirma-pass"><td>«La contraseña de la clave privada es incorrecta»</td><td>Contraseña equivocada (mayúsculas) o .key de otra e.firma</td><td>Revisa Bloq Mayús; prueba con el .key correcto. Sin la contraseña: nueva e.firma (cita)</td><td>5 min / cita</td><td>Guarda la contraseña aparte</td></tr>
+<tr id="f-efirma-par"><td>«El certificado no corresponde con la clave privada»</td><td>.cer y .key de distintas renovaciones</td><td>Usa el par de la misma fecha; descarga el .cer correcto en CertiSAT &gt; Recuperación</td><td>10 min</td><td>Subcarpeta por fecha</td></tr>
+<tr id="f-efirma-vencida"><td>«Certificado caduco» o «revocado»</td><td>Pasaron 4 años o se revocó</td><td>Renueva según el tiempo vencido (<a href="#efirma-renovacion">tabla</a>)</td><td>15 min a cita</td><td>Recordatorio 2 meses antes</td></tr>
+<tr id="f-portal"><td>Página en blanco, «Servicio no disponible», botones que no responden</td><td>Saturación, caché del navegador o bloqueo de ventanas</td><td>Borra caché, usa ventana privada u otro navegador, permite pop-ups, intenta en horario no pico (temprano)</td><td>10 min</td><td>No dejes trámites al último día</td></tr>
+</tbody></table>
+
+<h3 id="fallas-rfc">RFC y régimen</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-curp"><td>Nombre o fecha en el SAT distintos a tu CURP</td><td>Error de captura o CURP corregida después</td><td>Corrige la CURP en RENAPO si está mal; luego presenta «Aviso de corrección de datos» o cita</td><td>1 a 15 días</td><td>Revisa tu CSF al inscribirte</td></tr>
+<tr id="f-regimen"><td>Tu CSF muestra un régimen que no es el tuyo</td><td>Te inscribieron mal o elegiste mal</td><td>Aviso de actualización de actividades (<a href="#cambios-vida">cómo</a>); presenta declaraciones pendientes del régimen correcto</td><td>30 min</td><td>Usa el <a href="#regimen-arbol">árbol de decisión</a></td></tr>
+<tr id="f-no-localizado"><td>«Domicilio no localizado» en tu CSF u opinión</td><td>El SAT visitó y no te encontró</td><td>Actualiza domicilio y presenta aclaración en Mi portal con comprobante de domicilio</td><td>Hasta 6 días hábiles de respuesta [VERIFICAR]</td><td>Avisa cambios de domicilio</td></tr>
+<tr id="f-obligacion"><td>Al declarar no aparece la obligación (por ejemplo, IVA)</td><td>No está dada de alta</td><td>Revisa la CSF; presenta aviso de actualización de obligaciones</td><td>30 min</td><td>Revisa tu CSF tras cada aviso</td></tr>
+</tbody></table>
+
+<h3 id="fallas-factura">Facturación</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-cfdi-receptor"><td>Error al timbrar por nombre, código postal o régimen del receptor (claves tipo CFDI401xx) [VERIFICAR códigos]</td><td>Datos distintos a la CSF del cliente</td><td>Copia nombre, CP y régimen exactos de su CSF (sin «S.A. de C.V.»)</td><td>5 min</td><td>Pide la CSF cada año</td></tr>
+<tr id="f-uso"><td>«El uso de CFDI no corresponde con el régimen del receptor»</td><td>Combinación prohibida</td><td>Usa G03 o el que corresponda; S01 si no hay efectos fiscales</td><td>5 min</td><td>Pregunta el uso al cliente</td></tr>
+<tr id="f-cancelar"><td>Cancelación «En proceso» o «Rechazada»</td><td>El receptor debe aceptar</td><td>Pide al cliente aceptar en su buzón; si rechaza, no se cancela. Si fue error, emite una de egreso (nota de crédito)</td><td>Hasta 72 h</td><td>Revisa antes de sellar</td></tr>
+<tr id="f-pue"><td>Cliente reclama que la factura PUE no está pagada</td><td>Se usó PUE con pago posterior</td><td>Cancela con motivo 01 y emite PPD con complemento al cobrar</td><td>15 min</td><td><a href="#factura-pue-ppd">Regla PUE/PPD</a></td></tr>
+<tr id="f-rep"><td>El cliente pide complemento de pago</td><td>Factura PPD cobrada sin REP</td><td>Emite el complemento con la fecha real del pago</td><td>10 min</td><td>Rutina mensual</td></tr>
+<tr id="f-cfdi-no-aparece"><td>Una factura no aparece en el portal</td><td>El emisor no la timbró, o aún no se refleja</td><td>Valida el UUID; pide al emisor que la timbre o reenvíe</td><td>1 a 3 días</td><td>Pide el XML al pagar</td></tr>
+</tbody></table>
+
+<h3 id="fallas-nomina">Nómina</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-timbra"><td>No hay recibos de nómina en el portal, o tienen errores</td><td>El patrón no timbra o timbra mal</td><td>Pide a RH que timbre o corrija; si no lo hace, queja en sat.gob.mx o asesoría en PRODECON</td><td>1 a 30 días</td><td>Revisa tus XML cada mes</td></tr>
+<tr id="f-ret-anual"><td>En la anual no aparece el ISR que te retuvieron</td><td>Recibos no timbrados o con RFC distinto</td><td>Captura con tus XML; pide corrección al patrón; guarda tus recibos como prueba</td><td>1 a 30 días</td><td>Suma tus XML con la <a href="#calculadora">calculadora</a></td></tr>
+<tr id="f-subsidio"><td>Te descuentan ISR aunque ganas poco, o el neto no cuadra</td><td>Subsidio no aplicado o con regla anterior</td><td>Compara con la calculadora y muestra a RH el decreto de 2026</td><td>1 periodo</td><td>Revisión mensual</td></tr>
+<tr id="f-sbc"><td>Tu SBC en el IMSS es menor a tu sueldo real</td><td>Patrón cotiza con salario menor</td><td>Revisa semanas cotizadas; pide corrección; si no, queja ante el IMSS</td><td>1 a 2 meses</td><td>Revisa tu SBC 2 veces al año</td></tr>
+<tr id="f-semanas"><td>Semanas cotizadas que no cuadran con tu historial</td><td>Altas o bajas tardías, otro NSS</td><td>Solicita aclaración en el IMSS con tus recibos; unifica NSS si tienes dos</td><td>1 a 3 meses</td><td>Un solo NSS</td></tr>
+</tbody></table>
+
+<h3 id="fallas-deducciones">Deducciones</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-ded-rechazo"><td>Una deducción no se acepta</td><td>Uso de CFDI distinto a D01–D10, pago en efectivo, RFC de otra persona o tope alcanzado</td><td>Pide refacturar con tu RFC y uso correcto (si es del mismo año); los pagos en efectivo no se pueden corregir</td><td>1 a 5 días</td><td>Al pagar, da tu CSF y paga con tarjeta</td></tr>
+<tr id="f-ded-precarga"><td>Una factura de gasto médico no aparece precargada</td><td>El proveedor no la timbró, o con uso G03</td><td>Agrégala manualmente con su UUID</td><td>10 min</td><td>Descarga tus recibidas en diciembre</td></tr>
+</tbody></table>
+
+<h3 id="fallas-declaraciones">Declaraciones</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-precarga"><td>Precarga vacía o con datos raros</td><td>CFDI pendientes, errores de terceros</td><td>Captura manualmente con tus XML</td><td>20 min</td><td>Registro mensual</td></tr>
+<tr id="f-ingresos"><td>Ingresos precargados no cuadran con tus facturas</td><td>Facturas PPD sin cobrar, canceladas o de otros meses</td><td>Declara lo efectivamente cobrado; conserva tu conciliación</td><td>30 min</td><td>Complementos de pago al día</td></tr>
+<tr id="f-obl-no-encontrada"><td>«Obligación no encontrada»</td><td>No dada de alta, o periodo anterior a tu alta</td><td>Revisa CSF y fecha de alta; aviso de actualización</td><td>30 min</td><td>CSF actualizada</td></tr>
+<tr id="f-linea"><td>Línea de captura vencida</td><td>Pasó su vigencia</td><td>Declaraciones &gt; Impresión de acuse &gt; genera nueva línea (con recargos)</td><td>5 min</td><td>Paga el mismo día</td></tr>
+<tr id="f-pago"><td>Pagaste pero la opinión dice que debes</td><td>El banco aún no informa, o pagaste con otra línea</td><td>Espera 72 h; si sigue, aclaración en Mi portal con recibo bancario</td><td>3 a 10 días</td><td>Guarda el recibo</td></tr>
+<tr id="f-ceros"><td>Declaraste en ceros pero sí tuviste ingresos</td><td>Error al capturar</td><td>Presenta complementaria con los datos correctos y paga diferencias</td><td>30 min</td><td>Revisa tus facturas antes</td></tr>
+<tr id="f-complementaria"><td>No sabes cómo corregir una declaración</td><td>—</td><td>Mismo periodo, tipo «Complementaria» &gt; «Modificación de obligaciones» (<a href="#decl-complementaria">pasos</a>)</td><td>30 min</td><td>—</td></tr>
+<tr id="f-a-cargo"><td>La anual sale a pagar y no lo esperabas</td><td>Dos patrones, subsidio recibido, ingresos extra, o deducciones faltantes</td><td>Revisa cada renglón; agrega deducciones; si no estás obligado, no la envíes</td><td>30 min</td><td><a href="#nom-dos-patrones">Revisa si estás obligado</a></td></tr>
+<tr id="f-devolucion"><td>Devolución rechazada o «en revisión»</td><td>CLABE de otra persona, deducciones dudosas, sin e.firma</td><td>Corrige y presenta complementaria o solicita la devolución en el FED (Mi portal) con e.firma</td><td>5 a 40 días hábiles</td><td>CLABE a tu nombre</td></tr>
+</tbody></table>
+
+<h3 id="fallas-constancias">Constancias</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-opinion"><td>Opinión de cumplimiento negativa</td><td>Declaraciones omitidas, adeudos, no localizado, e.firma o buzón</td><td>Lee el detalle del PDF, corrige cada punto y vuelve a generar en 24–72 h</td><td>1 a 7 días</td><td>Rutina mensual</td></tr>
+<tr id="f-csf-descarga"><td>La constancia no se descarga</td><td>Pop-ups, saturación</td><td>Permite ventanas emergentes, otro navegador, o la app SAT Móvil</td><td>10 min</td><td>Descárgala con tiempo</td></tr>
+</tbody></table>
+
+<h3 id="fallas-buzon">Buzón tributario</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-requerimiento"><td>Te llegó un requerimiento o carta invitación</td><td>El SAT detectó una diferencia o falta</td><td>Lee el plazo; responde en Mi portal o en el mismo buzón con pruebas; corrige si tiene razón</td><td>Según plazo (frecuente: 10 días hábiles)</td><td>Revisa el buzón cada mes</td></tr>
+<tr id="f-csd"><td>«Tu certificado de sello digital fue restringido»</td><td>Inconsistencias graves (art. 17-H Bis CFF)</td><td>Presenta la aclaración en línea en el plazo indicado (ficha 47/CFF [VERIFICAR número]); puede restablecerse mientras se resuelve</td><td>10 días hábiles para respuesta [VERIFICAR]</td><td>Declaraciones al día</td></tr>
+</tbody></table>
+
+<h3 id="fallas-escalar">A quién acudir (escalamiento)</h3>
+<table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+<tr><td>{g:marcasat}</td><td>Orientación general</td><td>55 627 22 728 desde todo el país [VERIFICAR número y horario 2026]</td></tr>
+<tr><td>Chat y «Aclaraciones» en Mi portal</td><td>Aclarar opinión, pagos, domicilio</td><td>sat.gob.mx &gt; Mi portal &gt; Servicios por internet &gt; Aclaraciones &gt; Solicitud [VERIFICAR ruta 2026]</td></tr>
+<tr><td>PRODECON</td><td>Defensa gratuita si el SAT no te responde o te trata mal; quejas, acuerdos conclusivos</td><td><a href="https://www.prodecon.gob.mx">prodecon.gob.mx</a>, 55 1205 9000 [VERIFICAR]</td></tr>
+<tr><td>IMSS</td><td>Semanas cotizadas, SBC, alta por tu patrón</td><td>Subdelegación con cita, o <a href="https://www.imss.gob.mx">imss.gob.mx</a></td></tr>
+<tr><td>Cita presencial SAT</td><td>e.firma, correcciones, casos que no salen en línea</td><td><a href="https://citas.sat.gob.mx">citas.sat.gob.mx</a> [VERIFICAR enlace]</td></tr>
+</tbody></table>
+</section>

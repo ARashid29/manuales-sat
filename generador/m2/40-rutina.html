@@ -1,0 +1,82 @@
+<section id="rutina" data-t="19. Rutina mensual">
+<s30><p>Un día fijo (por ejemplo el 8 de cada mes) revisa esta lista. Con empleados, suma 15 minutos.</p></s30>
+<ul class="chk" data-k="rutina">
+<li>Descargar facturas emitidas y recibidas del mes anterior. <a href="#descarga">Cómo</a></li>
+<li>Validar facturas recibidas y revisar que no haya EFOS. <a href="#factura-validar">Cómo</a></li>
+<li>Emitir complementos de pago y la factura global pendiente. <a href="#factura-pue-ppd">Cómo</a></li>
+<li>Conciliar bancos contra facturas.</li>
+<li>Calcular pago provisional de ISR, IVA y retenciones. <a href="#provisionales">Cómo</a></li>
+<li>Presentar declaración mensual y pagar antes del día 17.</li>
+<li>Pagar cuotas IMSS (y RCV/INFONAVIT si cierra bimestre) antes del día 17. <a href="#nom-pagos">Cómo</a></li>
+<li>Pagar el impuesto estatal sobre nómina.</li>
+<li>Presentar DIOT (antes de fin de mes). <a href="#diot">Cómo</a></li>
+<li>Enviar balanza de contabilidad electrónica (día 3 del segundo mes). <a href="#contabilidad">Cómo</a></li>
+<li>Revisar buzón tributario y opinión de cumplimiento. <a href="#buzon">Cómo</a></li>
+</ul>
+<p class="needs-js"><button type="button" onclick="document.querySelectorAll('[data-k^=rutina-]').forEach(function(c){c.checked=false;c.dispatchEvent(new Event('change'))})">↺ Reiniciar la lista para el próximo mes</button></p>
+</section>
+
+<section id="buzon" data-t="20. Buzón tributario">
+<s30><p>El {g:buzon} de la empresa es su domicilio digital. Registra correos de la empresa (hasta 5) y un celular, y revísalo cada semana.</p></s30>
+<ol>
+<li>sat.gob.mx &gt; Buzón tributario &gt; inicia con e.firma de la empresa [VERIFICAR ruta 2026].</li>
+<li>Configura medios de contacto y confirma el correo.</li>
+<li>Revisa notificaciones, requerimientos y avisos de restricción de CSD.</li>
+</ol>
+<av t="imp"><p>Un requerimiento notificado al buzón corre su plazo aunque nadie lo abra. Si no activas el buzón, hay multa (art. 86-C CFF).</p></av>
+</section>
+
+<section id="cambios-vida" data-t="21. Cambios en la empresa">
+<table><thead><tr><th>Cambio</th><th>Aviso</th><th>Plazo</th></tr></thead><tbody>
+<tr><td>Domicilio fiscal</td><td>Aviso de cambio de domicilio (en línea con e.firma)</td><td>Dentro del mes siguiente [VERIFICAR plazo]</td></tr>
+<tr><td>Cambio de régimen (General ↔ RESICO PM)</td><td>Actualización de actividades / opción</td><td>En enero, o al iniciar operaciones [VERIFICAR 2026]</td></tr>
+<tr><td>Nuevas actividades u obligaciones</td><td>Actualización de actividades económicas</td><td>Al iniciar</td></tr>
+<tr><td>Abrir o cerrar sucursal</td><td>Aviso de apertura o cierre de establecimiento</td><td>Dentro del mes siguiente</td></tr>
+<tr><td>Cambio de socios o representante</td><td>Aviso de actualización de socios; acta protocolizada</td><td>Dentro del mes siguiente; en la anual se informan socios</td></tr>
+<tr><td>Dejar de operar</td><td>Suspensión de actividades (PM: solo una vez y con requisitos) o inicio de liquidación</td><td>Dentro del mes siguiente</td></tr>
+<tr><td>Cerrar la empresa</td><td>Inicio de liquidación y cancelación en el RFC</td><td>Según el proceso de liquidación</td></tr>
+</tbody></table>
+<av t="err"><p>Dejar una empresa sin operaciones «abandonada»: siguen corriendo obligaciones mensuales y multas. Suspende o liquida formalmente.</p></av>
+</section>
+
+<section id="seguridad" data-t="22. Seguridad">
+<s30><p>La e.firma de la empresa y los CSD son llaves de la empresa. Contrólalos, revisa cada mes lo emitido a tu nombre y desconfía de mensajes que piden datos o pagos.</p></s30>
+<ul class="chk" data-k="seg">
+<li>Solo el dueño o representante guarda el .key y su contraseña de la e.firma.</li>
+<li>El proveedor de facturación solo tiene el CSD, nunca la e.firma.</li>
+<li>Cambio la Contraseña del SAT cuando sale un empleado que la usaba.</li>
+<li>Reviso facturas emitidas cada mes: si hay alguna que no hicimos, revoco el CSD.</li>
+<li>Valido a mis proveedores contra la lista de EFOS antes de pagar.</li>
+<li>No abro archivos de correos «del SAT»: el SAT no manda ejecutables ni ligas de pago.</li>
+</ul>
+<p>Si alguien factura con tu RFC: revoca CSD y e.firma en CertiSAT o con cita, cambia la Contraseña, presenta queja en sat.gob.mx y denuncia ante la Fiscalía.</p>
+</section>
+
+<section id="calendario" data-t="23. Calendario anual">
+<table><thead><tr><th>Fecha</th><th>Obligación</th><th>Quién</th></tr></thead><tbody>
+<tr><td>Día 17 de cada mes</td><td>ISR provisional, IVA, retenciones; cuotas IMSS</td><td>Todos</td></tr>
+<tr><td>Día 17 de ene, mar, may, jul, sep, nov</td><td>RCV e INFONAVIT del bimestre anterior</td><td>Patrones</td></tr>
+<tr><td>Último día de cada mes</td><td>DIOT del mes anterior [VERIFICAR]</td><td>Con obligación de IVA</td></tr>
+<tr><td>Día 3 del segundo mes</td><td>Balanza de comprobación (PM)</td><td>Personas morales</td></tr>
+<tr><td>Enero</td><td>Opción por RESICO PM; tablas nuevas de nómina</td><td>Todos</td></tr>
+<tr><td>Febrero</td><td>Cálculo anual de ISR de trabajadores; desde el 1, UMA nueva</td><td>Patrones</td></tr>
+<tr><td>Febrero (aprox.)</td><td>Revisión anual de la prima de riesgo de trabajo (IMSS)</td><td>Patrones con más de 10 trabajadores [VERIFICAR]</td></tr>
+<tr><td>31 de marzo</td><td>Anual de personas morales</td><td>PM</td></tr>
+<tr><td>30 de abril</td><td>Anual de personas físicas</td><td>PF con negocio</td></tr>
+<tr><td>30 de mayo / 29 de junio</td><td>PTU</td><td>PM / PF</td></tr>
+<tr><td>20 de diciembre</td><td>Aguinaldo</td><td>Patrones</td></tr>
+</tbody></table>
+<p>Versión para imprimir: <a href="#anexo-calendario">calendario imprimible</a>.</p>
+</section>
+
+<section id="multas" data-t="24. Multas, recargos y regularización">
+<table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
+<tr><td>Pago tardío</td><td>Actualización + recargos mensuales [VERIFICAR tasa 2026]</td><td>Art. 17-A y 21 CFF</td></tr>
+<tr><td>Declaración no presentada</td><td>Multa por obligación; menor si es espontánea [VERIFICAR montos 2026]</td><td>Art. 81–82 CFF</td></tr>
+<tr><td>No facturar o facturar mal</td><td>Multa; posible clausura del establecimiento</td><td>Art. 83–84 CFF</td></tr>
+<tr><td>No enviar contabilidad electrónica</td><td>Multa y posible restricción de CSD</td><td>Art. 83–84 y 17-H Bis CFF</td></tr>
+<tr><td>No retener o no enterar retenciones</td><td>La empresa paga el impuesto omitido, multa, y puede haber delito</td><td>Art. 26 y 76 CFF</td></tr>
+<tr><td>Omitir cuotas IMSS</td><td>Capitales constitutivos, multas y recargos del IMSS</td><td>LSS</td></tr>
+</tbody></table>
+<p><strong>Regularizarte:</strong> descarga la opinión, presenta omisiones en orden, paga con línea de captura o pide parcialidades (hasta 36 meses), y si recibiste multas, solicita reducción (art. 70-A CFF) o un acuerdo conclusivo en PRODECON.</p>
+</section>

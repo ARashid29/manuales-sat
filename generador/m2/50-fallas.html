@@ -1,0 +1,82 @@
+<section id="fallas" data-t="25. Fallas y soluciones">
+<s30><p>Encuentra tu problema en el diagnóstico rápido y ve directo a su solución: síntoma, causa, solución, tiempo y prevención.</p></s30>
+<h3 id="fallas-diagnostico">Diagnóstico rápido</h3>
+<ul>
+<li>No podemos entrar al portal → <a href="#f-pass">Contraseña</a>, <a href="#f-efirma-pass">e.firma: contraseña</a>, <a href="#f-efirma-par">archivos que no corresponden</a>, <a href="#f-efirma-vencida">vencida o revocada</a>, <a href="#f-portal">portal o navegador</a></li>
+<li>Datos de la empresa o régimen mal → <a href="#f-datos">Datos distintos al acta</a>, <a href="#f-regimen">Régimen equivocado</a>, <a href="#f-no-localizado">No localizado</a>, <a href="#f-obligacion">Obligación que no aparece</a></li>
+<li>Facturas → <a href="#f-cfdi-receptor">Nombre, CP o régimen</a>, <a href="#f-uso">Uso de CFDI</a>, <a href="#f-cancelar">Cancelación</a>, <a href="#f-pue">PUE/PPD</a>, <a href="#f-rep">Complemento de pago</a>, <a href="#f-cfdi-no-aparece">CFDI que no aparece</a></li>
+<li>Nómina → <a href="#f-timbra">Timbrado de nómina</a>, <a href="#f-ret-anual">Retenciones de trabajadores</a>, <a href="#f-subsidio">Subsidio</a>, <a href="#f-sbc">SBC</a>, <a href="#f-semanas">Semanas cotizadas</a></li>
+<li>Deducciones → <a href="#f-ded-rechazo">Gasto rechazado</a>, <a href="#f-ded-precarga">No precargado</a></li>
+<li>Declaraciones → <a href="#f-precarga">Precarga</a>, <a href="#f-ingresos">Ingresos no cuadran</a>, <a href="#f-obl-no-encontrada">Obligación no encontrada</a>, <a href="#f-linea">Línea vencida</a>, <a href="#f-pago">Pago no reflejado</a>, <a href="#f-ceros">Ceros mal presentada</a>, <a href="#f-complementaria">Complementaria</a>, <a href="#f-a-cargo">Saldo a cargo inesperado</a>, <a href="#f-devolucion">Devolución rechazada</a></li>
+<li>Constancias → <a href="#f-opinion">Opinión negativa</a>, <a href="#f-csf-descarga">No descarga</a></li>
+<li>Buzón → <a href="#f-requerimiento">Requerimiento o carta invitación</a>, <a href="#f-csd">CSD restringido</a></li>
+<li>Nada funcionó → <a href="#fallas-escalar">A quién acudir</a></li>
+</ul>
+<h3 id="fallas-acceso">Acceso</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-pass"><td>«Contraseña bloqueada» o inválida</td><td>Intentos fallidos o caducidad</td><td>Regenera con la e.firma de la empresa (<a href="#contrasena">pasos</a>)</td><td>5 min</td><td>Gestor de contraseñas</td></tr>
+<tr id="f-efirma-pass"><td>«Contraseña de la clave privada incorrecta»</td><td>Contraseña o .key equivocados</td><td>Prueba el .key correcto; sin la contraseña: nueva e.firma con cita</td><td>5 min / cita</td><td>Resguardo por el representante</td></tr>
+<tr id="f-efirma-par"><td>«El certificado no corresponde»</td><td>.cer y .key de distintas emisiones, o CSD en lugar de e.firma</td><td>Usa el par correcto; descarga el .cer en CertiSAT</td><td>10 min</td><td>Nombra carpetas «eFirma_AAAA» y «CSD_sucursal_AAAA»</td></tr>
+<tr id="f-efirma-vencida"><td>«Certificado caduco o revocado»</td><td>Pasaron 4 años o se revocó</td><td>Vigente: CertiSAT Web; vencida: cita presencial con el representante [VERIFICAR opciones en línea para PM]</td><td>15 min / cita</td><td>Recordatorio 2 meses antes</td></tr>
+<tr id="f-portal"><td>Portal lento, en blanco o sin respuesta</td><td>Saturación, caché, pop-ups</td><td>Otro navegador, ventana privada, permitir pop-ups, horario temprano</td><td>10 min</td><td>No dejar al día 17</td></tr>
+</tbody></table>
+<h3 id="fallas-rfc">RFC y régimen</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-datos"><td>Razón social o datos distintos al acta (o, en PF, a la CURP)</td><td>Error de captura en la inscripción</td><td>Aviso de corrección con cita y acta</td><td>1 a 15 días</td><td>Revisar la CSF al recibirla</td></tr>
+<tr id="f-regimen"><td>Régimen equivocado en la CSF</td><td>Inscripción o aviso mal hecho</td><td>Aviso de actualización; si cambias a RESICO PM, en enero</td><td>30 min</td><td><a href="#regimen-arbol">Árbol de decisión</a></td></tr>
+<tr id="f-no-localizado"><td>«No localizado»</td><td>El SAT no encontró el domicilio</td><td>Actualiza domicilio y presenta aclaración en Mi portal con pruebas</td><td>Hasta 6 días hábiles [VERIFICAR]</td><td>Domicilio con letrero y alguien que atienda</td></tr>
+<tr id="f-obligacion"><td>Falta una obligación (IVA, retenciones de salarios)</td><td>No se dio de alta</td><td>Aviso de actualización de obligaciones</td><td>30 min</td><td>CSF tras cada cambio</td></tr>
+</tbody></table>
+<h3 id="fallas-factura">Facturación</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-cfdi-receptor"><td>Rechazo por nombre, CP o régimen del receptor [VERIFICAR códigos]</td><td>No coincide con la CSF del cliente</td><td>Datos exactos de la CSF</td><td>5 min</td><td>Alta de clientes con CSF</td></tr>
+<tr id="f-uso"><td>Uso de CFDI inválido</td><td>No permitido para el régimen del receptor</td><td>G03 u otro válido</td><td>5 min</td><td>Catálogo actualizado</td></tr>
+<tr id="f-cancelar"><td>Cancelación en proceso o rechazada</td><td>El receptor debe aceptar</td><td>Gestiona con el cliente; si no, nota de crédito</td><td>Hasta 72 h</td><td>Revisión antes de timbrar</td></tr>
+<tr id="f-pue"><td>Factura PUE cobrada meses después</td><td>Método mal elegido</td><td>Sustituye con motivo 01 por una PPD y emite complemento</td><td>20 min</td><td>Política de crédito clara</td></tr>
+<tr id="f-rep"><td>Falta complemento de pago</td><td>Cobro de PPD no documentado</td><td>Emite el REP con la fecha real de cobro</td><td>10 min</td><td>Rutina mensual</td></tr>
+<tr id="f-cfdi-no-aparece"><td>CFDI recibido que no aparece en el portal</td><td>No timbrado por el proveedor</td><td>Valida UUID; pide el timbrado correcto; no pagues sin factura válida</td><td>1 a 3 días</td><td>Validar antes de pagar</td></tr>
+</tbody></table>
+<h3 id="fallas-nomina">Nómina (como patrón)</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-timbra"><td>Trabajador reclama que no tiene recibos o están mal</td><td>No se timbró o con datos erróneos</td><td>Timbra o sustituye los CFDI de nómina (motivo 01)</td><td>1 día</td><td>Timbrar en cada pago</td></tr>
+<tr id="f-ret-anual"><td>El trabajador no ve sus retenciones en su anual</td><td>CFDI con RFC equivocado o sin timbrar</td><td>Corrige y reemite</td><td>1 día</td><td>Validar RFC con su CSF</td></tr>
+<tr id="f-subsidio"><td>ISR mal calculado en sueldos bajos</td><td>Subsidio con parámetros de otro año</td><td>Actualiza tu sistema: 15.02 % UMA, límite $11,492.66</td><td>1 día</td><td>Actualizar tablas en enero</td></tr>
+<tr id="f-sbc"><td>Diferencias del IMSS (cédulas de diferencias)</td><td>SBC mal integrado o modificaciones tardías</td><td>Corrige el SBC en IDSE y paga diferencias</td><td>1 a 2 semanas</td><td>Revisar factor de integración</td></tr>
+<tr id="f-semanas"><td>Trabajador con semanas que no cuadran</td><td>Alta tardía o baja no presentada</td><td>Presenta movimientos afiliatorios y aclara en la subdelegación</td><td>1 a 2 meses</td><td>Alta antes de empezar</td></tr>
+</tbody></table>
+<h3 id="fallas-deducciones">Deducciones</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-ded-rechazo"><td>Gasto rechazado en revisión</td><td>Uso de CFDI, efectivo &gt; $2,000, RFC incorrecto, proveedor EFOS, o tope</td><td>Si es del mismo año, pide refacturar; si es EFOS, no se deduce</td><td>1 a 5 días</td><td>Checklist de requisitos</td></tr>
+<tr id="f-ded-precarga"><td>Gasto que no aparece en la precarga</td><td>Factura no timbrada o pendiente de complemento</td><td>Captura con tu contabilidad</td><td>10 min</td><td>Complementos al día</td></tr>
+</tbody></table>
+<h3 id="fallas-declaraciones">Declaraciones</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-precarga"><td>Precarga vacía o incorrecta</td><td>Facturas pendientes de timbrar o canceladas</td><td>Usa tu contabilidad, no la precarga</td><td>30 min</td><td>Conciliación mensual</td></tr>
+<tr id="f-ingresos"><td>Ingresos que no cuadran con los CFDI</td><td>PPD sin cobrar, anticipos, notas de crédito</td><td>Concilia y conserva papel de trabajo</td><td>1 h</td><td>Registro de cobranza</td></tr>
+<tr id="f-obl-no-encontrada"><td>«Obligación no encontrada»</td><td>Obligación no registrada o periodo previo a su alta</td><td>Aviso de actualización</td><td>30 min</td><td>CSF actualizada</td></tr>
+<tr id="f-linea"><td>Línea de captura vencida</td><td>Pasó su vigencia</td><td>Genera otra desde Impresión de acuse</td><td>5 min</td><td>Pagar el mismo día</td></tr>
+<tr id="f-pago"><td>Pago no reflejado</td><td>Banco aún no informa o línea equivocada</td><td>Espera 72 h; aclaración con comprobante bancario</td><td>3 a 10 días</td><td>Guardar comprobante</td></tr>
+<tr id="f-ceros"><td>Declaración en ceros con operaciones</td><td>Error de captura</td><td>Complementaria con datos reales</td><td>30 min</td><td>Revisión previa</td></tr>
+<tr id="f-complementaria"><td>Necesitas corregir</td><td>—</td><td>Complementaria, «Modificación de obligaciones»</td><td>30 min</td><td>—</td></tr>
+<tr id="f-a-cargo"><td>ISR anual a cargo muy alto</td><td>Coeficiente bajo, gastos no deducibles, ingresos no registrados</td><td>Revisa ajustes y deducciones; ajusta coeficiente a la baja solo con autorización (art. 14 LISR)</td><td>1 a 3 h</td><td>Revisión trimestral</td></tr>
+<tr id="f-devolucion"><td>Devolución de IVA rechazada</td><td>Falta de soporte, proveedores no localizados, DIOT incompleta</td><td>Atiende el requerimiento con papeles; presenta nueva solicitud</td><td>20 a 40 días hábiles</td><td>Expediente de cada factura</td></tr>
+</tbody></table>
+<h3 id="fallas-constancias">Constancias</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-opinion"><td>Opinión negativa</td><td>Declaraciones, DIOT o contabilidad omitidas; adeudos; no localizado; e.firma vencida</td><td>Corrige cada punto del PDF y regenera en 24–72 h</td><td>1 a 7 días</td><td>Rutina mensual</td></tr>
+<tr id="f-csf-descarga"><td>Constancia que no descarga</td><td>Pop-ups o saturación</td><td>Otro navegador o app SAT Móvil</td><td>10 min</td><td>Descargar con tiempo</td></tr>
+</tbody></table>
+<h3 id="fallas-buzon">Buzón</h3>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Tiempo</th><th>Prevención</th></tr></thead><tbody>
+<tr id="f-requerimiento"><td>Requerimiento o carta invitación</td><td>Diferencias detectadas por el SAT</td><td>Contesta en plazo con pruebas (Mi portal o buzón); corrige si procede</td><td>Según plazo</td><td>Revisión semanal del buzón</td></tr>
+<tr id="f-csd"><td>«CSD restringido»: no puedes facturar</td><td>Supuestos del art. 17-H Bis CFF (omisión de declaraciones, no localizado, discrepancias)</td><td>Presenta la solicitud de aclaración en línea (ficha 47/CFF [VERIFICAR]); se puede restablecer el CSD el día siguiente mientras se resuelve [VERIFICAR]</td><td>Respuesta en 10 días hábiles [VERIFICAR]</td><td>Obligaciones al día</td></tr>
+</tbody></table>
+<h3 id="fallas-escalar">A quién acudir</h3>
+<table><thead><tr><th>Dónde</th><th>Para qué</th><th>Cómo</th></tr></thead><tbody>
+<tr><td>{g:marcasat}</td><td>Orientación</td><td>55 627 22 728 [VERIFICAR]</td></tr>
+<tr><td>Mi portal: chat y aclaraciones</td><td>Opinión, pagos, domicilio, CSD</td><td>sat.gob.mx &gt; Mi portal &gt; Aclaraciones [VERIFICAR ruta 2026]</td></tr>
+<tr><td>PRODECON</td><td>Defensa gratuita, quejas, acuerdos conclusivos</td><td><a href="https://www.prodecon.gob.mx">prodecon.gob.mx</a></td></tr>
+<tr><td>IMSS</td><td>Registro patronal, SBC, cédulas de diferencias</td><td>Subdelegación con cita o <a href="https://www.imss.gob.mx">imss.gob.mx</a></td></tr>
+<tr><td>Cita SAT</td><td>e.firma de la empresa, correcciones</td><td><a href="https://citas.sat.gob.mx">citas.sat.gob.mx</a> [VERIFICAR enlace]</td></tr>
+</tbody></table>
+</section>

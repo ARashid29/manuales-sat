@@ -1,0 +1,79 @@
+<section id="facturacion" data-t="10. Facturación CFDI 4.0">
+<s30><p>Para facturar necesitas: tu e.firma o Contraseña, un {g:csd} (para la herramienta gratuita del SAT basta la Contraseña o e.firma) y los datos <strong>exactos</strong> del cliente de su CSF: RFC, nombre, código postal y régimen.</p></s30>
+<h3 id="factura-emitir">Emitir una factura</h3>
+<ficha d="Media" t="5 a 10 minutos por factura" n="CSF del cliente, tu Contraseña o e.firma, CSD" m="En línea" />
+<p><strong>Qué es:</strong> crear el {g:cfdi} que prueba tu venta o servicio. El XML es el documento válido.</p>
+<p><strong>Ficha oficial:</strong> «Genera tu factura» en <a href="https://portal.facturaelectronica.sat.gob.mx">portal.facturaelectronica.sat.gob.mx</a> [VERIFICAR enlace].</p>
+<h4>Requisitos</h4>
+<ul class="chk" data-k="fact-req">
+<li>Tener un régimen que permita facturar (RESICO, actividad empresarial, arrendamiento, plataformas).</li>
+<li>CSD vigente (se tramita en CertiSAT Web con tu e.firma; ve la guía de pequeñas empresas para detalle).</li>
+<li>Datos del cliente tal como están en su CSF: RFC, nombre o razón social (sin «S.A. de C.V.»), código postal, régimen fiscal.</li>
+<li>{g:uso-cfdi} que te diga el cliente.</li>
+</ul>
+<h4>Pasos (herramienta gratuita del SAT)</h4>
+<ol>
+<li>Entra a Factura electrónica &gt; Servicio de generación de factura &gt; Generar factura [VERIFICAR ruta 2026]. [CAPTURA: Factura electrónica &gt; Generar factura]</li>
+<li>Datos del emisor: elige tu régimen y tu tipo de factura (Ingreso).</li>
+<li>Receptor: RFC, nombre, código postal, régimen y uso del CFDI.</li>
+<li>Comprobante: forma de pago (01 efectivo, 03 transferencia, 04 tarjeta de crédito, 28 débito, 99 por definir) y método de pago ({g:pue} o {g:ppd}).</li>
+<li>Conceptos: clave de producto o servicio del catálogo del SAT, clave de unidad (E48 servicio, H87 pieza), descripción, cantidad, precio e impuestos (IVA 16 %, objeto de impuesto 02).</li>
+<li>Si el cliente es persona moral y tú estás en RESICO o eres profesionista: agrega las retenciones (ISR 1.25 % RESICO o 10 % honorarios; IVA 2/3 = 10.6667 %).</li>
+<li>Oprime <em>Sellar</em>, firma y descarga XML y PDF. Envíalos al cliente.</li>
+</ol>
+<av t="ok"><p>Valida la factura en <a href="https://verificacfdi.facturaelectronica.sat.gob.mx">verificacfdi.facturaelectronica.sat.gob.mx</a> con el {g:uuid}, tu RFC, el del cliente y el total: debe decir «Vigente».</p></av>
+<h3 id="factura-cancelar">Cancelar una factura</h3>
+<p>Solo cancela con una de estas cuatro razones (motivos de cancelación):</p>
+<table><thead><tr><th>Motivo</th><th>Cuándo usarlo</th><th>Qué hacer</th></tr></thead><tbody>
+<tr><td>01 Comprobante emitido con errores con relación</td><td>La factura tiene un error y vas a emitir una nueva que la sustituye</td><td>Emite primero la nueva relacionándola (tipo de relación 04 Sustitución) y luego cancela la vieja indicando el UUID nuevo</td></tr>
+<tr><td>02 Comprobante emitido con errores sin relación</td><td>Error, pero no vas a emitir una que la sustituya</td><td>Cancela directamente</td></tr>
+<tr><td>03 No se llevó a cabo la operación</td><td>La venta o el servicio no ocurrió</td><td>Cancela directamente</td></tr>
+<tr><td>04 Operación nominativa relacionada en una factura global</td><td>Hiciste factura global y el cliente pidió su factura individual</td><td>Cancela la global y relaciona</td></tr>
+</tbody></table>
+<ol>
+<li>Factura electrónica &gt; Cancelar factura [VERIFICAR ruta 2026]. Busca por UUID o fechas.</li>
+<li>Elige el motivo y, si es 01, el UUID que la sustituye. Firma con e.firma.</li>
+<li>Si el cliente debe aceptar, la cancelación queda «en proceso» hasta 72 horas; si no responde, se cancela sola [VERIFICAR].</li>
+</ol>
+<av t="fecha"><p>Plazo para cancelar: a más tardar en el mes en que debes presentar la declaración anual del año en que se emitió la factura (art. 29-A CFF). No requieren aceptación del receptor, entre otros, las facturas de hasta $1,000, las de nómina, egreso y traslado, y las canceladas poco después de emitirse [VERIFICAR lista y plazos de la regla 2.7.1.35 RMF 2026].</p></av>
+<h3 id="factura-validar">Consultar y validar</h3>
+<ul>
+<li><strong>Consultar las tuyas:</strong> Factura electrónica &gt; Consultar facturas emitidas o recibidas (por fechas o UUID). Puedes descargar XML y PDF.</li>
+<li><strong>Validar cualquier factura:</strong> verificacfdi.facturaelectronica.sat.gob.mx; también puedes escanear el QR del PDF.</li>
+</ul>
+<h3 id="factura-pue-ppd">PUE, PPD y complemento de pago</h3>
+<table><thead><tr><th>Situación</th><th>Método</th><th>Forma de pago</th><th>¿Complemento de pago?</th></tr></thead><tbody>
+<tr><td>Ya te pagaron todo al facturar (o te pagan dentro del mismo mes)</td><td>PUE</td><td>La real (03, 04, 01…)</td><td>No</td></tr>
+<tr><td>Te pagarán después del mes, o en partes, o no sabes cuándo</td><td>PPD</td><td>99 Por definir</td><td>Sí, uno por cada pago recibido</td></tr>
+</tbody></table>
+<p>El {g:rep} se emite a más tardar el día 5 del mes siguiente al que recibiste el pago (regla de la RMF) [VERIFICAR plazo 2026]. Pasos: Factura electrónica &gt; Generar factura &gt; tipo «Pago» &gt; agrega el UUID de la factura PPD, monto pagado, saldo anterior y parcialidad.</p>
+<av t="err"><p>Facturar como PUE algo que te pagan dos meses después. El cliente no puede deducir hasta que pague, y tú pagas IVA antes de cobrarlo. Usa PPD y emite el complemento cuando te paguen.</p></av>
+<h4>Si falla</h4>
+<table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td>Error de nombre del receptor (por ejemplo CFDI40145) [VERIFICAR códigos]</td><td>Nombre distinto al de su CSF</td><td>Copia el nombre exacto de la CSF, sin régimen societario</td><td>Pide siempre la CSF actualizada</td></tr>
+<tr><td>Error de código postal del receptor (por ejemplo CFDI40147) [VERIFICAR códigos]</td><td>CP distinto al domicilio fiscal</td><td>Usa el CP de la CSF</td><td>Ídem</td></tr>
+<tr><td>Error de régimen del receptor (por ejemplo CFDI40158) [VERIFICAR códigos]</td><td>Régimen no corresponde al RFC</td><td>Usa el régimen que aparece en su CSF</td><td>Ídem</td></tr>
+<tr><td>«Uso de CFDI no válido para el régimen»</td><td>Combinación prohibida en el catálogo</td><td>Pide al cliente otro uso (G03 suele servir) o S01 Sin efectos fiscales</td><td>Pregunta el uso al cliente</td></tr>
+<tr><td>Cancelación «en proceso» o «rechazada»</td><td>El cliente debe aceptar y no lo hizo o rechazó</td><td>Habla con él; si rechazó, no puedes cancelar sin su acuerdo</td><td>Revisa bien antes de timbrar</td></tr>
+</tbody></table>
+<p><strong>Plazo, costo y consecuencias:</strong> la herramienta del SAT es gratuita; los proveedores privados cobran. Debes emitir la factura al cobrar (o al momento de la operación). No facturar o hacerlo mal tiene multa (art. 83 y 84 CFF) y el cliente no puede deducir.</p>
+</section>
+
+<section id="descarga" data-t="11. Descarga masiva de CFDI">
+<s30><p>Descarga cada mes tus facturas emitidas y recibidas. Así detectas facturas que no reconoces (alguien usando tu RFC) y tienes respaldo para tus declaraciones.</p></s30>
+<ficha d="Media" t="10 minutos + espera de la solicitud" n="RFC y Contraseña o e.firma" m="En línea" />
+<ol>
+<li>Factura electrónica &gt; Consultar facturas emitidas (o recibidas) [VERIFICAR ruta 2026]. [CAPTURA: Consultar facturas recibidas]</li>
+<li>Elige el rango de fechas (un mes a la vez) y oprime <em>Buscar CFDI</em>.</li>
+<li>Oprime <em>Descargar seleccionados</em> o <em>Descarga masiva</em>. Algunas descargas grandes se generan como solicitud: regresa más tarde a <em>Recuperar descargas de CFDI</em>.</li>
+<li>Guarda el ZIP en 04_Facturas/2026/Recibidas/Mes.</li>
+</ol>
+<h3 id="descarga-no-reconocidas">Cómo detectar facturas que no reconoces</h3>
+<ul class="chk" data-k="descarga-rev">
+<li>Revisa «Recibidas»: ¿hay facturas de negocios donde no compraste? Puede ser error del vendedor (puso tu RFC).</li>
+<li>Revisa «Emitidas»: ¿hay facturas que no hiciste? Alguien podría estar usando tu e.firma o Contraseña.</li>
+<li>Si una recibida no es tuya: pide al emisor que la cancele; si no responde, presenta aclaración en Mi portal.</li>
+<li>Si una emitida no es tuya: cambia tu Contraseña, revoca tu e.firma y CSD, y presenta queja (ve <a href="#seguridad">Seguridad</a>).</li>
+</ul>
+<av t="pago"><p>Las facturas recibidas a tu nombre que no reconoces pueden aparecer como ingresos o gastos en tu precarga y hacer que el SAT te pida explicaciones.</p></av>
+</section>

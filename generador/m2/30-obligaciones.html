@@ -1,0 +1,128 @@
+<section id="nomina-patron" data-t="13. CFDI de nómina como patrón (IMSS e INFONAVIT)">
+<s30><p>Con tu primer trabajador: obtén tu {g:registro-patronal} en el IMSS, da de alta al trabajador antes de que empiece, timbra un CFDI de nómina por cada pago, retén y entera su ISR, y paga cuotas IMSS (mensuales) y RCV e INFONAVIT (bimestrales).</p></s30>
+<h3 id="nom-registro">Registro patronal e inscripción</h3>
+<ficha d="Media" t="1 a 3 días" n="e.firma de la empresa, CSF, comprobante de domicilio, actividad" m="En línea (Escritorio Virtual IMSS) o subdelegación" />
+<ol>
+<li>Entra al Escritorio Virtual del IMSS con la e.firma y solicita la inscripción patronal y en el seguro de riesgos de trabajo [VERIFICAR ruta 2026].</li>
+<li>Obtén el registro patronal y tu clase y prima de riesgo de trabajo (la primera vez, la prima media de tu clase).</li>
+<li>Tramita la certificación para usar {g:idse-sua} y el SUA o SIPARE.</li>
+<li>Regístrate en el impuesto estatal sobre nómina ({g:isn}) de tu estado.</li>
+</ol>
+<h3 id="nom-alta">Alta del trabajador y SBC</h3>
+<ul>
+<li>Alta en IDSE antes de que inicie labores o dentro del plazo legal [VERIFICAR plazo vigente art. 15 LSS y reglamento].</li>
+<li>Calcula su {g:sbc}: salario diario × {g:factor-integracion} (mínimo de ley 1.0493 el primer año) + otras prestaciones que integran.</li>
+<li>Avisa cambios de salario dentro de 5 días hábiles; bajas dentro de 5 días hábiles.</li>
+</ul>
+<h3 id="nom-timbrar">Timbrar la nómina</h3>
+<ol>
+<li>Usa un sistema de nómina o la herramienta del SAT (tipo de comprobante «Nómina», complemento 1.2).</li>
+<li>Por cada pago: percepciones (gravadas y exentas), deducciones (001 IMSS, 002 ISR…), otros pagos (subsidio causado), días pagados, SBC.</li>
+<li>Timbra a más tardar en la fecha de pago [VERIFICAR plazo de la RMF 2026] y entrega XML y PDF al trabajador.</li>
+</ol>
+<h3 id="nom-pagos">Pagos del patrón</h3>
+<table><thead><tr><th>Qué</th><th>Cuándo</th><th>Cómo</th></tr></thead><tbody>
+<tr><td>ISR retenido a trabajadores</td><td>Día 17 del mes siguiente</td><td>Declaración mensual (retenciones por salarios)</td></tr>
+<tr><td>Cuotas IMSS (enfermedad, invalidez, riesgos, guarderías)</td><td>Día 17 del mes siguiente</td><td>SUA o SIPARE</td></tr>
+<tr><td>Retiro, cesantía y vejez + INFONAVIT 5 %</td><td>Día 17 del mes siguiente a cada bimestre</td><td>SUA o SIPARE</td></tr>
+<tr><td>Descuentos de créditos INFONAVIT y FONACOT</td><td>Con las cuotas</td><td>SUA / portal FONACOT</td></tr>
+<tr><td>Impuesto sobre nómina estatal</td><td>Según tu estado</td><td>Portal de finanzas estatal</td></tr>
+<tr><td>Cálculo anual del ISR de cada trabajador</td><td>A más tardar en febrero</td><td>En la nómina; refleja ajustes en CFDI</td></tr>
+<tr><td>PTU</td><td>Mayo (personas morales) / junio (personas físicas)</td><td>CFDI de nómina con percepción 003</td></tr>
+</tbody></table>
+<p>Estima cuánto cuesta un trabajador con la <a href="#calc-empleado">calculadora de costo de un empleado</a>. Cuotas de referencia: <a href="#caso-empleados">caso práctico</a>.</p>
+<av t="pago"><p>La cuota patronal de cesantía y vejez sube cada año hasta 2030 (reforma de 2020). En 2026 va de 3.150 % (salario mínimo) a 7.513 % (más de 4 UMA) del SBC [VERIFICAR tabla 2026 en imss.gob.mx].</p></av>
+</section>
+
+<section id="provisionales" data-t="14. Pagos provisionales">
+<s30><p>Cada mes, antes del día 17, calculas el ISR a cuenta del año y el IVA del mes. En régimen general usas el coeficiente de utilidad; en RESICO PM, lo cobrado menos lo pagado; en RESICO PF, una tasa sobre lo cobrado.</p></s30>
+<h3 id="prov-general">Persona moral, régimen general (art. 14 LISR)</h3>
+<ol>
+<li>Ingresos nominales acumulados del 1 de enero al último día del mes.</li>
+<li>× Coeficiente de utilidad (de la última anual de 12 meses) = utilidad fiscal estimada.</li>
+<li>− Pérdidas fiscales pendientes (y PTU pagada, en partes iguales de mayo a diciembre).</li>
+<li>× 30 % = ISR.</li>
+<li>− Pagos provisionales anteriores y retenciones = <strong>pago del mes</strong>.</li>
+</ol>
+<h3 id="prov-resico-pm">RESICO personas morales (flujo)</h3>
+<ol>
+<li>Ingresos <strong>cobrados</strong> del 1 de enero al mes.</li>
+<li>− Deducciones autorizadas <strong>pagadas</strong> en el mismo periodo (y PTU pagada y pérdidas).</li>
+<li>× 30 % − pagos anteriores − retenciones = pago del mes.</li>
+</ol>
+<h3 id="prov-pf">Personas físicas con negocio</h3>
+<ul>
+<li><strong>RESICO PF:</strong> ingresos cobrados del mes × tasa (1 % a 2.5 %). No se acumula.</li>
+<li><strong>Actividad empresarial:</strong> (ingresos cobrados − deducciones pagadas acumulados) con la tarifa acumulada del mes del Anexo 8 RMF 2026 (art. 106) − pagos anteriores − retenciones.</li>
+</ul>
+<h3 id="prov-iva">IVA mensual (definitivo)</h3>
+<p>IVA cobrado − IVA retenido por clientes − IVA acreditable pagado = IVA a pagar (o a favor). Se presenta en la misma declaración.</p>
+<h3 id="prov-pasos">Pasos en el portal</h3>
+<ol>
+<li>Declaraciones &gt; Mensuales &gt; Presentar declaración [VERIFICAR ruta 2026]. [CAPTURA: Declaraciones &gt; Mensuales]</li>
+<li>Elige periodo y obligaciones (ISR PM, IVA, retenciones).</li>
+<li>Revisa la precarga contra tu contabilidad; captura coeficiente, pérdidas, retenciones.</li>
+<li>Envía y paga con la línea de captura.</li>
+</ol>
+<p>Calcula con la <a href="#anexo-calculadoras">calculadora de pago provisional</a>. Ejemplo en el <a href="#ej-provisional-pm">anexo</a>.</p>
+<av t="fecha"><p>Día 17 del mes siguiente. Las personas morales no tienen días adicionales por RFC [VERIFICAR regla vigente].</p></av>
+</section>
+
+<section id="diot" data-t="15. DIOT">
+<s30><p>La {g:diot} es un informe mensual de a quién le pagaste y cuánto IVA. Se presenta aunque sea en ceros si tienes obligación de IVA.</p></s30>
+<ficha d="Media" t="15 a 60 minutos" n="Facturas recibidas pagadas del mes, RFC de proveedores" m="En línea" />
+<ol>
+<li>sat.gob.mx &gt; DIOT &gt; presentar declaración del mes [VERIFICAR ruta y formato vigente 2026]. [CAPTURA: DIOT]</li>
+<li>Captura por proveedor: RFC, tipo (nacional, extranjero, global), valor de actos pagados a 16 %, 8 %, 0 %, exentos, IVA pagado, IVA retenido.</li>
+<li>Puedes cargar un archivo de texto con todos los proveedores (layout del SAT).</li>
+<li>Envía y guarda el acuse.</li>
+</ol>
+<av t="fecha"><p>A más tardar el último día del mes siguiente (art. 32 fr. VIII LIVA y regla de la RMF) [VERIFICAR plazo 2026]. Las personas físicas en RESICO pueden estar relevadas [VERIFICAR regla 2026].</p></av>
+</section>
+
+<section id="contabilidad" data-t="16. Contabilidad electrónica">
+<s30><p>Las empresas llevan contabilidad en un sistema y envían al SAT su catálogo de cuentas (una vez y cuando cambie) y su balanza de comprobación cada mes. Las pólizas solo cuando el SAT las pide.</p></s30>
+<table><thead><tr><th>Archivo</th><th>Cuándo se envía</th><th>Quién</th></tr></thead><tbody>
+<tr><td>Catálogo de cuentas (XML, código agrupador del SAT)</td><td>Con la primera balanza y cada vez que lo modificas</td><td>Personas morales; personas físicas en actividad empresarial</td></tr>
+<tr><td>Balanza de comprobación mensual</td><td>Personas morales: a más tardar el día 3 del segundo mes siguiente (enero → 3 de marzo); personas físicas: día 5 del segundo mes siguiente</td><td>Ídem</td></tr>
+<tr><td>Balanza de cierre (ajustes)</td><td>Hasta el 20 de abril del año siguiente (PM)</td><td>Personas morales</td></tr>
+<tr><td>Pólizas y auxiliares</td><td>Solo si el SAT los requiere</td><td>Todos</td></tr>
+</tbody></table>
+<p class="muted">Fuente: art. 28 CFF, Anexo 24 RMF. Personas físicas en RESICO no llevan contabilidad electrónica; RESICO PM y personas físicas con ingresos bajos pueden tener facilidades [VERIFICAR reglas 2026].</p>
+<ol>
+<li>Usa un sistema contable que genere los XML del Anexo 24.</li>
+<li>sat.gob.mx &gt; Contabilidad electrónica &gt; Envío [VERIFICAR ruta 2026]: carga el archivo comprimido (.zip) con tu e.firma.</li>
+<li>Descarga el acuse de aceptación (llega a tu buzón).</li>
+</ol>
+</section>
+
+<section id="anual" data-t="17. Declaración anual de la empresa y PTU">
+<s30><p>Las personas morales presentan su anual a más tardar el 31 de marzo; las personas físicas con negocio, en abril. Con el resultado de la anual se calcula la PTU y el nuevo coeficiente de utilidad.</p></s30>
+<h3 id="anual-pm">Anual de persona moral</h3>
+<ol>
+<li>Cierra tu contabilidad: inventarios, depreciaciones, ajuste anual por inflación (régimen general).</li>
+<li>Declaraciones &gt; Anual &gt; Personas morales &gt; ejercicio 2026 [VERIFICAR ruta 2026]. [CAPTURA: Anual PM]</li>
+<li>Captura o revisa: ingresos acumulables, deducciones autorizadas, PTU pagada, pérdidas, ISR 30 %, pagos provisionales y retenciones.</li>
+<li>Revisa el coeficiente de utilidad que resulta (lo usarás de mayo en adelante).</li>
+<li>Envía, paga o solicita devolución.</li>
+</ol>
+<h3 id="anual-ptu">PTU</h3>
+<p>10 % de la renta gravable de la anual. Se paga a los trabajadores a más tardar el 30 de mayo (personas morales) o el 29 de junio (personas físicas). Tope por trabajador: 3 meses de su salario o el promedio de los últimos 3 años (art. 127 LFT). La PTU pagada se deduce en los pagos provisionales de mayo a diciembre.</p>
+<h3 id="anual-pf">Anual de persona física con negocio</h3>
+<p>En abril; se suman todos tus regímenes. Explicación en la guía de personas físicas.</p>
+<av t="fecha"><p>Personas morales: 31 de marzo de 2027 por el ejercicio 2026. Personas físicas: 30 de abril de 2027.</p></av>
+</section>
+
+<section id="archivo" data-t="18. Archivo de CFDI y papeles (5 años)">
+<s30><p>Guarda XML de todas tus facturas, acuses, contabilidad, contratos y estados de cuenta mínimo 5 años desde la fecha de la declaración (art. 30 CFF). En algunos casos el plazo es mayor (por ejemplo, actas, aumentos de capital y pérdidas: mientras existan sus efectos).</p></s30>
+<ul class="chk" data-k="archivo">
+<li>XML de facturas emitidas y recibidas, por año y mes.</li>
+<li>Acuses de declaraciones y comprobantes de pago.</li>
+<li>Contabilidad electrónica y sus acuses.</li>
+<li>CFDI de nómina, SUA y comprobantes de cuotas.</li>
+<li>Contratos (clientes, proveedores, arrendamiento, préstamos).</li>
+<li>Estados de cuenta bancarios.</li>
+<li>Acta constitutiva, asambleas, poderes: de forma permanente.</li>
+<li>Dos copias: equipo de la empresa y respaldo externo cifrado.</li>
+</ul>
+</section>

@@ -1,0 +1,93 @@
+<section id="pm" data-t="4. Persona moral: constitución, RFC y e.firma">
+<s30><p>La empresa nace con un acta constitutiva (ante notario, o en línea si es S.A.S.). Después se inscribe en el RFC y saca su e.firma. Todo lo hace el representante legal con su propia e.firma vigente.</p></s30>
+<h3 id="pm-constituir">Constituir la empresa</h3>
+<ficha d="Alta" t="1 a 4 semanas (notario) o 1 a 3 días (S.A.S. en línea)" n="Identificaciones y RFC de socios, nombre autorizado, objeto social" m="Notaría o en línea" />
+<ul>
+<li><strong>Con notario:</strong> S.A. de C.V. o S. de R.L. de C.V. El notario puede inscribir la empresa en el RFC y darte la cédula.</li>
+<li><strong>S.A.S. en línea:</strong> en el portal de la Secretaría de Economía (tuempresa.gob.mx), con e.firma de todos los socios. Tiene un tope de ingresos anuales [VERIFICAR monto 2026]; si lo rebasa, debe transformarse.</li>
+<li>Antes: autorización de uso de denominación (nombre) en la Secretaría de Economía.</li>
+</ul>
+<h3 id="pm-rfc">Inscripción en el RFC</h3>
+<ficha d="Media" t="Cita de 1 hora o el notario lo hace" n="Acta, poder del representante, su identificación y e.firma, comprobante de domicilio" m="Presencial o vía notario" />
+<ul class="chk" data-k="pm-rfc">
+<li>Acta constitutiva inscrita o en trámite de inscripción en el Registro Público de Comercio.</li>
+<li>Poder notarial del representante legal.</li>
+<li>Identificación oficial y e.firma vigente del representante.</li>
+<li>Comprobante del domicilio fiscal de la empresa.</li>
+<li>RFC de cada socio (los socios extranjeros, su identificación fiscal).</li>
+</ul>
+<ol>
+<li>Agenda cita en citas.sat.gob.mx &gt; Inscripción de personas morales, o pídelo al notario.</li>
+<li>El SAT valida documentos y entrega la CSF con RFC de 12 caracteres.</li>
+<li>Revisa régimen (General o RESICO PM) y obligaciones en la CSF.</li>
+</ol>
+<h3 id="pm-efirma">e.firma de la persona moral</h3>
+<ficha d="Media" t="Cita de 1 hora" n="Requerimiento .req, acta, poder, INE y e.firma del representante" m="Presencial" />
+<ol>
+<li>Con Certifica genera el requerimiento de la empresa (RFC de la empresa y del representante).</li>
+<li>En la cita entrega acta, poder e identificación; el representante firma con su e.firma personal.</li>
+<li>Recibes el .cer de la empresa. Guárdalo con el .key en 03_eFirma_CSD y en un respaldo.</li>
+</ol>
+<av t="imp"><p>La e.firma de la empresa vale 4 años y la del representante debe estar vigente para muchos trámites. Su renovación sigue las mismas reglas que la de las personas físicas (CertiSAT Web si está vigente).</p></av>
+<p><strong>Plazo, costo y consecuencias:</strong> el SAT no cobra; el notario sí. Inscríbete dentro del mes siguiente a la firma del acta. Sin RFC la empresa no puede facturar ni abrir cuenta bancaria.</p>
+</section>
+
+<section id="contrasena" data-t="5. Contraseña de la empresa">
+<s30><p>La {g:contrasena} de una persona moral se genera con su e.firma (no con SAT ID). Sirve para facturar en la herramienta gratuita y presentar declaraciones.</p></s30>
+<ol>
+<li>sat.gob.mx &gt; Genera y actualiza tu Contraseña &gt; con e.firma [VERIFICAR ruta 2026]. [CAPTURA: Genera tu Contraseña &gt; e.firma]</li>
+<li>Carga .cer y .key de la empresa y la contraseña de la llave.</li>
+<li>Define la Contraseña y un correo de la empresa. Descarga el acuse.</li>
+</ol>
+<av t="err"><p>Compartir la Contraseña con todos los empleados. Dala solo a quien factura y cámbiala cuando esa persona se vaya.</p></av>
+</section>
+
+<section id="csd" data-t="6. Certificado de Sello Digital (CSD)">
+<s30><p>El {g:csd} son unos archivos .cer y .key distintos a la e.firma que solo sirven para sellar facturas. Se piden en línea con la e.firma, en CertiSAT Web. Puedes tener uno por sucursal.</p></s30>
+<ficha d="Media" t="20 minutos" n="e.firma vigente, programa Certifica" m="En línea" />
+<p><strong>Ficha oficial:</strong> «Solicitud del Certificado de sello digital» en <a href="https://www.sat.gob.mx">sat.gob.mx</a> [VERIFICAR enlace a la ficha].</p>
+<ol>
+<li>Abre Certifica &gt; Solicitud de Certificado de Sello Digital. Escribe nombre de la sucursal o unidad y crea la contraseña de la llave. Se genera un .sdg y un .key.</li>
+<li>Entra a CertiSAT Web con la e.firma &gt; Envío de solicitud de certificados de sello digital [VERIFICAR ruta 2026]. [CAPTURA: CertiSAT &gt; Envío de solicitud de CSD]</li>
+<li>Carga el .sdg y descarga el acuse.</li>
+<li>En «Recuperación de certificados» descarga el .cer del CSD.</li>
+<li>Carga .cer y .key del CSD en tu sistema de facturación (o en el de tu proveedor).</li>
+</ol>
+<av t="ok"><p>CertiSAT Web &gt; Consulta de certificados: el CSD aparece «Activo». Timbra una factura de prueba de $1 a tu propio RFC y cancélala.</p></av>
+<h4>Si falla</h4>
+<table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td>«No se puede emitir el certificado»</td><td>Opinión negativa, domicilio no localizado o e.firma vencida</td><td>Corrige el motivo y vuelve a solicitar</td><td>Revisa tu opinión antes</td></tr>
+<tr><td>«Certificado restringido» al timbrar</td><td>El SAT dejó sin efecto el CSD (art. 17-H Bis CFF)</td><td>Ve <a href="#f-csd">CSD restringido</a></td><td>Declaraciones al día</td></tr>
+<tr><td>Tu proveedor de facturación rechaza el CSD</td><td>Subiste la e.firma en lugar del CSD, o par incorrecto</td><td>Sube el .cer y .key del CSD con su contraseña</td><td>Nombra los archivos con claridad</td></tr>
+</tbody></table>
+<p><strong>Plazo, costo y consecuencias:</strong> gratis; vigencia de 4 años. Sin CSD vigente no puedes facturar.</p>
+</section>
+
+<section id="constancias" data-t="7. Constancias y opinión para clientes">
+<s30><p>Tu {g:csf} y tu {g:opinion} son la «tarjeta de presentación» fiscal de tu negocio. Muchos clientes las piden antes de darte de alta como proveedor.</p></s30>
+<h3 id="constancias-csf">Constancia de Situación Fiscal</h3>
+<p>sat.gob.mx &gt; Genera tu Constancia de Situación Fiscal &gt; inicia con Contraseña o e.firma de la empresa &gt; Generar [VERIFICAR ruta 2026]. Revisa razón social, régimen, domicilio y obligaciones.</p>
+<h3 id="constancias-opinion">Opinión de cumplimiento (32-D)</h3>
+<p>sat.gob.mx &gt; Opinión del cumplimiento &gt; Generar. Si es negativa, el PDF dice por qué; corrige y espera 24 a 72 horas. Ve <a href="#f-opinion">Opinión negativa</a>.</p>
+<h3 id="constancias-clientes">Opinión para clientes, IMSS, INFONAVIT y REPSE</h3>
+<ul>
+<li><strong>Opinión pública:</strong> puedes autorizar en el portal que tu opinión sea consultable por terceros con tu RFC [VERIFICAR ruta 2026].</li>
+<li><strong>Opinión del IMSS (art. 32-D CFF):</strong> si tienes trabajadores, en el portal del IMSS (Escritorio Virtual) [VERIFICAR ruta].</li>
+<li><strong>Constancia de situación fiscal del INFONAVIT:</strong> en el portal empresarial del INFONAVIT [VERIFICAR ruta].</li>
+<li><strong>{g:repse}:</strong> si das servicios especializados con tu personal en instalaciones del cliente, regístrate en repse.stps.gob.mx; sin registro, tu cliente no puede deducir ni acreditar el IVA de tu factura.</li>
+</ul>
+</section>
+
+<section id="ingresos" data-t="8. Qué sí es ingreso para tu negocio">
+<s30><p>Todo lo que cobras por vender o dar servicios es ingreso. Las aportaciones de capital de los {g:socios} y los préstamos no lo son, si están documentados.</p></s30>
+<table><thead><tr><th>Entrada de dinero</th><th>¿Es ingreso?</th><th>Qué documentar</th></tr></thead><tbody>
+<tr><td>Ventas y servicios</td><td>Sí</td><td>CFDI de ingreso</td></tr>
+<tr><td>Anticipos de clientes</td><td>Sí, cuando los cobras</td><td>CFDI de anticipo y luego la factura con relación</td></tr>
+<tr><td>Aportación de capital de socios</td><td>No</td><td>Acta de asamblea y transferencia desde la cuenta del socio</td></tr>
+<tr><td>Préstamo de socio o de banco</td><td>No</td><td>Contrato de préstamo y transferencia. Si es de socio y pasa de $600,000, infórmalo [VERIFICAR obligación]</td></tr>
+<tr><td>Intereses ganados</td><td>Sí</td><td>Estado de cuenta</td></tr>
+<tr><td>Venta de un activo de la empresa</td><td>Sí (la ganancia)</td><td>CFDI de venta; cálculo de la ganancia</td></tr>
+<tr><td>Depósitos en efectivo</td><td>Depende del origen</td><td>Los bancos informan al SAT los depósitos en efectivo de más de $15,000 al mes; documenta su origen</td></tr>
+</tbody></table>
+<av t="err"><p>Usar la cuenta de la empresa para gastos personales o recibir pagos del negocio en tu cuenta personal. Se mezclan ingresos y el SAT puede considerarlos tuyos o de la empresa.</p></av>
+</section>

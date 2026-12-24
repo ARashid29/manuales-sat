@@ -1,0 +1,14 @@
+{
+  "persona-moral": ["Persona moral", "Empresa o sociedad creada ante notario o en línea (S.A. de C.V., S. de R.L., S.A.S., A.C.). Tiene RFC de 12 caracteres y obligaciones propias, separadas de las de sus socios."],
+  "pf-negocio": ["Persona física con negocio", "Tú mismo, con tu RFC de 13 caracteres, como dueño del negocio. Respondes con tu patrimonio personal."],
+  "coeficiente": ["Coeficiente de utilidad", "Número que resulta de dividir la utilidad fiscal entre los ingresos del último año completo. Se usa para calcular los pagos provisionales del régimen general."],
+  "contabilidad-e": ["Contabilidad electrónica", "Catálogo de cuentas y balanza de comprobación en archivos XML que se envían al SAT (y pólizas, si te las piden)."],
+  "diot": ["DIOT", "Declaración Informativa de Operaciones con Terceros: lista mensual de tus proveedores y el IVA que les pagaste."],
+  "repse": ["REPSE", "Registro de Prestadoras de Servicios Especializados u Obras Especializadas de la Secretaría del Trabajo. Lo necesitas si das servicios especializados con tu personal en instalaciones del cliente."],
+  "isn": ["ISN", "Impuesto sobre nóminas: impuesto estatal (no federal) sobre los sueldos que pagas. La tasa la fija cada estado."],
+  "registro-patronal": ["Registro patronal", "Número que te da el IMSS como patrón. Con él das de alta a tus trabajadores y pagas sus cuotas."],
+  "idse-sua": ["IDSE y SUA", "IDSE: sistema del IMSS para altas, bajas y cambios de salario. SUA (o SIPARE): sistemas para calcular y pagar las cuotas obrero-patronales."],
+  "factura-global": ["Factura global", "CFDI que agrupa las ventas al público en general (RFC XAXX010101000) que no pidieron factura, por día, semana, mes o bimestre."],
+  "flujo": ["Flujo de efectivo", "Forma de calcular la utilidad con lo que realmente cobraste y pagaste, no con lo que facturaste."],
+  "socios": ["Socios o accionistas", "Dueños de la persona moral. Sus aportaciones de capital no son ingresos de la empresa."]
+}

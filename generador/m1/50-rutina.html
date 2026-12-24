@@ -1,0 +1,106 @@
+<section id="rutina" data-t="15. Rutina mensual de 30 minutos">
+<s30><p>Un día fijo cada mes (por ejemplo el día 10), dedica 30 minutos a esta lista. Así nunca se te junta nada.</p></s30>
+<ul class="chk" data-k="rutina">
+<li>(5 min) Descarga tus facturas emitidas y recibidas del mes anterior. <a href="#descarga">Cómo</a></li>
+<li>(3 min) Revisa que no haya facturas que no reconoces. <a href="#descarga-no-reconocidas">Cómo</a></li>
+<li>(3 min) Revisa tu buzón tributario. <a href="#buzon">Cómo</a></li>
+<li>(5 min) Anota ingresos y gastos en tu <a href="#anexo-plantillas">registro</a>.</li>
+<li>(2 min) Emite los complementos de pago de lo que cobraste (facturas PPD). <a href="#factura-pue-ppd">Cómo</a></li>
+<li>(10 min) Presenta tu declaración mensual y paga antes del día 17. <a href="#decl-mensual">Cómo</a></li>
+<li>(2 min) Si eres asalariado: guarda tus XML de nómina y compáralos con tu depósito. <a href="#calculadora">Calculadora</a></li>
+</ul>
+<p class="needs-js"><button type="button" onclick="document.querySelectorAll('[data-k^=rutina-]').forEach(function(c){c.checked=false;c.dispatchEvent(new Event('change'))})">↺ Reiniciar la lista para el próximo mes</button></p>
+</section>
+
+<section id="buzon" data-t="16. Buzón tributario">
+<s30><p>El {g:buzon} es como tu correo oficial con el SAT. Lo que llega ahí cuenta como notificación aunque no lo abras. Actívalo y revísalo cada mes.</p></s30>
+<ficha d="Fácil" t="10 minutos" n="Contraseña o e.firma, correo y celular" m="En línea" />
+<ol>
+<li>sat.gob.mx &gt; Buzón tributario [VERIFICAR ruta 2026]. Inicia sesión. [CAPTURA: Buzón tributario]</li>
+<li>Registra o confirma hasta 5 correos y un celular como medios de contacto.</li>
+<li>Abre el correo de confirmación y oprime el enlace (vence en 72 horas aprox.).</li>
+<li>Cada mes revisa: Notificaciones, Comunicados, y Mis trámites.</li>
+</ol>
+<av t="imp"><p>Si no activas tu buzón, el SAT puede considerar que te «opones a la notificación» y notificarte por estrados, además de multarte (art. 86-C CFF).</p></av>
+<p><strong>Qué puede llegar:</strong> {g:carta-invitacion|cartas invitación}, requerimientos (tienen plazo para contestar, normalmente 10 días hábiles), resoluciones, avisos de restricción de sellos, recordatorios.</p>
+</section>
+
+<section id="cambios-vida" data-t="17. Cambios de vida fiscal">
+<s30><p>Cuando cambias de domicilio, empiezas o dejas una actividad o cambias de régimen, debes avisar al SAT con un «aviso de actualización». Muchos se hacen en línea; tienes un plazo (normalmente un mes).</p></s30>
+<table><thead><tr><th>Cambio</th><th>Trámite</th><th>Plazo</th><th>En línea</th></tr></thead><tbody>
+<tr><td>Cambio de domicilio fiscal</td><td>Aviso de cambio de domicilio</td><td>Dentro del mes siguiente al cambio [VERIFICAR plazo vigente art. 30 RCFF]</td><td>Sí, con Contraseña o e.firma</td></tr>
+<tr><td>Empezar a trabajar por mi cuenta o rentar</td><td>Actualización de actividades económicas y obligaciones</td><td>Al iniciar</td><td>Sí</td></tr>
+<tr><td>Cambiar de régimen (por ejemplo a RESICO)</td><td>Actualización de actividades / opción de régimen</td><td>Normalmente en enero [VERIFICAR 2026]</td><td>Sí</td></tr>
+<tr><td>Dejar de tener ingresos</td><td>Suspensión de actividades</td><td>Dentro del mes siguiente</td><td>Sí (persona física)</td></tr>
+<tr><td>Reanudar actividades</td><td>Reanudación de actividades</td><td>Dentro del mes siguiente</td><td>Sí</td></tr>
+<tr><td>Fallecimiento</td><td>Aviso de apertura de sucesión</td><td>Lo presenta el albacea</td><td>Presencial</td></tr>
+</tbody></table>
+<ol>
+<li>sat.gob.mx &gt; Trámites del RFC &gt; Actualización en el RFC [VERIFICAR ruta 2026]. [CAPTURA: Actualización en el RFC]</li>
+<li>Elige el aviso, llena los datos y envía con tu e.firma o Contraseña.</li>
+<li>Descarga el acuse y genera de nuevo tu CSF para confirmar el cambio.</li>
+</ol>
+<av t="err"><p>Suspender actividades sin presentar las declaraciones pendientes. Primero ponte al corriente; luego suspende.</p></av>
+</section>
+
+<section id="seguridad" data-t="18. Seguridad y fraudes">
+<s30><p>El SAT nunca te pide tu contraseña, tu e.firma ni pagos por correo, WhatsApp o llamada. Tu .key y su contraseña nunca se comparten, ni con tu contador.</p></s30>
+<h3 id="seg-fraudes">Fraudes comunes</h3>
+<ul>
+<li>Correos «del SAT» con un archivo o enlace para «descargar tu factura» o «aclarar un adeudo». Los correos del SAT salen de @sat.gob.mx y no traen archivos ejecutables.</li>
+<li>Personas que ofrecen «devoluciones garantizadas» cobrando un porcentaje y piden tu e.firma.</li>
+<li>Gestores que cobran por citas (las citas son gratis).</li>
+<li>Llamadas que piden tu código de verificación.</li>
+</ul>
+<h3 id="seg-resguardo">Resguardo de la e.firma</h3>
+<ul class="chk" data-k="seg">
+<li>Guardo .cer y .key en mi equipo y en un respaldo (USB) en casa.</li>
+<li>La contraseña del .key está en un lugar distinto (gestor de contraseñas o papel guardado).</li>
+<li>No mando mi .key por correo ni WhatsApp.</li>
+<li>Si un contador necesita presentar algo, lo hago yo con él al lado, o le doy solo mi Contraseña temporalmente y luego la cambio.</li>
+</ul>
+<h3 id="seg-suplantacion">Alguien factura con mi RFC</h3>
+<ol>
+<li>Cambia tu Contraseña de inmediato.</li>
+<li>Revoca tu e.firma y tus CSD (ve <a href="#efirma-revocacion">Revocación</a>).</li>
+<li>Descarga las facturas emitidas que no reconoces (XML).</li>
+<li>Presenta una queja o denuncia en sat.gob.mx (Quejas y denuncias) y una aclaración en Mi portal [VERIFICAR ruta 2026].</li>
+<li>Si te robaron identidad: denuncia ante la Fiscalía y pide orientación a PRODECON.</li>
+</ol>
+</section>
+
+<section id="calendario" data-t="19. Calendario anual">
+<s30><p>Fechas fijas del año. Si el día cae en fin de semana o día inhábil, se recorre al siguiente día hábil.</p></s30>
+<table><thead><tr><th>Fecha</th><th>Qué hacer</th><th>Quién</th></tr></thead><tbody>
+<tr><td>Día 17 de cada mes</td><td>Declaración y pago mensual del mes anterior (ISR, IVA)</td><td>RESICO, actividad empresarial, arrendamiento, plataformas</td></tr>
+<tr><td>Enero</td><td>Opción o cambio a RESICO; revisa tus deducciones del año anterior</td><td>Quien quiera cambiar de régimen</td></tr>
+<tr><td>15 de febrero aprox.</td><td>Tu patrón te entrega constancia o CFDI de nómina del año</td><td>Asalariados</td></tr>
+<tr><td>1 al 30 de abril</td><td>Declaración anual de personas físicas</td><td>Obligados y quien pida devolución</td></tr>
+<tr><td>Mayo (30 de mayo aprox.)</td><td>Pago de PTU de empresas personas morales</td><td>Asalariados</td></tr>
+<tr><td>Junio (29 de junio aprox.)</td><td>Pago de PTU de patrones personas físicas</td><td>Asalariados</td></tr>
+<tr><td>Antes del 20 de diciembre</td><td>Pago del aguinaldo</td><td>Asalariados</td></tr>
+<tr><td>Diciembre</td><td>Últimas compras deducibles del año (pagadas con tarjeta o transferencia)</td><td>Todos</td></tr>
+<tr><td>2 meses antes del vencimiento</td><td>Renueva tu e.firma</td><td>Todos</td></tr>
+</tbody></table>
+<p>Para imprimir y marcar, usa el <a href="#anexo-calendario">calendario imprimible</a>.</p>
+</section>
+
+<section id="multas" data-t="20. Multas, recargos y regularización">
+<s30><p>Si te atrasas, pagas el impuesto actualizado por inflación, más recargos mensuales, y puede haber multa. Si te pones al corriente <strong>antes</strong> de que el SAT te requiera, las multas bajan mucho o no hay.</p></s30>
+<table><thead><tr><th>Situación</th><th>Consecuencia</th><th>Fundamento</th></tr></thead><tbody>
+<tr><td>Pagar tarde</td><td>{g:actualizacion} + {g:recargos} por cada mes de atraso (tasa mensual fijada en la Ley de Ingresos 2026 [VERIFICAR tasa 2026])</td><td>Art. 17-A y 21 CFF</td></tr>
+<tr><td>No presentar una declaración</td><td>Multa por cada obligación omitida; se reduce si la presentas espontáneamente [VERIFICAR montos actualizados 2026]</td><td>Art. 81 y 82 CFF</td></tr>
+<tr><td>No emitir factura o emitirla mal</td><td>Multa por comprobante</td><td>Art. 83 y 84 CFF</td></tr>
+<tr><td>No activar buzón tributario</td><td>Multa</td><td>Art. 86-C y 86-D CFF</td></tr>
+<tr><td>No inscribirte en el RFC</td><td>Multa</td><td>Art. 79 y 80 CFF</td></tr>
+</tbody></table>
+<h3 id="multas-regularizar">Cómo regularizarte</h3>
+<ol>
+<li>Descarga tu opinión de cumplimiento para ver qué te falta.</li>
+<li>Presenta las declaraciones omitidas, de la más antigua a la más reciente.</li>
+<li>Paga con la línea de captura (incluye actualización y recargos).</li>
+<li>Si no puedes pagar todo: solicita pago en parcialidades (hasta 36 meses) en la misma declaración o en Mi portal [VERIFICAR ruta 2026].</li>
+<li>Si recibiste una multa: puedes pedir reducción (art. 70-A CFF) o un acuerdo conclusivo con PRODECON.</li>
+</ol>
+<av t="tip"><p>Presentar espontáneamente (sin que el SAT te lo pida) normalmente evita la multa del art. 73 CFF.</p></av>
+</section>

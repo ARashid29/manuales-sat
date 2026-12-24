@@ -1,0 +1,122 @@
+<section id="facturacion" data-t="9. Facturación CFDI 4.0">
+<s30><p>Factura cada venta con los datos exactos de la CSF del cliente. Lo que vendes a público en general sin factura va en una {g:factura-global}. Si te pagan después, usa {g:ppd} y emite el {g:rep}.</p></s30>
+<h3 id="factura-emitir">Emitir</h3>
+<ficha d="Media" t="5 minutos por factura" n="CSD, CSF del cliente, catálogo de productos" m="En línea (SAT o proveedor de facturación)" />
+<ul class="chk" data-k="fact-req">
+<li>CSD vigente cargado en tu sistema.</li>
+<li>RFC, razón social sin régimen societario, código postal y régimen del cliente, de su CSF.</li>
+<li>{g:uso-cfdi} (G01 mercancías, G03 gastos en general, I01–I08 inversiones).</li>
+<li>Claves del catálogo de productos y servicios y de unidad.</li>
+</ul>
+<ol>
+<li>Factura electrónica &gt; Generar factura [VERIFICAR ruta 2026] o tu sistema. [CAPTURA: Generar factura &gt; Receptor]</li>
+<li>Receptor, forma de pago, método {g:pue}/{g:ppd}, moneda.</li>
+<li>Conceptos con IVA trasladado (16 %, 8 % en región fronteriza con estímulo, 0 % en alimentos básicos y medicinas, o exento).</li>
+<li>Retenciones si aplican (ver <a href="#retenciones">Retenciones</a>): las personas morales no retienen a otras personas morales salvo casos especiales (por ejemplo IVA 4 % en autotransporte de carga).</li>
+<li>Sella, descarga XML y PDF y envía al cliente.</li>
+</ol>
+<h3 id="factura-global">Factura global (público en general)</h3>
+<ul>
+<li>Agrupa los tickets de ventas a quienes no pidieron factura. RFC XAXX010101000, nombre «PUBLICO EN GENERAL», CP de tu domicilio, régimen 616, uso S01.</li>
+<li>Periodicidad: diaria, semanal, quincenal, mensual o (RESICO PF) bimestral; se emite a más tardar 24 horas después del periodo [VERIFICAR regla 2026].</li>
+<li>Cada concepto es un ticket con su número de folio.</li>
+<li>Si un cliente pide su factura después, cancela la parte de la global con motivo 04 y emite la nominativa.</li>
+</ul>
+<h3 id="factura-cancelar">Cancelar</h3>
+<p>Motivos: <strong>01</strong> con errores con relación (emite primero la que sustituye), <strong>02</strong> con errores sin relación, <strong>03</strong> no se llevó a cabo la operación, <strong>04</strong> operación nominativa relacionada en factura global. Muchas requieren que el cliente acepte (72 horas). Plazo: a más tardar en el mes en que debes presentar la anual del año de la factura (art. 29-A CFF) [VERIFICAR excepciones de la regla de la RMF 2026].</p>
+<h3 id="factura-validar">Consultar y validar</h3>
+<p>Valida cada factura que recibes en <a href="https://verificacfdi.facturaelectronica.sat.gob.mx">verificacfdi.facturaelectronica.sat.gob.mx</a> antes de pagarla: debe estar «Vigente» y el emisor no debe estar en la lista de {g:efos}.</p>
+<h3 id="factura-pue-ppd">PUE, PPD y complemento de pago</h3>
+<p>PUE si te pagan completo en el mismo mes; PPD (forma de pago 99) si te pagan después o en partes. Por cada pago de una PPD emite un complemento de pago a más tardar el día 5 del mes siguiente [VERIFICAR plazo]. En RESICO PM, el ISR depende de lo cobrado: los complementos son la prueba.</p>
+<h4>Si falla</h4>
+<table><thead><tr><th>Síntoma</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td>Error de nombre, CP o régimen del receptor [VERIFICAR códigos CFDI40145, CFDI40147, CFDI40158]</td><td>Datos distintos a la CSF</td><td>Copia exacto de la CSF del cliente</td><td>Pide CSF al dar de alta clientes</td></tr>
+<tr><td>Uso de CFDI inválido</td><td>No corresponde al régimen</td><td>Cambia a G03 o el que aplique</td><td>Catálogo actualizado</td></tr>
+<tr><td>Cancelación pendiente o rechazada</td><td>El cliente no acepta</td><td>Contacta al cliente; si no procede, emite nota de crédito</td><td>Revisa antes de timbrar</td></tr>
+</tbody></table>
+</section>
+
+<section id="descarga" data-t="10. Descarga masiva de CFDI">
+<s30><p>Cada mes descarga lo emitido y lo recibido. Concilia contra bancos, detecta facturas que no reconoces y prepara pagos provisionales, DIOT y contabilidad.</p></s30>
+<ol>
+<li>Factura electrónica &gt; Consultar facturas emitidas / recibidas &gt; rango de un mes &gt; Descarga masiva [VERIFICAR ruta 2026].</li>
+<li>Para volúmenes grandes usa el servicio web de descarga masiva con e.firma (lo ofrecen la mayoría de los sistemas contables).</li>
+<li>Guarda en 04_Facturas/AAAA/MM.</li>
+<li>Revisa facturas recibidas que no reconoces y facturas emitidas que no hiciste (ve <a href="#seguridad">Seguridad</a>).</li>
+</ol>
+</section>
+
+<section id="deducibles" data-t="11. Gastos deducibles de la empresa">
+<s30><p>Un gasto es deducible si es indispensable para el negocio, tiene CFDI correcto, está pagado con transferencia, cheque o tarjeta cuando pasa de $2,000, y está registrado en tu contabilidad.</p></s30>
+<h3 id="ded-requisitos">Requisitos (art. 27 LISR)</h3>
+<ul class="chk" data-k="ded-req">
+<li>Estrictamente indispensable para la actividad.</li>
+<li>CFDI a nombre de la empresa con uso correcto, vigente.</li>
+<li>Pago de más de $2,000 con transferencia, cheque nominativo o tarjeta de la empresa.</li>
+<li>Registrado en contabilidad y, si es PPD, con complemento de pago.</li>
+<li>Retenciones enteradas (si pagaste honorarios, rentas o sueldos).</li>
+<li>Proveedor no listado como EFOS; si da servicios especializados, con REPSE.</li>
+<li>RESICO PM: el gasto debe estar <strong>pagado</strong> en el periodo.</li>
+</ul>
+<h3 id="ded-empresa">Gastos comunes deducibles</h3>
+<ul>
+<li>Compras de mercancía y materias primas (en régimen general se deduce el <strong>costo de lo vendido</strong>).</li>
+<li>Sueldos, cuotas IMSS patronales, INFONAVIT, ISN, PTU pagada.</li>
+<li>Renta, luz, agua, internet, teléfono, mantenimiento.</li>
+<li>Honorarios profesionales (con retenciones).</li>
+<li>Publicidad, comisiones bancarias, software.</li>
+<li>Viáticos fuera de 50 km del establecimiento (con topes diarios).</li>
+<li>Combustible de vehículos de la empresa (pagado sin efectivo).</li>
+</ul>
+<h3 id="ded-inversiones">Inversiones (se deducen en partes cada año)</h3>
+<table><thead><tr><th>Bien</th><th class="n">% anual (régimen general)</th><th>Nota</th></tr></thead><tbody>
+<tr><td>Equipo de cómputo</td><td class="n">30 %</td><td>Art. 34 LISR</td></tr>
+<tr><td>Mobiliario y equipo de oficina</td><td class="n">10 %</td><td></td></tr>
+<tr><td>Automóviles</td><td class="n">25 %</td><td>Tope de $175,000 por auto ($250,000 eléctricos o híbridos) [VERIFICAR]</td></tr>
+<tr><td>Construcciones</td><td class="n">5 %</td><td></td></tr>
+<tr><td>Maquinaria (según actividad)</td><td class="n">10 % aprox.</td><td>Varía por giro</td></tr>
+</tbody></table>
+<h3 id="ded-no">No deducibles o parcialmente deducibles</h3>
+<ul>
+<li>Gastos sin CFDI o pagados en efectivo por más de $2,000.</li>
+<li>ISR propio, multas y recargos.</li>
+<li>Consumo en restaurantes: solo 8.5 % (salvo viáticos).</li>
+<li>Pagos exentos a trabajadores: solo 47 % deducible (53 % si no disminuiste prestaciones) (art. 28 fr. XXX LISR).</li>
+<li>Cuotas obreras del IMSS que pagues por el trabajador (salvo salario mínimo).</li>
+<li>Obsequios, atenciones a clientes, gastos personales de socios.</li>
+<li>Facturas de EFOS.</li>
+</ul>
+<h3 id="ded-iva">IVA acreditable</h3>
+<p>Resta del IVA que cobraste el IVA de tus gastos deducibles pagados, con CFDI y (si aplica) con la retención enterada. Si sale a favor, acredítalo después o pide devolución con e.firma (FED en Mi portal).</p>
+<h3 id="ded-tabla">Tabla maestra de gastos de la empresa</h3>
+<table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
+<tr><td>Mercancía para venta</td><td>Sí</td><td>General (costo de lo vendido) / RESICO PM (al pagar)</td><td>—</td><td>Inventario</td><td>G01</td><td>Sin efectivo si &gt; $2,000</td></tr>
+<tr><td>Sueldos</td><td>Sí</td><td>Ambos</td><td>Parte exenta: 47 % o 53 %</td><td>CFDI de nómina timbrado, ISR retenido enterado</td><td>CN01 (nómina)</td><td>Transferencia</td></tr>
+<tr><td>Cuotas IMSS e INFONAVIT</td><td>Sí</td><td>Ambos</td><td>—</td><td>Pagadas</td><td>—</td><td>Línea de captura</td></tr>
+<tr><td>Renta de local</td><td>Sí</td><td>Ambos</td><td>—</td><td>Contrato; retener 10 % ISR y 2/3 IVA si el arrendador es persona física</td><td>G03</td><td>Transferencia</td></tr>
+<tr><td>Honorarios de contador</td><td>Sí</td><td>Ambos</td><td>—</td><td>Retener 10 % ISR y 2/3 IVA (o 1.25 % ISR si está en RESICO)</td><td>G03</td><td>Transferencia</td></tr>
+<tr><td>Computadora</td><td>Sí (inversión)</td><td>Ambos</td><td>30 % anual</td><td>Activo de la empresa</td><td>I04</td><td>Sin efectivo</td></tr>
+<tr><td>Automóvil</td><td>Sí (inversión)</td><td>Ambos</td><td>$175,000 [VERIFICAR]</td><td>A nombre de la empresa</td><td>I03</td><td>Sin efectivo</td></tr>
+<tr><td>Gasolina</td><td>Sí</td><td>Ambos</td><td>—</td><td>Vehículo de la empresa</td><td>G03</td><td>Tarjeta o monedero electrónico</td></tr>
+<tr><td>Comida con clientes</td><td>Parcial</td><td>Ambos</td><td>8.5 %</td><td>—</td><td>G03</td><td>Tarjeta</td></tr>
+<tr><td>Viáticos</td><td>Sí</td><td>Ambos</td><td>Topes diarios</td><td>Fuera de 50 km; a nombre del empleado relacionado</td><td>G03</td><td>Tarjeta</td></tr>
+<tr><td>Multas y recargos</td><td>No</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+</tbody></table>
+</section>
+
+<section id="retenciones" data-t="12. Retenciones">
+<s30><p>Cuando pagas sueldos, honorarios o rentas a personas físicas, tu empresa debe retener impuestos, pagarlos al SAT antes del día 17 del mes siguiente y reflejarlos en el CFDI.</p></s30>
+<table><thead><tr><th>Pagas a…</th><th class="n">ISR a retener</th><th class="n">IVA a retener</th><th>Fundamento</th></tr></thead><tbody>
+<tr><td>Trabajadores (sueldos)</td><td class="n">Tarifa del art. 96 (menos subsidio)</td><td class="n">—</td><td>Art. 96 LISR</td></tr>
+<tr><td>Profesionista persona física (honorarios) en régimen general</td><td class="n">10 %</td><td class="n">2/3 del IVA (10.6667 %)</td><td>Art. 106 LISR, art. 1-A LIVA, art. 3 RLIVA</td></tr>
+<tr><td>Persona física en RESICO</td><td class="n">1.25 %</td><td class="n">2/3 del IVA si es servicio o uso de bienes</td><td>Art. 113-J LISR</td></tr>
+<tr><td>Arrendador persona física</td><td class="n">10 %</td><td class="n">2/3 del IVA (locales)</td><td>Art. 116 LISR</td></tr>
+<tr><td>Autotransporte terrestre de carga</td><td class="n">—</td><td class="n">4 % del valor</td><td>Art. 1-A fr. III LIVA</td></tr>
+<tr><td>Compras de desperdicios a personas físicas</td><td class="n">—</td><td class="n">100 % del IVA</td><td>Art. 1-A LIVA</td></tr>
+</tbody></table>
+<ol>
+<li>Registra la retención en el CFDI que te emite el proveedor (él la incluye) o en el CFDI de nómina.</li>
+<li>En tu declaración mensual, captura el ISR retenido por concepto (sueldos, honorarios, arrendamiento, RESICO) y el IVA retenido.</li>
+<li>Paga antes del día 17. Si no enteras la retención, el gasto no es deducible y la empresa responde por ella.</li>
+</ol>
+</section>

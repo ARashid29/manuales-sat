@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es-MX" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
+<title>{{TITLE}}</title>
+<style>
+{{CSS}}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top" role="banner">
+  <div class="bar">
+    <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false">☰ Índice</a>
+    <span class="brand">{{SHORT}}</span>
+    <div class="tools needs-js" role="group" aria-label="Preferencias de lectura">
+      <button type="button" id="a-menos" class="btn" aria-label="Letra más chica">A−</button>
+      <button type="button" id="a-mas" class="btn" aria-label="Letra más grande">A+</button>
+      <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+    </div>
+  </div>
+  <div class="crumbs needs-js"><span>Estás aquí:</span> <span id="crumb">Inicio</span></div>
+  <div id="progreso" class="needs-js" role="progressbar" aria-label="Avance de lectura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+</header>
+<div class="layout">
+  <aside id="aside" aria-label="Índice y búsqueda">
+    <div class="buscar needs-js">
+      <label for="q">🔎 Buscar en la guía</label>
+      <input id="q" type="search" autocomplete="off" placeholder="Ej.: e.firma, aguinaldo, IVA">
+      <p id="q-res" class="muted" aria-live="polite"></p>
+    </div>
+    <nav id="indice" aria-label="Índice">
+      <h2 class="toc-t">Índice</h2>
+      {{TOC}}
+    </nav>
+  </aside>
+  <main id="contenido" tabindex="-1">
+    <p class="rev">Información para el ejercicio 2026 — revisada el 24 de diciembre de 2026</p>
+    <h1>{{TITLE}}</h1>
+{{BODY}}
+  </main>
+</div>
+<a href="#top" class="totop" aria-label="Volver al inicio de la página">↑ Inicio</a>
+<script type="application/json" id="config">
+{{CONFIG}}
+</script>
+<script>
+window.STOREKEY = "{{STOREKEY}}";
+{{JS}}
+</script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+<section id="deducibles" data-t="12. Gastos deducibles">
+<s30><p>Una {g:deduccion} solo cuenta si tienes la factura (XML) a tu nombre, con el uso de CFDI correcto, y pagaste con tarjeta, transferencia o cheque. Las deducciones personales se aplican en la anual con un tope global; las de tu actividad, cada mes.</p></s30>
+<h3 id="ded-requisitos">a) Requisitos de todo gasto deducible</h3>
+<ul class="chk" data-k="ded-req">
+<li>CFDI a tu RFC, con tu nombre, código postal y régimen correctos.</li>
+<li>Uso de CFDI correcto (D01–D10 para personales; G01–G03 o I01–I08 para tu actividad).</li>
+<li>Pagado con transferencia, tarjeta de crédito o débito, o cheque nominativo. En efectivo solo se aceptan algunos gastos de la actividad hasta $2,000 (y nunca gastos médicos personales).</li>
+<li>Pagado en el año que deduces (y efectivamente pagado si la factura es PPD: con su complemento de pago).</li>
+<li>Gastos de actividad: «estrictamente indispensables» para tu negocio o servicio.</li>
+<li>Gastos personales: tuyos, de tu cónyuge o concubino, o de tus padres, abuelos, hijos o nietos, si no ganan en el año más de 1 UMA anual ($42,794.64).</li>
+</ul>
+<h3 id="ded-personales">b) Deducciones personales (en la anual)</h3>
+<table><thead><tr><th>Gasto</th><th>Tope propio</th><th>Uso de CFDI</th></tr></thead><tbody>
+<tr><td>Honorarios médicos, dentales, psicología y nutrición (con título profesional)</td><td>Solo el tope global</td><td>D01</td></tr>
+<tr><td>Gastos hospitalarios, análisis clínicos, prótesis</td><td>Solo el tope global</td><td>D01</td></tr>
+<tr><td>Lentes ópticos graduados</td><td>$2,500 por persona al año</td><td>D01</td></tr>
+<tr><td>Gastos por incapacidad o discapacidad (con certificado)</td><td>Sin tope global</td><td>D02</td></tr>
+<tr><td>Gastos funerarios</td><td>1 UMA anual ($42,794.64)</td><td>D03</td></tr>
+<tr><td>Donativos a donatarias autorizadas</td><td>7 % de tus ingresos del año anterior</td><td>D04</td></tr>
+<tr><td>Intereses reales de crédito hipotecario (casa habitación)</td><td>Créditos de hasta 750,000 UDIS</td><td>D05</td></tr>
+<tr><td>Aportaciones voluntarias complementarias al retiro</td><td>10 % de tus ingresos, máximo 5 UMA anuales ($213,973.20)</td><td>D06</td></tr>
+<tr><td>Primas de seguro de gastos médicos mayores</td><td>Solo el tope global</td><td>D07</td></tr>
+<tr><td>Transporte escolar obligatorio</td><td>Solo el tope global</td><td>D08</td></tr>
+<tr><td>Depósitos en cuentas especiales para el ahorro</td><td>$100,000 al año</td><td>D09</td></tr>
+<tr><td>Colegiaturas (preescolar a bachillerato)</td><td>Preescolar $14,200; primaria $12,900; secundaria $19,900; profesional técnico $17,100; bachillerato $24,500 por alumno al año</td><td>D10</td></tr>
+</tbody></table>
+<av t="pago"><p><strong>Tope global:</strong> la suma de tus deducciones personales no puede pasar de lo que sea menor entre <strong>5 UMA anuales ($213,973.20 en 2026)</strong> o el <strong>15 % de tus ingresos totales</strong> (incluidos los exentos). No entran en ese tope las colegiaturas, las aportaciones voluntarias al retiro, los gastos por discapacidad y los donativos [VERIFICAR lista exacta del último párrafo del art. 151 LISR]. Calcula tu tope con la <a href="#anexo-calculadoras">calculadora del anexo</a>.</p></av>
+<h3 id="ded-actividad">c) Deducciones de tu actividad (cada mes)</h3>
+<p>Solo si estás en Actividad empresarial y profesional, Arrendamiento (gastos reales) o Plataformas sin pago definitivo. En RESICO PF <strong>no</strong> restas gastos para ISR (pero sí acreditas IVA).</p>
+<ul>
+<li>Compras de mercancía o materia prima.</li>
+<li>Renta del local u oficina, luz, internet y teléfono (proporción del negocio).</li>
+<li>Sueldos y cuotas del IMSS de tus trabajadores.</li>
+<li>Honorarios de contador y otros profesionistas.</li>
+<li>Equipo de cómputo y mobiliario (se deducen por depreciación anual: por ejemplo 30 % al año el cómputo, 10 % el mobiliario).</li>
+<li>Auto: hasta $175,000 de inversión (eléctricos e híbridos hasta $250,000) [VERIFICAR montos 2026]; gasolina con tarjeta.</li>
+<li>Restaurantes: solo 8.5 % del consumo, pagado con tarjeta (salvo viáticos).</li>
+</ul>
+<h3 id="ded-no">d) Gastos NO deducibles</h3>
+<ul>
+<li>Gastos sin CFDI, o con CFDI a nombre de otra persona.</li>
+<li>Gastos personales en tu negocio (ropa, súper, vacaciones).</li>
+<li>Gastos médicos pagados en efectivo.</li>
+<li>Multas, recargos y el propio ISR.</li>
+<li>Facturas de empresas en la lista de operaciones simuladas ({g:efos}).</li>
+<li>Regalos y obsequios a clientes (salvo excepciones).</li>
+<li>Colegiaturas de universidad o posgrado.</li>
+</ul>
+<h3 id="ded-resico">e) RESICO vs actividad empresarial: ejemplo numérico</h3>
+<p><strong>Ejemplo</strong>: una diseñadora cobra $40,000 al mes (sin IVA).</p>
+<table><thead><tr><th>Escenario</th><th class="n">RESICO</th><th class="n">Actividad empresarial (aprox. mensual)</th></tr></thead><tbody>
+<tr><td>Gastos de $8,000 al mes</td><td class="n">$40,000 × 1.10 % = <strong>$440.00</strong></td><td class="n">Utilidad $32,000 → $1,856.84 + 21.36 % × $14,466.35 = <strong>$4,946.85</strong></td></tr>
+<tr><td>Gastos de $30,000 al mes</td><td class="n"><strong>$440.00</strong> (no cambia)</td><td class="n">Utilidad $10,000 → $420.95 + 10.88 % × $2,831.48 = <strong>$729.02</strong></td></tr>
+</tbody></table>
+<p class="muted">Cálculo simplificado con la tarifa mensual 2026 del Anexo 8; en la práctica el pago provisional se acumula desde enero (art. 106 LISR). Aun con gastos muy altos, RESICO suele salir más barato para ingresos medios.</p>
+<h3 id="ded-iva">f) IVA acreditable</h3>
+<p>Si cobras IVA (RESICO, actividad empresarial, local en renta, plataformas sin pago definitivo), puedes restar el {g:acreditable|IVA acreditable} de tus gastos del negocio pagados, con CFDI. IVA a pagar = IVA cobrado − IVA retenido − IVA acreditable. Si sale negativo, es saldo a favor y puedes acreditarlo en meses siguientes o pedir devolución. Ejemplo en el <a href="#anexo-ejemplos">anexo</a>.</p>
+<h3 id="ded-tabla">g) Tabla maestra de gastos</h3>
+<table><thead><tr><th>Gasto</th><th>¿Deducible?</th><th>Régimen</th><th>Tope</th><th>Requisitos</th><th>Uso de CFDI</th><th>Forma de pago</th></tr></thead><tbody>
+<tr><td>Consulta médica o dental</td><td>Sí</td><td>Todos (anual)</td><td>Global</td><td>Médico con cédula; paciente familiar válido</td><td>D01</td><td>Tarjeta, transferencia o cheque</td></tr>
+<tr><td>Hospital y laboratorio</td><td>Sí</td><td>Todos (anual)</td><td>Global</td><td>Ídem</td><td>D01</td><td>Ídem</td></tr>
+<tr><td>Lentes graduados</td><td>Sí</td><td>Todos (anual)</td><td>$2,500 por persona</td><td>Diagnóstico de oftalmólogo u optometrista</td><td>D01</td><td>Ídem</td></tr>
+<tr><td>Seguro de gastos médicos</td><td>Sí</td><td>Todos (anual)</td><td>Global</td><td>Póliza a tu nombre</td><td>D07</td><td>Ídem</td></tr>
+<tr><td>Intereses hipotecarios reales</td><td>Sí</td><td>Todos (anual)</td><td>Crédito ≤ 750,000 UDIS</td><td>Constancia del banco o INFONAVIT</td><td>D05</td><td>—</td></tr>
+<tr><td>Colegiatura</td><td>Sí</td><td>Todos (anual)</td><td>Por nivel</td><td>Escuela con RVOE; CFDI con CURP del alumno y complemento</td><td>D10</td><td>Transferencia, tarjeta o cheque</td></tr>
+<tr><td>Aportación voluntaria AFORE</td><td>Sí</td><td>Todos (anual)</td><td>10 % ingresos / 5 UMA</td><td>Subcuenta de aportaciones complementarias</td><td>D06</td><td>Transferencia</td></tr>
+<tr><td>Donativo</td><td>Sí</td><td>Todos (anual)</td><td>7 % ingresos</td><td>Donataria autorizada</td><td>D04</td><td>Transferencia o tarjeta</td></tr>
+<tr><td>Renta de local u oficina</td><td>Sí</td><td>Act. empresarial</td><td>—</td><td>Contrato; CFDI del arrendador</td><td>G03</td><td>Transferencia</td></tr>
+<tr><td>Computadora</td><td>Sí (por depreciación)</td><td>Act. empresarial</td><td>30 % anual</td><td>Uso en el negocio</td><td>I04</td><td>Transferencia o tarjeta</td></tr>
+<tr><td>Gasolina</td><td>Sí</td><td>Act. empresarial</td><td>—</td><td>Vehículo del negocio</td><td>G03</td><td>Tarjeta o transferencia (no efectivo)</td></tr>
+<tr><td>Comida en restaurante</td><td>Parcial</td><td>Act. empresarial</td><td>8.5 %</td><td>Relación con el negocio</td><td>G03</td><td>Tarjeta</td></tr>
+<tr><td>Súper, ropa, vacaciones</td><td>No</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>Cualquier gasto</td><td>No deducible para ISR</td><td>RESICO PF</td><td>—</td><td>Sí sirve para acreditar IVA del negocio</td><td>G03</td><td>—</td></tr>
+</tbody></table>
+<p class="muted">Fuentes: art. 27, 28, 103, 105, 147, 151 LISR; Decreto de colegiaturas. Catálogo c_UsoCFDI del Anexo 20.</p>
+</section>
+
+<section id="declaraciones" data-t="13. Declaraciones">
+<s30><p>Si cobras por tu cuenta, declaras cada mes (aunque sea en ceros) antes del día 17 del mes siguiente. Todos los obligados presentan la anual en abril. La {g:precarga} ayuda, pero tú debes revisarla.</p></s30>
+<h3 id="decl-mensual">Mensuales y bimestrales</h3>
+<ficha d="Media" t="20 a 40 minutos" n="Contraseña o e.firma, tus CFDI del mes, retenciones" m="En línea" />
+<ol>
+<li>sat.gob.mx &gt; Declaraciones &gt; Mensuales &gt; Presenta tu declaración provisional o definitiva [VERIFICAR ruta 2026]. [CAPTURA: Declaraciones &gt; Mensuales]</li>
+<li>Elige ejercicio, periodicidad (mensual), periodo, y tipo «Normal».</li>
+<li>Aparecen tus obligaciones (ISR RESICO, IVA, etc.). Entra a cada una.</li>
+<li>Revisa los ingresos precargados contra tus facturas emitidas <strong>cobradas</strong>. Corrige si hace falta.</li>
+<li>Captura retenciones (están en los CFDI que te dieron tus clientes personas morales).</li>
+<li>En IVA: revisa IVA cobrado, acreditable y retenido.</li>
+<li>Envía. Si hay pago, descarga la {g:linea-captura}.</li>
+</ol>
+<av t="fecha"><p>Día 17 del mes siguiente (con un día hábil extra según el sexto dígito numérico de tu RFC, si así lo publica el SAT en la RMF [VERIFICAR regla 2026]).</p></av>
+<p><strong>Bimestrales:</strong> quedan para quien sigue en el antiguo Régimen de Incorporación Fiscal (RIF) y ciertos casos especiales. La mayoría ya declara mensual.</p>
+<h3 id="decl-anual">Anual con devolución</h3>
+<ficha d="Media" t="30 a 60 minutos" n="Contraseña o e.firma, CLABE a tu nombre, CFDI de deducciones" m="En línea" />
+<p><strong>Quién la presenta:</strong> quien tuvo ingresos por su cuenta (RESICO, actividad, rentas), y asalariados con ingresos de más de $400,000, con dos o más patrones a la vez, que dejaron de trabajar antes del 31 de diciembre, o con otros ingresos (ver <a href="#nom-dos-patrones">Dos patrones</a>). Cualquiera puede presentarla para recuperar saldo a favor.</p>
+<ol>
+<li>sat.gob.mx &gt; Declaraciones &gt; Anual &gt; Presenta tu declaración anual de personas físicas [VERIFICAR ruta 2026]. [CAPTURA: Declaración anual]</li>
+<li>Revisa tus datos y elige los regímenes que tuviste.</li>
+<li>Revisa cada ingreso: sueldos (por patrón), ingresos de tu actividad, intereses.</li>
+<li>Revisa deducciones personales precargadas: elimina las que no correspondan y agrega las que falten (con UUID).</li>
+<li>Revisa el ISR retenido y los pagos provisionales.</li>
+<li>Si hay saldo a favor: elige «Solicitar devolución», captura tu CLABE y elige banco. Firma con e.firma si el monto es alto (más de $10,000 sin e.firma no se puede, aproximadamente [VERIFICAR monto 2026]).</li>
+<li>Envía y guarda el acuse.</li>
+</ol>
+<av t="fecha"><p>Del 1 al 30 de abril de 2027 para el ejercicio 2026 (personas físicas).</p></av>
+<av t="ok"><p>Consulta el estado de tu devolución en sat.gob.mx &gt; Devoluciones &gt; Consulta el estatus [VERIFICAR ruta 2026]. Las automáticas suelen llegar en días.</p></av>
+<h3 id="decl-linea">Línea de captura y pago</h3>
+<ul>
+<li>Paga en tu banca en línea (pago de impuestos federales / SAT) con la línea de captura y el importe exacto.</li>
+<li>Paga antes de la fecha de vigencia de la línea. Si vence, genera otra en Declaraciones &gt; Impresión de acuse y línea de captura (se actualiza con recargos).</li>
+<li>Guarda el recibo bancario con el número de operación.</li>
+</ul>
+<h3 id="decl-complementaria">Declaraciones complementarias</h3>
+<p>Para corregir una declaración ya enviada. Eliges el mismo periodo y tipo «Complementaria» y «Modificación de obligaciones». Si ya pagaste, el sistema toma en cuenta lo pagado. Si aumenta tu impuesto, pagas la diferencia con {g:actualizacion} y {g:recargos}.</p>
+<h4>Si falla</h4>
+<table><thead><tr><th>Síntoma o mensaje</th><th>Causa</th><th>Solución</th><th>Prevención</th></tr></thead><tbody>
+<tr><td>Precarga vacía o incorrecta</td><td>Facturas no timbradas aún, o error del emisor</td><td>Captura manualmente con tus XML; pide corrección al emisor</td><td>Descarga tus CFDI cada mes</td></tr>
+<tr><td>«No se encontraron obligaciones»</td><td>Tu régimen u obligación no está dada de alta</td><td>Revisa tu CSF y presenta aviso de actualización</td><td>Revisa la CSF tras cada cambio</td></tr>
+<tr><td>Línea de captura vencida</td><td>Pasó su vigencia</td><td>Genera una nueva desde «Impresión de acuse»</td><td>Paga el mismo día</td></tr>
+</tbody></table>
+<p><strong>Plazo, costo y consecuencias:</strong> presentar es gratis. No presentar a tiempo genera multas, recargos y opinión negativa (ve <a href="#multas">Multas</a>).</p>
+</section>

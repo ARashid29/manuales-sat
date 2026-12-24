@@ -1,0 +1,89 @@
+<section id="calculadora" data-t="14 bis. Calculadora de nómina y prestaciones">
+<s30><p>Elige cómo dar tus datos: el XML del recibo (lo más exacto), captura manual, o solo el depósito de tu banco. La calculadora te muestra ISR, IMSS, neto, lo que paga tu patrón, tus prestaciones del año y una estimación de tu anual.</p></s30>
+<av t="imp"><p><strong>Cálculo estimado con fines informativos; tu recibo oficial es el CFDI de nómina.</strong> Tus datos no salen de este equipo.</p></av>
+<noscript><p class="msg e">La calculadora necesita JavaScript activado. El resto de la guía funciona sin él. Puedes calcular a mano con el <a href="#ej-nomina">ejemplo de nómina quincenal</a>.</p></noscript>
+<div class="calc needs-js" id="calc-form">
+<p id="c-msg" class="msg" role="status" aria-live="polite" tabindex="-1"></p>
+
+<fieldset><legend>1. Datos de tu empleo (siempre)</legend>
+<div class="campos">
+<div class="campo"><label for="c-per">Periodicidad de pago *</label><select id="c-per" required><option value="">Elige…</option><option value="semanal">Semanal (7 días)</option><option value="catorcenal">Catorcenal (14 días)</option><option value="quincenal">Quincenal (15 días)</option><option value="mensual">Mensual (30.4 días)</option></select></div>
+<div class="campo"><label for="c-mes">Mes del pago</label><select id="c-mes"><option value="feb">Febrero a diciembre 2026</option><option value="ene">Enero 2026 (UMA 2025)</option></select></div>
+<div class="campo"><label for="c-zona">Zona del salario mínimo</label><select id="c-zona"><option value="general">General ($315.04)</option><option value="frontera">Zona libre de la frontera norte ($440.87)</option></select></div>
+<div class="campo"><label for="c-ant">Años de antigüedad</label><input id="c-ant" inputmode="decimal" placeholder="1"><small>Define tus días de vacaciones.</small></div>
+<div class="campo"><label for="c-agu">Días de aguinaldo</label><input id="c-agu" inputmode="decimal" placeholder="15"><small>Ley: 15. Si tu empresa da más, cámbialo.</small></div>
+<div class="campo"><label for="c-prima">Prima vacacional (%)</label><input id="c-prima" inputmode="decimal" placeholder="25"><small>Ley: 25 %.</small></div>
+<div class="campo"><label for="c-rt">Prima de riesgo de trabajo del patrón (%)</label><input id="c-rt" inputmode="decimal" placeholder="0.54355"><small>Solo afecta lo que paga el patrón.</small></div>
+</div></fieldset>
+
+<fieldset><legend>A) Cargar XML de mis recibos de nómina (lo más exacto)</legend>
+<p>Elige uno o varios XML (CFDI 4.0 con complemento Nómina 1.2). Se leen aquí mismo, sin internet. Se acumulan por mes y por año y se comparan con el cálculo de la guía.</p>
+<div class="botones"><label for="c-xml" class="sr">Elegir archivos XML de nómina</label><input id="c-xml" type="file" accept=".xml,text/xml,application/xml" multiple><button type="button" id="b-xml-limpiar">Quitar recibos</button></div>
+<div id="xml-res" class="res"></div>
+</fieldset>
+
+<fieldset><legend>B) Captura manual desde mi recibo</legend>
+<div class="campos">
+<div class="campo"><label for="c-bruto">Salario bruto del periodo *</label><input id="c-bruto" inputmode="decimal" placeholder="Ej. 7500"><small>Sueldo antes de descuentos, por periodo.</small></div>
+<div class="campo"><label for="c-he">Horas extra dobles (monto)</label><input id="c-he" inputmode="decimal"><small>Se separa la parte exenta.</small></div>
+<div class="campo"><label for="c-ograv">Otras percepciones gravadas</label><input id="c-ograv" inputmode="decimal"><small>Bonos, comisiones, premios.</small></div>
+<div class="campo"><label for="c-oexe">Otras percepciones exentas</label><input id="c-oexe" inputmode="decimal"><small>Según tu recibo.</small></div>
+<div class="campo"><label for="c-infonavit">Descuento INFONAVIT</label><input id="c-infonavit" inputmode="decimal"></div>
+<div class="campo"><label for="c-fonacot">Descuento FONACOT</label><input id="c-fonacot" inputmode="decimal"></div>
+<div class="campo"><label for="c-pension">Pensión alimenticia</label><input id="c-pension" inputmode="decimal"></div>
+<div class="campo"><label for="c-caja">Caja o fondo de ahorro (tu parte)</label><input id="c-caja" inputmode="decimal"></div>
+<div class="campo"><label for="c-otros">Otros descuentos</label><input id="c-otros" inputmode="decimal"></div>
+<div class="campo"><label for="c-ded">Deducciones personales del año</label><input id="c-ded" inputmode="decimal"><small>Médicos, hospital, seguro, intereses hipotecarios… (para estimar tu anual).</small></div>
+</div>
+<div class="botones"><button type="button" id="b-calc" class="btn-p">🧮 Calcular mi nómina</button></div>
+</fieldset>
+
+<fieldset><legend>Prestaciones de tu empresa (estimación anual, opcional)</legend>
+<p>El aguinaldo y la prima vacacional se calculan solos con los datos de arriba. Agrega las demás si las tienes:</p>
+<div class="campos">
+<div class="campo"><label for="c-ptu">PTU que esperas recibir</label><input id="c-ptu" inputmode="decimal"><small>Pregunta a tu empresa lo que pagó el año pasado.</small></div>
+<div class="campo"><label for="c-vales">Vales de despensa al mes</label><input id="c-vales" inputmode="decimal"></div>
+<div class="campo"><label for="c-fondo">Fondo de ahorro de la empresa (% del salario)</label><input id="c-fondo" inputmode="decimal" placeholder="Ej. 13"></div>
+<div class="campo"><label for="c-dom">Domingos trabajados al año</label><input id="c-dom" inputmode="decimal"><small>Para la prima dominical (25 %).</small></div>
+<div class="campo"><label for="c-bono">Bonos anuales (productividad, etc.)</label><input id="c-bono" inputmode="decimal"></div>
+</div>
+<p class="muted">Se muestran en el punto 8 de los resultados, con su parte exenta, su ISR aproximado y lo que te llega.</p>
+</fieldset>
+
+<fieldset><legend>C) Solo tengo el depósito del banco</legend>
+<div class="campos">
+<div class="campo"><label for="c-neto">Neto depositado por periodo</label><input id="c-neto" inputmode="decimal"><small>Lo que llegó a tu cuenta.</small></div>
+</div>
+<p>Opcional: importa el CSV de movimientos de tu banco y marca cuáles son nómina.</p>
+<div class="botones"><label for="c-csv" class="sr">Importar CSV del banco</label><input id="c-csv" type="file" accept=".csv,text/csv,text/plain"><button type="button" id="c-usar-csv" hidden>Usar el promedio de los marcados</button></div>
+<div id="csv-lista"></div>
+<div class="botones"><button type="button" id="b-inv" class="btn-p">🔁 Estimar mi bruto</button></div>
+<p class="muted">Estimado: el banco solo muestra lo depositado; otros descuentos (INFONAVIT, FONACOT, pensión) pueden alterar el resultado. Si los conoces, captúralos en B antes de estimar.</p>
+</fieldset>
+
+<div id="c-out-wrap" hidden>
+<h3>Tus resultados</h3>
+<p class="muted">Cálculo estimado con fines informativos; tu recibo oficial es el CFDI de nómina.</p>
+<div id="c-out" class="res" aria-live="polite"></div>
+</div>
+<div class="botones no-print"><button type="button" id="b-print">🖨️ Imprimir / Guardar PDF</button><button type="button" id="b-csv">⬇️ Exportar CSV</button><button type="button" id="b-limpiar">🧹 Limpiar calculadora</button></div>
+</div>
+
+<h3 id="calc-pruebas">Casos de prueba</h3>
+<p>Con estos tres casos puedes comprobar que la calculadora funciona. Todos son mensuales, febrero a diciembre de 2026, 1 año de antigüedad y prestaciones de ley (factor de integración 1.0493).</p>
+<table><thead><tr><th>Caso</th><th class="n">Bruto mensual</th><th class="n">SBC diario</th><th class="n">ISR retenido</th><th class="n">IMSS obrero</th><th class="n">Neto</th></tr></thead><tbody>
+<tr><td>1. Salario mínimo general</td><td class="n">$9,577.22</td><td class="n">$330.58</td><td class="n">$0.00 (exento por salario mínimo)</td><td class="n">$0.00 (lo paga el patrón)</td><td class="n">$9,577.22</td></tr>
+<tr><td>2. Sueldo de $15,000</td><td class="n">$15,000.00</td><td class="n">$517.75</td><td class="n">$1,402.82</td><td class="n">$393.97</td><td class="n">$13,203.21</td></tr>
+<tr><td>3. Sueldo de $40,000</td><td class="n">$40,000.00</td><td class="n">$1,380.68</td><td class="n">$6,755.82</td><td class="n">$1,121.95</td><td class="n">$32,122.23</td></tr>
+</tbody></table>
+<details><summary>Cómo se obtuvo el caso 2, paso a paso</summary><div>
+<ol>
+<li>ISR: $15,000 cae en el renglón con límite inferior $14,644.65, cuota fija $1,339.14 y 17.92 %. Excedente $355.35 × 17.92 % = $63.68. ISR = $1,402.82. No hay subsidio (gana más de $11,492.66).</li>
+<li>SBC: $15,000 ÷ 30.4 = $493.42 diarios × 1.049315 = $517.75.</li>
+<li>IMSS: excedente ($517.75 − 3 × $117.31) × 30.4 × 0.40 % = $20.16; prestaciones en dinero 0.25 % = $39.35; gastos médicos de pensionados 0.375 % = $59.02; invalidez y vida 0.625 % = $98.37; cesantía y vejez 1.125 % = $177.07. Total $393.97.</li>
+<li>Neto: $15,000 − $1,402.82 − $393.97 = $13,203.21.</li>
+</ol></div></details>
+<div class="botones needs-js"><button type="button" data-caso="0">Cargar caso 1</button><button type="button" data-caso="1">Cargar caso 2</button><button type="button" data-caso="2">Cargar caso 3</button><button type="button" id="b-pruebas" class="btn-p">✅ Comprobar los 3 casos</button></div>
+<div id="pruebas-res" class="res needs-js" aria-live="polite"></div>
+<av t="tip"><p>Si cambias las tarifas en el bloque de configuración para otro año, actualiza también los resultados esperados de esta tabla y en el arreglo <code>CASOS_PRUEBA</code>.</p></av>
+</section>
