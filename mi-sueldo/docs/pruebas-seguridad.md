@@ -71,15 +71,16 @@ Incluyen 11 de seguridad: escapado, saneo, tipos equivocados, límite de recurre
 | 11 | Ruta con codificación inválida dejaba «Cargando…» (2) | Baja | Corregido |
 | 12 | Contraseña de presupuesto compartido de 6 caracteres (2) | Baja | Corregido: mínimo 8 |
 | 13 | El service worker podía leer cachés de otras apps del mismo origen, y «Borrar todo» vaciaba el `localStorage` de otras apps (2) | Media | Corregido: solo usa su propia caché y solo borra sus llaves `ms-*` |
-| 14 | **Origen compartido**: en `arashid29.github.io` la app comparte origen con los demás sitios de la cuenta (2) | Media | **Pendiente de decisión**. Ver la sección 4 |
+| 14 | **Origen compartido**: en `arashid29.github.io` la app comparte origen con los demás sitios de la cuenta (2) | Media | **Aceptado por el dueño** (24/12/2026): se publica en `arashid29.github.io/proyectos/mi-sueldo/`. Ver la sección 4 |
 | 15 | Gastos compartidos sumados distinto según la pantalla (revisión de clean code) | Error de cálculo | Corregido: una sola función `montoPropio()` |
 
 ## 4. Riesgo pendiente: origen compartido
 
-Los navegadores aíslan los datos por **origen**: protocolo, dominio y puerto. Todos los sitios de GitHub Pages de una cuenta (`arashid29.github.io/mi-sueldo`, `arashid29.github.io/manuales-sat`, etc.) son **el mismo origen**. Si algún día otro de esos sitios tuviera un XSS, podría leer los datos de Mi Sueldo guardados en ese navegador.
+Los navegadores aíslan los datos por **origen**: protocolo, dominio y puerto. Todos los sitios de GitHub Pages de una cuenta (`arashid29.github.io/proyectos/mi-sueldo/`, los manuales en `arashid29.github.io/proyectos/`, etc.) son **el mismo origen**. Si algún día otro de esos sitios tuviera un XSS, podría leer los datos de Mi Sueldo guardados en ese navegador.
 
 - Hoy el riesgo es bajo: el otro sitio publicado (`manuales-sat`) pasó su propia auditoría sin vulnerabilidades explotables.
 - La solución completa es publicar Mi Sueldo en un **origen propio**, por ejemplo una organización gratuita de GitHub (`mi-sueldo-app.github.io`) o un dominio propio.
+- **Decisión:** el dueño eligió publicar en el repo general `ARashid29/proyectos`, junto con sus otros proyectos, y aceptó este riesgo. La verificación sobre la URL real (24/12/2026) dio: instalable sin errores, funciona sin conexión, 60 de 60 pruebas en el navegador, HTTPS con HSTS y archivos idénticos byte a byte a los probados.
 
 ## 5. Cómo repetir las pruebas
 

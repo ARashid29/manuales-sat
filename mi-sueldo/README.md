@@ -49,6 +49,14 @@ App web progresiva (PWA) en español de México para gestionar tu sueldo y tus f
 
 Se revisó sin desbordes horizontales en 320, 375, 768, 1024 y 1440 px, en ambos modos.
 
+## Dónde está publicada
+
+- **App:** https://arashid29.github.io/proyectos/mi-sueldo/
+- **Código:** https://github.com/ARashid29/proyectos (carpeta `mi-sueldo/`, junto con los demás proyectos personales).
+- Este repo local se integra allá con `git subtree`, desde un clon de `ARashid29/proyectos` con la cuenta ARashid29:
+  `git subtree pull --prefix=mi-sueldo <ruta-a-este-repo> main -m "Actualiza Mi Sueldo"` y luego `git push`.
+- Antes de cada publicación: sube `VERSION` en `sw.js` y corre `node tests/correr-node.mjs` y `node tests/ataques/ataques.mjs`.
+
 ## Seguridad
 
 Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md). Método, resultados y cómo repetir las pruebas de ataque: [docs/pruebas-seguridad.md](docs/pruebas-seguridad.md) (`node tests/ataques/ataques.mjs`). Resumen: CSP estricta sin scripts en línea, cero dependencias, escapado de todo dato al pintarlo, saneo de archivos importados (límite de 10 MB), CSV sin fórmulas ejecutables, cifrado AES-GCM + PBKDF2 y sin rastreo.
