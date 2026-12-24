@@ -24,6 +24,7 @@
   <header class="barra">
     <img class="logo" src="icons/icon-192.png" alt="" width="32" height="32">
     <h1 id="titulo">Mi Sueldo</h1>
+    <button type="button" id="btn-modo" class="chip-modo" hidden aria-pressed="false" title="Cambiar entre modo simple y detallado"><span aria-hidden="true">🔎</span> <span id="btn-modo-txt">Simple</span></button>
     <button type="button" id="btn-perfil" aria-label="Cambiar de perfil" hidden>👤</button>
   </header>
 
@@ -33,7 +34,7 @@
   </main>
 
   <button type="button" class="fab fab-voz" id="btn-voz" aria-label="Registrar gasto por voz" hidden>🎤</button>
-  <button type="button" class="fab" id="btn-mas" aria-label="Registrar movimiento" hidden>+</button>
+  <button type="button" class="fab" id="btn-mas" aria-label="Registrar movimiento" aria-keyshortcuts="N" hidden><span aria-hidden="true">+</span><span class="fab-txt" aria-hidden="true">Registrar</span></button>
 
   <nav class="nav" aria-label="Navegación principal" id="nav" hidden>
     <a href="#/inicio" data-ruta="inicio"><span class="ico" aria-hidden="true">🏠</span>Inicio</a>
@@ -41,6 +42,13 @@
     <a href="#/presupuesto" data-ruta="presupuesto"><span class="ico" aria-hidden="true">🧮</span>Presupuesto</a>
     <a href="#/metas" data-ruta="metas"><span class="ico" aria-hidden="true">🎯</span>Metas</a>
     <a href="#/mas" data-ruta="mas"><span class="ico" aria-hidden="true">☰</span>Más</a>
+    <p class="nav-grupo solo-escritorio" aria-hidden="true">Accesos rápidos</p>
+    <a class="solo-escritorio" href="#/cuentas" data-ruta="cuentas"><span class="ico" aria-hidden="true">🏦</span>Cuentas</a>
+    <a class="solo-escritorio" href="#/recordatorios" data-ruta="recordatorios"><span class="ico" aria-hidden="true">🔔</span>Próximos pagos</a>
+    <a class="solo-escritorio" href="#/calculadora" data-ruta="calculadora"><span class="ico" aria-hidden="true">💵</span>Calculadora</a>
+    <a class="solo-escritorio" href="#/respaldo" data-ruta="respaldo"><span class="ico" aria-hidden="true">💾</span>Respaldo</a>
+    <a class="solo-escritorio" href="#/ajustes" data-ruta="ajustes"><span class="ico" aria-hidden="true">⚙️</span>Ajustes</a>
+    <p class="nav-atajos solo-escritorio">Atajos: <kbd>N</kbd> registrar · <kbd>1</kbd>–<kbd>5</kbd> secciones · <kbd>M</kbd> cambiar modo</p>
   </nav>
 
   <div id="avisos" role="status" aria-live="polite"></div>

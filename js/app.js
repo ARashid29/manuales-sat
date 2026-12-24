@@ -78,18 +78,19 @@ export async function pintar() {
   const main = $('#contenido');
   const nav = $('#nav'), fab = $('#btn-mas');
   if (!e.configurado) {
-    nav.hidden = true; fab.hidden = true; $('#btn-voz').hidden = true;
+    nav.hidden = true; fab.hidden = true; $('#btn-voz').hidden = true; $('#btn-modo').hidden = true;
     const v = (await import('./vistas/bienvenida.js')).default;
     montarVista(main, v, e, []);
     return;
   }
   nav.hidden = false; fab.hidden = false;
+  aplicarModo(e);
   const voz = await import('./voz.js');
   $('#btn-voz').hidden = !voz.soportaVoz();
   const { nombre, params } = leerRuta();
   const [modulo, pestana] = RUTAS[nombre];
   $$('#nav a').forEach((a) => a.removeAttribute('aria-current'));
-  $(`#nav a[data-ruta="${pestana}"]`)?.setAttribute('aria-current', 'page');
+  ($(`#nav a[data-ruta="${nombre}"]`) || $(`#nav a[data-ruta="${pestana}"]`))?.setAttribute('aria-current', 'page');
   try {
     const v = (await import(`./vistas/${modulo}.js`)).default;
     const cambioRuta = rutaActual !== location.hash;
@@ -153,6 +154,37 @@ async function atenderAccionURL() {
   } else if (accion === 'saldo') ir('inicio');
 }
 
+// ---------- Modo simple / detallado ----------
+export function aplicarModo(e = store.obtener()) {
+  const modo = e?.config?.modo === 'detallado' ? 'detallado' : 'simple';
+  document.documentElement.dataset.modo = modo;
+  const b = $('#btn-modo');
+  b.hidden = false;
+  b.setAttribute('aria-pressed', String(modo === 'detallado'));
+  b.setAttribute('aria-label', `Modo ${modo}. Cambiar a modo ${modo === 'simple' ? 'detallado' : 'simple'}`);
+  $('#btn-modo-txt').textContent = modo === 'simple' ? 'Simple' : 'Detallado';
+}
+export function alternarModo() {
+  let nuevo;
+  store.cambiar((s) => { nuevo = s.config.modo === 'detallado' ? 'simple' : 'detallado'; s.config.modo = nuevo; });
+  toast(nuevo === 'detallado' ? 'Modo detallado: verás el porqué de cada cifra.' : 'Modo simple: solo lo esencial.');
+}
+
+// ---------- Atajos de teclado (escritorio) ----------
+function atajosTeclado() {
+  const pestanas = ['inicio', 'movimientos', 'presupuesto', 'metas', 'mas'];
+  document.addEventListener('keydown', async (ev) => {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented) return;
+    const t = ev.target;
+    if (t.closest?.('input, textarea, select, [contenteditable], dialog') || document.querySelector('dialog[open]')) return;
+    if (!store.obtener()?.configurado || document.querySelector('.bloqueo')) return;
+    const k = ev.key.toLowerCase();
+    if (k === 'n') { ev.preventDefault(); (await import('./vistas/movimientos.js')).abrirRegistro(); }
+    else if (k === 'm') { ev.preventDefault(); alternarModo(); }
+    else if (/^[1-5]$/.test(k)) { ev.preventDefault(); ir(pestanas[+k - 1]); }
+  });
+}
+
 // ---------- Perfiles ----------
 async function elegirPerfil() {
   const { abrirSelectorPerfil } = await import('./vistas/familia.js');
@@ -175,6 +207,8 @@ async function arrancar() {
     $('#btn-mas').addEventListener('click', async () => (await import('./vistas/movimientos.js')).abrirRegistro());
     $('#btn-voz').addEventListener('click', async () => (await import('./voz.js')).registrarPorVoz());
     $('#btn-perfil').addEventListener('click', elegirPerfil);
+    $('#btn-modo').addEventListener('click', alternarModo);
+    atajosTeclado();
     const seg = await import('./vistas/seguridad.js');
     await seg.bloquearSiHayPin();
     seg.vigilarInactividad();

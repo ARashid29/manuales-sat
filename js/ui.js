@@ -122,3 +122,8 @@ export function vacio(ico, titulo, texto, botonHtml = '') {
 export function legal() {
   return '<p class="legal">Herramienta informativa; no es asesoría financiera ni fiscal.</p>';
 }
+
+/** Recuadro "Por qué" que solo se ve en modo detallado. cuerpo es HTML ya escapado. */
+export function porque(titulo, cuerpo) {
+  return `<div class="porque detalle"><p class="porque-t"><span aria-hidden="true">🔎</span> ${titulo}</p>${cuerpo}</div>`;
+}

@@ -1,7 +1,7 @@
 // Tablero: lo que queda hasta el próximo pago, gasto diario, semáforo por categoría, tendencia y alertas.
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, sumarMeses, mesClave, nombreMes, fechaLarga } from '../format.js';
-import { legal } from '../ui.js';
+import { legal, porque } from '../ui.js';
 import { CATEGORIAS, semaforo } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -47,6 +47,17 @@ export default {
           ${r.queda > 0 ? `Puedes gastar <strong>${mxn(r.porDia)} al día</strong> para llegar bien a tu pago.` : 'Por ahora no queda margen este periodo. Prioriza lo indispensable hasta tu pago.'}
         </div>
         <p class="chico" style="margin-top:.75rem">Esta ${per}: entró ${mxn(r.ingreso)} · gastaste ${mxn(r.gastos)} · ${r.periodo.etiqueta}</p>
+        ${porque('Cómo calculamos lo que te queda', `
+          <ol>
+            <li><strong>Ingreso del periodo: ${mxn(r.ingreso)}.</strong> ${r.ingreso - r.extras > 0 && e.movimientos.some((m) => m.tipo === 'ingreso' && m.categoria === 'sueldo' && m.fecha >= r.periodo.inicio && m.fecha <= r.periodo.fin)
+              ? 'Usamos el sueldo que registraste en este periodo.'
+              : `Como aún no registras tu sueldo de este periodo, usamos tu sueldo neto estimado de ${mxn(r.base)} (${e.config.tipo === 'bruto' ? 'calculado desde tu bruto restando ISR e IMSS' : 'el neto que capturaste'}).`}
+              ${r.extras > 0 ? ` Más ${mxn(r.extras)} de otros ingresos registrados.` : ''}</li>
+            <li><strong>Menos tus gastos del periodo: ${mxn(r.gastos)}.</strong> Solo cuentan los gastos (las transferencias entre tus cuentas no). En gastos compartidos cuenta solo tu parte.</li>
+            <li><strong>= Te queda ${mxn(r.queda)}.</strong></li>
+            <li><strong>Por día:</strong> ${mxn(Math.max(0, r.queda))} ÷ ${r.periodo.diasRestantes} ${r.periodo.diasRestantes === 1 ? 'día' : 'días'} que faltan para tu pago = ${mxn(r.porDia || 0)}.</li>
+          </ol>
+          <p>El periodo va de tu día de pago al día anterior al siguiente pago (${r.periodo.etiqueta}).</p>`)}
       </section>
 
       ${alertas.length ? `<section aria-label="Alertas">${alertas.map((a) => `
@@ -59,15 +70,18 @@ export default {
 
       <section class="tarjeta" aria-labelledby="t-cats">
         <div class="fila"><h2 id="t-cats">Gasto vs presupuesto</h2><a href="#/presupuesto">Editar</a></div>
-        ${cats.length ? cats.map(({ c, g, p }) => `
-          <div style="margin-bottom:.875rem">
+        ${cats.length ? cats.map(({ c, g, p }, i) => `
+          <div style="margin-bottom:.875rem" class="${i >= 3 ? 'detalle' : ''}">
             <div class="fila"><span><span aria-hidden="true">${c.ico}</span> ${esc(c.nombre)} <span class="sr">${{ verde: 'en verde', amarillo: 'en amarillo', rojo: 'en rojo' }[semaforo(g, p)]}</span></span><span class="monto">${mxn(g)} <span class="chico">/ ${mxn(p)}</span></span></div>
             ${barraSemaforo(g, p)}
           </div>`).join('') : '<p class="vacio">Cuando registres gastos verás aquí cómo vas en cada categoría.</p>'}
-        <p class="chico"><i class="punto s-verde"></i> menos de 80 % · <i class="punto s-amarillo"></i> 80–100 % · <i class="punto s-rojo"></i> más de 100 %</p>
+        <p class="chico detalle"><i class="punto s-verde"></i> menos de 80 % · <i class="punto s-amarillo"></i> 80–100 % · <i class="punto s-rojo"></i> más de 100 %</p>
+        ${cats.length > 3 ? '<p class="chico solo-simple">Te mostramos las 3 categorías que más atención necesitan. <a href="#/presupuesto">Ver todas</a></p>' : ''}
+        ${porque('Por qué este orden y estos colores', `<p>Cada barra compara lo que llevas gastado contra el monto de esa categoría en tu presupuesto ${e.presupuesto.personalizado ? 'personalizado' : 'automático (regla 50/30/20 sobre tu ingreso)'}. Arriba aparecen las que van más cerca de su límite.</p>
+          <ul><li>Verde: llevas menos del 80 %.</li><li>Amarillo: entre 80 % y 100 %; ve con cuidado.</li><li>Rojo: ya pasaste el monto; ese exceso sale de otra categoría o de tu ahorro.</li></ul>`)}
       </section>
 
-      <section class="tarjeta" aria-labelledby="t-tend">
+      <section class="tarjeta detalle" aria-labelledby="t-tend">
         <h2 id="t-tend">Tendencia de 6 meses</h2>
         ${barras(tendencia(e, ctx.fiscal), [{ nombre: 'Ingresos', color: 'var(--verde)' }, { nombre: 'Gastos', color: 'var(--rojo)' }], { titulo: 'Ingresos y gastos de los últimos 6 meses' })}
         <p class="chico">Si no registras tu sueldo, se usa el sueldo que capturaste como ingreso estimado.</p>

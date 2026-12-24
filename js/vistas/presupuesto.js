@@ -1,7 +1,7 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
 import { mxn, esc, parseMonto, pct } from '../format.js';
-import { toast, confirmar, legal } from '../ui.js';
+import { toast, confirmar, legal, porque } from '../ui.js';
 import { CATEGORIAS, GRUPOS, totalesPorGrupo, semaforo, validarPorcentajes, propuesta } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -28,6 +28,9 @@ export default {
       <div class="tarjeta">
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>
         <p class="chico">Una guía sencilla: la mitad para lo indispensable, 30 % para gustos y 20 % para tu yo del futuro. Ajusta los porcentajes a tu realidad.</p>
+        ${porque('De dónde salen estos montos', `<p>Partimos de tu ingreso por ${per}: <strong>${mxn(r.base)}</strong> (tu sueldo neto más otros ingresos fijos). A cada grupo le toca su porcentaje de ese ingreso y luego se reparte entre sus categorías.</p>
+          <ul>${Object.entries(GRUPOS).map(([g, v]) => `<li>${esc(v.nombre)}: ${pc[g]} % × ${mxn(r.base)} = <strong>${mxn(tot[g])}</strong></li>`).join('')}</ul>
+          <p>La regla 50/30/20 la popularizó la senadora estadounidense Elizabeth Warren como punto de partida. Si tu renta o tus deudas pesan más, es normal subir "necesidades" y bajar "gustos"; lo importante es que el ahorro no sea cero.</p>`)}
         <form id="f-pct" class="rejilla" novalidate>
           ${Object.entries(GRUPOS).map(([g, v]) => `<div><label for="pc-${g}">${esc(v.nombre)} (%)</label><input id="pc-${g}" name="${g}" type="number" min="0" max="100" step="1" value="${pc[g]}" inputmode="numeric"><span class="chico">${mxn(tot[g])} · ${pct(r.base ? tot[g] / r.base * 100 : 0)}</span></div>`).join('')}
           <div style="align-self:end"><button class="btn bloque">Aplicar porcentajes</button></div>
@@ -37,6 +40,7 @@ export default {
       ${totalPres > r.base + 1 ? `<p class="aviso amarillo">Tu presupuesto (${mxn(totalPres)}) es mayor que tu ingreso por ${per} (${mxn(r.base)}). Ajusta algunas categorías.</p>` : ''}
       <form id="f-cats" class="tarjeta" novalidate>
         <h2>Por categoría</h2>
+        <p class="chico solo-simple">Si un monto no te cuadra, cámbialo y toca Guardar. Nada más.</p>
         <p class="chico">Monto para cada ${per}. Puedes editarlo; la barra muestra cuánto llevas gastado en este periodo.</p>
         ${Object.entries(GRUPOS).map(([g, v]) => `
           <h3 style="margin-top:1rem">${esc(v.nombre)}</h3><p class="chico">${v.desc}</p>

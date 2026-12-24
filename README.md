@@ -38,6 +38,21 @@ App web progresiva (PWA) en español de México para gestionar tu sueldo y tus f
 | 26 | Marca personalizable | `config/marca.json` |
 | 27 | Guía para publicar en tiendas | `docs/tiendas.md` |
 
+## Diseño y modos de uso
+
+- **Móvil** (menos de 600 px): una columna, barra de navegación inferior y botón **+** al alcance del pulgar.
+- **Tablet** (600 a 1023 px): tarjetas en dos columnas.
+- **Escritorio** (1024 px o más): barra lateral con accesos rápidos (Cuentas, Próximos pagos, Calculadora, Respaldo, Ajustes), contenido en 2 o 3 columnas, diálogos centrados, estados hover y atajos de teclado: **N** registrar, **1 a 5** secciones, **M** cambiar de modo.
+- **Modo simple**: solo lo esencial (cuánto te queda, las 3 categorías que necesitan atención, registrar). Las herramientas avanzadas se ocultan.
+- **Modo detallado**: todas las herramientas y recuadros **«Por qué»** que explican cada cifra: cómo se calcula lo que te queda, el ISR y el IMSS, la regla 50/30/20, la simulación de deudas, la aportación a metas, el fondo de emergencia y el pago de un crédito.
+- El modo se elige en la bienvenida y se cambia con el botón de la barra superior, en Ajustes o con la tecla M.
+
+Se revisó sin desbordes horizontales en 320, 375, 768, 1024 y 1440 px, en ambos modos.
+
+## Seguridad
+
+Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md). Resumen: CSP estricta sin scripts en línea, cero dependencias, escapado de todo dato al pintarlo, saneo de archivos importados (límite de 10 MB), CSV sin fórmulas ejecutables, cifrado AES-GCM + PBKDF2 y sin rastreo.
+
 ## Estructura
 
 ```

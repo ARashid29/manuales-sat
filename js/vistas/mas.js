@@ -1,6 +1,10 @@
 // Menú "Más": todas las herramientas y ajustes.
 import { esc } from '../format.js';
 import { legal } from '../ui.js';
+import { alternarModo } from '../app.js';
+
+// Herramientas que solo aparecen en modo detallado.
+const AVANZADAS = new Set(['hormiga', 'simulador', 'prestaciones', 'comparador', 'credito', 'retos', 'familia']);
 
 const SECCIONES = [
   ['Tu dinero', [
@@ -33,8 +37,12 @@ export default {
     const pi = ctx.marca?.prestacionesInternas;
     return `<h1>Más</h1>
       ${pi?.mostrar ? `<section class="tarjeta"><h2>🏢 ${esc(pi.titulo || 'Prestaciones internas')}</h2>${(pi.elementos || []).map((x) => `<details><summary style="min-height:44px;display:flex;align-items:center"><strong>${esc(x.titulo)}</strong></summary><p>${esc(x.descripcion)}</p></details>`).join('')}</section>` : ''}
-      ${SECCIONES.map(([t, items]) => `<section class="tarjeta"><h2>${t}</h2><ul class="menu">${items.map(([r, ico, n, d]) => `<li><a href="#/${r}"><span class="ico" aria-hidden="true">${ico}</span><span class="col"><strong>${n}</strong><span class="chico">${d}</span></span><span class="flecha" aria-hidden="true">›</span></a></li>`).join('')}</ul></section>`).join('')}
+      ${SECCIONES.map(([t, items]) => `<section class="tarjeta ${items.every(([r]) => AVANZADAS.has(r)) ? 'detalle' : ''}"><h2>${t}</h2><ul class="menu">${items.map(([r, ico, n, d]) => `<li class="${AVANZADAS.has(r) ? 'detalle' : ''}"><a href="#/${r}"><span class="ico" aria-hidden="true">${ico}</span><span class="col"><strong>${n}</strong><span class="chico">${d}</span></span><span class="flecha" aria-hidden="true">›</span></a></li>`).join('')}</ul></section>`).join('')}
+      <section class="tarjeta solo-simple"><h2>¿Quieres más herramientas?</h2><p>En el modo detallado verás también el simulador "¿y si…?", aguinaldo y PTU, comparador de ahorro, calculadora de crédito, gastos hormiga, retos y pareja y familia, y el porqué de cada cálculo.</p><button type="button" class="btn" id="mas-modo">Cambiar a modo detallado</button></section>
       <section class="tarjeta"><h2>Privacidad</h2><p>Sin cuentas, sin servidores y sin rastreo. Todo lo que capturas se guarda solo en este dispositivo. La app no envía tus datos a ningún lado.</p></section>
       ${legal()}`;
+  },
+  montar(raiz) {
+    raiz.querySelector('#mas-modo')?.addEventListener('click', alternarModo);
   },
 };

@@ -59,7 +59,13 @@ export default {
         <h1>¿Qué quieres lograr primero?</h1>
         <form id="f-paso">
           <div class="opciones">${OBJETIVOS.map((o) => `<label class="opcion"><input type="radio" name="objetivo" value="${esc(o.id)}" ${borrador.objetivo === o.id ? 'checked' : ''}><span class="ico" aria-hidden="true">${o.ico}</span><strong>${esc(o.nombre)}</strong><span class="chico">${o.desc}</span></label>`).join('')}</div>
-          <p class="chico">Puedes cambiarlo después en Más › Ajustes.</p>
+          <fieldset><legend style="margin-top:1rem"><strong>¿Cómo prefieres usar la app?</strong></legend>
+            <div class="opciones">
+              <label class="opcion"><input type="radio" name="modo" value="simple" ${borrador.modo !== 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true">⚡</span><strong>Simple</strong><span class="chico">Solo lo necesario: cuánto me queda y registrar gastos.</span></label>
+              <label class="opcion"><input type="radio" name="modo" value="detallado" ${borrador.modo === 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true">🔎</span><strong>Detallado</strong><span class="chico">Todas las herramientas y el porqué de cada cálculo.</span></label>
+            </div>
+          </fieldset>
+          <p class="chico">Puedes cambiar ambas cosas cuando quieras: el modo con el botón de arriba y el objetivo en Más › Ajustes.</p>
           <div class="acciones"><button class="btn">¡Empezar!</button><button type="button" class="btn sec2" data-atras>Atrás</button></div>
         </form>
       </div>`;
@@ -91,7 +97,7 @@ export default {
       if (paso < 3) { paso++; store.refrescar(); return; }
       store.cambiar((s) => {
         Object.assign(s.config, {
-          salario: +borrador.salario, periodicidad: borrador.periodicidad, tipo: borrador.tipo || 'neto', objetivo: borrador.objetivo || 'controlar',
+          salario: +borrador.salario, periodicidad: borrador.periodicidad, tipo: borrador.tipo || 'neto', objetivo: borrador.objetivo || 'controlar', modo: borrador.modo === 'detallado' ? 'detallado' : 'simple',
           fechaAncla: borrador.fechaAncla || s.config.fechaAncla, diaPagoMensual: +borrador.diaPagoMensual || 30,
         });
         s.configurado = true;

@@ -26,6 +26,10 @@ export default {
         <p class="chico" style="margin-top:.75rem">Neto estimado por pago: <strong>${mxn(netoDelUsuario(c, ctx.fiscal))}</strong></p>
         <div class="acciones"><button class="btn">Guardar</button></div>
       </form>
+      <section class="tarjeta"><h2>Modo de uso</h2>
+        <div class="segmentado" role="group" aria-label="Modo de uso">${[['simple', '⚡ Simple'], ['detallado', '🔎 Detallado']].map(([k, t]) => `<button type="button" data-modo="${k}" aria-pressed="${(c.modo || 'simple') === k}">${t}</button>`).join('')}</div>
+        <p class="chico" style="margin-top:.5rem"><strong>Simple:</strong> solo lo esencial. <strong>Detallado:</strong> todas las herramientas y explicaciones de cada cálculo. También puedes cambiarlo con el botón de arriba o con la tecla <kbd>M</kbd> en computadora.</p>
+      </section>
       <section class="tarjeta"><h2>Apariencia</h2>
         <div class="segmentado" role="group" aria-label="Tema">${[['claro', '☀️ Claro'], ['oscuro', '🌙 Oscuro'], ['auto', '⚙️ Automático']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}">${t}</button>`).join('')}</div>
         <p class="chico" style="margin-top:.5rem">Automático usa el modo de tu teléfono.</p>
@@ -37,6 +41,10 @@ export default {
       ${legal()}`;
   },
   montar(raiz, e) {
+    raiz.querySelectorAll('[data-modo]').forEach((b) => b.addEventListener('click', () => {
+      store.cambiar((s) => { s.config.modo = b.dataset.modo; });
+      toast(b.dataset.modo === 'detallado' ? 'Modo detallado activado.' : 'Modo simple activado.');
+    }));
     const f = raiz.querySelector('#f-aj'), extra = raiz.querySelector('#aj-extra');
     const pintarExtra = () => {
       const per = f.periodicidad.value, c = e.config;

@@ -1,7 +1,7 @@
 // Deudas: saldo, tasa (CAT) y pago mínimo. Plan bola de nieve vs avalancha.
 import * as store from '../store.js';
 import { mxn, esc, fecha, fechaLarga, hoyISO, parseMonto, uid, redondear, pct } from '../format.js';
-import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal } from '../ui.js';
+import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal, porque } from '../ui.js';
 import { compararEstrategias, porcentajeDeuda } from '../finanzas.js';
 import { PERIODOS } from '../fiscal.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -56,6 +56,12 @@ export default {
         ${comp.bola.factible && comp.avalancha.factible ? `<p class="aviso verde">Con avalancha ahorras <strong>${mxn(Math.max(0, comp.bola.intereses - comp.avalancha.intereses))}</strong> en intereses frente a bola de nieve. Ambos funcionan: elige el que te motive a seguir.</p>` : ''}
         <div class="aviso amarillo"><h3>Si solo pagas los mínimos</h3>${comp.minimos.factible ? `<p>Terminas el ${fechaLarga(comp.minimos.fecha)} y pagas ${mxn(comp.minimos.intereses)} de intereses.</p>${comp.avalancha.factible ? `<p>Con el plan ahorras <strong>${mxn(Math.max(0, comp.minimos.intereses - comp.avalancha.intereses))}</strong> en intereses.</p>` : ''}` : `<p>${esc(comp.minimos.motivo)}</p>`}</div>
         <p class="chico">Simulación mensual con la tasa anual que capturaste dividida entre 12. El CAT incluye comisiones, así que el cálculo es aproximado.</p>
+        ${porque('Cómo funciona la simulación', `<ol>
+          <li>Cada mes, a cada deuda se le suma su interés: saldo × (tasa anual ÷ 12).</li>
+          <li>Pagas el mínimo de todas. Lo que sobra de los ${mxn(pago)} que destinas se va completo a una sola deuda: la de <strong>menor saldo</strong> (bola de nieve) o la de <strong>mayor tasa</strong> (avalancha).</li>
+          <li>Cuando una deuda se termina, su pago se suma al de la siguiente. Por eso el plan se acelera con el tiempo.</li>
+        </ol>
+        <p>Matemáticamente la avalancha siempre paga igual o menos intereses. La bola de nieve gana en motivación: terminar deudas pronto ayuda a no rendirse.</p>`)}
       </section>` : ''}
       ${legal()}`;
   },

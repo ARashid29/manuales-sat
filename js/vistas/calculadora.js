@@ -1,7 +1,7 @@
 // Calculadora de sueldo bruto <-> neto con desglose explicado.
 import { brutoANeto, netoABruto, PERIODOS } from '../fiscal.js';
 import { mxn, esc, parseMonto, fecha } from '../format.js';
-import { $, toast, legal } from '../ui.js';
+import { $, toast, legal, porque } from '../ui.js';
 import * as store from '../store.js';
 
 export function bannerEstimacion(cfg) {
@@ -57,8 +57,17 @@ export default {
           </div>
           <p class="chico">Equivale a ${mxn(r.mensual.neto)} netos al mes. Descuentos: ${r.tasaEfectiva} % de tu sueldo bruto.</p>
           ${r.estimacion ? bannerEstimacion(cfg) : ''}
-          <h2>Desglose línea por línea</h2>
-          ${tablaDesglose(r)}
+          <div class="detalle"><h2>Desglose línea por línea</h2>
+          ${tablaDesglose(r)}</div>
+          <p class="chico solo-simple">¿Quieres ver de dónde sale cada descuento? Cambia a <strong>modo detallado</strong> con el botón de arriba.</p>
+          ${porque('Cómo se calcula tu neto', `<ol>
+            <li><strong>Convertimos tu sueldo a mensual</strong> (${per === 'mensual' ? 'ya es mensual' : 'la ley calcula el ISR por mes; usamos 30.4 días por mes'}).</li>
+            <li><strong>ISR (artículo 96 de la Ley del ISR):</strong> a tu sueldo mensual se le resta el límite inferior de su renglón en la tabla, ese excedente se multiplica por la tasa del renglón y se suma la cuota fija.</li>
+            <li><strong>Subsidio al empleo:</strong> si ganas hasta ${mxn(cfg.subsidioEmpleo?.ingresoMaximoMensual || 0)} al mes, se resta un apoyo fijo del ISR.</li>
+            <li><strong>IMSS:</strong> cuotas del trabajador (enfermedad y maternidad, invalidez y vida, cesantía y vejez) sobre tu salario diario integrado (sueldo × factor de integración).</li>
+            <li><strong>Neto = bruto − ISR − IMSS.</strong> Si ganas el salario mínimo, la ley no te descuenta ISR.</li>
+          </ol>
+          <p>${sentido === 'neto' ? 'Como diste el neto, buscamos el bruto que, después de descuentos, deja ese neto.' : ''} Tablas ${cfg.anio}. Es un estimado: tu recibo puede variar por otras prestaciones o deducciones.</p>`)}
           <div class="acciones"><button type="button" class="btn" id="calc-usar">Usar como mi sueldo</button></div>
         </div>`;
       $('#calc-usar', res).onclick = () => {

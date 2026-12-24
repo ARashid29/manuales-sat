@@ -1,7 +1,7 @@
 // Metas de ahorro y fondo de emergencia.
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, parseMonto, uid, redondear, sumarMeses } from '../format.js';
-import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal } from '../ui.js';
+import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal, porque } from '../ui.js';
 import { aportacionSugerida, metaAtrasada, gastoMensualPromedio, fondoEmergencia } from '../finanzas.js';
 import { nombrePeriodo } from '../periodos.js';
 import { totalesPorGrupo } from '../presupuesto.js';
@@ -35,6 +35,7 @@ export default {
           <p class="monto" style="font-size:1.25rem;margin:.5rem 0">${mxn(m.ahorrado || 0)} <span class="chico">de ${mxn(m.monto)}</span></p>
           <div class="barra-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="Avance de ${esc(m.nombre)}"><span class="s-verde" style="width:${p}%"></span></div>
           <p class="chico" style="margin-top:.5rem">${lista ? '🎉 ¡Meta cumplida! Felicidades.' : `${m.fecha ? `Para el ${fecha(m.fecha)}: aparta <strong>${mxn(sug)}</strong> por ${per}.` : 'Sin fecha límite.'}`}</p>
+          ${!lista && m.fecha ? porque('Por qué esta aportación', `<p>Te faltan ${mxn(Math.max(0, m.monto - (m.ahorrado || 0)))}. Lo dividimos entre los pagos (${per}s) que quedan hasta el ${fecha(m.fecha)}: así llegas justo a tiempo sin apartar de más.</p>`) : ''}
           ${metaAtrasada(m, hoy) ? '<p class="aviso amarillo">Va un poco atrasada. Puedes aumentar tu aportación o mover la fecha; lo importante es seguir.</p>' : ''}
           ${!lista ? `<div class="acciones"><button type="button" class="btn chico2" data-abonar="${esc(m.id)}" data-sug="${sug}">+ Abonar</button><button type="button" class="btn chico2 sec2" data-retirar="${esc(m.id)}">Retirar</button></div>` : ''}
         </article>`;
@@ -42,6 +43,7 @@ export default {
       <section class="tarjeta">
         <h2>🛟 Fondo de emergencia recomendado</h2>
         <p>Es dinero para imprevistos (enfermedad, perder el empleo, una reparación). Se recomienda tener de 3 a 6 meses de tus gastos.</p>
+        ${porque('Por qué de 3 a 6 meses', `<p>Es el tiempo que suele tomar resolver una emergencia grande, como encontrar un nuevo empleo. Multiplicamos tu gasto mensual ${promedio !== null ? `promedio de los últimos meses completos (${mxn(promedio)})` : 'estimado con tu presupuesto de necesidades'} por 3 (mínimo) y por 6 (ideal). Guárdalo donde puedas sacarlo rápido y sin penalización.</p>`)}
         <div class="rejilla"><div><span class="sec">Mínimo (3 meses)</span><div class="monto">${mxn(fe.minimo)}</div></div><div><span class="sec">Ideal (6 meses)</span><div class="monto">${mxn(fe.ideal)}</div></div></div>
         <p class="chico">${promedio !== null ? `Calculado con tu gasto promedio mensual: ${mxn(promedio)}.` : 'Calculado con tu presupuesto de necesidades (aún no hay meses completos de gastos).'}</p>
         ${!tieneFE && fe.minimo > 0 ? `<button type="button" class="btn" id="crear-fe" data-monto="${fe.minimo}">Crear meta de fondo de emergencia</button>` : ''}

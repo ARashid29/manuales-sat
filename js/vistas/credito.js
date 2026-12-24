@@ -1,6 +1,6 @@
 // Calculadora de crédito: compra a meses, préstamo y pago mínimo de tarjeta.
 import { mxn, esc, parseMonto, pct } from '../format.js';
-import { $, legal } from '../ui.js';
+import { $, legal, porque } from '../ui.js';
 import { pagoFijo, plazoConPagoFijo, pagoMinimoTarjeta } from '../finanzas.js';
 import { subnavMetas } from './metas.js';
 
@@ -46,7 +46,8 @@ function calcular(d) {
     const comision = monto * com / 100;
     return `<div class="rejilla"><div><span class="sec">Pago mensual</span><div class="grande">${mxn(r.pago)}</div></div><div><span class="sec">Intereses totales</span><div class="grande neg">${mxn(r.intereses)}</div></div></div>
       <p>Pagarás en total <strong>${mxn(r.total + comision)}</strong> por un préstamo de ${mxn(monto)}${comision ? ` (incluye ${mxn(comision)} de comisión)` : ''}. Es decir, cada $100 te cuestan ${mxn((r.total + comision) / monto * 100)}.</p>
-      ${cat > 0 ? `<p class="chico">CAT informado: ${pct(cat, 1)}. Úsalo para comparar préstamos: entre menor, más barato.</p>` : ''}`;
+      ${cat > 0 ? `<p class="chico">CAT informado: ${pct(cat, 1)}. Úsalo para comparar préstamos: entre menor, más barato.</p>` : ''}
+      ${porque('Cómo se calcula el pago mensual', `<p>Es un pago fijo (amortización francesa): <code>pago = monto × i ÷ (1 − (1 + i)<sup>−n</sup>)</code>, donde <em>i</em> es la tasa mensual (${pct(t, 2)} ÷ 12${d.iva ? ', más 16 % de IVA sobre el interés' : ''}) y <em>n</em> = ${n} meses.</p><p>Al principio casi todo el pago es interés; al final casi todo es capital. Intereses totales = pago × meses − monto.</p>`)}`;
   }
   const saldo = parseMonto(d.saldo), t = parseMonto(d.tasa), lim = parseMonto(d.limite) || 0;
   if (!(saldo > 0) || !(t >= 0)) return '<p class="vacio">Escribe el saldo y la tasa.</p>';
