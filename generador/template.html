@@ -5,23 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'">
 <title>{{TITLE}}</title>
-<style>
-{{CSS}}
-</style>
 </head>
 <body id="top">
 <a class="skip" href="#contenido">Saltar al contenido</a>
 <header class="top" role="banner">
   <div class="bar">
-    <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false">☰ Índice</a>
-    <span class="brand">{{SHORT}}</span>
-    <button type="button" id="modo" class="btn needs-js" aria-pressed="false">📖 Ver todo</button>
+    <a href="#indice" id="btn-indice" class="btn" aria-controls="aside" aria-expanded="false"><span class="mi i-menu" aria-hidden="true"></span> Índice</a>
+    <a class="brand" href="../" title="Volver a todas las guías"><span class="mi i-{{ICONO}}" aria-hidden="true"></span>{{SHORT}}</a>
+    <button type="button" id="modo" class="btn needs-js" aria-pressed="false"><span class="mi i-menu-book" aria-hidden="true"></span> <span>Ver todo</span></button>
+    <button type="button" class="btn needs-js" data-instalar hidden><span class="mi i-install-mobile" aria-hidden="true"></span> Instalar app</button>
     <div class="tools needs-js" id="ajustes" role="group" aria-label="Preferencias de lectura">
-      <button type="button" id="a-menos" class="btn" aria-label="Letra más chica">A−</button>
-      <button type="button" id="a-mas" class="btn" aria-label="Letra más grande">A+</button>
-      <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro">🌓</button>
+      <button type="button" id="a-menos" class="btn" aria-label="Letra más chica"><span class="mi i-text-decrease" aria-hidden="true"></span></button>
+      <button type="button" id="a-mas" class="btn" aria-label="Letra más grande"><span class="mi i-text-increase" aria-hidden="true"></span></button>
+      <button type="button" id="tema" class="btn" aria-label="Cambiar entre modo claro y oscuro"><span class="mi i-dark-mode" aria-hidden="true"></span></button>
     </div>
   </div>
   <div class="crumbs needs-js"><span>Estás aquí:</span> <span id="crumb">Inicio</span></div>
@@ -30,7 +27,7 @@
 <div class="layout">
   <aside id="aside" aria-label="Índice y búsqueda">
     <div class="buscar needs-js">
-      <label for="q">🔎 Buscar en la guía</label>
+      <label for="q"><span class="mi i-search" aria-hidden="true"></span> Buscar en la guía</label>
       <input id="q" type="search" autocomplete="off" placeholder="Ej.: e.firma, aguinaldo, IVA">
       <p id="q-res" class="muted" aria-live="polite"></p>
     </div>
@@ -52,19 +49,16 @@
   </aside>
 </div>
 <nav class="movil-nav needs-js" aria-label="Navegación del manual">
-  <button type="button" id="mv-ant"><span aria-hidden="true">‹</span><small>Anterior</small></button>
-  <button type="button" id="mv-indice" aria-controls="aside" aria-expanded="false"><span aria-hidden="true">☰</span><small>Índice</small></button>
-  <button type="button" id="mv-buscar" aria-controls="aside"><span aria-hidden="true">🔎</span><small>Buscar</small></button>
-  <button type="button" id="mv-ajustes" aria-controls="ajustes" aria-expanded="false"><span aria-hidden="true">⚙️</span><small>Ajustes</small></button>
-  <button type="button" id="mv-sig"><span aria-hidden="true">›</span><small>Siguiente</small></button>
+  <button type="button" id="mv-ant"><span class="mi i-arrow-back" aria-hidden="true"></span><small>Anterior</small></button>
+  <button type="button" id="mv-indice" aria-controls="aside" aria-expanded="false"><span class="mi i-menu" aria-hidden="true"></span><small>Índice</small></button>
+  <button type="button" id="mv-buscar" aria-controls="aside"><span class="mi i-search" aria-hidden="true"></span><small>Buscar</small></button>
+  <button type="button" id="mv-ajustes" aria-controls="ajustes" aria-expanded="false"><span class="mi i-settings" aria-hidden="true"></span><small>Ajustes</small></button>
+  <button type="button" id="mv-sig"><span class="mi i-arrow-forward" aria-hidden="true"></span><small>Siguiente</small></button>
 </nav>
-<a href="#top" class="totop" aria-label="Volver al inicio de la página">↑ Inicio</a>
+<a href="#top" class="totop" aria-label="Volver al inicio de la página"><span class="mi i-arrow-upward" aria-hidden="true"></span> Inicio</a>
 <script type="application/json" id="config">
 {{CONFIG}}
 </script>
-<script>
-window.STOREKEY = "{{STOREKEY}}";
-{{JS}}
-</script>
+<script src="app.js"></script>
 </body>
 </html>

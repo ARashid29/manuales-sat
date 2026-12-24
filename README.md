@@ -1,23 +1,28 @@
 # Manuales SAT 2026
 
-Dos guías autocontenidas (un archivo HTML cada una) para hacer trámites ante el SAT sin contador. Se abren con doble clic, funcionan sin internet y no envían datos.
+Tres guías gratuitas (dos del SAT y una de inversión). Cada una es una **app web instalable (PWA) independiente** en su propia carpeta: se instala por separado, funciona sin internet y no envía datos.
 
-**Versión sencilla:** los manuales abren mostrando solo lo necesario (resumen, ficha, requisitos, pasos y avisos importantes). El resto queda en desplegables «Ver más…» y el botón «📖 Ver todo» los abre todos. Lo decide `generador/simple.js` a partir de la estructura de cada sección; las secciones que siempre se ven completas están en `COMPLETAS`.
+**Versión sencilla:** los manuales abren mostrando solo lo necesario (resumen, ficha, requisitos, pasos y avisos importantes). El resto queda en desplegables «Ver más…» y el botón «Ver todo» los abre todos. Lo decide `generador/simple.js` a partir de la estructura de cada sección; las secciones que siempre se ven completas están en `COMPLETAS`.
 
 **Celular, tableta y escritorio:** el diseño cambia solo según el ancho de pantalla. En celular (< 768 px) se ve una sección por pantalla, con barra inferior (Anterior · Índice · Buscar · Ajustes · Siguiente), tablas convertidas en tarjetas y memoria de la última sección. En tableta es una página continua con índice desplegable. En escritorio el índice queda fijo a la izquierda y, desde 1280 px, se agrega a la derecha el panel «En esta sección».
 
-**Consulta en línea:** https://arashid29.github.io/manuales-sat/ (portada con los dos manuales).
+**Consulta en línea:** https://arashid29.github.io/proyectos/manuales-sat/ (portada con las 3 guías).
 
-| Archivo | Para quién |
+**Instalar como app:** en Chrome o Edge (Android o computadora) abre la guía y toca «Instalar app»; en iPhone o iPad, Safari → Compartir → «Agregar a pantalla de inicio». Cada guía tiene su propio `manifest.json`, `sw.js` (caché sin conexión, versión = hash del contenido) e íconos. Diseño minimalista con íconos de Material Icons (Google, Apache 2.0), sin emojis en la interfaz.
+
+| Carpeta (app) | Para quién |
 |---|---|
-| `Manual_SAT_Personas_Fisicas.html` | Personas físicas. Incluye la calculadora de nómina y prestaciones (lee XML de nómina, captura manual o depósito del banco). |
-| `Manual_SAT_Pequenas_Empresas.html` | Personas morales en RESICO PM y Régimen General (< $35 M) y personas físicas con negocio. |
+| `personas/` | Personas físicas. Incluye la calculadora de nómina y prestaciones (lee XML de nómina, captura manual o depósito del banco). |
+| `empresas/` | Personas morales en RESICO PM y Régimen General (< $35 M) y personas físicas con negocio. |
+| `invertir/` | «Invertir sin miedo»: guía educativa de inversión para principiantes (CETES, SOFIPOs, ETFs, AFORE/PPR, FIBRAs, cripto, impuestos y simuladores). |
+
+Las direcciones viejas (`Manual_SAT_Personas_Fisicas.html`, `Manual_SAT_Pequenas_Empresas.html`, `Manual_Inversion.html`) son páginas que redirigen a la carpeta nueva conservando el `#ancla`. Todo el sitio (portada, carpetas y redirecciones) lo genera `generador/`: no edites a mano lo generado.
 
 La especificación original está en `PROMPT_MANUALES_SAT.md`.
 
 ## Cómo se generan
 
-Los HTML se arman desde `generador/` con Node.js (sin dependencias):
+El sitio se arma desde `generador/` con Node.js (sin dependencias):
 
 ```
 cd generador
@@ -28,9 +33,14 @@ node build.js .. all
 - `common.css`, `common.js`, `template.html`: diseño, navegación, buscador y almacenamiento local.
 - `nomina.js`: motor y pantalla de la calculadora de nómina; `mini.js`: calculadoras simples.
 - `glos.json`: glosario compartido (`m2/glos.json` agrega términos de empresa).
+- `inv/Manual_Inversion.html`: fuente de «Invertir sin miedo» (un solo archivo que se puede abrir con doble clic para editar); el generador separa su CSS y JS.
+- `pwa/`: empaquetado como app (`empaquetar.js`: manifest, service worker, CSP y emojis → íconos; `iconos.js`: íconos PNG y CSS a partir de `material-icons.json`, sin dependencias; `registro.js`: aviso «Hay una versión nueva» y botón «Instalar app»; capas de estilo minimalista).
+- Objetivos sueltos: `node build.js .. m1`, `m2`, `inv` o `portada`.
 
 El generador crea el índice, la navegación entre secciones y la lista de pendientes `[VERIFICAR]`, y avisa si hay enlaces internos rotos o ids duplicados.
 
 ## Actualizar cada año
 
-Edita `m1/config.json` y `m2/config.json` (o el bloque `<script id="config">` dentro de cada HTML), actualiza los casos de prueba de la calculadora (`CASOS_PRUEBA` en `nomina.js` y la tabla de `m1/41-calculadora.html`) y vuelve a generar.
+Edita `m1/config.json` y `m2/config.json` (o el bloque `<script id="config">` dentro de cada HTML), actualiza los casos de prueba de la calculadora (`CASOS_PRUEBA` en `nomina.js` y la tabla de `m1/41-calculadora.html`) y vuelve a generar. Al regenerar cambia la versión del service worker y quien tenga la app instalada verá «Hay una versión nueva · Actualizar».
+
+Seguridad: ver `SECURITY.md`.

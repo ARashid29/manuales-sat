@@ -373,6 +373,8 @@
   $('c-xml').addEventListener('change', function () {
     var fs = [].slice.call(this.files || []); if (!fs.length) return;
     var pend = fs.length, err = [];
+    fs = fs.filter(function (f) { if (f.size > 2e6) { err.push(f.name + ': pesa más de 2 MB, no parece un recibo de nómina.'); return false; } return true; }).slice(0, 60);
+    pend = fs.length; if (!pend) { aviso(err.join(' ')); this.value = ''; return; }
     fs.forEach(function (f) {
       var rd = new FileReader();
       rd.onload = function () { try { var x = leeXML(rd.result, f.name); if (!xmls.some(function (y) { return y.archivo === x.archivo && y.fecha === x.fecha; })) xmls.push(x); } catch (e) { err.push(e.message); } if (!--pend) { pintaXML(); aviso(err.length ? err.join(' ') : 'Se leyeron ' + xmls.length + ' recibo(s). El último se copió al formulario B para que puedas ver el desglose completo.', !err.length); } };
@@ -387,6 +389,7 @@
   var movs = [];
   $('c-csv').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
+    if (f.size > 5e6) { aviso('El archivo pesa más de 5 MB. Exporta solo los movimientos del año.'); this.value = ''; return; }
     var rd = new FileReader();
     rd.onload = function () {
       var lineas = String(rd.result).split(/\r?\n/).filter(function (l) { return l.trim(); });
@@ -434,7 +437,7 @@
     add('Otros descuentos', r.otros); add('Salario neto', r.neto); add('Tasa efectiva %', r.tasaEfectiva.toFixed(2)); add('Costo patronal del periodo', r.patron.total);
     r.prest.forEach(function (p) { add('Prestación: ' + p.nombre + ' (bruto)', p.monto); add('Prestación: ' + p.nombre + ' (ISR aprox.)', p.isr); });
     add('ISR anual estimado', r.anual.isr); add('ISR retenido anual estimado', r.anual.retenido); add('Saldo anual (+ a cargo / − a favor)', r.anual.saldo);
-    descarga('mi_nomina_2026.csv', L.map(function (l) { return l.map(function (c) { return '"' + String(c).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'));
+    descarga('mi_nomina_2026.csv', L.map(function (l) { return l.map(function (c) { var t = String(c); if (/^[=+\-@\t\r]/.test(t) && isNaN(Number(t))) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n'));
   });
   $('b-limpiar').addEventListener('click', function () { CAMPOS.forEach(function (id) { var el = $(id); if (el && el.tagName !== 'SELECT') el.value = ''; }); $('c-per').value = ''; Store.set('calc', {}); out.innerHTML = ''; $('c-out-wrap').hidden = true; aviso('Se limpiaron los datos de la calculadora.', true); });
 

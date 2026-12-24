@@ -1,0 +1,2433 @@
+<!DOCTYPE html>
+<html lang="es-MX" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-RuhENA6RpyLL55ftMj5F2jn/8jlgV6n1qr5LSSbW6mE=' 'sha256-QFDi8Uq6tiKbuD7jLLVP/tMuq4RMKoz3U2QqLv3wsbI='; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Invertir sin miedo: manual educativo de inversión para principiantes en México (2026). No es asesoría de inversión.">
+<title>Invertir sin miedo — Manual de inversión para principiantes (México 2026)</title>
+<!--
+  MANUAL "INVERTIR SIN MIEDO" · versión 1.0 · revisado 24/12/2026
+  - Archivo autocontenido: sin CDN, sin fuentes externas, sin rastreo.
+  - IDs de secciones estables (para incrustarlo en la app «Mi Sueldo» como sección "Invertir").
+  - Simuladores en window.Simuladores (ver sección #mi-sueldo y el bloque de script final).
+  - Cifras anuales en el bloque JSON #config-manual (al final): actualízalo cada año.
+-->
+<script>
+/* Aplica la vista antes de pintar para evitar parpadeo */
+(function(){var h=document.documentElement;h.className=h.className.replace("no-js","js");var v="auto",t=null,f=null;try{v=localStorage.getItem("isvm-vista")||"auto";t=localStorage.getItem("isvm-tema");f=localStorage.getItem("isvm-letra")}catch(e){}var w=window.innerWidth,c=v==="auto"?(w<768?"m":(w<1024?"t":"d")):v;h.classList.add("lay-"+c);if(v!=="auto")h.classList.add("forzado");if(t)h.setAttribute("data-theme",t);if(f)h.style.setProperty("--fs",f+"px")})();
+</script>
+<style>
+:root{
+  --fs:18px;
+  --bg:#f7f8fa; --surface:#ffffff; --surface2:#eef2f6; --text:#1b2430; --muted:#4a5666;
+  --line:#d5dce5; --brand:#0b5a7a; --brand-2:#0a4660; --brand-soft:#e3f0f6; --accent:#8a5a00;
+  --ok:#1d6b35; --ok-bg:#e6f4ea; --warn:#7a5200; --warn-bg:#fff4dc; --bad:#9b1c1c; --bad-bg:#fde8e8;
+  --info-bg:#e8f1fb; --focus:#c2410c; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+  --radius:12px; --side:300px; --top:64px; --bottom:0px;
+}
+html[data-theme="dark"]{
+  --bg:#0f141a; --surface:#171e26; --surface2:#1f2832; --text:#e6ebf1; --muted:#aab6c4;
+  --line:#2f3b48; --brand:#6cc3e6; --brand-2:#9ad6ee; --brand-soft:#132a36; --accent:#f0c36b;
+  --ok:#7fd69a; --ok-bg:#12301d; --warn:#f3c969; --warn-bg:#33280f; --bad:#ff9b9b; --bad-bg:#3a1616;
+  --info-bg:#14263a; --focus:#ffb36b; --shadow:none;
+}
+@media (prefers-color-scheme: dark){
+  html:not([data-theme="light"]){
+    --bg:#0f141a; --surface:#171e26; --surface2:#1f2832; --text:#e6ebf1; --muted:#aab6c4;
+    --line:#2f3b48; --brand:#6cc3e6; --brand-2:#9ad6ee; --brand-soft:#132a36; --accent:#f0c36b;
+    --ok:#7fd69a; --ok-bg:#12301d; --warn:#f3c969; --warn-bg:#33280f; --bad:#ff9b9b; --bad-bg:#3a1616;
+    --info-bg:#14263a; --focus:#ffb36b; --shadow:none;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html{font-size:var(--fs);scroll-behavior:smooth;scroll-padding-top:calc(var(--top) + 12px)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.6;padding-bottom:calc(var(--bottom) + 16px)}
+a{color:var(--brand)}
+a:hover{color:var(--brand-2)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1,h2,h3,h4{line-height:1.25;color:var(--text)}
+h2{font-size:1.5rem;margin:.2rem 0 .8rem}
+h3{font-size:1.2rem;margin:1.4rem 0 .5rem}
+h4{font-size:1.05rem;margin:1rem 0 .4rem}
+p{margin:.5rem 0;max-width:70ch}
+ul,ol{padding-left:1.3rem;max-width:70ch}
+li{margin:.25rem 0}
+small,.muted{color:var(--muted)}
+.skip{position:absolute;left:-999px;top:0;background:var(--brand);color:#fff;padding:.7rem 1rem;z-index:100}
+.skip:focus{left:8px;top:8px}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Encabezado ---------- */
+.topbar{position:sticky;top:0;z-index:40;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:var(--shadow)}
+.topbar-in{display:flex;align-items:center;gap:.5rem;padding:.4rem .75rem;min-height:var(--top);flex-wrap:wrap}
+.brand{font-weight:700;font-size:1.05rem;text-decoration:none;color:var(--text);display:flex;align-items:center;gap:.4rem;margin-right:auto}
+.brand span{white-space:nowrap}
+.btn,.chip{display:inline-flex;align-items:center;justify-content:center;gap:.35rem;min-height:44px;min-width:44px;padding:.45rem .8rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.95rem;cursor:pointer;text-decoration:none}
+.btn:hover,.chip:hover{border-color:var(--brand)}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+html[data-theme="dark"] .btn.primary{color:#0f141a}
+.btn[aria-pressed="true"]{background:var(--brand-soft);border-color:var(--brand)}
+.tools{display:flex;gap:.35rem;flex-wrap:wrap;align-items:center}
+.tools select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-size:.95rem;padding:0 .5rem}
+.progress{height:4px;background:transparent}
+.progress > div{height:100%;width:0;background:var(--brand);transition:width .1s}
+.search-wrap{position:relative;flex:1 1 220px;max-width:420px}
+.search-wrap input{width:100%;min-height:44px;padding:.4rem .8rem;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit}
+.results{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:60vh;overflow:auto;z-index:60;padding:.3rem}
+.results a{display:block;padding:.6rem .7rem;border-radius:8px;text-decoration:none;color:var(--text);min-height:44px}
+.results a:hover,.results a:focus{background:var(--brand-soft)}
+.results small{display:block}
+.vigencia{font-size:.85rem;color:var(--muted);padding:0 .75rem .4rem;margin:0;max-width:none}
+.no-js .js-only{display:none!important}
+.no-js .abrir-indice-nojs{display:inline-flex!important}
+
+/* ---------- Estructura ---------- */
+.layout{display:block;max-width:1400px;margin:0 auto}
+main{padding:1rem .9rem 2rem;min-width:0}
+.indice{background:var(--surface)}
+.indice-head{display:flex;align-items:center;justify-content:space-between;padding:.5rem .75rem;border-bottom:1px solid var(--line)}
+.indice nav ol{list-style:none;margin:0;padding:.4rem}
+.indice nav ol ol{padding:0 0 .3rem .8rem}
+.indice nav a{display:flex;align-items:center;min-height:44px;padding:.3rem .6rem;border-radius:8px;text-decoration:none;color:var(--text);font-size:.95rem}
+.indice nav a:hover{background:var(--surface2)}
+.indice nav a.activo{background:var(--brand-soft);color:var(--brand);font-weight:700;box-shadow:inset 3px 0 0 var(--brand)}
+.indice .grupo{font-weight:700;color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;padding:.8rem .6rem .2rem}
+.cerrar-indice{display:none}
+.abrir-indice{display:none}
+
+/* Panel deslizable (móvil/tableta); funciona sin JS con :target */
+html.lay-m .indice,html.lay-t .indice,html.no-js .indice:target{position:fixed;inset:0 auto 0 0;width:min(88vw,360px);z-index:80;overflow:auto;transform:translateX(-105%);transition:transform .2s;box-shadow:4px 0 24px rgba(0,0,0,.25)}
+html.lay-m .indice.abierto,html.lay-t .indice.abierto,.indice:target{transform:none}
+html.lay-m .cerrar-indice,html.lay-t .cerrar-indice,.indice:target .cerrar-indice{display:inline-flex}
+html.lay-m .abrir-indice,html.lay-t .abrir-indice{display:inline-flex}
+.velo{display:none}
+.velo.on{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:70}
+html.no-js .indice{border-bottom:1px solid var(--line)}
+
+/* Escritorio: índice lateral fijo */
+html.lay-d .layout{display:grid;grid-template-columns:var(--side) minmax(0,1fr)}
+html.lay-d .indice{position:sticky;top:calc(var(--top) + 30px);height:calc(100vh - var(--top) - 30px);overflow:auto;border-right:1px solid var(--line);background:transparent}
+html.lay-d main{padding:1.5rem 2rem 3rem}
+html.lay-d .dos-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;align-items:start}
+html.lay-t main{max-width:900px;margin:0 auto;padding:1.25rem 1.5rem 2rem}
+html.lay-m.forzado main{max-width:430px;margin:0 auto;border-left:1px dashed var(--line);border-right:1px dashed var(--line)}
+html.lay-d.forzado body{min-width:1024px}
+
+/* Navegación inferior móvil */
+.bottomnav{display:none}
+html.lay-m{--bottom:64px;--top:0px}
+html.lay-m .topbar{position:relative}
+html.lay-m .tools .btn{flex:1 1 auto}
+html.lay-m .tools{width:100%}
+html.lay-m .tools select{flex:1 1 100%}
+html.lay-m .bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.bottomnav a,.bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60px;font-size:.75rem;text-decoration:none;color:var(--text);background:none;border:0;font-family:inherit;cursor:pointer}
+.bottomnav span[aria-hidden]{font-size:1.25rem;line-height:1}
+html.lay-m .hide-m{display:none!important}
+html.lay-m .btn.full,html.lay-m .acciones .btn{width:100%}
+html:not(.lay-m) .only-m{display:none!important}
+
+/* ---------- Bloques de contenido ---------- */
+section.sec{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:1.1rem 1rem;margin:0 0 1.2rem;box-shadow:var(--shadow)}
+html.lay-d section.sec{padding:1.6rem 1.8rem}
+.grupo-titulo{margin:2rem 0 .8rem;padding:.6rem .9rem;border-radius:10px;background:var(--brand-soft);color:var(--brand);font-size:1.15rem}
+.grupo-titulo h2{margin:0;color:inherit;font-size:1.3rem}
+.num{display:inline-block;min-width:2rem;color:var(--muted);font-weight:600}
+.esencial{background:var(--surface2);border-radius:10px;padding:.7rem .9rem;margin:.6rem 0}
+.esencial > strong:first-child{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.como{margin:.8rem 0}
+.como > strong:first-child{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.como ol{counter-reset:p;list-style:none;padding-left:0}
+.como ol > li{counter-increment:p;position:relative;padding-left:2.4rem;min-height:2rem}
+.como ol > li::before{content:counter(p);position:absolute;left:0;top:0;width:1.8rem;height:1.8rem;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+html[data-theme="dark"] .como ol > li::before{color:#0f141a}
+details.detalle{border:1px solid var(--line);border-radius:10px;margin:.8rem 0;background:var(--surface)}
+details.detalle > summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:.5rem;padding:.55rem .9rem;font-weight:600;color:var(--brand);list-style:none}
+details.detalle > summary::-webkit-details-marker{display:none}
+details.detalle > summary::before{content:"▸";transition:transform .15s}
+details.detalle[open] > summary::before{transform:rotate(90deg)}
+details.detalle > .cuerpo{padding:.2rem 1rem 1rem;border-top:1px solid var(--line)}
+.frase{margin-top:1rem;padding:.6rem .9rem;border-left:4px solid var(--brand);background:var(--brand-soft);border-radius:0 8px 8px 0;font-weight:600}
+.frase::before{content:"En una frase: ";color:var(--muted);font-weight:700}
+.pasos-sec{display:flex;justify-content:space-between;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.pasos-sec a{font-size:.9rem}
+.fuente{font-size:.85rem;color:var(--muted)}
+.fuente::before{content:"📚 "}
+mark.verificar{background:var(--warn-bg);color:var(--warn);border:1px dashed var(--warn);border-radius:4px;padding:0 .25rem;font-size:.85em;font-weight:700;white-space:normal;overflow-wrap:anywhere}
+
+/* Avisos */
+.aviso{display:grid;grid-template-columns:2rem 1fr;gap:.4rem;padding:.65rem .8rem;border-radius:10px;margin:.7rem 0;border:1px solid var(--line);background:var(--surface2)}
+.aviso::before{font-size:1.25rem;line-height:1.4}
+.aviso > *{margin:0;grid-column:2}
+.aviso > :first-child{grid-row:1}
+.aviso.riesgo{background:var(--bad-bg);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.aviso.riesgo::before{content:"⚠️"}
+.aviso.tip{background:var(--info-bg)}
+.aviso.tip::before{content:"💡"}
+.aviso.error{background:var(--warn-bg)}
+.aviso.error::before{content:"❌"}
+.aviso.comprobar{background:var(--ok-bg)}
+.aviso.comprobar::before{content:"✅"}
+.aviso.seguridad{background:var(--info-bg)}
+.aviso.seguridad::before{content:"🛡️"}
+.aviso.costo{background:var(--warn-bg)}
+.aviso.costo::before{content:"💰"}
+.aviso b.tipo{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;display:block}
+.legal{border:2px solid var(--accent);background:var(--warn-bg);border-radius:10px;padding:.7rem .9rem;margin:.8rem 0;font-weight:600}
+.legal::before{content:"⚖️ "}
+.alerta-grande{border:3px solid var(--bad);background:var(--bad-bg);border-radius:12px;padding:1rem;margin:1rem 0}
+.alerta-grande strong{color:var(--bad);font-size:1.1rem}
+
+/* Ficha de instrumento */
+.ficha{display:grid;gap:.6rem;margin:.8rem 0}
+html:not(.lay-m) .ficha{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ficha > div{border:1px solid var(--line);border-radius:10px;padding:.6rem .8rem;background:var(--surface)}
+.ficha > div > strong:first-child{display:block;font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:.2rem}
+.ficha ul{margin:.2rem 0;padding-left:1.1rem}
+.ficha .ancho{grid-column:1/-1}
+.indicadores{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin:.6rem 0;padding:.6rem .8rem;border-radius:10px;background:var(--surface2)}
+.semaforo{font-weight:700}
+.barra{display:inline-flex;align-items:center;gap:.4rem;font-size:.9rem}
+.barra i{display:inline-block;width:90px;height:10px;border-radius:5px;background:var(--line);position:relative;overflow:hidden}
+.barra i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--v,50%);background:var(--brand);border-radius:5px}
+
+/* Tablas */
+.tabla{overflow-x:auto;margin:.8rem 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:.95rem;background:var(--surface)}
+th,td{padding:.55rem .7rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--surface2);font-weight:700}
+tr:last-child td{border-bottom:0}
+/* En móvil: cada fila es una tarjeta */
+html.lay-m .tabla{border:0;overflow:visible}
+html.lay-m table,html.lay-m tbody,html.lay-m tr,html.lay-m td{display:block;width:100%}
+html.lay-m thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.lay-m tr{border:1px solid var(--line);border-radius:10px;margin:0 0 .7rem;padding:.3rem .2rem;background:var(--surface)}
+html.lay-m td{border:0;padding:.3rem .7rem}
+html.lay-m td::before{content:attr(data-label);display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+html.lay-m td:first-child{font-weight:700;font-size:1.02rem}
+
+/* Glosario: términos con tooltip */
+a.term{color:inherit;text-decoration:underline dotted var(--brand) 2px;text-underline-offset:3px;position:relative;cursor:help}
+a.term:hover::after,a.term:focus-visible::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:30;width:max-content;max-width:min(320px,80vw);background:var(--text);color:var(--bg);padding:.5rem .7rem;border-radius:8px;font-size:.85rem;line-height:1.4;font-weight:400;white-space:normal;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+dl.glosario dt{font-weight:700;margin-top:.8rem;scroll-margin-top:calc(var(--top) + 20px)}
+dl.glosario dd{margin:.15rem 0 0 0}
+dl.glosario dt:target,dl.glosario dt:target + dd{background:var(--warn-bg)}
+
+/* Perfiles y checklist */
+.rutas{display:grid;gap:.7rem}
+html:not(.lay-m) .rutas{grid-template-columns:repeat(2,minmax(0,1fr))}
+details.ruta{border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+details.ruta > summary{min-height:64px;display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;font-weight:700;font-size:1.05rem;cursor:pointer;list-style:none}
+details.ruta > summary::-webkit-details-marker{display:none}
+details.ruta > summary span[aria-hidden]{font-size:1.6rem}
+details.ruta[open]{border-color:var(--brand)}
+details.ruta ol{margin:0 1rem 1rem 0;padding-left:2.4rem}
+details.ruta li a{display:inline-block;min-height:36px;padding:.2rem 0}
+.checklist{list-style:none;padding:0}
+.checklist li{margin:.3rem 0}
+.checklist label{display:flex;gap:.7rem;align-items:flex-start;min-height:44px;padding:.5rem .6rem;border-radius:8px;cursor:pointer;border:1px solid var(--line)}
+.checklist input{width:24px;height:24px;flex:0 0 24px;margin-top:.15rem;accent-color:var(--brand)}
+.checklist input:checked + span{text-decoration:line-through;color:var(--muted)}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:.4rem 0}
+.meter > div{height:100%;background:var(--ok);width:0}
+
+/* Cuestionario */
+fieldset{border:1px solid var(--line);border-radius:10px;margin:.8rem 0;padding:.6rem .9rem}
+legend{font-weight:700;padding:0 .3rem}
+.opcion{display:flex;gap:.6rem;align-items:flex-start;min-height:44px;padding:.35rem 0;cursor:pointer}
+.opcion input{width:22px;height:22px;flex:0 0 22px;margin-top:.2rem;accent-color:var(--brand)}
+.resultado{border:2px solid var(--brand);border-radius:10px;padding:.8rem 1rem;margin:.8rem 0;background:var(--brand-soft)}
+
+/* Simuladores */
+.sim{border:1px solid var(--line);border-radius:12px;padding:1rem;margin:1rem 0;background:var(--surface)}
+.sim-grid{display:grid;gap:1rem}
+html.lay-d .sim-grid,html.lay-t .sim-grid{grid-template-columns:minmax(260px,1fr) minmax(0,1.4fr);align-items:start}
+.campo{display:flex;flex-direction:column;gap:.2rem;margin:.55rem 0}
+.campo label{font-weight:600;font-size:.95rem}
+.campo input{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--surface2);color:var(--text);font:inherit;padding:.3rem .6rem;width:100%}
+.campo small{font-size:.8rem}
+.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem;margin:.5rem 0}
+.cifra{background:var(--surface2);border-radius:10px;padding:.5rem .7rem}
+.cifra b{display:block;font-size:1.15rem}
+.cifra span{font-size:.8rem;color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+svg.chart .eje{stroke:var(--line);stroke-width:1}
+svg.chart text{fill:var(--muted);font-size:12px;font-family:inherit}
+svg.chart .s0{stroke:var(--brand);fill:none;stroke-width:3}
+svg.chart .s1{stroke:var(--accent);fill:none;stroke-width:3;stroke-dasharray:7 5}
+svg.chart .s2{stroke:var(--ok);fill:none;stroke-width:2.5;stroke-dasharray:2 4}
+.leyenda{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.85rem;margin:.4rem 0}
+.leyenda i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:.3rem;border-radius:2px}
+.prueba{font-size:.85rem;background:var(--surface2);border-radius:8px;padding:.5rem .7rem}
+/* Simulador en móvil: un paso por pantalla */
+html.lay-m .sim[data-paso="1"] .paso-2{display:none}
+html.lay-m .sim[data-paso="2"] .paso-1{display:none}
+
+/* Casos, FAQ */
+details.faq{border-bottom:1px solid var(--line)}
+details.faq > summary{min-height:44px;padding:.6rem .2rem;cursor:pointer;font-weight:600}
+details.faq > div{padding:0 .2rem .8rem}
+.caso{border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;margin:.8rem 0}
+.tarjetas{display:grid;gap:.7rem}
+html:not(.lay-m) .tarjetas{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.tarjeta{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:var(--surface)}
+.tarjeta h4{margin-top:.2rem}
+pre.json{background:var(--surface2);border-radius:10px;padding:.8rem;overflow:auto;font-size:.8rem;line-height:1.45;max-height:420px}
+.subir{position:fixed;right:14px;bottom:calc(var(--bottom) + 14px);z-index:45;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+footer{padding:1.5rem 1rem 3rem;text-align:center;color:var(--muted);font-size:.9rem}
+.oculto-busqueda{display:none!important}
+
+/* ---------- Impresión: todo expandido ---------- */
+@media print{
+  :root{--fs:12pt}
+  .topbar,.indice,.bottomnav,.subir,.pasos-sec,.velo,.js-only,.tools,.sim .acciones{display:none!important}
+  html.lay-d .layout{display:block}
+  body{background:#fff;color:#000;padding:0}
+  section.sec{box-shadow:none;break-inside:auto;border-color:#999}
+  details > summary::before{display:none}
+  details::details-content{content-visibility:visible;display:block}
+  details.detalle > .cuerpo,details.faq > div{display:block!important}
+  a{color:#000}
+  a.term::after{display:none!important}
+  .sim[data-paso] .paso-1,.sim[data-paso] .paso-2{display:block!important}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="topbar" role="banner">
+  <div class="topbar-in">
+    <button type="button" class="btn abrir-indice js-only" id="btnIndice" aria-controls="indice" aria-expanded="false" aria-label="Abrir índice">☰</button>
+    <a class="btn abrir-indice-nojs" href="#indice" aria-label="Ir al índice" style="display:none">☰</a>
+    <a class="brand" href="#inicio"><span aria-hidden="true">🌱</span><span>Invertir sin miedo</span></a>
+    <div class="search-wrap js-only" role="search">
+      <label class="sr-only" for="buscador">Buscar en el manual</label>
+      <input id="buscador" type="search" placeholder="🔎 Buscar (ej. CETES, ETF, ISR)" autocomplete="off" aria-controls="resultados" aria-expanded="false">
+      <div id="resultados" class="results" role="listbox" hidden></div>
+    </div>
+    <div class="tools js-only" aria-label="Opciones de lectura">
+      <button type="button" class="btn" id="btnModo" aria-pressed="false" title="Abre o cierra todos los «Ver a detalle»">📖 <span>Modo simple</span></button>
+      <button type="button" class="btn" id="btnTema" aria-label="Cambiar modo claro u oscuro" title="Claro / oscuro">🌓</button>
+      <button type="button" class="btn" id="btnMenos" aria-label="Reducir tamaño de letra">A−</button>
+      <button type="button" class="btn" id="btnMas" aria-label="Aumentar tamaño de letra">A+</button>
+      <label class="sr-only" for="selVista">Ver versión</label>
+      <select id="selVista" title="Ver versión móvil / escritorio">
+        <option value="auto">🖥️📱 Automático</option>
+        <option value="m">📱 Ver versión móvil</option>
+        <option value="d">🖥️ Ver versión escritorio</option>
+      </select>
+    </div>
+  </div>
+  <p class="vigencia">Información vigente para 2026 — revisada el 24 de diciembre de 2026 · <a href="#verificar">Datos por verificar</a></p>
+  <div class="progress" aria-hidden="true"><div id="barraProgreso"></div></div>
+</header>
+<div class="velo" id="velo" aria-hidden="true"></div>
+
+<div class="layout">
+<aside class="indice" id="indice" aria-label="Índice del manual">
+  <div class="indice-head">
+    <strong>Índice</strong>
+    <a class="btn cerrar-indice" id="btnCerrarIndice" href="#inicio" aria-label="Cerrar índice">✕</a>
+  </div>
+  <nav aria-label="Secciones">
+    <ol>
+      <li><a href="#inicio">🏠 Inicio y avisos</a></li>
+      <li><a href="#rutas">🧭 Rutas por perfil</a></li>
+      <li><a href="#checklist">☑️ Antes de mi primer peso</a></li>
+      <li class="grupo">A. Bases</li>
+      <li><a href="#bases">Bases (resumen)</a>
+        <ol>
+          <li><a href="#orden">1. El orden correcto</a></li>
+          <li><a href="#conceptos">2. Conceptos clave</a></li>
+          <li><a href="#perfil">3. Cuestionario de perfil</a></li>
+        </ol></li>
+      <li class="grupo">B. Instrumentos</li>
+      <li><a href="#instrumentos">Instrumentos (resumen)</a>
+        <ol>
+          <li><a href="#mapa">🗺️ Mapa de opciones</a></li>
+          <li><a href="#cetes">4. CETES y bonos</a></li>
+          <li><a href="#sofipos">4b. SOFIPOs y apps</a></li>
+          <li><a href="#etf">5. ETFs</a></li>
+          <li><a href="#acciones">6. Acciones</a></li>
+          <li><a href="#fondos">7. Fondos de inversión</a></li>
+          <li><a href="#fibras">8. FIBRAs</a></li>
+          <li><a href="#retiro">9. Retiro: AFORE y PPR</a></li>
+          <li><a href="#cripto">10. Cripto</a></li>
+          <li><a href="#bienes-raices">11. Bienes raíces</a></li>
+          <li><a href="#trading">12. Trading y apalancamiento</a></li>
+        </ol></li>
+      <li class="grupo">C. Estrategias</li>
+      <li><a href="#estrategias">Estrategias (resumen)</a>
+        <ol>
+          <li><a href="#indexacion">13. Indexación</a></li>
+          <li><a href="#dca">14. Aportaciones periódicas</a></li>
+          <li><a href="#asignacion">15. Asignación por edad</a></li>
+          <li><a href="#rebalanceo">16. Rebalanceo</a></li>
+          <li><a href="#nucleo-satelite">17. Núcleo y satélite</a></li>
+          <li><a href="#dividendos">18. Dividendos</a></li>
+          <li><a href="#escalera">19. Escalera de CETES</a></li>
+          <li><a href="#metas">20. Metas por plazo</a></li>
+          <li><a href="#errores">21. Errores conductuales</a></li>
+        </ol></li>
+      <li class="grupo">D. Comprar ETFs</li>
+      <li><a href="#etf-comprar">Paso a paso (resumen)</a>
+        <ol>
+          <li><a href="#casa-de-bolsa">22. Elegir casa de bolsa</a></li>
+          <li><a href="#abrir-cuenta">23. Abrir la cuenta</a></li>
+          <li><a href="#primera-compra">24. Primera compra</a></li>
+          <li><a href="#brokers-extranjeros">25. Brokers extranjeros</a></li>
+        </ol></li>
+      <li class="grupo">E. Seguridad</li>
+      <li><a href="#seguridad">Seguridad (resumen)</a>
+        <ol>
+          <li><a href="#fraudes">26. Fraudes</a></li>
+          <li><a href="#seguridad-cuenta">27. Seguridad de la cuenta</a></li>
+          <li><a href="#quiebra">28. Si quiebra la casa de bolsa</a></li>
+        </ol></li>
+      <li class="grupo">F. Impuestos</li>
+      <li><a href="#impuestos">29. Impuestos 2026</a></li>
+      <li class="grupo">G. Herramientas</li>
+      <li><a href="#simuladores">31. Simuladores</a>
+        <ol>
+          <li><a href="#sim-interes">Interés compuesto</a></li>
+          <li><a href="#sim-dca">DCA vs aportación única</a></li>
+          <li><a href="#sim-inflacion">Inflación</a></li>
+          <li><a href="#sim-comisiones">Comisiones a 20 años</a></li>
+          <li><a href="#sim-retiro">¿Cuánto necesito para mi retiro?</a></li>
+        </ol></li>
+      <li><a href="#casos">32. Casos ilustrativos</a></li>
+      <li><a href="#glosario">33. Glosario</a></li>
+      <li><a href="#faq">33. Preguntas frecuentes</a></li>
+      <li><a href="#asesor">33. Cuándo buscar asesor</a></li>
+      <li><a href="#mi-sueldo">34. Integración «Mi Sueldo»</a></li>
+      <li class="grupo">Mantenimiento</li>
+      <li><a href="#verificar">Pendientes [VERIFICAR]</a></li>
+      <li><a href="#cambios">Qué cambió</a></li>
+      <li><a href="#config">Configuración (JSON)</a></li>
+    </ol>
+  </nav>
+</aside>
+
+<main id="contenido" tabindex="-1">
+<!-- ================= INICIO ================= -->
+<section class="sec" id="inicio" aria-labelledby="h-inicio">
+  <h1 id="h-inicio" style="font-size:1.8rem;margin-top:.2rem">🌱 Invertir sin miedo</h1>
+  <p>Manual para aprender a invertir desde cero en México: qué es cada opción, cómo empezar y cómo protegerte.</p>
+  <p class="legal" role="note">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Primero ordena tus finanzas; luego invierte.</li>
+      <li>Más rendimiento posible = más riesgo de perder. Siempre.</li>
+      <li>Antes de depositar, comprueba que la institución esté autorizada.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo usar este manual</strong>
+    <ol>
+      <li>Elige tu ruta en <a href="#rutas">Rutas por perfil</a>.</li>
+      <li>Lee "Lo esencial" de cada tema. Abre "Ver a detalle" solo si quieres más.</li>
+      <li>Usa el botón <b>📖 Modo simple / detallado</b> para abrir o cerrar todo a la vez.</li>
+      <li>Marca tu <a href="#checklist">checklist</a> antes de invertir tu primer peso.</li>
+    </ol>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: qué significan los íconos</summary><div class="cuerpo">
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Ícono</th><th>Significa</th></tr></thead>
+      <tbody>
+        <tr><td>⚠️</td><td>Riesgo: algo que puede hacerte perder dinero.</td></tr>
+        <tr><td>💡</td><td>Tip: un consejo práctico.</td></tr>
+        <tr><td>❌</td><td>Error común que conviene evitar.</td></tr>
+        <tr><td>✅</td><td>Cómo comprobar algo por tu cuenta.</td></tr>
+        <tr><td>🛡️</td><td>Seguridad de tu cuenta o de tu dinero.</td></tr>
+        <tr><td>💰</td><td>Costo o impuesto.</td></tr>
+        <tr><td>🟢 🟡 🔴</td><td>Semáforo de riesgo: bajo, medio, alto.</td></tr>
+        <tr><td><mark class="verificar">[VERIFICAR]</mark></td><td>Dato que no se pudo confirmar en fuente oficial. Revísalo antes de usarlo.</td></tr>
+      </tbody>
+    </table></div>
+    <p>Las palabras <a class="term" href="#g-etf" data-tip="Fondo que cotiza en bolsa y replica un índice; se compra como una acción.">subrayadas con puntos</a> tienen una definición rápida al pasar el cursor o enfocarlas, y te llevan al glosario.</p>
+    <p class="fuente">Fuentes generales: CNBV (cnbv.gob.mx), CONDUSEF (condusef.gob.mx), Banxico (banxico.org.mx), CONSAR (gob.mx/consar), SAT (sat.gob.mx), BMV (bmv.com.mx), BIVA (biva.mx), Cetesdirecto (cetesdirecto.com).</p>
+  </div></details>
+  <p class="frase">Invertir bien empieza por entender, ordenar tus finanzas y comprobar antes de depositar.</p>
+</section>
+
+<!-- ================= RUTAS ================= -->
+<section class="sec" id="rutas" aria-labelledby="h-rutas">
+  <h2 id="h-rutas">🧭 ¿Por dónde empiezo? Rutas por perfil</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Toca la opción que más se parece a ti. Verás las secciones en el orden recomendado para leerlas.</p></div>
+  <div class="rutas">
+    <details class="ruta"><summary><span aria-hidden="true">🐣</span> Nunca he invertido</summary>
+      <ol>
+        <li><a href="#orden">El orden correcto</a></li>
+        <li><a href="#conceptos">Conceptos clave</a></li>
+        <li><a href="#perfil">Cuestionario de perfil</a></li>
+        <li><a href="#cetes">CETES y bonos</a></li>
+        <li><a href="#metas">Metas por plazo</a></li>
+        <li><a href="#fraudes">Fraudes</a></li>
+        <li><a href="#checklist">Checklist del primer peso</a></li>
+      </ol></details>
+    <details class="ruta"><summary><span aria-hidden="true">📈</span> Quiero comprar mi primer ETF</summary>
+      <ol>
+        <li><a href="#conceptos">Conceptos clave</a></li>
+        <li><a href="#etf">ETFs</a></li>
+        <li><a href="#indexacion">Indexación</a></li>
+        <li><a href="#casa-de-bolsa">Elegir casa de bolsa</a></li>
+        <li><a href="#abrir-cuenta">Abrir la cuenta</a></li>
+        <li><a href="#primera-compra">Primera compra</a></li>
+        <li><a href="#impuestos">Impuestos</a></li>
+      </ol></details>
+    <details class="ruta"><summary><span aria-hidden="true">🧓</span> Ahorro para mi retiro</summary>
+      <ol>
+        <li><a href="#conceptos">Conceptos clave</a></li>
+        <li><a href="#retiro">AFORE y PPR</a></li>
+        <li><a href="#asignacion">Asignación por edad</a></li>
+        <li><a href="#dca">Aportaciones periódicas</a></li>
+        <li><a href="#sim-comisiones">Simulador de comisiones</a></li>
+        <li><a href="#sim-retiro">¿Cuánto necesito para mi retiro?</a></li>
+        <li><a href="#impuestos">Impuestos</a></li>
+      </ol></details>
+    <details class="ruta"><summary><span aria-hidden="true">🎯</span> Tengo una meta en 1–5 años</summary>
+      <ol>
+        <li><a href="#orden">El orden correcto</a></li>
+        <li><a href="#metas">Metas por plazo</a></li>
+        <li><a href="#cetes">CETES y bonos</a></li>
+        <li><a href="#escalera">Escalera de CETES</a></li>
+        <li><a href="#sim-inflacion">Simulador de inflación</a></li>
+        <li><a href="#fraudes">Fraudes</a></li>
+      </ol></details>
+  </div>
+  <p class="frase">Elige una ruta y síguela en orden; no necesitas leer todo de golpe.</p>
+</section>
+
+<!-- ================= CHECKLIST ================= -->
+<section class="sec" id="checklist" aria-labelledby="h-check">
+  <h2 id="h-check">☑️ Antes de invertir mi primer peso</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Marca cada punto cuando lo cumplas. Tu avance se guarda solo en este dispositivo.</p></div>
+  <div class="meter js-only" aria-hidden="true"><div id="medidorCheck"></div></div>
+  <p class="js-only" id="textoCheck" aria-live="polite">0 de 10 listos.</p>
+  <ul class="checklist" id="listaCheck">
+    <li><label><input type="checkbox" data-k="c1"><span>Sé cuánto gano y cuánto gasto al mes (tengo presupuesto).</span></label></li>
+    <li><label><input type="checkbox" data-k="c2"><span>No tengo deudas caras (tarjeta sin pagar completa, préstamos de alto costo) o tengo plan para liquidarlas.</span></label></li>
+    <li><label><input type="checkbox" data-k="c3"><span>Tengo un fondo de emergencia de 3 a 6 meses de gastos, en algo seguro y disponible.</span></label></li>
+    <li><label><input type="checkbox" data-k="c4"><span>Sé para qué es este dinero y cuándo lo necesitaré (meta y plazo).</span></label></li>
+    <li><label><input type="checkbox" data-k="c5"><span>Hice el cuestionario de perfil y sé cuánta caída tolero sin vender por miedo.</span></label></li>
+    <li><label><input type="checkbox" data-k="c6"><span>Entiendo el instrumento: qué es, cómo gana, cómo puede perder y cuánto cuesta.</span></label></li>
+    <li><label><input type="checkbox" data-k="c7"><span>Verifiqué que la institución esté autorizada (padrón de la CNBV y SIPRES de CONDUSEF).</span></label></li>
+    <li><label><input type="checkbox" data-k="c8"><span>Revisé comisiones, IVA e impuestos que pagaré.</span></label></li>
+    <li><label><input type="checkbox" data-k="c9"><span>Activé autenticación en dos pasos y registré beneficiarios.</span></label></li>
+    <li><label><input type="checkbox" data-k="c10"><span>Nadie me presiona ni me promete rendimiento garantizado.</span></label></li>
+  </ul>
+  <div class="acciones js-only"><button type="button" class="btn" id="btnBorrar">🗑️ Borrar mis datos</button></div>
+  <p class="muted js-only"><small>"Borrar mis datos" quita el checklist, tus preferencias (tema, letra, vista) y las respuestas del cuestionario guardadas en este navegador.</small></p>
+  <p class="frase">Si no puedes marcar los 10 puntos, todavía no es momento de invertir ese dinero.</p>
+</section>
+
+<!-- ================= A. BASES ================= -->
+<div class="grupo-titulo" id="bases"><h2>A. Bases: antes de invertir</h2></div>
+
+<section class="sec" id="orden" aria-labelledby="h-orden">
+  <h2 id="h-orden"><span class="num">1.</span> El orden correcto</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Presupuesto → deudas caras → fondo de emergencia (3–6 meses) → invertir.</li>
+      <li>Saltarte un paso suele salir caro: una deuda de tarjeta cuesta más de lo que una inversión típica te da.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo hacerlo</strong>
+    <ol>
+      <li><b>Presupuesto:</b> anota un mes completo de ingresos y gastos.</li>
+      <li><b>Deudas caras:</b> liquida primero la de mayor <a class="term" href="#g-cat" data-tip="Costo Anual Total: todo lo que cuesta un crédito al año, en porcentaje (intereses + comisiones).">CAT</a>.</li>
+      <li><b>Fondo de emergencia:</b> junta de 3 a 6 meses de gastos en algo seguro y disponible al día.</li>
+      <li><b>Invertir:</b> con lo que sobra y no necesitarás pronto.</li>
+    </ol>
+  </div>
+  <div class="aviso error"><b class="tipo">Error común</b><p>Invertir en bolsa mientras pagas solo el mínimo de la tarjeta.</p></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <h4>¿Por qué este orden?</h4>
+    <p>Una tarjeta de crédito puede tener un CAT de dos o tres dígitos. Ninguna inversión normal compensa ese costo.</p>
+    <p>El fondo de emergencia evita que vendas tu inversión en mal momento cuando surge un imprevisto.</p>
+    <h4>¿Dónde guardar el fondo de emergencia?</h4>
+    <p>En algo de <a class="term" href="#g-liquidez" data-tip="Qué tan rápido puedes convertir algo en efectivo sin perder valor.">liquidez</a> diaria y riesgo bajo. Ejemplos: un fondo de liquidez diaria como BONDDIA en Cetesdirecto, o una cuenta bancaria con rendimiento protegida por el IPAB.</p>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Situación</th><th>Meses de fondo sugeridos como referencia</th></tr></thead>
+      <tbody>
+        <tr><td>Ingreso fijo y estable, sin dependientes</td><td>3 meses</td></tr>
+        <tr><td>Ingreso variable o con dependientes</td><td>6 meses o más</td></tr>
+        <tr><td>Trabajo independiente</td><td>6 a 12 meses</td></tr>
+      </tbody>
+    </table></div>
+    <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>Compara el CAT de tus créditos en el Buró de Entidades Financieras y los simuladores de CONDUSEF.</p></div>
+    <p class="fuente">CONDUSEF, "Fondo de emergencia" y simuladores de crédito (condusef.gob.mx), consultado 12/2026. Rangos de meses: práctica educativa común, no regla oficial.</p>
+  </div></details>
+  <p class="frase">Primero estabilidad, después rendimiento.</p>
+</section>
+
+<section class="sec" id="conceptos" aria-labelledby="h-conceptos">
+  <h2 id="h-conceptos"><span class="num">2.</span> Conceptos clave</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li><b>Interés compuesto:</b> ganas intereses sobre tus intereses; el tiempo es tu aliado.</li>
+      <li><b>Inflación:</b> si tu dinero rinde menos que la inflación, pierdes poder de compra.</li>
+      <li><b>Comisiones:</b> un 1 % anual parece poco, pero a 20 años se come una parte grande.</li>
+    </ul>
+  </div>
+  <div class="dos-col">
+    <div class="tarjetas">
+      <div class="tarjeta"><h4>📈 <a class="term" href="#g-interes-compuesto" data-tip="Ganar rendimiento sobre el capital y también sobre los rendimientos ya ganados.">Interés compuesto</a></h4><p>$10,000 al 10 % anual durante 10 años, capitalizable mensualmente, llegan a unos $27,070.</p></div>
+      <div class="tarjeta"><h4>🛒 <a class="term" href="#g-inflacion" data-tip="Aumento general de precios; reduce lo que puedes comprar con el mismo dinero.">Inflación</a></h4><p>Con 4 % anual, $100,000 de hoy compran lo que $67,556 en 10 años.</p></div>
+      <div class="tarjeta"><h4>⚖️ Riesgo vs rendimiento</h4><p>Si algo promete ganar mucho, también puede perder mucho.</p></div>
+      <div class="tarjeta"><h4>💧 Liquidez</h4><p>Qué tan rápido recuperas tu dinero sin perder valor.</p></div>
+      <div class="tarjeta"><h4>⏳ Plazo</h4><p>Cuánto tiempo puedes dejar el dinero sin tocarlo.</p></div>
+      <div class="tarjeta"><h4>🧺 <a class="term" href="#g-diversificacion" data-tip="Repartir tu dinero en varios instrumentos para que una sola caída no te afecte tanto.">Diversificación</a></h4><p>No poner todos los huevos en la misma canasta.</p></div>
+      <div class="tarjeta"><h4>💰 Comisiones</h4><p>$100,000 al 7 % por 20 años: ≈ $386,968 sin comisión y ≈ $320,714 con 1 % anual. Diferencia ≈ $66,255.</p></div>
+    </div>
+    <div>
+      <div class="aviso tip"><b class="tipo">Tip</b><p>Compruébalo tú: abre el <a href="#sim-interes">simulador de interés compuesto</a> o el de <a href="#sim-comisiones">comisiones</a>.</p></div>
+      <div class="aviso riesgo"><b class="tipo">Riesgo</b><p>Los ejemplos usan tasas fijas para ilustrar. En la realidad los rendimientos suben y bajan.</p></div>
+    </div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <h4>Rendimiento nominal y real</h4>
+    <p><b>Nominal</b> es lo que te pagan. <b>Real</b> es lo que queda después de la inflación.</p>
+    <p>Fórmula aproximada: rendimiento real ≈ rendimiento nominal − inflación.</p>
+    <p>Banxico tiene como objetivo una inflación anual de 3 %, con un intervalo de ±1 punto.</p>
+    <h4>Riesgo</h4>
+    <p><b>Riesgo de mercado:</b> el precio cambia. <b>Riesgo de crédito:</b> quien te debe no paga. <b>Riesgo de liquidez:</b> no puedes vender rápido. <b>Riesgo cambiario:</b> el tipo de cambio mueve tu inversión en dólares.</p>
+    <p><a class="term" href="#g-volatilidad" data-tip="Qué tanto sube y baja un precio. Más volatilidad = más sustos.">Volatilidad</a> no es lo mismo que pérdida: pierdes solo si vendes abajo o si el emisor quiebra.</p>
+    <h4>Comisiones: la fórmula</h4>
+    <p>Valor final ≈ inicial × (1 + rendimiento − comisión)<sup>años</sup>.</p>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Comisión anual</th><th>Valor a 20 años (inicial $100,000 al 7 %)</th><th>Pierdes vs 0 %</th></tr></thead>
+      <tbody>
+        <tr><td>0 %</td><td>$386,968</td><td>—</td></tr>
+        <tr><td>0.5 %</td><td>≈ $352,365</td><td>≈ $34,603</td></tr>
+        <tr><td>1 %</td><td>$320,714</td><td>≈ $66,255</td></tr>
+        <tr><td>2 %</td><td>≈ $265,330</td><td>≈ $121,638</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fuente">Banxico, objetivo de inflación (banxico.org.mx, "Política monetaria"). Cálculos propios con capitalización anual; ilustrativos.</p>
+  </div></details>
+  <p class="frase">Tiempo, inflación, riesgo y comisiones deciden cuánto te queda de verdad.</p>
+</section>
+
+<section class="sec" id="perfil" aria-labelledby="h-perfil">
+  <h2 id="h-perfil"><span class="num">3.</span> Cuestionario de perfil (autoconocimiento)</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Te ayuda a conocerte: ¿cuánta caída aguantas sin vender por miedo?</li>
+      <li>No asigna productos. Tu casa de bolsa hará su propio perfil oficial al abrir la cuenta.</li>
+    </ul>
+  </div>
+  <form id="formPerfil" class="perfil-form">
+    <fieldset><legend>1. ¿Cuándo necesitarás este dinero?</legend>
+      <label class="opcion"><input type="radio" name="p1" value="1"> En menos de 1 año</label>
+      <label class="opcion"><input type="radio" name="p1" value="2"> Entre 1 y 5 años</label>
+      <label class="opcion"><input type="radio" name="p1" value="3"> En más de 5 años</label>
+    </fieldset>
+    <fieldset><legend>2. Tu inversión baja 20 % en un mes. ¿Qué haces?</legend>
+      <label class="opcion"><input type="radio" name="p2" value="1"> Vendo todo para no perder más</label>
+      <label class="opcion"><input type="radio" name="p2" value="2"> Me preocupo, pero espero</label>
+      <label class="opcion"><input type="radio" name="p2" value="3"> Sigo mi plan y quizá aporto más</label>
+    </fieldset>
+    <fieldset><legend>3. ¿Tienes fondo de emergencia?</legend>
+      <label class="opcion"><input type="radio" name="p3" value="1"> No</label>
+      <label class="opcion"><input type="radio" name="p3" value="2"> Parcial (menos de 3 meses)</label>
+      <label class="opcion"><input type="radio" name="p3" value="3"> Sí, de 3 a 6 meses o más</label>
+    </fieldset>
+    <fieldset><legend>4. ¿Cuánta experiencia tienes invirtiendo?</legend>
+      <label class="opcion"><input type="radio" name="p4" value="1"> Ninguna</label>
+      <label class="opcion"><input type="radio" name="p4" value="2"> Algo (pagarés, CETES, fondos)</label>
+      <label class="opcion"><input type="radio" name="p4" value="3"> He invertido en bolsa varios años</label>
+    </fieldset>
+    <fieldset><legend>5. ¿Qué te importa más?</legend>
+      <label class="opcion"><input type="radio" name="p5" value="1"> No perder nada</label>
+      <label class="opcion"><input type="radio" name="p5" value="2"> Un equilibrio</label>
+      <label class="opcion"><input type="radio" name="p5" value="3"> Crecer más, aunque haya caídas fuertes</label>
+    </fieldset>
+    <div class="acciones js-only"><button type="button" class="btn primary" id="btnPerfil">Ver mi resultado</button></div>
+    <div id="resPerfil" class="resultado" aria-live="polite" hidden></div>
+  </form>
+  <noscript><p>Suma tus respuestas (cada opción vale 1, 2 o 3): 5–8 conservador, 9–12 moderado, 13–15 agresivo.</p></noscript>
+  <details class="detalle"><summary>Ver a detalle: qué significa cada perfil</summary><div class="cuerpo">
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Perfil</th><th>Cómo suele pensar</th><th>Pregúntate</th></tr></thead>
+      <tbody>
+        <tr><td>Conservador</td><td>Prioriza no perder y tener el dinero disponible.</td><td>¿Mi rendimiento real le gana a la inflación?</td></tr>
+        <tr><td>Moderado</td><td>Acepta algunas caídas a cambio de más crecimiento.</td><td>¿Sé cuánto podría bajar en un mal año?</td></tr>
+        <tr><td>Agresivo</td><td>Tolera caídas grandes por un horizonte largo.</td><td>¿Realmente no necesitaré este dinero en años?</td></tr>
+      </tbody>
+    </table></div>
+    <p>Tu perfil puede cambiar con la edad, los ingresos o una meta nueva. Repite el cuestionario cada año.</p>
+    <p>Las casas de bolsa y bancos deben evaluar tu perfil antes de darte servicios de asesoría o gestión, según las disposiciones de servicios de inversión de la CNBV.</p>
+    <p class="fuente">CNBV, Disposiciones de carácter general aplicables a las entidades financieras y demás personas que proporcionen servicios de inversión (cnbv.gob.mx).</p>
+  </div></details>
+  <p class="frase">Conocer tu tolerancia a las caídas te protege de vender por pánico.</p>
+</section>
+
+<!-- ================= B. INSTRUMENTOS ================= -->
+<div class="grupo-titulo" id="instrumentos"><h2>B. Instrumentos: qué es cada uno</h2></div>
+
+<section class="sec" id="mapa" aria-labelledby="h-mapa">
+  <h2 id="h-mapa"><span class="num">🗺️</span> Mapa de opciones: qué es y qué necesitas para empezar</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Aquí están las opciones que más verás en internet, de menor a mayor riesgo.</li>
+      <li>Casi todas piden lo mismo: INE, CURP, RFC, comprobante de domicilio y una cuenta bancaria a tu nombre con CLABE.</li>
+      <li>Antes de abrir cualquiera, comprueba que la institución esté autorizada.</li>
+    </ul>
+  </div>
+  <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>Busca el nombre exacto en el padrón de entidades supervisadas de la CNBV y en el SIPRES de CONDUSEF. Si no aparece, no deposites.</p></div>
+  <div class="tabla"><table class="cmp">
+    <thead><tr><th>Opción</th><th>Noción (qué es)</th><th>Qué necesitas para empezar</th><th>Desde</th><th>Protección</th><th>Riesgo</th></tr></thead>
+    <tbody>
+      <tr><td><a href="#cetes">CETES (Cetesdirecto)</a></td><td>Le prestas al Gobierno federal a plazo fijo.</td><td>Mayor de edad, CURP, RFC, cuenta bancaria propia con CLABE; registro en línea.</td><td>$100 <mark class="verificar" id="v1">[VERIFICAR]</mark></td><td>Respaldo del Gobierno federal</td><td>🟢 Bajo</td></tr>
+      <tr><td><a href="#cetes">BONDDIA</a></td><td>Fondo de liquidez diaria dentro de Cetesdirecto; ahí cae tu dinero sin invertir.</td><td>Cuenta de Cetesdirecto.</td><td>Cualquier saldo</td><td>Invierte en valores gubernamentales</td><td>🟢 Bajo</td></tr>
+      <tr><td>Pagaré o plazo fijo bancario</td><td>Prestas al banco a un plazo (7, 28, 91 días…) a tasa fija.</td><td>Cuenta en el banco; INE y comprobante de domicilio.</td><td>Según el banco</td><td>IPAB hasta 400,000 UDIS por persona y banco</td><td>🟢 Bajo</td></tr>
+      <tr><td>Cuentas o "cajitas" con rendimiento en apps</td><td>Ahorro con rendimiento diario dentro de una app. Puede ser un banco o una <a href="#sofipos">SOFIPO</a>.</td><td>Celular, INE, CURP; verificación con selfie.</td><td>Desde $1 en muchas apps</td><td>IPAB si es banco; PROSOFIPO si es SOFIPO</td><td>🟢/🟡</td></tr>
+      <tr><td><a href="#sofipos">SOFIPOs</a></td><td>Entidades de ahorro y crédito popular; suelen pagar tasas más altas que un banco.</td><td>App o sucursal; INE, CURP, comprobante de domicilio.</td><td>Según la entidad</td><td>PROSOFIPO hasta 25,000 UDIS por persona y entidad</td><td>🟡 Medio</td></tr>
+      <tr><td>Cajas de ahorro (SOCAP)</td><td>Cooperativas: eres socio y ahorras ahí.</td><td>Hacerte socio (aportación social), INE, comprobante.</td><td>Según la caja</td><td>Hasta 25,000 UDIS solo si está autorizada; las de nivel básico no tienen seguro</td><td>🟡 Medio</td></tr>
+      <tr><td><a href="#fondos">Fondos de inversión</a></td><td>Una canasta administrada por una operadora o banco.</td><td>Contrato con banco u operadora; perfil de inversionista.</td><td>Según el fondo</td><td>Activos en custodia separados</td><td>🟢 a 🔴 según el fondo</td></tr>
+      <tr><td><a href="#etf">ETFs</a></td><td>Fondo que cotiza en bolsa y replica un índice.</td><td>Cuenta en casa de bolsa o banco con servicio de bolsa.</td><td>El precio de 1 título (o fracción si la plataforma lo ofrece)</td><td>Custodia en Indeval</td><td>🟡 a 🔴</td></tr>
+      <tr><td><a href="#acciones">Acciones</a></td><td>Una parte de una empresa.</td><td>Cuenta en casa de bolsa.</td><td>El precio de 1 acción</td><td>Custodia en Indeval</td><td>🔴 Alto</td></tr>
+      <tr><td><a href="#fibras">FIBRAs</a></td><td>Certificados de inmuebles que rentan; cotizan en bolsa.</td><td>Cuenta en casa de bolsa.</td><td>El precio de 1 certificado</td><td>Custodia en Indeval</td><td>🟡 Medio</td></tr>
+      <tr><td><a href="#retiro">AFORE (voluntarias)</a></td><td>Tu cuenta de retiro; puedes aportar extra.</td><td>Estar registrado en una AFORE; app AFORE Móvil o tiendas de conveniencia.</td><td>$50 en tiendas <mark class="verificar" id="v2">[VERIFICAR]</mark></td><td>Supervisión de la CONSAR</td><td>🟡 Medio</td></tr>
+      <tr><td><a href="#retiro">PPR</a></td><td>Plan personal de retiro deducible de impuestos.</td><td>Contrato con institución autorizada; RFC; plan hasta los 65 años.</td><td>Según la institución</td><td>Según quien lo ofrece (fondo, seguro, banco)</td><td>🟡 Medio</td></tr>
+      <tr><td>Seguros con ahorro (dotales)</td><td>Seguro de vida que al final te devuelve una suma.</td><td>Contrato con aseguradora; examen o cuestionario médico.</td><td>Prima mensual</td><td>Supervisión de la CNSF</td><td>🟢/🟡, pero con costos altos</td></tr>
+      <tr><td>Crowdfunding (IFC)</td><td>Prestas o inviertes en proyectos inmobiliarios o empresas desde una plataforma.</td><td>Registro en la plataforma; firmar constancia de riesgos.</td><td>Según la plataforma</td><td>Sin seguro de depósito</td><td>🔴 Alto</td></tr>
+      <tr><td><a href="#cripto">Cripto</a></td><td>Activos digitales sin respaldo de gobierno.</td><td>Cuenta en una plataforma de intercambio; verificación de identidad.</td><td>Montos muy bajos</td><td>Sin seguro de depósito</td><td>🔴 Muy alto</td></tr>
+      <tr><td><a href="#trading">CFDs y apalancamiento</a></td><td>Apuestas al precio con dinero prestado.</td><td>No recomendable para principiantes.</td><td>—</td><td>Muchos operan sin autorización en México</td><td>🔴 Muy alto</td></tr>
+    </tbody>
+  </table></div>
+  <details class="detalle"><summary>Ver a detalle: notas sobre cada opción</summary><div class="cuerpo">
+    <h4>Apps con rendimiento: banco o SOFIPO</h4>
+    <p>Una app puede verse igual, pero la protección cambia según su figura legal.</p>
+    <p>Busca en la app o en el contrato si es "institución de banca múltiple" (banco) o "sociedad financiera popular" (SOFIPO).</p>
+    <p>Lee las condiciones del rendimiento: muchas tasas altas tienen tope de saldo o son promocionales.</p>
+    <h4>Pagarés bancarios</h4>
+    <p>El IPAB protege depósitos y pagarés de bancos hasta 400,000 UDIS por persona y por banco.</p>
+    <p>No protege inversiones en valores, fondos ni acciones, aunque las compres en el banco.</p>
+    <h4>Cajas de ahorro (SOCAP)</h4>
+    <p>Las autorizadas y supervisadas por la CNBV tienen un fondo de protección de hasta 25,000 UDIS por ahorrador.</p>
+    <p>Las de nivel básico no requieren autorización y no tienen seguro de depósito. Consulta el registro del FOCOOP.</p>
+    <h4>Seguros con ahorro</h4>
+    <p>Mezclan seguro y ahorro. Suelen tener costos altos y penalización si cancelas antes.</p>
+    <p>Compara: costo del seguro de vida por separado + inversión aparte.</p>
+    <h4>Crowdfunding (Instituciones de Financiamiento Colectivo)</h4>
+    <p>Solo pueden operar las autorizadas por la CNBV bajo la Ley Fintech.</p>
+    <p>No hay seguro: si el proyecto falla, puedes perder lo invertido. Las salidas anticipadas son difíciles.</p>
+    <h4>Dólares y oro</h4>
+    <p>Comprar dólares u oro no genera rendimiento por sí mismo. Su valor en pesos sube o baja con el mercado.</p>
+    <p class="fuente">IPAB, "Seguro de depósitos" (ipab.org.mx); CONDUSEF, esquemas de protección SOFIPO y SOCAP (condusef.gob.mx, consultado 12/2026); CNBV, padrón de entidades supervisadas y entidades autorizadas bajo la Ley para Regular las Instituciones de Tecnología Financiera; CNSF (gob.mx/cnsf).</p>
+  </div></details>
+  <p class="frase">Cada opción pide casi los mismos documentos; lo que cambia es el riesgo, la protección y el costo.</p>
+</section>
+
+<section class="sec" id="cetes" aria-labelledby="h-cetes">
+  <h2 id="h-cetes"><span class="num">4.</span> CETES y bonos gubernamentales</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟢 Riesgo bajo</span>
+    <span class="barra">Liquidez <i style="--v:85%"></i></span>
+    <span class="barra">Plazo <i style="--v:25%"></i> corto a largo</span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Los <a class="term" href="#g-cetes" data-tip="Certificados de la Tesorería: le prestas dinero al Gobierno federal a plazo y te devuelve más.">CETES</a> son préstamos que le haces al Gobierno federal a 28, 91, 182 o 364 días.</li>
+      <li>En Cetesdirecto inviertes sin intermediarios y sin comisiones.</li>
+      <li>Es de lo más seguro en pesos, pero tu dinero queda comprometido al plazo elegido.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo invertir</strong>
+    <ol>
+      <li>Entra al sitio oficial cetesdirecto.com (escríbelo tú; no uses enlaces de redes sociales).</li>
+      <li>Regístrate con CURP, RFC, correo y tu CLABE bancaria.</li>
+      <li>Transfiere desde tu banco por SPEI a la CLABE que te asigna Cetesdirecto.</li>
+      <li>Elige instrumento y plazo; puedes activar la reinversión automática.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Deuda del Gobierno federal. Compras a descuento y al vencer recibes $10 por título.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Riesgo de crédito muy bajo.</li><li>Sin comisiones en Cetesdirecto.</li><li>Montos pequeños.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Si la inflación sube, el rendimiento real puede ser bajo.</li><li>Si vendes antes del vencimiento, el precio puede ser menor.</li></ul></div>
+    <div><strong>Costos</strong><p>Cetesdirecto no cobra comisión. En bancos o casas de bolsa puede haber costos.</p></div>
+    <div><strong>Impuestos</strong><p>ISR sobre el interés real; retención provisional anual de 0.90 % sobre el capital en 2026. Ver <a href="#impuestos">Impuestos</a>.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: metas cortas, fondo de emergencia (vía BONDDIA), perfiles conservadores. No: quien busca crecer mucho a largo plazo.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: BONDDIA, UDIBONOS, Bonos M y escalera</summary><div class="cuerpo">
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Instrumento</th><th>Qué es</th><th>Plazos típicos</th><th>Cuándo se usa</th></tr></thead>
+      <tbody>
+        <tr><td>CETES</td><td>Cupón cero, a descuento</td><td>28, 91, 182, 364 días (hay plazos más largos en algunas emisiones <mark class="verificar" id="v3">[VERIFICAR]</mark>)</td><td>Metas cortas</td></tr>
+        <tr><td>BONDDIA</td><td>Fondo de liquidez diaria</td><td>Retiro diario</td><td>Dinero en espera o de emergencia</td></tr>
+        <tr><td>Bonos M (BONOS)</td><td>Tasa fija, pagan intereses cada 182 días</td><td>3, 5, 10, 20, 30 años</td><td>Metas largas; el precio cambia si vendes antes</td></tr>
+        <tr><td>UDIBONOS</td><td>Valor en <a class="term" href="#g-udi" data-tip="Unidad de Inversión: unidad que sube con la inflación; la publica Banxico.">UDIS</a>; protegen de la inflación</td><td>3, 10, 30 años</td><td>Proteger poder de compra a largo plazo</td></tr>
+        <tr><td>BONDES</td><td>Tasa variable</td><td>Varios</td><td>Seguir la tasa de mercado</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Escalera de vencimientos</h4>
+    <p>Divides tu dinero en partes que vencen en fechas distintas (por ejemplo 28, 91, 182 y 364 días). Así siempre tienes algo por vencer. Ver <a href="#escalera">Escalera de CETES</a>.</p>
+    <h4>Límites de la cuenta</h4>
+    <p>Las cuentas de Cetesdirecto tienen un límite de depósitos mensuales en UDIS según el nivel de cuenta <mark class="verificar" id="v4">[VERIFICAR monto vigente]</mark>.</p>
+    <div class="aviso seguridad"><b class="tipo">Seguridad</b><p>Cetesdirecto nunca te pide tu contraseña por teléfono, WhatsApp o redes sociales.</p></div>
+    <p class="fuente">Cetesdirecto (cetesdirecto.com) y "Aprende a invertir en cetesdirecto" (gob.mx/cms/uploads/attachment/file/755268); Banxico, "Valores gubernamentales" (banxico.org.mx); retención 0.90 %: Ley de Ingresos de la Federación 2026 (DOF 07/11/2025).</p>
+  </div></details>
+  <p class="frase">Los CETES son la puerta de entrada más segura para invertir en pesos.</p>
+</section>
+
+<section class="sec" id="sofipos" aria-labelledby="h-sofipos">
+  <h2 id="h-sofipos"><span class="num">4b.</span> SOFIPOs y apps de ahorro con rendimiento</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟡 Riesgo medio</span>
+    <span class="barra">Liquidez <i style="--v:75%"></i> (vista) a baja (plazo)</span>
+    <span class="barra">Plazo <i style="--v:30%"></i></span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Una <a class="term" href="#g-sofipo" data-tip="Sociedad Financiera Popular: entidad de ahorro y crédito popular autorizada y supervisada por la CNBV.">SOFIPO</a> es una entidad de ahorro y crédito popular, supervisada por la CNBV.</li>
+      <li>Su seguro (PROSOFIPO) cubre hasta 25,000 UDIS por persona y entidad; mucho menos que el IPAB de los bancos.</li>
+      <li>Tasas más altas suelen significar más riesgo. Reparte si superas el tope.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo empezar</strong>
+    <ol>
+      <li>Confirma en el padrón de la CNBV que sea SOFIPO autorizada y su nivel de operación.</li>
+      <li>Descarga la app oficial desde la tienda de tu celular (revisa el desarrollador).</li>
+      <li>Registra INE, CURP y comprobante de domicilio; verifica tu identidad.</li>
+      <li>Transfiere desde tu cuenta bancaria y elige ahorro a la vista o a plazo.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Una sociedad financiera popular que capta ahorro y presta. Muchas apps de ahorro operan con esta figura.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Tasas a menudo superiores a las bancarias.</li><li>Apertura rápida desde el celular.</li><li>Intereses exentos de ISR hasta cierto saldo.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Una SOFIPO puede quebrar; ya ha ocurrido.</li><li>El seguro solo cubre hasta 25,000 UDIS.</li><li>Tasas promocionales que bajan después.</li></ul></div>
+    <div><strong>Costos</strong><p>Normalmente sin comisión de apertura; revisa cargos por retiros o inactividad.</p></div>
+    <div><strong>Impuestos</strong><p>Intereses exentos si tu saldo promedio diario no supera 5 UMA anuales ($213,973.20 en 2026). Arriba de eso, pagas ISR.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: ahorro de corto plazo repartido bajo el tope del seguro. No: montos grandes concentrados en una sola entidad.</p></div>
+  </div>
+  <div class="aviso riesgo"><b class="tipo">Riesgo</b><p>No confundas "regulada" con "sin riesgo". Si superas 25,000 UDIS en una SOFIPO, lo que exceda no está protegido.</p></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <h4>¿Cuánto es 25,000 UDIS?</h4>
+    <p>Depende del valor diario de la UDI que publica Banxico. En 2026 equivale a poco más de $200,000 <mark class="verificar" id="v5">[VERIFICAR con la UDI del día]</mark>.</p>
+    <p>La cobertura incluye capital e intereses, por persona y por SOFIPO.</p>
+    <h4>Niveles de operación</h4>
+    <p>La CNBV clasifica a las SOFIPOs en niveles (I a IV) según sus activos. A mayor nivel, más operaciones permitidas y más requisitos.</p>
+    <h4>¿Qué pasa si quiebra?</h4>
+    <p>El fondo de protección paga hasta el tope cuando la entidad entra en disolución, liquidación o concurso mercantil, según el esquema publicado por CONDUSEF.</p>
+    <h4>Exención de ISR</h4>
+    <p>La LISR (art. 93, fracción XX) exenta los intereses de SOFIPOs cuando el saldo promedio diario no excede 5 UMA anuales.</p>
+    <p>5 × $42,794.64 (UMA anual 2026) = $213,973.20.</p>
+    <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>Revisa la "Información de SOFIPOs" de la CNBV (indicadores de capitalización) y el SIPRES de CONDUSEF.</p></div>
+    <p class="fuente">CONDUSEF, "Esquema de protección SOFIPO" (condusef.gob.mx, consultado 12/2026); LISR art. 93 fr. XX; UMA 2026: INEGI (DOF 09/01/2026).</p>
+  </div></details>
+  <p class="frase">Una SOFIPO puede rendir más que un banco, pero protege menos: reparte y no rebases el tope.</p>
+</section>
+
+<section class="sec" id="etf" aria-labelledby="h-etf">
+  <h2 id="h-etf"><span class="num">5.</span> ETFs</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟡 Riesgo medio a 🔴 alto (según el índice)</span>
+    <span class="barra">Liquidez <i style="--v:80%"></i></span>
+    <span class="barra">Plazo <i style="--v:85%"></i> largo</span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Un <a class="term" href="#g-etf" data-tip="Fondo que cotiza en bolsa y replica un índice; se compra como una acción.">ETF</a> es una canasta de muchas acciones o bonos que compras en bolsa como si fuera una sola acción.</li>
+      <li>Por ejemplo, un ETF que replica el S&amp;P 500 te da un pedacito de 500 empresas de EE. UU.</li>
+      <li>Diversifica con poco dinero y suele costar poco, pero su precio sube y baja con el mercado.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo invertir</strong>
+    <ol>
+      <li>Abre cuenta en una casa de bolsa autorizada (ver <a href="#casa-de-bolsa">Elegir casa de bolsa</a>).</li>
+      <li>Busca la clave (pizarra) del ETF en la BMV, BIVA o el SIC.</li>
+      <li>Lee su ficha: índice, costo anual (TER), tamaño y liquidez.</li>
+      <li>Compra con orden limitada y anota tu costo para impuestos.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Fondo cotizado que sigue un índice. Su precio cambia durante el día.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Diversificación inmediata.</li><li>Costos anuales bajos en muchos casos.</li><li>Se compra y vende en horario de bolsa.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Caídas del mercado de 30 % o más en crisis.</li><li>Riesgo cambiario si el índice está en dólares.</li><li>ETFs apalancados o inversos: muy riesgosos.</li></ul></div>
+    <div><strong>Costos</strong><p>Comisión de compra/venta + IVA, más el costo anual del ETF (TER) que se descuenta solo.</p></div>
+    <div><strong>Impuestos</strong><p>10 % sobre la ganancia al vender en bolsa mexicana (incluido el SIC) y 10 % sobre dividendos. Ver <a href="#impuestos">Impuestos</a>.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: largo plazo (5+ años), aportaciones periódicas. No: dinero que necesitas en meses.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: ETF vs fondo vs acción, BMV y SIC, tipos y ficha</summary><div class="cuerpo">
+    <h4>ETF vs fondo vs acción</h4>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Característica</th><th>ETF</th><th>Fondo de inversión</th><th>Acción</th></tr></thead>
+      <tbody>
+        <tr><td>Qué compras</td><td>Canasta que sigue un índice</td><td>Canasta administrada por una operadora</td><td>Una sola empresa</td></tr>
+        <tr><td>Dónde</td><td>En bolsa, vía casa de bolsa</td><td>Con el banco u operadora</td><td>En bolsa, vía casa de bolsa</td></tr>
+        <tr><td>Precio</td><td>Cambia durante el día</td><td>Uno al día</td><td>Cambia durante el día</td></tr>
+        <tr><td>Diversificación</td><td>Alta</td><td>Media a alta</td><td>Ninguna</td></tr>
+        <tr><td>Costo típico</td><td>Bajo a medio</td><td>Medio a alto</td><td>Solo comisión de compra/venta</td></tr>
+      </tbody>
+    </table></div>
+    <h4>BMV, BIVA y el SIC</h4>
+    <p>En México hay dos bolsas: BMV y BIVA.</p>
+    <p>El <a class="term" href="#g-sic" data-tip="Sistema Internacional de Cotizaciones: permite comprar en México valores listados en el extranjero, en pesos.">SIC</a> te deja comprar ETFs y acciones extranjeros desde México y en pesos.</p>
+    <p>Comprar en el SIC mantiene tu inversión en una casa de bolsa mexicana y bajo reglas fiscales mexicanas.</p>
+    <h4>Tipos de ETF por índice (ejemplos, no recomendaciones)</h4>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Tipo</th><th>Ejemplo de índice</th><th>Riesgo</th></tr></thead>
+      <tbody>
+        <tr><td>Local (México)</td><td>Un ETF que replica el S&amp;P/BMV IPC</td><td>🔴 Alto: concentrado en pocas empresas</td></tr>
+        <tr><td>Estados Unidos</td><td>Un ETF que replica el S&amp;P 500</td><td>🟡/🔴 + riesgo cambiario</td></tr>
+        <tr><td>Mundial</td><td>Un ETF que replica un índice global de acciones</td><td>🟡/🔴, más diversificado</td></tr>
+        <tr><td>Emergentes</td><td>Un ETF de mercados emergentes</td><td>🔴 Alto</td></tr>
+        <tr><td>Bonos</td><td>Un ETF de bonos gubernamentales o corporativos</td><td>🟢/🟡 según plazo y emisor</td></tr>
+      </tbody>
+    </table></div>
+    <h4>Cómo leer la ficha de un ETF</h4>
+    <ul>
+      <li><b><a class="term" href="#g-ter" data-tip="Total Expense Ratio: costo anual del fondo como % de tu inversión.">TER</a>:</b> costo anual. Compara entre ETFs del mismo índice.</li>
+      <li><b>Tamaño (activos):</b> los muy pequeños pueden cerrarse.</li>
+      <li><b>Liquidez:</b> volumen diario y diferencia entre precio de compra y venta (<a class="term" href="#g-spread" data-tip="Diferencia entre el precio al que te compran y al que te venden.">spread</a>).</li>
+      <li><b>Réplica:</b> física (compra los activos) o sintética (usa derivados).</li>
+      <li><b>Acumulación o distribución:</b> reinvierte dividendos o te los paga.</li>
+      <li><b>Domicilio:</b> país donde está constituido; afecta impuestos sobre dividendos.</li>
+    </ul>
+    <div class="aviso error"><b class="tipo">Error común</b><p>Comprar un ETF apalancado (2x, 3x) o inverso pensando que es un ETF normal.</p></div>
+    <p class="fuente">BMV, "SIC" (bmv.com.mx); BIVA (biva.mx); CNBV, educación financiera. Régimen fiscal: LISR arts. 129 y 140.</p>
+  </div></details>
+  <p class="frase">Un ETF te permite comprar todo un mercado con una sola operación y bajo costo.</p>
+</section>
+
+<section class="sec" id="acciones" aria-labelledby="h-acciones">
+  <h2 id="h-acciones"><span class="num">6.</span> Acciones individuales</h2>
+  <div class="indicadores">
+    <span class="semaforo">🔴 Riesgo alto</span>
+    <span class="barra">Liquidez <i style="--v:70%"></i> según la emisora</span>
+    <span class="barra">Plazo <i style="--v:90%"></i> largo</span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Una <a class="term" href="#g-accion" data-tip="Parte de la propiedad de una empresa que cotiza en bolsa.">acción</a> te hace dueño de un pedacito de una empresa.</li>
+      <li>Puede subir mucho o caer mucho; una empresa también puede quebrar.</li>
+      <li>Elegir empresas exige tiempo y estudio. Para empezar, muchos prefieren ETFs.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo invertir</strong>
+    <ol>
+      <li>Abre cuenta en casa de bolsa autorizada.</li>
+      <li>Estudia la empresa: reportes trimestrales en la BMV o BIVA.</li>
+      <li>Decide cuánto de tu dinero total pondrás en una sola empresa (poco).</li>
+      <li>Compra con orden limitada.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Propiedad parcial de una empresa listada en bolsa.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Potencial de crecimiento a largo plazo.</li><li>Posibles dividendos.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Caídas fuertes por noticias de una sola empresa.</li><li>Concentración: sin diversificación.</li></ul></div>
+    <div><strong>Costos</strong><p>Comisión por operación + IVA.</p></div>
+    <div><strong>Impuestos</strong><p>10 % sobre ganancia (bolsa mexicana/SIC) y 10 % sobre dividendos.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: quien estudia empresas y tolera caídas. No: principiantes con todo su ahorro en pocas emisoras.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <h4>Qué revisar de una empresa</h4>
+    <ul><li>Ingresos y utilidades de varios años.</li><li>Deuda.</li><li>Ventaja frente a competidores.</li><li>Valuación (por ejemplo, la relación precio/utilidad).</li></ul>
+    <div class="aviso error"><b class="tipo">Error común</b><p>Comprar porque "todos hablan de ella" en redes sociales.</p></div>
+    <p class="fuente">BMV y BIVA, información de emisoras (bmv.com.mx, biva.mx). LISR arts. 129 y 140.</p>
+  </div></details>
+  <p class="frase">Una acción es una apuesta a una sola empresa: más potencial y más riesgo.</p>
+</section>
+
+<section class="sec" id="fondos" aria-labelledby="h-fondos">
+  <h2 id="h-fondos"><span class="num">7.</span> Fondos de inversión de bancos y operadoras</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟢 a 🔴 según el fondo</span>
+    <span class="barra">Liquidez <i style="--v:70%"></i> diaria a mensual</span>
+    <span class="barra">Plazo <i style="--v:50%"></i></span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Juntas tu dinero con el de otros y un administrador lo invierte por ti.</li>
+      <li>Son cómodos, pero a veces cobran comisiones altas que no ves en tu estado de cuenta.</li>
+      <li>Compara siempre el rendimiento <b>neto</b> de comisiones.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo invertir</strong>
+    <ol>
+      <li>Pide el "prospecto" y el "documento con información clave para la inversión" (DICI).</li>
+      <li>Revisa tipo de fondo, calificación, comisiones y serie.</li>
+      <li>Firma contrato y perfil de inversionista.</li>
+      <li>Revisa cada año el rendimiento neto frente a un ETF parecido.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Sociedad que invierte en deuda, acciones o mezcla, administrada por una operadora.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Gestión profesional.</li><li>Montos bajos y liquidez programada.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>El valor puede bajar.</li><li>Fondos de deuda: riesgo de tasa y de crédito.</li></ul></div>
+    <div><strong>Costos</strong><p>Comisión de administración, distribución y otras; se descuentan del precio del fondo.</p></div>
+    <div><strong>Impuestos</strong><p>El fondo retiene ISR; recibes constancia anual con la ganancia o pérdida. Ver <a href="#impuestos">Impuestos</a>.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: quien quiere delegar y compara costos. No: quien no revisa comisiones.</p></div>
+  </div>
+  <div class="aviso costo"><b class="tipo">Costo/impuesto</b><p>Una diferencia de 1.5 % anual en comisiones puede costarte una cuarta parte del valor final a 20 años. Pruébalo en el <a href="#sim-comisiones">simulador</a>.</p></div>
+  <details class="detalle"><summary>Ver a detalle: comisiones ocultas</summary><div class="cuerpo">
+    <p>Las comisiones no aparecen como cargo aparte: se restan del precio diario del fondo.</p>
+    <p>Distintas <b>series</b> del mismo fondo cobran distinto según el monto invertido.</p>
+    <p>El prospecto y el DICI deben mostrar las comisiones vigentes.</p>
+    <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>Compara el rendimiento de tu serie contra el índice de referencia que indica el prospecto.</p></div>
+    <p class="fuente">CNBV, disposiciones para fondos de inversión; CONDUSEF, comparativos de fondos (condusef.gob.mx).</p>
+  </div></details>
+  <p class="frase">Un fondo te ahorra trabajo, pero revisa cuánto te cobra por hacerlo.</p>
+</section>
+
+<section class="sec" id="fibras" aria-labelledby="h-fibras">
+  <h2 id="h-fibras"><span class="num">8.</span> FIBRAs</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟡 Riesgo medio</span>
+    <span class="barra">Liquidez <i style="--v:55%"></i></span>
+    <span class="barra">Plazo <i style="--v:80%"></i> largo</span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Una <a class="term" href="#g-fibra" data-tip="Fideicomiso de Inversión en Bienes Raíces: certificados en bolsa respaldados por inmuebles en renta.">FIBRA</a> es dueña de inmuebles en renta (oficinas, centros comerciales, naves industriales).</li>
+      <li>Compras certificados en bolsa y recibes parte de las rentas.</li>
+      <li>Su precio sube y baja como una acción.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo invertir</strong>
+    <ol>
+      <li>Abre cuenta en casa de bolsa.</li>
+      <li>Busca la clave de la FIBRA en la BMV o BIVA.</li>
+      <li>Revisa tipo de inmuebles, ocupación y deuda.</li>
+      <li>Compra con orden limitada.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Fideicomiso que invierte en inmuebles y debe repartir la mayor parte de su resultado fiscal.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Bienes raíces con poco dinero.</li><li>Distribuciones periódicas.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Desocupación, tasas altas y deuda.</li><li>Precio volátil.</li></ul></div>
+    <div><strong>Costos</strong><p>Comisión de compra/venta + IVA; gastos de administración dentro de la FIBRA.</p></div>
+    <div><strong>Impuestos</strong><p>Retención de ISR sobre el resultado fiscal distribuido <mark class="verificar" id="v6">[VERIFICAR tasa]</mark>.</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: quien quiere exposición a inmuebles sin comprar uno. No: quien necesita el dinero pronto.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>La LISR obliga a las FIBRAs a distribuir al menos 95 % de su resultado fiscal del año.</p>
+    <p>Parte de lo que pagan puede ser "reembolso de capital", que fiscalmente se trata distinto.</p>
+    <p>La ganancia por vender certificados en bolsa puede estar exenta para personas físicas en ciertos supuestos <mark class="verificar" id="v7">[VERIFICAR]</mark>.</p>
+    <p class="fuente">LISR arts. 187 y 188; BMV, FIBRAs listadas (bmv.com.mx).</p>
+  </div></details>
+  <p class="frase">Las FIBRAs te hacen casero de grandes inmuebles con el precio de un certificado.</p>
+</section>
+
+<section class="sec" id="retiro" aria-labelledby="h-retiro">
+  <h2 id="h-retiro"><span class="num">9.</span> Retiro: AFORE y PPR</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟡 Riesgo medio</span>
+    <span class="barra">Liquidez <i style="--v:15%"></i> baja</span>
+    <span class="barra">Plazo <i style="--v:100%"></i> muy largo</span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Tu <a class="term" href="#g-afore" data-tip="Administradora de Fondos para el Retiro: maneja tu cuenta individual de retiro.">AFORE</a> ya invierte para tu retiro; puedes aportar extra (aportaciones voluntarias).</li>
+      <li>Un <a class="term" href="#g-ppr" data-tip="Plan Personal de Retiro: ahorro para el retiro que puede ser deducible de ISR.">PPR</a> es un plan privado de retiro deducible de impuestos.</li>
+      <li>Ambos son para el largo plazo: sacar antes tiene penalizaciones o impuestos.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo empezar</strong>
+    <ol>
+      <li>Localiza tu AFORE en la app AFORE Móvil o en e-SAR.</li>
+      <li>Compara comisión y rendimiento neto (IRN) de tu SIEFORE.</li>
+      <li>Para un PPR, compara instituciones autorizadas, comisiones y en qué invierte.</li>
+      <li>Domicilia aportaciones y guarda tus constancias para la declaración anual.</li>
+    </ol>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>AFORE: cuenta obligatoria de retiro con aportaciones voluntarias opcionales. PPR: plan privado (fondo, seguro o cuenta) con beneficio fiscal.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Deducción de impuestos (aportaciones complementarias y PPR).</li><li>Disciplina a largo plazo.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>El valor varía con los mercados.</li><li>Penalización fiscal si retiras antes de tiempo.</li></ul></div>
+    <div><strong>Costos</strong><p>Tope de comisión AFORE 2026: 0.54 % anual sobre saldo. PPR: según la institución.</p></div>
+    <div><strong>Impuestos</strong><p>Deducible hasta 10 % de tus ingresos acumulables, sin exceder 5 UMA anuales ($213,973.20 en 2026).</p></div>
+    <div><strong>Para quién sí / no</strong><p>Sí: quien ahorra a 10+ años y paga ISR. No: dinero que podrías necesitar antes.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: IRN, comisiones, tope y penalización</summary><div class="cuerpo">
+    <h4>AFORE</h4>
+    <ul>
+      <li><b>IRN (Indicador de Rendimiento Neto):</b> rendimiento ya descontada la comisión, publicado por la CONSAR por SIEFORE generacional.</li>
+      <li><b>Comisión:</b> la CONSAR fijó un máximo de 0.54 % para 2026. Para 2027 anunció 0.53 % <mark class="verificar" id="v8">[VERIFICAR publicación oficial]</mark>.</li>
+      <li><b>Voluntarias de corto plazo:</b> se pueden retirar después de un periodo mínimo que define cada AFORE <mark class="verificar" id="v9">[VERIFICAR plazo]</mark>.</li>
+      <li><b>Complementarias de retiro:</b> deducibles; se retiran al pensionarte.</li>
+    </ul>
+    <h4>PPR</h4>
+    <ul>
+      <li><b>Deducción:</b> LISR art. 151, fracción V: hasta 10 % de los ingresos acumulables del año, sin exceder 5 UMA anuales.</li>
+      <li><b>Condición:</b> retirar a partir de los 65 años o por invalidez o incapacidad.</li>
+      <li><b>Retiro anticipado:</b> lo retirado se considera ingreso y la institución retiene ISR <mark class="verificar" id="v10">[VERIFICAR tasa de retención]</mark>.</li>
+    </ul>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Concepto</th><th>AFORE voluntaria</th><th>PPR</th></tr></thead>
+      <tbody>
+        <tr><td>Quién lo ofrece</td><td>Tu AFORE</td><td>Operadoras, aseguradoras, casas de bolsa, bancos</td></tr>
+        <tr><td>Comisión</td><td>Tope regulado (0.54 % en 2026)</td><td>Varía; compárala</td></tr>
+        <tr><td>Deducible</td><td>Sí (complementarias)</td><td>Sí</td></tr>
+        <tr><td>Flexibilidad de inversión</td><td>La SIEFORE que te corresponde</td><td>Según el plan</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fuente">CONSAR, comisiones 2026 y 2027 y IRN (gob.mx/consar); LISR arts. 151 fr. V, 185; UMA 2026: INEGI.</p>
+  </div></details>
+  <p class="frase">AFORE y PPR premian al que aporta constante y no los toca hasta el retiro.</p>
+</section>
+
+<section class="sec" id="cripto" aria-labelledby="h-cripto">
+  <h2 id="h-cripto"><span class="num">10.</span> Cripto</h2>
+  <div class="indicadores">
+    <span class="semaforo">🔴 Riesgo muy alto</span>
+    <span class="barra">Liquidez <i style="--v:70%"></i> variable</span>
+    <span class="barra">Plazo <i style="--v:90%"></i></span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Activos digitales sin respaldo de un gobierno ni seguro de depósito.</li>
+      <li>Pueden perder más de la mitad de su valor en meses.</li>
+      <li>Solo dinero que puedes perder por completo.</li>
+    </ul>
+  </div>
+  <div class="alerta-grande" role="note"><strong>⚠️ Advertencia</strong><p>Banxico advierte que los activos virtuales no son moneda de curso legal ni están respaldados por el Gobierno. Los fraudes con cripto son frecuentes.</p></div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Registros digitales en una red (blockchain); su precio depende de oferta y demanda.</p></div>
+    <div><strong>Cómo invertir</strong><p>Plataforma de intercambio con verificación de identidad, autenticación en dos pasos y monto pequeño.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Opera 24/7.</li><li>Montos muy pequeños.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Volatilidad extrema.</li><li>Hackeos, quiebras de plataformas, estafas.</li></ul></div>
+    <div><strong>Costos</strong><p>Comisiones de compra, venta, diferencial y retiro.</p></div>
+    <div><strong>Impuestos</strong><p>Las ganancias se consideran ingreso por enajenación de bienes <mark class="verificar" id="v11">[VERIFICAR tratamiento]</mark>.</p></div>
+    <div class="ancho"><strong>Para quién sí / no</strong><p>Sí: una porción pequeña de quien ya tiene todo lo demás en orden. No: fondo de emergencia, metas cortas o dinero prestado.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: regulación en México</summary><div class="cuerpo">
+    <ul>
+      <li>La Ley Fintech (art. 30) reconoce los activos virtuales, pero no los hace moneda.</li>
+      <li>Banxico (Circular 4/2019) limita que bancos y fintechs reguladas ofrezcan cripto al público.</li>
+      <li>Muchas plataformas operan sin autorización mexicana: si quiebran, no hay quien responda.</li>
+    </ul>
+    <div class="aviso riesgo"><b class="tipo">Riesgo</b><p>Nadie legítimo garantiza rendimientos en cripto. "Duplica tu dinero" es fraude.</p></div>
+    <p class="fuente">Banxico, "Activos virtuales" y Circular 4/2019 (banxico.org.mx); Ley para Regular las Instituciones de Tecnología Financiera, art. 30; CONDUSEF, alertas.</p>
+  </div></details>
+  <p class="frase">Cripto es especulación de alto riesgo: solo con dinero que podrías perder todo.</p>
+</section>
+
+<section class="sec" id="bienes-raices" aria-labelledby="h-br">
+  <h2 id="h-br"><span class="num">11.</span> Bienes raíces físicos vs FIBRAs</h2>
+  <div class="indicadores">
+    <span class="semaforo">🟡 Riesgo medio</span>
+    <span class="barra">Liquidez <i style="--v:10%"></i> muy baja (física)</span>
+    <span class="barra">Plazo <i style="--v:95%"></i></span>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Un inmueble propio exige mucho capital, tiempo y gastos; venderlo tarda meses.</li>
+      <li>Las FIBRAs dan exposición a inmuebles con poco dinero y venta en bolsa.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Comprar casa, departamento o local para rentar o revender.</p></div>
+    <div><strong>Cómo invertir</strong><p>Enganche, crédito, escrituración ante notario, mantenimiento y gestión de inquilinos.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Activo tangible.</li><li>Renta mensual.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Concentración en un solo inmueble.</li><li>Desocupación, morosos, daños.</li></ul></div>
+    <div><strong>Costos</strong><p>Escrituración, predial, mantenimiento, seguros, comisiones inmobiliarias.</p></div>
+    <div><strong>Impuestos</strong><p>ISR por arrendamiento y por la venta; ISAI al comprar.</p></div>
+    <div class="ancho"><strong>Para quién sí / no</strong><p>Sí: quien tiene capital, tiempo y liquidez aparte. No: quien deja todo su patrimonio en un inmueble sin colchón.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: comparación</summary><div class="cuerpo">
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Criterio</th><th>Inmueble físico</th><th>FIBRA</th></tr></thead>
+      <tbody>
+        <tr><td>Monto para empezar</td><td>Alto (enganche)</td><td>Precio de 1 certificado</td></tr>
+        <tr><td>Liquidez</td><td>Meses</td><td>Días (en bolsa)</td></tr>
+        <tr><td>Diversificación</td><td>Un inmueble</td><td>Muchos inmuebles</td></tr>
+        <tr><td>Trabajo</td><td>Alto</td><td>Casi ninguno</td></tr>
+        <tr><td>Control</td><td>Total</td><td>Ninguno</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fuente">LISR, Título IV, capítulos de arrendamiento y enajenación de bienes (sat.gob.mx).</p>
+  </div></details>
+  <p class="frase">El inmueble físico da control; la FIBRA da liquidez y diversificación.</p>
+</section>
+
+<section class="sec" id="trading" aria-labelledby="h-trading">
+  <h2 id="h-trading"><span class="num">12.</span> Trading y apalancamiento (CFDs, opciones)</h2>
+  <div class="indicadores">
+    <span class="semaforo">🔴 Riesgo muy alto</span>
+    <span class="barra">Liquidez <i style="--v:60%"></i></span>
+    <span class="barra">Plazo <i style="--v:5%"></i> muy corto</span>
+  </div>
+  <div class="alerta-grande" role="note"><strong>⚠️ No es para principiantes</strong>
+    <p>Con apalancamiento puedes perder más rápido de lo que imaginas, incluso más de lo que depositaste.</p>
+    <p>Los proveedores europeos de CFDs deben publicar qué porcentaje de sus clientes pierde dinero; suele ser la mayoría <mark class="verificar" id="v12">[VERIFICAR cifras]</mark>.</p>
+  </div>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Un <a class="term" href="#g-cfd" data-tip="Contrato por diferencia: apuestas a si un precio sube o baja, sin comprar el activo.">CFD</a> es una apuesta al precio, no la compra del activo.</li>
+      <li>El <a class="term" href="#g-apalancamiento" data-tip="Operar con dinero prestado; multiplica ganancias y pérdidas.">apalancamiento</a> multiplica ganancias y pérdidas.</li>
+      <li>Muchas plataformas que lo anuncian en redes no están autorizadas en México.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Qué es</strong><p>Operar a corto plazo buscando aprovechar movimientos de precio, a menudo con dinero prestado.</p></div>
+    <div><strong>Cómo invertir</strong><p>No se recomienda como primera inversión. Si algún día lo consideras, solo con entidades autorizadas y tras estudiar a fondo.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Posibles ganancias rápidas (y pérdidas igual de rápidas).</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Llamadas de margen y cierre forzoso.</li><li>Costos de financiamiento diarios.</li></ul></div>
+    <div><strong>Costos</strong><p>Diferenciales, comisiones, intereses por posición abierta.</p></div>
+    <div><strong>Impuestos</strong><p>Derivados: reglas propias en la LISR.</p></div>
+    <div class="ancho"><strong>Para quién sí / no</strong><p>No para principiantes. Ni con fondo de emergencia ni con dinero prestado.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: ejemplo de apalancamiento</summary><div class="cuerpo">
+    <p>Con apalancamiento 1:10, depositas $10,000 y controlas $100,000.</p>
+    <p>Si el activo baja 10 %, pierdes $10,000: todo tu depósito.</p>
+    <p>Las opciones financieras pueden expirar sin valor: pierdes toda la prima pagada.</p>
+    <p class="fuente">CNBV, alertas sobre entidades no autorizadas; CONDUSEF, "Cuidado con las plataformas de trading" (condusef.gob.mx).</p>
+  </div></details>
+  <p class="frase">El trading apalancado es la forma más rápida de perder dinero para quien empieza.</p>
+</section>
+
+<!-- ================= C. ESTRATEGIAS ================= -->
+<div class="grupo-titulo" id="estrategias"><h2>C. Estrategias: cómo combinar</h2></div>
+
+<section class="sec" id="indexacion" aria-labelledby="h-indexacion">
+  <h2 id="h-indexacion"><span class="num">13.</span> Inversión pasiva e indexación</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>En vez de adivinar qué empresa ganará, compras todo el mercado con un ETF o fondo indexado.</li>
+      <li>Costos bajos, poco tiempo y mucha diversificación.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>Compras un instrumento que replica un <a class="term" href="#g-indice" data-tip="Canasta de referencia que mide un mercado, como el S&amp;P/BMV IPC o el S&amp;P 500.">índice</a> y lo mantienes años.</p></div>
+    <div><strong>Ejemplo</strong><p>Una persona compra cada mes un ETF que replica un índice mundial y no vende en las caídas.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Bajo costo.</li><li>No depende de adivinar.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Caes cuando cae el mercado.</li><li>Riesgo cambiario si el índice es extranjero.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Horizonte largo y poco tiempo para analizar.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>Muchos estudios muestran que la mayoría de los fondos activos no superan a su índice a largo plazo, después de comisiones (por ejemplo, los informes SPIVA de S&amp;P Dow Jones Indices) <mark class="verificar" id="v13">[VERIFICAR datos para México]</mark>.</p>
+    <p>Pasivo no significa sin riesgo: significa no intentar ganarle al mercado.</p>
+    <p class="fuente">S&amp;P Dow Jones Indices, SPIVA (spglobal.com); CNBV, educación financiera.</p>
+  </div></details>
+  <p class="frase">Indexar es comprar el mercado completo y dejar que el tiempo trabaje.</p>
+</section>
+
+<section class="sec" id="dca" aria-labelledby="h-dca">
+  <h2 id="h-dca"><span class="num">14.</span> Aportaciones periódicas (DCA)</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Inviertes la misma cantidad cada mes, sin importar el precio.</li>
+      <li>Compras más cuando está barato y menos cuando está caro.</li>
+      <li>Reduce el riesgo de invertir todo justo antes de una caída.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>Programa una compra automática (por ejemplo, el día de quincena).</p></div>
+    <div><strong>Ejemplo</strong><p>$1,000 al mes: si el ETF cuesta $100 compras 10; si cuesta $50 compras 20.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Disciplina.</li><li>Menos estrés por el momento de entrada.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Si el mercado sube constante, invertir todo de golpe habría rendido más.</li><li>Muchas comisiones pequeñas si cobran mínimo por operación.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Quien invierte de su sueldo cada mes.</p></div>
+  </div>
+  <div class="aviso tip"><b class="tipo">Tip</b><p>Compara DCA vs aportación única en el <a href="#sim-dca">simulador</a>.</p></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p><a class="term" href="#g-dca" data-tip="Dollar Cost Averaging: invertir montos iguales a intervalos regulares.">DCA</a> viene del inglés "dollar cost averaging" (promedio de costo).</p>
+    <p>Si ya tienes una suma grande, la aportación única suele ganar en promedio cuando el mercado sube; el DCA protege de la mala suerte del momento.</p>
+    <div class="aviso costo"><b class="tipo">Costo/impuesto</b><p>Revisa si tu casa de bolsa cobra comisión mínima por orden: con montos pequeños puede pesar mucho.</p></div>
+    <p class="fuente">Explicación educativa general; ilustración con el simulador DCA de este manual.</p>
+  </div></details>
+  <p class="frase">Invertir poco y seguido le gana a esperar el "momento perfecto".</p>
+</section>
+
+<section class="sec" id="asignacion" aria-labelledby="h-asignacion">
+  <h2 id="h-asignacion"><span class="num">15.</span> Asignación por edad u horizonte y fondos con fecha objetivo</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Mientras más lejos está tu meta, más caídas puedes tolerar.</li>
+      <li>Al acercarte a la meta, se suele pasar poco a poco a instrumentos más estables.</li>
+      <li>Los fondos con fecha objetivo (y las SIEFORE generacionales) hacen ese ajuste solos.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>Defines qué parte va a renta variable (acciones, ETFs) y qué parte a deuda (CETES, bonos) según tu plazo.</p></div>
+    <div><strong>Ejemplo</strong><p>Una regla popular, solo como ilustración, es "100 menos tu edad" en renta variable. No es una recomendación para ti.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Reduce el riesgo cerca de la meta.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Una regla general no conoce tu situación.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Quien ahorra para retiro o metas lejanas.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>Las AFORES usan SIEFORES generacionales: según tu año de nacimiento, el fondo reduce el riesgo conforme te acercas a la edad de retiro.</p>
+    <p>Un fondo con fecha objetivo (por ejemplo "2050") funciona igual en el mercado privado.</p>
+    <p class="fuente">CONSAR, SIEFORES generacionales (gob.mx/consar).</p>
+  </div></details>
+  <p class="frase">Más tiempo, más riesgo tolerable; menos tiempo, más estabilidad.</p>
+</section>
+
+<section class="sec" id="rebalanceo" aria-labelledby="h-rebalanceo">
+  <h2 id="h-rebalanceo"><span class="num">16.</span> Rebalanceo</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Con el tiempo, lo que más sube ocupa más espacio en tu cartera.</li>
+      <li>Rebalancear es regresar a tu mezcla original, por fecha (cada año) o por desvío (por ejemplo, ±5 puntos).</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>Vendes un poco de lo que subió y compras de lo que bajó, o diriges tus nuevas aportaciones a lo que quedó atrás.</p></div>
+    <div><strong>Ejemplo</strong><p>Plan 60/40. Tras un buen año queda 70/30. Rebalanceas a 60/40.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Mantiene tu nivel de riesgo.</li><li>Te obliga a "vender caro y comprar barato".</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Comisiones e impuestos al vender.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Cualquiera con más de un tipo de inversión.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>Rebalancear con aportaciones nuevas evita vender y, por tanto, evita pagar ISR por ganancias.</p>
+    <p class="fuente">Explicación educativa general.</p>
+  </div></details>
+  <p class="frase">Rebalancear mantiene tu riesgo donde lo decidiste.</p>
+</section>
+
+<section class="sec" id="nucleo-satelite" aria-labelledby="h-ns">
+  <h2 id="h-ns"><span class="num">17.</span> Núcleo y satélite</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>La mayor parte (núcleo) va a algo diversificado y barato.</li>
+      <li>Una parte pequeña (satélite) va a ideas específicas que quieres probar.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>El núcleo da estabilidad; el satélite satisface la curiosidad sin arriesgar todo.</p></div>
+    <div><strong>Ejemplo</strong><p>Núcleo: ETF de índice amplio. Satélite: algunas acciones o una FIBRA.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Limita el daño de una mala idea.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>El satélite puede crecer sin control si no rebalanceas.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Quien quiere aprender eligiendo activos sin poner en riesgo su plan.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo"><p>Define por escrito qué porcentaje máximo tendrá el satélite y respétalo. El porcentaje es decisión tuya.</p><p class="fuente">Explicación educativa general.</p></div></details>
+  <p class="frase">Un núcleo sólido te deja experimentar sin poner en riesgo tu plan.</p>
+</section>
+
+<section class="sec" id="dividendos" aria-labelledby="h-div">
+  <h2 id="h-div"><span class="num">18.</span> Dividendos e ingreso pasivo</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Algunas empresas, ETFs y FIBRAs reparten parte de sus ganancias.</li>
+      <li>Un dividendo alto no significa una buena inversión; puede venir de una empresa en problemas.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>Cómo funciona</strong><p>Recibes efectivo periódico por cada título.</p></div>
+    <div><strong>Ejemplo</strong><p>100 títulos que pagan $2 al año: $200 antes de impuestos.</p></div>
+    <div><strong>Beneficios</strong><ul><li>Flujo de efectivo.</li></ul></div>
+    <div><strong>Riesgos</strong><ul><li>Los dividendos se pueden recortar.</li><li>Impuestos cada vez que cobras.</li></ul></div>
+    <div class="ancho"><strong>Para quién</strong><p>Quien necesita ingresos, por ejemplo cerca o durante el retiro.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>En México, los dividendos de empresas mexicanas pagan un ISR adicional de 10 % que retiene quien paga.</p>
+    <p>Los dividendos de ETFs extranjeros pueden tener además retención en el país de origen <mark class="verificar" id="v14">[VERIFICAR]</mark>.</p>
+    <p class="fuente">LISR art. 140.</p>
+  </div></details>
+  <p class="frase">El dividendo es una parte del rendimiento, no un ingreso garantizado.</p>
+</section>
+
+<section class="sec" id="escalera" aria-labelledby="h-escalera">
+  <h2 id="h-escalera"><span class="num">19.</span> Escalera de CETES o bonos</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Repartes tu dinero en varios plazos que vencen en distintas fechas.</li>
+      <li>Siempre tienes algo por vencer y reduces el riesgo de reinvertir todo a una tasa baja.</li>
+    </ul>
+  </div>
+  <div class="dos-col">
+    <div class="ficha" style="grid-template-columns:1fr">
+      <div><strong>Cómo funciona</strong><p>Al vencer cada escalón, lo reinviertes al plazo más largo de tu escalera.</p></div>
+      <div><strong>Ejemplo</strong><p>$40,000: $10,000 a 28 días, $10,000 a 91, $10,000 a 182 y $10,000 a 364.</p></div>
+      <div><strong>Beneficios</strong><ul><li>Liquidez escalonada.</li><li>Promedia tasas.</li></ul></div>
+      <div><strong>Riesgos</strong><ul><li>Más trabajo de seguimiento.</li><li>Inflación alta.</li></ul></div>
+      <div><strong>Para quién</strong><p>Metas de 1 a 3 años y perfiles conservadores.</p></div>
+    </div>
+    <svg viewBox="0 0 320 180" role="img" aria-label="Diagrama de escalera: cuatro escalones de 28, 91, 182 y 364 días" class="chart">
+      <rect x="20" y="130" width="60" height="30" fill="var(--brand)" opacity=".35"/><text x="50" y="150" text-anchor="middle">28 d</text>
+      <rect x="90" y="100" width="60" height="60" fill="var(--brand)" opacity=".5"/><text x="120" y="135" text-anchor="middle">91 d</text>
+      <rect x="160" y="70" width="60" height="90" fill="var(--brand)" opacity=".65"/><text x="190" y="120" text-anchor="middle">182 d</text>
+      <rect x="230" y="40" width="60" height="120" fill="var(--brand)" opacity=".8"/><text x="260" y="105" text-anchor="middle">364 d</text>
+      <text x="160" y="25" text-anchor="middle">Cada escalón vence en distinta fecha</text>
+    </svg>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo"><p>En Cetesdirecto puedes programar reinversión automática de cada plazo.</p><p class="fuente">Cetesdirecto (cetesdirecto.com).</p></div></details>
+  <p class="frase">La escalera te da liquidez frecuente sin dejar de invertir.</p>
+</section>
+
+<section class="sec" id="metas" aria-labelledby="h-metas">
+  <h2 id="h-metas"><span class="num">20.</span> Metas por plazo</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>El plazo de tu meta decide qué tanto riesgo tiene sentido.</li>
+      <li>Dinero que necesitas pronto no debe estar en instrumentos que pueden caer mucho.</li>
+    </ul>
+  </div>
+  <div class="tabla"><table class="cmp">
+    <thead><tr><th>Plazo</th><th>Ejemplos de meta</th><th>Instrumentos típicos (ejemplos)</th><th>Riesgo usual</th></tr></thead>
+    <tbody>
+      <tr><td>Corto (&lt; 1 año)</td><td>Fondo de emergencia, vacaciones</td><td>BONDDIA, CETES cortos, pagarés, cuentas con rendimiento protegidas</td><td>🟢</td></tr>
+      <tr><td>Mediano (1–5 años)</td><td>Enganche, auto, estudios</td><td>Escalera de CETES, bonos, fondos de deuda, algo de mezcla</td><td>🟢/🟡</td></tr>
+      <tr><td>Largo (&gt; 5 años)</td><td>Retiro, patrimonio</td><td>ETFs de índice amplio, AFORE, PPR, FIBRAs</td><td>🟡/🔴</td></tr>
+    </tbody>
+  </table></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo"><p>Escribe cada meta con monto, fecha y prioridad. Una meta puede usar varios instrumentos.</p><p class="fuente">CONDUSEF, guías de ahorro e inversión (condusef.gob.mx).</p></div></details>
+  <p class="frase">Primero define cuándo necesitas el dinero; luego elige dónde ponerlo.</p>
+</section>
+
+<section class="sec" id="errores" aria-labelledby="h-errores">
+  <h2 id="h-errores"><span class="num">21.</span> Errores conductuales</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>El mayor enemigo del inversionista suele ser su propia reacción.</li>
+      <li>Pánico, modas, intentar adivinar el momento y exceso de confianza cuestan caro.</li>
+    </ul>
+  </div>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>😱 Pánico</h4><p>Vender en la caída convierte una baja temporal en pérdida real.</p></div>
+    <div class="tarjeta"><h4>🔥 Modas</h4><p>Entrar a lo que "todos compran" suele ser entrar caro.</p></div>
+    <div class="tarjeta"><h4>⏱️ Timing</h4><p>Nadie sabe con certeza cuándo sube o baja el mercado.</p></div>
+    <div class="tarjeta"><h4>😎 Exceso de confianza</h4><p>Unos aciertos no significan que sabes más que el mercado.</p></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: cómo protegerte</summary><div class="cuerpo">
+    <ul><li>Escribe tu plan y tus reglas antes de invertir.</li><li>Automatiza aportaciones.</li><li>Revisa tu cartera pocas veces al año.</li><li>Antes de vender, espera 48 horas.</li></ul>
+    <p class="fuente">Explicación educativa general basada en finanzas conductuales.</p>
+  </div></details>
+  <p class="frase">Un plan escrito te protege de tus propias emociones.</p>
+</section>
+
+<!-- ================= D. COMPRAR ETFs ================= -->
+<div class="grupo-titulo" id="etf-comprar"><h2>D. Cómo comprar ETFs paso a paso</h2></div>
+
+<section class="sec" id="casa-de-bolsa" aria-labelledby="h-cdb">
+  <h2 id="h-cdb"><span class="num">22.</span> Elegir casa de bolsa</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Primero verifica que esté autorizada; después compara costos y servicio.</li>
+      <li>Este manual no recomienda ninguna casa de bolsa.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo hacerlo</strong>
+    <ol>
+      <li>Busca el nombre exacto en el padrón de entidades supervisadas de la CNBV (sector "casas de bolsa").</li>
+      <li>Búscala en el SIPRES de CONDUSEF y revisa quejas en el Buró de Entidades Financieras.</li>
+      <li>Compara criterios con la tabla de abajo.</li>
+      <li>Descarga la app solo desde el sitio oficial o la tienda de tu celular.</li>
+    </ol>
+  </div>
+  <div class="tabla"><table class="cmp">
+    <thead><tr><th>Criterio</th><th>Qué preguntar</th><th>Casa A</th><th>Casa B</th></tr></thead>
+    <tbody>
+      <tr><td>Autorización</td><td>¿Aparece en el padrón de la CNBV?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Comisión por operación</td><td>% o monto fijo + IVA; ¿hay mínimo?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Monto mínimo de apertura</td><td>¿Cuánto necesito para abrir?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Costo de custodia o inactividad</td><td>¿Cobran por mantener la cuenta?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Acceso al SIC</td><td>¿Puedo comprar ETFs extranjeros?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Fracciones</td><td>¿Permiten comprar fracciones?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Constancia fiscal</td><td>¿Entregan constancia anual clara?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Seguridad</td><td>¿Dos pasos, alertas, límites?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+      <tr><td>Atención</td><td>¿Teléfono, chat, sucursal, UNE?</td><td>[VERIFICAR]</td><td>[VERIFICAR]</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted"><small>Plantilla para que tú la llenes: los [VERIFICAR] de esta tabla son a propósito.</small></p>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>Una casa de bolsa está regulada por la Ley del Mercado de Valores y supervisada por la CNBV.</p>
+    <p>Algunos bancos también ofrecen compra de ETFs a través de su casa de bolsa.</p>
+    <p>La UNE (Unidad Especializada de Atención a Usuarios) es el área de quejas que toda institución debe tener.</p>
+    <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>El sitio web debe coincidir exactamente con el del padrón. Desconfía de dominios parecidos.</p></div>
+    <p class="fuente">CNBV, padrón de entidades supervisadas (cnbv.gob.mx); CONDUSEF, SIPRES y Buró de Entidades Financieras (condusef.gob.mx).</p>
+  </div></details>
+  <p class="frase">Primero autorización, luego costos; nunca al revés.</p>
+</section>
+
+<section class="sec" id="abrir-cuenta" aria-labelledby="h-abrir">
+  <h2 id="h-abrir"><span class="num">23.</span> Abrir la cuenta</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Necesitas identificación, CURP, RFC, comprobante de domicilio y una cuenta bancaria a tu nombre.</li>
+      <li>Firmarás un contrato y un perfil de inversionista.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo hacerlo</strong>
+    <ol>
+      <li>Ten a la mano INE (o pasaporte), CURP, RFC/constancia de situación fiscal y comprobante de domicilio.</li>
+      <li>Llena la solicitud en línea y verifica tu identidad (selfie o videollamada).</li>
+      <li>Responde el perfil de inversionista con honestidad.</li>
+      <li>Lee y firma el contrato; registra beneficiarios.</li>
+      <li>Deposita por SPEI desde una cuenta bancaria <b>a tu nombre</b> a la CLABE que te asignen.</li>
+    </ol>
+  </div>
+  <div class="aviso error"><b class="tipo">Error común</b><p>Depositar a una CLABE que te mandó un "asesor" por WhatsApp. La CLABE debe verse dentro de tu cuenta oficial.</p></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p>El contrato indica comisiones, custodia, cómo das instrucciones y cómo presentar quejas.</p>
+    <p>Las instituciones deben identificar a sus clientes por normas de prevención de lavado de dinero; por eso piden documentos.</p>
+    <p class="fuente">CNBV, disposiciones de servicios de inversión y de prevención de operaciones con recursos de procedencia ilícita (cnbv.gob.mx).</p>
+  </div></details>
+  <p class="frase">Abrir la cuenta es papeleo; lo importante es que el dinero salga y regrese a cuentas a tu nombre.</p>
+</section>
+
+<section class="sec" id="primera-compra" aria-labelledby="h-compra">
+  <h2 id="h-compra"><span class="num">24.</span> Primera compra</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Busca la clave del ETF, usa orden limitada y revisa la comisión con IVA antes de confirmar.</li>
+      <li>La operación se liquida un día hábil después (T+1).</li>
+    </ul>
+  </div>
+  <div class="dos-col">
+    <div class="como"><strong>Cómo hacerlo</strong>
+      <ol>
+        <li>Busca la clave (pizarra) del ETF y confirma que sea el correcto (índice, moneda, serie).</li>
+        <li>Revisa precio de compra, de venta y el volumen.</li>
+        <li>Elige <b>orden limitada</b> y pon el precio máximo que pagarás.</li>
+        <li>Revisa el total: títulos × precio + comisión + IVA.</li>
+        <li>Confirma y guarda el comprobante.</li>
+      </ol>
+    </div>
+    <div>
+      <div class="tabla"><table class="cmp">
+        <thead><tr><th>Tipo de orden</th><th>Qué hace</th><th>Cuándo usar</th></tr></thead>
+        <tbody>
+          <tr><td>Mercado</td><td>Compra ya, al mejor precio disponible</td><td>ETFs muy líquidos; con riesgo de pagar de más</td></tr>
+          <tr><td>Limitada</td><td>Compra solo al precio que tú fijas o mejor</td><td>Casi siempre para principiantes</td></tr>
+        </tbody>
+      </table></div>
+      <div class="aviso costo"><b class="tipo">Costo/impuesto</b><p>Ejemplo: compra de $10,000 con comisión de 0.25 % = $25 + IVA 16 % ($4) = $29.</p></div>
+    </div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: horario y liquidación</summary><div class="cuerpo">
+    <ul>
+      <li><b>Liquidación:</b> desde el 27 de mayo de 2024 el mercado de capitales mexicano liquida en T+1 (un día hábil después).</li>
+      <li><b>Horario de remate:</b> aproximadamente de 8:30 a 15:00 h, tiempo del centro <mark class="verificar" id="v15">[VERIFICAR horario vigente y cambios por horario de EE. UU.]</mark>.</li>
+      <li><b>IVA:</b> 16 % sobre la comisión.</li>
+      <li><b>Comisión de la bolsa en el SIC:</b> la BMV anunció en 2025 exenciones de tarifas en el SIC <mark class="verificar" id="v16">[VERIFICAR alcance y vigencia]</mark>.</li>
+    </ul>
+    <div class="aviso tip"><b class="tipo">Tip</b><p>Guarda cada comprobante de compra: te sirve para calcular tu ganancia y tus impuestos.</p></div>
+    <p class="fuente">Grupo BMV, "Implementa ciclo de liquidación T+1" (27/05/2024) y "Exenta tarifas en el SIC" (04/06/2025), bmv.com.mx; Ley del IVA art. 1.</p>
+  </div></details>
+  <p class="frase">Orden limitada, total revisado y comprobante guardado: así se hace la primera compra.</p>
+</section>
+
+<section class="sec" id="brokers-extranjeros" aria-labelledby="h-brokers">
+  <h2 id="h-brokers"><span class="num">25.</span> Brokers extranjeros</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Abrir cuenta con un broker de otro país es legal, pero cambian la protección, los impuestos y las quejas.</li>
+      <li>Si algo sale mal, CONDUSEF no puede intervenir.</li>
+    </ul>
+  </div>
+  <div class="ficha">
+    <div><strong>W-8BEN</strong><p>Formulario de EE. UU. que declara que no eres residente estadounidense; permite aplicar el tratado fiscal a dividendos <mark class="verificar" id="v17">[VERIFICAR tasa de retención por tratado]</mark>.</p></div>
+    <div><strong>Custodia</strong><p>Tus valores quedan custodiados en el extranjero, no en Indeval.</p></div>
+    <div><strong>Protección</strong><p>En EE. UU., la SIPC protege hasta USD 500,000 por cliente (incluidos USD 250,000 en efectivo) si el broker quiebra; no protege pérdidas de mercado.</p></div>
+    <div><strong>Riesgos</strong><ul><li>Quejas en otro idioma y jurisdicción.</li><li>Impuestos más complejos en México.</li><li>Brokers no regulados que se anuncian como "internacionales".</li></ul></div>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: comparación</summary><div class="cuerpo">
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Concepto</th><th>Casa de bolsa mexicana (SIC)</th><th>Broker extranjero</th></tr></thead>
+      <tbody>
+        <tr><td>Supervisor</td><td>CNBV</td><td>Regulador del país (p. ej. SEC/FINRA)</td></tr>
+        <tr><td>Custodia</td><td>Indeval</td><td>Custodio extranjero</td></tr>
+        <tr><td>Protección por quiebra</td><td>Valores segregados</td><td>SIPC (EE. UU.) u otro esquema</td></tr>
+        <tr><td>Impuestos</td><td>Casa de bolsa calcula y emite constancia</td><td>Tú calculas, con tipo de cambio <mark class="verificar" id="v18">[VERIFICAR régimen]</mark></td></tr>
+        <tr><td>Quejas</td><td>UNE y CONDUSEF</td><td>Ante el regulador extranjero</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fuente">SIPC, "What SIPC protects" (sipc.org); IRS, Form W-8BEN (irs.gov); CNBV.</p>
+  </div></details>
+  <p class="frase">Un broker extranjero puede funcionar, pero pierdes la red de protección mexicana.</p>
+</section>
+
+<!-- ================= E. SEGURIDAD ================= -->
+<div class="grupo-titulo" id="seguridad"><h2>E. Seguridad</h2></div>
+
+<section class="sec" id="fraudes" aria-labelledby="h-fraudes">
+  <h2 id="h-fraudes"><span class="num">26.</span> Fraudes</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>"Rendimiento garantizado" alto = señal de fraude.</li>
+      <li>Si te presionan para depositar hoy, detente.</li>
+      <li>Comprueba antes de depositar, siempre.</li>
+    </ul>
+  </div>
+  <div class="tarjetas">
+    <div class="tarjeta"><h4>🔺 Pirámides</h4><p>Pagan a los primeros con el dinero de los nuevos. Colapsan.</p></div>
+    <div class="tarjeta"><h4>💸 "Rendimiento garantizado"</h4><p>Nadie legítimo garantiza ganancias altas en bolsa o cripto.</p></div>
+    <div class="tarjeta"><h4>🕴️ Falsos asesores</h4><p>Perfiles en redes que "manejan tu cuenta" o piden depósitos a cuentas personales.</p></div>
+    <div class="tarjeta"><h4>📱 Apps no autorizadas</h4><p>Apps de inversión o trading que imitan marcas reales.</p></div>
+  </div>
+  <div class="como"><strong>✅ Cómo comprobar antes de depositar (4 pasos)</strong>
+    <ol>
+      <li><b>¿Está autorizada?</b> Busca el nombre exacto en el padrón de la CNBV y en el SIPRES.</li>
+      <li><b>¿Hay alertas?</b> Revisa las alertas de la CNBV y el "Portal de Fraudes Financieros" de CONDUSEF.</li>
+      <li><b>¿La cuenta de depósito es de la institución?</b> Nunca deposites a una persona física.</li>
+      <li><b>¿Promete demasiado?</b> Rendimiento garantizado, prisa o secreto = no deposites.</li>
+    </ol>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <ul>
+      <li>Suplantación: sitios o perfiles que copian el logotipo de instituciones reales.</li>
+      <li>"Recuperadores" de dinero: tras un fraude, otros prometen recuperarlo a cambio de un pago. También es fraude.</li>
+      <li>Romance o amistad: alguien que conociste en línea te invita a "su plataforma".</li>
+    </ul>
+    <div class="aviso seguridad"><b class="tipo">Seguridad</b><p>Si ya depositaste, avisa de inmediato a tu banco, presenta denuncia y repórtalo a CONDUSEF.</p></div>
+    <p class="fuente">CNBV, alertas y padrón (cnbv.gob.mx); CONDUSEF, Portal de Fraudes Financieros y SIPRES (condusef.gob.mx).</p>
+  </div></details>
+  <p class="frase">Si no lo puedes comprobar, no deposites.</p>
+</section>
+
+<section class="sec" id="seguridad-cuenta" aria-labelledby="h-segcta">
+  <h2 id="h-segcta"><span class="num">27.</span> Seguridad de la cuenta</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Activa la autenticación en dos pasos y nunca compartas códigos.</li>
+      <li>Usa una contraseña única y registra beneficiarios.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo hacerlo</strong>
+    <ol>
+      <li>Activa <a class="term" href="#g-2fa" data-tip="Verificación en dos pasos: además de la contraseña, un código o la app de tu celular.">dos pasos</a> (de preferencia con app de autenticación o token).</li>
+      <li>Crea una contraseña larga y única; usa un gestor de contraseñas.</li>
+      <li>Activa alertas por cada operación.</li>
+      <li>Registra beneficiarios y revísalos cada año.</li>
+    </ol>
+  </div>
+  <div class="aviso seguridad"><b class="tipo">Seguridad</b><p>Ninguna institución te pedirá por teléfono tu contraseña, NIP o el código que te llega por SMS.</p></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <ul><li>No uses Wi-Fi público para operar.</li><li>Actualiza el sistema de tu celular.</li><li>Cuida tu correo: quien lo controla puede restablecer tus cuentas.</li></ul>
+    <p class="fuente">CONDUSEF, recomendaciones de seguridad (condusef.gob.mx).</p>
+  </div></details>
+  <p class="frase">Tu código de verificación es tuyo; quien te lo pide te quiere robar.</p>
+</section>
+
+<section class="sec" id="quiebra" aria-labelledby="h-quiebra">
+  <h2 id="h-quiebra"><span class="num">28.</span> Si quiebra la casa de bolsa</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Tus valores (ETFs, acciones, CETES) están a tu nombre y custodiados en Indeval, separados del patrimonio de la casa de bolsa.</li>
+      <li>El IPAB solo cubre depósitos bancarios, no inversiones en valores.</li>
+    </ul>
+  </div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <p><a class="term" href="#g-indeval" data-tip="S.D. Indeval: depósito central de valores en México; custodia los títulos.">Indeval</a> es el depósito central de valores de México.</p>
+    <p>La Ley del Mercado de Valores obliga a las casas de bolsa a mantener separados los valores de sus clientes.</p>
+    <p>En una quiebra, el proceso de traspaso de valores puede tardar; el efectivo no invertido puede tener otro tratamiento <mark class="verificar" id="v19">[VERIFICAR]</mark>.</p>
+    <div class="tabla"><table class="cmp">
+      <thead><tr><th>Dónde está tu dinero</th><th>Protección</th></tr></thead>
+      <tbody>
+        <tr><td>Depósito o pagaré en banco</td><td>IPAB, hasta 400,000 UDIS por persona y banco</td></tr>
+        <tr><td>SOFIPO</td><td>PROSOFIPO, hasta 25,000 UDIS</td></tr>
+        <tr><td>Valores en casa de bolsa</td><td>Segregación y custodia en Indeval (no es seguro contra pérdidas de mercado)</td></tr>
+        <tr><td>Cripto en plataforma</td><td>Ninguna</td></tr>
+      </tbody>
+    </table></div>
+    <p class="fuente">IPAB (ipab.org.mx); Ley del Mercado de Valores; Grupo BMV, Indeval (bmv.com.mx).</p>
+  </div></details>
+  <p class="frase">En una casa de bolsa tus valores son tuyos, aunque la casa quiebre; el IPAB no aplica ahí.</p>
+</section>
+
+<!-- ================= F. IMPUESTOS ================= -->
+<section class="sec" id="impuestos" aria-labelledby="h-imp">
+  <h2 id="h-imp"><span class="num">29.</span> F. Impuestos (México 2026)</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Ganancia por vender ETFs o acciones en bolsa mexicana (incluido SIC): ISR de 10 %.</li>
+      <li>Dividendos: ISR adicional de 10 %. Intereses (CETES, pagarés): se paga sobre el interés real.</li>
+      <li>Tu institución te da una constancia anual; úsala en tu declaración de abril.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo declarar</strong>
+    <ol>
+      <li>Descarga la constancia fiscal anual de cada institución (febrero–marzo).</li>
+      <li>Entra a la declaración anual en sat.gob.mx con RFC y contraseña o e.firma.</li>
+      <li>Revisa lo precargado: intereses, ganancias o pérdidas en bolsa, dividendos.</li>
+      <li>Agrega deducciones personales (PPR, aportaciones complementarias).</li>
+    </ol>
+  </div>
+  <div class="tabla"><table class="cmp">
+    <thead><tr><th>Ingreso</th><th>Impuesto 2026</th><th>Quién retiene / cómo</th><th>Fuente</th></tr></thead>
+    <tbody>
+      <tr><td>Ganancia por venta de acciones o ETFs en bolsa mexicana o SIC</td><td>10 % sobre la ganancia neta del año</td><td>Pago anual; la casa de bolsa informa en la constancia</td><td>LISR art. 129</td></tr>
+      <tr><td>Dividendos de empresas mexicanas</td><td>10 % adicional; además se acumulan con crédito por el ISR de la empresa</td><td>Retiene quien paga</td><td>LISR art. 140</td></tr>
+      <tr><td>Intereses (CETES, pagarés, fondos de deuda)</td><td>ISR sobre el interés real; retención provisional 0.90 % anual sobre el capital</td><td>Retiene la institución; ajustas en la anual</td><td>LISR arts. 133–136; LIF 2026</td></tr>
+      <tr><td>Intereses de SOFIPO</td><td>Exentos si el saldo promedio diario ≤ 5 UMA anuales ($213,973.20)</td><td>—</td><td>LISR art. 93 fr. XX</td></tr>
+      <tr><td>Inversiones con broker extranjero</td><td>Régimen distinto <mark class="verificar" id="v20">[VERIFICAR]</mark></td><td>Tú calculas y declaras</td><td>LISR Título IV</td></tr>
+      <tr><td>Aportaciones a PPR y complementarias</td><td>Deducibles hasta 10 % de ingresos, máximo 5 UMA anuales</td><td>Declaración anual</td><td>LISR art. 151 fr. V</td></tr>
+    </tbody>
+  </table></div>
+  <details class="detalle"><summary>Ver a detalle</summary><div class="cuerpo">
+    <h4>Interés real</h4>
+    <p>Interés real = interés cobrado − ajuste por inflación. Si la inflación fue mayor que el interés, puede haber pérdida real deducible.</p>
+    <h4>Pérdidas en bolsa</h4>
+    <p>Las pérdidas por venta de acciones en bolsa se pueden restar de ganancias del mismo tipo del año o de los diez siguientes.</p>
+    <h4>¿Estoy obligado a declarar?</h4>
+    <p>Depende de tus ingresos y de si tus intereses reales superan ciertos montos <mark class="verificar" id="v21">[VERIFICAR umbral 2026]</mark>. Si tienes ganancias en bolsa, se declaran.</p>
+    <h4>Manual del SAT</h4>
+    <p>Para el paso a paso de la declaración anual, consulta el <a href="https://arashid29.github.io/manuales-sat/" rel="noopener">Manual SAT para personas físicas</a> (proyecto complementario) y el sitio oficial sat.gob.mx.</p>
+    <div class="aviso costo"><b class="tipo">Costo/impuesto</b><p>Guarda tus constancias y comprobantes al menos 5 años.</p></div>
+    <p class="fuente">LISR arts. 93, 129, 133–136, 140, 151 (texto vigente 2026); Ley de Ingresos de la Federación 2026 (DOF 07/11/2025); UMA 2026: INEGI; SAT (sat.gob.mx).</p>
+  </div></details>
+  <p class="frase">En bolsa mexicana pagas 10 % de la ganancia; guarda tus constancias para la declaración anual.</p>
+</section>
+
+<!-- ================= G. HERRAMIENTAS: SIMULADORES ================= -->
+<div class="grupo-titulo" id="herramientas"><h2>G. Herramientas</h2></div>
+
+<section class="sec" id="simuladores" aria-labelledby="h-sim">
+  <h2 id="h-sim"><span class="num">31.</span> Simuladores</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Sirven para entender ideas, no para predecir. Tú escribes las tasas; no hay tasas "recomendadas".</li>
+      <li>Los resultados reales serán distintos.</li>
+    </ul>
+  </div>
+  <noscript><p class="aviso riesgo"><span>Los simuladores necesitan JavaScript activado. El resto del manual funciona sin él.</span></p></noscript>
+
+  <!-- 1. Interés compuesto -->
+  <div class="sim" id="sim-interes" data-sim="interes" data-paso="1">
+    <h3>📈 Interés compuesto</h3>
+    <p class="legal">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+    <div class="sim-grid">
+      <form class="paso-1" aria-label="Datos del simulador de interés compuesto">
+        <div class="campo"><label for="ic-inicial">Monto inicial ($)</label><input id="ic-inicial" name="inicial" type="number" min="0" step="100" value="10000" inputmode="decimal"></div>
+        <div class="campo"><label for="ic-mensual">Aportación mensual ($)</label><input id="ic-mensual" name="aportacionMensual" type="number" min="0" step="50" value="0" inputmode="decimal"></div>
+        <div class="campo"><label for="ic-tasa">Rendimiento anual supuesto (%)</label><input id="ic-tasa" name="tasaAnual" type="number" min="-50" max="100" step="0.1" value="10" inputmode="decimal"><small>Escribe la tasa que quieras probar.</small></div>
+        <div class="campo"><label for="ic-anios">Años</label><input id="ic-anios" name="anios" type="number" min="1" max="60" step="1" value="10" inputmode="numeric"></div>
+        <div class="acciones only-m"><button type="button" class="btn primary full" data-ir="2">Ver resultado →</button></div>
+      </form>
+      <div class="paso-2" aria-live="polite">
+        <div class="cifras" data-out="cifras"></div>
+        <svg class="chart" data-out="chart" viewBox="0 0 600 300" role="img" aria-label="Gráfica de crecimiento"></svg>
+        <div class="leyenda" data-out="leyenda"></div>
+        <div class="acciones only-m"><button type="button" class="btn full" data-ir="1">← Cambiar datos</button></div>
+      </div>
+    </div>
+    <p class="prueba"><b>Caso de prueba:</b> inicial $10,000, aportación $0, 10 % anual, 10 años, capitalización mensual → valor final <b>$27,070.41</b>.</p>
+  </div>
+
+  <!-- 2. DCA vs aportación única -->
+  <div class="sim" id="sim-dca" data-sim="dca" data-paso="1">
+    <h3>🪜 DCA vs aportación única</h3>
+    <p class="legal">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+    <div class="sim-grid">
+      <form class="paso-1" aria-label="Datos del simulador DCA">
+        <div class="campo"><label for="dca-monto">Monto total a invertir ($)</label><input id="dca-monto" name="monto" type="number" min="0" step="1000" value="120000" inputmode="decimal"></div>
+        <div class="campo"><label for="dca-meses">Meses para invertirlo en partes iguales (DCA)</label><input id="dca-meses" name="mesesDCA" type="number" min="1" max="120" step="1" value="12" inputmode="numeric"></div>
+        <div class="campo"><label for="dca-tasa">Rendimiento anual supuesto (%)</label><input id="dca-tasa" name="tasaAnual" type="number" min="-50" max="100" step="0.1" value="7" inputmode="decimal"><small>Con una tasa constante, la aportación única siempre gana si la tasa es positiva. El DCA ayuda cuando el mercado cae al inicio.</small></div>
+        <div class="campo"><label for="dca-anios">Horizonte total (años)</label><input id="dca-anios" name="anios" type="number" min="1" max="60" step="1" value="5" inputmode="numeric"></div>
+        <div class="acciones only-m"><button type="button" class="btn primary full" data-ir="2">Ver resultado →</button></div>
+      </form>
+      <div class="paso-2" aria-live="polite">
+        <div class="cifras" data-out="cifras"></div>
+        <svg class="chart" data-out="chart" viewBox="0 0 600 300" role="img" aria-label="Gráfica DCA vs aportación única"></svg>
+        <div class="leyenda" data-out="leyenda"></div>
+        <div class="acciones only-m"><button type="button" class="btn full" data-ir="1">← Cambiar datos</button></div>
+      </div>
+    </div>
+    <p class="prueba"><b>Caso de prueba:</b> $120,000; DCA en 12 meses ($10,000 al inicio de cada mes); 7 % anual; 5 años → única <b>$170,115.03</b>, DCA <b>$164,792.37</b>.</p>
+  </div>
+
+  <!-- 3. Inflación -->
+  <div class="sim" id="sim-inflacion" data-sim="inflacion" data-paso="1">
+    <h3>🛒 Inflación</h3>
+    <p class="legal">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+    <div class="sim-grid">
+      <form class="paso-1" aria-label="Datos del simulador de inflación">
+        <div class="campo"><label for="inf-monto">Monto de hoy ($)</label><input id="inf-monto" name="monto" type="number" min="0" step="1000" value="100000" inputmode="decimal"></div>
+        <div class="campo"><label for="inf-tasa">Inflación anual supuesta (%)</label><input id="inf-tasa" name="inflacionAnual" type="number" min="-10" max="100" step="0.1" value="4" inputmode="decimal"><small>Consulta la inflación observada en el INEGI o Banxico.</small></div>
+        <div class="campo"><label for="inf-anios">Años</label><input id="inf-anios" name="anios" type="number" min="1" max="60" step="1" value="10" inputmode="numeric"></div>
+        <div class="acciones only-m"><button type="button" class="btn primary full" data-ir="2">Ver resultado →</button></div>
+      </form>
+      <div class="paso-2" aria-live="polite">
+        <div class="cifras" data-out="cifras"></div>
+        <svg class="chart" data-out="chart" viewBox="0 0 600 300" role="img" aria-label="Gráfica de poder de compra"></svg>
+        <div class="leyenda" data-out="leyenda"></div>
+        <div class="acciones only-m"><button type="button" class="btn full" data-ir="1">← Cambiar datos</button></div>
+      </div>
+    </div>
+    <p class="prueba"><b>Caso de prueba:</b> $100,000, inflación 4 %, 10 años → poder de compra <b>$67,556.42</b>; lo mismo costará <b>$148,024.43</b>.</p>
+  </div>
+
+  <!-- 4. Comisiones -->
+  <div class="sim" id="sim-comisiones" data-sim="comisiones" data-paso="1">
+    <h3>💰 Efecto de comisiones a 20 años</h3>
+    <p class="legal">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+    <div class="sim-grid">
+      <form class="paso-1" aria-label="Datos del simulador de comisiones">
+        <div class="campo"><label for="com-inicial">Monto inicial ($)</label><input id="com-inicial" name="inicial" type="number" min="0" step="1000" value="100000" inputmode="decimal"></div>
+        <div class="campo"><label for="com-aport">Aportación anual ($, al final de cada año)</label><input id="com-aport" name="aportacionAnual" type="number" min="0" step="1000" value="0" inputmode="decimal"></div>
+        <div class="campo"><label for="com-tasa">Rendimiento anual bruto supuesto (%)</label><input id="com-tasa" name="tasaAnual" type="number" min="-50" max="100" step="0.1" value="7" inputmode="decimal"></div>
+        <div class="campo"><label for="com-com">Comisión anual (%)</label><input id="com-com" name="comisionAnual" type="number" min="0" max="20" step="0.05" value="1" inputmode="decimal"></div>
+        <div class="campo"><label for="com-anios">Años</label><input id="com-anios" name="anios" type="number" min="1" max="60" step="1" value="20" inputmode="numeric"></div>
+        <div class="acciones only-m"><button type="button" class="btn primary full" data-ir="2">Ver resultado →</button></div>
+      </form>
+      <div class="paso-2" aria-live="polite">
+        <div class="cifras" data-out="cifras"></div>
+        <svg class="chart" data-out="chart" viewBox="0 0 600 300" role="img" aria-label="Gráfica con y sin comisión"></svg>
+        <div class="leyenda" data-out="leyenda"></div>
+        <div class="acciones only-m"><button type="button" class="btn full" data-ir="1">← Cambiar datos</button></div>
+      </div>
+    </div>
+    <p class="prueba"><b>Caso de prueba:</b> $100,000, sin aportaciones, 7 % bruto, comisión 1 %, 20 años, capitalización anual → sin comisión <b>$386,968.45</b>, con comisión <b>$320,713.55</b>, diferencia <b>$66,254.90</b>.</p>
+  </div>
+
+  <!-- 5. Retiro -->
+  <div class="sim" id="sim-retiro" data-sim="retiro" data-paso="1">
+    <h3>🧓 ¿Cuánto necesito para mi retiro?</h3>
+    <p class="legal">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+    <div class="sim-grid">
+      <form class="paso-1" aria-label="Datos del simulador de retiro">
+        <div class="campo"><label for="ret-edad">Edad actual</label><input id="ret-edad" name="edadActual" type="number" min="15" max="90" step="1" value="35" inputmode="numeric"></div>
+        <div class="campo"><label for="ret-edadr">Edad de retiro</label><input id="ret-edadr" name="edadRetiro" type="number" min="16" max="100" step="1" value="65" inputmode="numeric"></div>
+        <div class="campo"><label for="ret-anios">Años que durará el retiro</label><input id="ret-anios" name="aniosRetiro" type="number" min="1" max="50" step="1" value="25" inputmode="numeric"></div>
+        <div class="campo"><label for="ret-gasto">Gasto mensual deseado (pesos de hoy)</label><input id="ret-gasto" name="gastoMensual" type="number" min="0" step="500" value="20000" inputmode="decimal"></div>
+        <div class="campo"><label for="ret-pension">Pensión mensual estimada (pesos de hoy)</label><input id="ret-pension" name="pensionMensual" type="number" min="0" step="500" value="5000" inputmode="decimal"><small>Consulta tu estimado en tu AFORE.</small></div>
+        <div class="campo"><label for="ret-ahorro">Ahorro actual para retiro ($)</label><input id="ret-ahorro" name="ahorroActual" type="number" min="0" step="1000" value="50000" inputmode="decimal"></div>
+        <div class="campo"><label for="ret-tasa">Rendimiento real anual supuesto (%, ya sin inflación)</label><input id="ret-tasa" name="tasaRealAnual" type="number" min="-10" max="30" step="0.1" value="3" inputmode="decimal"></div>
+        <div class="acciones only-m"><button type="button" class="btn primary full" data-ir="2">Ver resultado →</button></div>
+      </form>
+      <div class="paso-2" aria-live="polite">
+        <div class="cifras" data-out="cifras"></div>
+        <svg class="chart" data-out="chart" viewBox="0 0 600 300" role="img" aria-label="Gráfica de ahorro para el retiro"></svg>
+        <div class="leyenda" data-out="leyenda"></div>
+        <div class="acciones only-m"><button type="button" class="btn full" data-ir="1">← Cambiar datos</button></div>
+      </div>
+    </div>
+    <p class="prueba" id="prueba-retiro"><b>Caso de prueba:</b> 35 años, retiro a los 65, 25 años de retiro, gasto $20,000, pensión $5,000, ahorro $50,000, 3 % real → capital necesario <b>$3,163,146.80</b>; aportación mensual <b>$5,217.29</b>.</p>
+  </div>
+  <details class="detalle"><summary>Ver a detalle: fórmulas usadas</summary><div class="cuerpo">
+    <ul>
+      <li><b>Interés compuesto:</b> capitalización mensual con tasa anual ÷ 12; aportaciones al final de cada mes.</li>
+      <li><b>DCA vs única:</b> capitalización mensual; las aportaciones DCA se hacen al inicio de cada mes.</li>
+      <li><b>Inflación:</b> poder de compra = monto ÷ (1 + inflación)<sup>años</sup>.</li>
+      <li><b>Comisiones:</b> capitalización anual con tasa neta = rendimiento − comisión.</li>
+      <li><b>Retiro:</b> todo en pesos de hoy (tasa real). Capital = valor presente de una renta mensual durante el retiro; la aportación mensual cubre lo que falta tras hacer crecer tu ahorro actual.</li>
+    </ul>
+    <p>Las funciones están disponibles en <code>window.Simuladores</code> (ver <a href="#mi-sueldo">Integración</a>).</p>
+  </div></details>
+  <p class="frase">Los simuladores ilustran ideas; tu resultado real dependerá del mercado.</p>
+</section>
+
+<section class="sec" id="casos" aria-labelledby="h-casos">
+  <h2 id="h-casos"><span class="num">32.</span> Casos ilustrativos</h2>
+  <p class="legal">Casos educativos inventados; no son recomendaciones. Cada persona debe evaluar su situación con un asesor autorizado.</p>
+  <div class="esencial"><strong>Lo esencial</strong><p>Tres historias para ver cómo se aplican las ideas del manual a situaciones distintas.</p></div>
+  <div class="caso" id="caso-25">
+    <h3>👩 Ana, 25 años, $500 al mes</h3>
+    <p><b>Situación:</b> primer empleo formal, sin deudas, sin fondo de emergencia.</p>
+    <p><b>Cómo aplica el manual:</b> primero arma su fondo de emergencia en un instrumento líquido; después explora aportaciones periódicas a largo plazo.</p>
+    <p><b>Para pensar:</b> con $500 al mes, revisa que la comisión mínima por operación no se coma una parte grande de cada compra.</p>
+    <p><b>Ilustración:</b> $500 al mes durante 20 años con un 8 % anual supuesto llegarían a unos $294,500 (aportado: $120,000). Pruébalo en el <a href="#sim-interes">simulador</a>.</p>
+  </div>
+  <div class="caso" id="caso-familia">
+    <h3>👨‍👩‍👧 Familia López, comprar casa en 10 años</h3>
+    <p><b>Situación:</b> ingresos estables, fondo de emergencia completo, meta de enganche.</p>
+    <p><b>Cómo aplica el manual:</b> al principio, horizonte largo con más tolerancia a caídas; en los últimos 2–3 años pasar gradualmente a instrumentos estables (asignación por horizonte).</p>
+    <p><b>Para pensar:</b> ¿qué harían si un año antes de la compra el mercado cae 25 %? Eso define cuánto riesgo tomar.</p>
+  </div>
+  <div class="caso" id="caso-50">
+    <h3>👨 Jorge, 50 años, preparando su retiro</h3>
+    <p><b>Situación:</b> tiene AFORE y algo de ahorro, quiere saber si le alcanza.</p>
+    <p><b>Cómo aplica el manual:</b> revisa su estimado de pensión en la AFORE, usa el <a href="#sim-retiro">simulador de retiro</a>, considera aportaciones complementarias o un PPR por su deducción, y reduce riesgo conforme se acerca.</p>
+    <p><b>Para pensar:</b> a esta edad, un asesor autorizado puede ayudar a revisar pensión, impuestos y salud financiera completa.</p>
+  </div>
+  <p class="frase">Las mismas reglas se aplican distinto según edad, meta y plazo.</p>
+</section>
+
+<section class="sec" id="glosario" aria-labelledby="h-glosario">
+  <h2 id="h-glosario"><span class="num">33.</span> Glosario</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Definiciones cortas, en orden alfabético.</p></div>
+  <dl class="glosario">
+    <dt id="g-accion">Acción</dt><dd>Parte de la propiedad de una empresa que cotiza en bolsa.</dd>
+    <dt id="g-afore">AFORE</dt><dd>Administradora de Fondos para el Retiro: maneja tu cuenta individual de retiro. Supervisada por la CONSAR.</dd>
+    <dt id="g-apalancamiento">Apalancamiento</dt><dd>Operar con dinero prestado; multiplica ganancias y pérdidas.</dd>
+    <dt id="g-casa-de-bolsa">Casa de bolsa</dt><dd>Intermediario autorizado por la CNBV para comprar y vender valores por ti.</dd>
+    <dt id="g-cat">CAT</dt><dd>Costo Anual Total de un crédito, en porcentaje: intereses + comisiones.</dd>
+    <dt id="g-cetes">CETES</dt><dd>Certificados de la Tesorería de la Federación: deuda del Gobierno federal a corto plazo.</dd>
+    <dt id="g-cfd">CFD</dt><dd>Contrato por diferencia: apuesta al precio de un activo sin comprarlo.</dd>
+    <dt id="g-clabe">CLABE</dt><dd>Clave Bancaria Estandarizada de 18 dígitos para transferencias SPEI.</dd>
+    <dt id="g-dca">DCA</dt><dd>Aportaciones periódicas: invertir montos iguales a intervalos regulares.</dd>
+    <dt id="g-diversificacion">Diversificación</dt><dd>Repartir tu dinero en varios instrumentos para reducir el impacto de una sola caída.</dd>
+    <dt id="g-dividendo">Dividendo</dt><dd>Parte de las ganancias que una empresa reparte a sus accionistas.</dd>
+    <dt id="g-etf">ETF</dt><dd>Exchange Traded Fund: fondo que cotiza en bolsa y suele replicar un índice.</dd>
+    <dt id="g-fibra">FIBRA</dt><dd>Fideicomiso de Inversión en Bienes Raíces: certificados en bolsa respaldados por inmuebles en renta.</dd>
+    <dt id="g-indeval">Indeval</dt><dd>Depósito central de valores de México; custodia los títulos.</dd>
+    <dt id="g-indice">Índice</dt><dd>Canasta de referencia que mide un mercado (por ejemplo, el S&amp;P/BMV IPC).</dd>
+    <dt id="g-inflacion">Inflación</dt><dd>Aumento general de precios; reduce tu poder de compra.</dd>
+    <dt id="g-interes-compuesto">Interés compuesto</dt><dd>Ganar rendimiento sobre el capital y sobre los rendimientos ya ganados.</dd>
+    <dt id="g-ipab">IPAB</dt><dd>Instituto para la Protección al Ahorro Bancario: garantiza depósitos bancarios hasta 400,000 UDIS por persona y banco.</dd>
+    <dt id="g-irn">IRN</dt><dd>Indicador de Rendimiento Neto de las AFORES, ya descontadas comisiones.</dd>
+    <dt id="g-liquidez">Liquidez</dt><dd>Rapidez para convertir algo en efectivo sin perder valor.</dd>
+    <dt id="g-orden-limitada">Orden limitada</dt><dd>Instrucción de compra o venta solo a un precio que tú fijas o mejor.</dd>
+    <dt id="g-ppr">PPR</dt><dd>Plan Personal de Retiro: ahorro de largo plazo deducible de ISR dentro de ciertos límites.</dd>
+    <dt id="g-rebalanceo">Rebalanceo</dt><dd>Regresar tu cartera a la mezcla que decidiste.</dd>
+    <dt id="g-sic">SIC</dt><dd>Sistema Internacional de Cotizaciones: compra en México, en pesos, valores listados en el extranjero.</dd>
+    <dt id="g-siefore">SIEFORE</dt><dd>Sociedad de inversión donde tu AFORE invierte tu ahorro para el retiro.</dd>
+    <dt id="g-sofipo">SOFIPO</dt><dd>Sociedad Financiera Popular: entidad de ahorro y crédito popular supervisada por la CNBV.</dd>
+    <dt id="g-spread">Spread</dt><dd>Diferencia entre el precio de compra y el de venta.</dd>
+    <dt id="g-tplus1">T+1</dt><dd>Liquidación un día hábil después de la operación.</dd>
+    <dt id="g-ter">TER</dt><dd>Costo anual total de un fondo o ETF, como porcentaje de tu inversión.</dd>
+    <dt id="g-udi">UDI</dt><dd>Unidad de Inversión: sube con la inflación; la publica Banxico.</dd>
+    <dt id="g-uma">UMA</dt><dd>Unidad de Medida y Actualización: referencia para topes y multas. 2026: $117.31 diaria, $42,794.64 anual (INEGI).</dd>
+    <dt id="g-volatilidad">Volatilidad</dt><dd>Qué tanto sube y baja un precio.</dd>
+    <dt id="g-2fa">Verificación en dos pasos</dt><dd>Además de la contraseña, un código o app que confirma que eres tú.</dd>
+  </dl>
+  <p class="frase">Si no entiendes una palabra, búscala aquí antes de invertir.</p>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="h-faq">
+  <h2 id="h-faq"><span class="num">33.</span> Preguntas frecuentes</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Respuestas cortas a las dudas más comunes.</p></div>
+  <details class="faq"><summary>¿Con cuánto dinero puedo empezar?</summary><div><p>En Cetesdirecto, desde montos pequeños (ver <a href="#cetes">CETES</a>). En bolsa, desde el precio de un título o fracción si tu plataforma lo permite.</p></div></details>
+  <details class="faq"><summary>¿Es seguro invertir en CETES?</summary><div><p>Es de lo más seguro en pesos: es deuda del Gobierno federal. Aun así, la inflación puede reducir tu rendimiento real.</p></div></details>
+  <details class="faq"><summary>¿Qué diferencia hay entre una SOFIPO y un banco?</summary><div><p>El seguro: el banco tiene IPAB hasta 400,000 UDIS; la SOFIPO, PROSOFIPO hasta 25,000 UDIS. Ver <a href="#sofipos">SOFIPOs</a>.</p></div></details>
+  <details class="faq"><summary>¿Qué es mejor, un ETF o un fondo del banco?</summary><div><p>Depende de costos y de lo que busques. Compara el rendimiento neto de comisiones. Ver <a href="#fondos">Fondos</a>.</p></div></details>
+  <details class="faq"><summary>¿Puedo perder todo mi dinero en un ETF?</summary><div><p>En un ETF amplio es muy poco probable perder todo, pero sí puede caer mucho temporalmente. Los apalancados son otra historia.</p></div></details>
+  <details class="faq"><summary>¿Cuándo debo vender?</summary><div><p>Cuando llega tu meta o cambia tu plan, no por miedo a una caída. Escribe tus reglas antes.</p></div></details>
+  <details class="faq"><summary>¿Cuánto pago de impuestos por ganar en bolsa?</summary><div><p>10 % sobre la ganancia en bolsa mexicana o SIC. Ver <a href="#impuestos">Impuestos</a>.</p></div></details>
+  <details class="faq"><summary>¿Me conviene un PPR?</summary><div><p>No podemos decirlo por ti. Úsalo como herramienta si pagas ISR y no tocarás el dinero hasta los 65. Ver <a href="#retiro">Retiro</a>.</p></div></details>
+  <details class="faq"><summary>¿Las apps de inversión son seguras?</summary><div><p>Solo si la institución está autorizada y tú proteges tu cuenta. Comprueba en el padrón de la CNBV y el SIPRES.</p></div></details>
+  <details class="faq"><summary>¿Qué hago si me ofrecen 10 % mensual garantizado?</summary><div><p>No deposites: es una señal clásica de fraude. Ver <a href="#fraudes">Fraudes</a>.</p></div></details>
+  <details class="faq"><summary>¿Debo invertir en dólares?</summary><div><p>Diversificar monedas reduce algunos riesgos, pero agrega riesgo cambiario. Depende de tus metas y gastos.</p></div></details>
+  <details class="faq"><summary>¿Qué pasa si quiebra mi casa de bolsa?</summary><div><p>Tus valores están segregados y custodiados en Indeval. Ver <a href="#quiebra">Si quiebra la casa de bolsa</a>.</p></div></details>
+  <details class="faq"><summary>¿Es mejor invertir todo de golpe o poco a poco?</summary><div><p>De golpe gana en promedio si el mercado sube; poco a poco reduce el riesgo del mal momento. Ver <a href="#dca">DCA</a>.</p></div></details>
+  <details class="faq"><summary>¿Cada cuánto reviso mi inversión?</summary><div><p>Unas pocas veces al año, y rebalancea si te desviaste de tu plan.</p></div></details>
+  <details class="faq"><summary>¿Necesito RFC para invertir?</summary><div><p>Sí, la mayoría de las instituciones lo piden, además de CURP e identificación.</p></div></details>
+  <details class="faq"><summary>¿Las cripto están reguladas en México?</summary><div><p>Están reconocidas en la Ley Fintech, pero no son moneda ni tienen seguro. Ver <a href="#cripto">Cripto</a>.</p></div></details>
+  <details class="faq"><summary>¿Puedo sacar mis aportaciones voluntarias de la AFORE?</summary><div><p>Las de corto plazo, sí, tras un periodo mínimo; las complementarias, al retiro. Ver <a href="#retiro">Retiro</a>.</p></div></details>
+  <details class="faq"><summary>¿Este manual me dice en qué invertir?</summary><div><p>No. Es material educativo. Para tu caso, consulta a un asesor autorizado.</p></div></details>
+  <p class="frase">Si tu duda no está aquí, busca en el manual con el buscador.</p>
+</section>
+
+<section class="sec" id="asesor" aria-labelledby="h-asesor">
+  <h2 id="h-asesor"><span class="num">33.</span> Cuándo buscar un asesor autorizado</h2>
+  <div class="esencial"><strong>Lo esencial</strong>
+    <ul>
+      <li>Cuando tu situación es compleja: herencia, venta de negocio, retiro cercano, impuestos difíciles.</li>
+      <li>El asesor debe estar autorizado; pregunta cómo cobra.</li>
+    </ul>
+  </div>
+  <div class="como"><strong>Cómo hacerlo</strong>
+    <ol>
+      <li>Pide su registro y verifícalo en la CNBV (asesores en inversiones) o la institución donde trabaja.</li>
+      <li>Pregunta cómo cobra: honorarios fijos, porcentaje o comisiones por producto.</li>
+      <li>Pide todo por escrito.</li>
+    </ol>
+  </div>
+  <div class="aviso comprobar"><b class="tipo">Cómo comprobar</b><p>La CNBV publica el padrón de asesores en inversiones independientes registrados.</p></div>
+  <p class="frase">Un buen asesor está registrado, explica cómo cobra y no promete rendimientos.</p>
+</section>
+
+<section class="sec" id="mi-sueldo" aria-labelledby="h-misueldo">
+  <h2 id="h-misueldo"><span class="num">34.</span> Integración con la app «Mi Sueldo»</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Este manual está preparado para incrustarse como sección "Invertir": IDs estables y simuladores como funciones JavaScript independientes.</p></div>
+  <details class="detalle"><summary>Ver a detalle: API de simuladores</summary><div class="cuerpo">
+    <p>Todas las tasas van en porcentaje (7 = 7 %). Cada función devuelve números sin redondear y una serie anual para graficar.</p>
+<pre class="json">window.Simuladores.interesCompuesto({inicial, aportacionMensual, tasaAnual, anios})
+  → {final, aportado, intereses, serie:[{anio, saldo, aportado}]}
+window.Simuladores.dcaVsUnica({monto, mesesDCA, tasaAnual, anios})
+  → {unica, dca, serieUnica:[], serieDCA:[]}
+window.Simuladores.inflacion({monto, inflacionAnual, anios})
+  → {poderCompra, costoFuturo, serie:[]}
+window.Simuladores.comisiones({inicial, aportacionAnual, tasaAnual, comisionAnual, anios})
+  → {sinComision, conComision, diferencia, serieSin:[], serieCon:[]}
+window.Simuladores.retiro({edadActual, edadRetiro, aniosRetiro, gastoMensual,
+                          pensionMensual, ahorroActual, tasaRealAnual})
+  → {capitalNecesario, valorFuturoAhorro, faltante, aportacionMensual, serie:[]}
+window.Simuladores.pruebas()   → [{nombre, esperado, obtenido, ok}]
+window.Simuladores.config      → objeto del bloque JSON #config-manual</pre>
+    <p>IDs estables de secciones: <code>#orden, #conceptos, #perfil, #mapa, #cetes, #sofipos, #etf, #acciones, #fondos, #fibras, #retiro, #cripto, #bienes-raices, #trading, #indexacion, #dca, #asignacion, #rebalanceo, #nucleo-satelite, #dividendos, #escalera, #metas, #errores, #casa-de-bolsa, #abrir-cuenta, #primera-compra, #brokers-extranjeros, #fraudes, #seguridad-cuenta, #quiebra, #impuestos, #simuladores, #casos, #glosario, #faq, #asesor</code>.</p>
+    <p>Claves de localStorage usadas (prefijo <code>isvm-</code>): checklist, perfil, tema, letra y vista.</p>
+  </div></details>
+  <p class="frase">El contenido y los cálculos están listos para reutilizarse en otra app.</p>
+</section>
+
+<!-- ================= MANTENIMIENTO ================= -->
+<section class="sec" id="verificar" aria-labelledby="h-verificar">
+  <h2 id="h-verificar">🔎 Pendientes [VERIFICAR]</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Datos que no se pudieron confirmar en fuente oficial al 24/12/2026. Revísalos antes de usarlos.</p></div>
+  <ol id="listaVerificar">
+    <li><a href="#v1">Monto mínimo de inversión en Cetesdirecto ($100)</a> — cetesdirecto.com</li>
+    <li><a href="#v2">Monto mínimo de aportación voluntaria a la AFORE en tiendas</a> — CONSAR / e-SAR</li>
+    <li><a href="#v3">Plazos de CETES mayores a 364 días disponibles</a> — Banxico, convocatorias de subasta</li>
+    <li><a href="#v4">Límite mensual de depósitos de Cetesdirecto por nivel de cuenta</a> — cetesdirecto.com</li>
+    <li><a href="#v5">Equivalencia en pesos de 25,000 UDIS (UDI del día)</a> — Banxico</li>
+    <li><a href="#v6">Tasa de retención de ISR sobre distribuciones de FIBRAs</a> — LISR art. 187, SAT</li>
+    <li><a href="#v7">Exención de ganancia por venta de certificados de FIBRA</a> — LISR art. 188</li>
+    <li><a href="#v8">Tope de comisión AFORE 2027 (0.53 %)</a> — CONSAR, DOF</li>
+    <li><a href="#v9">Plazo mínimo para retirar aportaciones voluntarias de corto plazo</a> — cada AFORE / CONSAR</li>
+    <li><a href="#v10">Tasa de retención por retiro anticipado de PPR</a> — LISR / RLISR, SAT</li>
+    <li><a href="#v11">Tratamiento fiscal de ganancias con criptoactivos</a> — SAT</li>
+    <li><a href="#v12">Porcentaje de clientes minoristas que pierden con CFDs</a> — divulgaciones de los proveedores (ESMA)</li>
+    <li><a href="#v13">Datos SPIVA para México (fondos activos vs índice)</a> — S&amp;P Dow Jones Indices</li>
+    <li><a href="#v14">Retención en el país de origen sobre dividendos de ETFs extranjeros</a> — SAT / tratados</li>
+    <li><a href="#v15">Horario vigente de remate de la BMV/BIVA</a> — bmv.com.mx, biva.mx</li>
+    <li><a href="#v16">Alcance y vigencia de la exención de tarifas en el SIC</a> — Grupo BMV</li>
+    <li><a href="#v17">Tasa de retención en EE. UU. sobre dividendos con W-8BEN para residentes en México</a> — IRS, tratado México–EE. UU.</li>
+    <li><a href="#v18">Régimen fiscal de inversiones con broker extranjero (comparativa)</a> — SAT</li>
+    <li><a href="#v19">Tratamiento del efectivo no invertido si quiebra una casa de bolsa</a> — CNBV</li>
+    <li><a href="#v20">Régimen fiscal de inversiones con broker extranjero (tabla de impuestos)</a> — SAT, LISR</li>
+    <li><a href="#v21">Umbral 2026 de intereses reales que obliga a declarar</a> — SAT</li>
+    <li><a href="#casa-de-bolsa">Tabla de criterios de casa de bolsa</a> — plantilla a llenar por el lector (intencional)</li>
+  </ol>
+</section>
+
+<section class="sec" id="cambios" aria-labelledby="h-cambios">
+  <h2 id="h-cambios">📝 Qué cambió</h2>
+  <ul>
+    <li><b>v1.0 — 24/12/2026:</b> primera versión. Incluye mapa de opciones (CETES, SOFIPOs, PPR, pagarés, apps, cajas de ahorro, crowdfunding, seguros con ahorro), 34 secciones, 5 simuladores con casos de prueba, glosario y FAQ. Cifras 2026: UMA, tope de comisión AFORE, retención de 0.90 % sobre intereses, liquidación T+1.</li>
+  </ul>
+</section>
+
+<section class="sec" id="config" aria-labelledby="h-config">
+  <h2 id="h-config">⚙️ Configuración (JSON) para actualizar cada año</h2>
+  <div class="esencial"><strong>Lo esencial</strong><p>Cifras usadas en el manual, con fuente y fecha. Al cambiar de año, actualiza aquí y en el texto.</p></div>
+<script type="application/json" id="config-manual">
+{
+  "version": "1.0",
+  "revisado": "2026-12-24",
+  "uma": {"anio": 2026, "diaria": 117.31, "mensual": 3566.22, "anual": 42794.64, "vigencia": "2026-02-01", "fuente": "INEGI, DOF 09/01/2026"},
+  "isr": {
+    "gananciaBolsa": {"tasa": 0.10, "fuente": "LISR art. 129"},
+    "dividendosAdicional": {"tasa": 0.10, "fuente": "LISR art. 140"},
+    "retencionIntereses": {"tasaAnualSobreCapital": 0.009, "anio": 2026, "fuente": "LIF 2026 (DOF 07/11/2025)"},
+    "exencionSofipo": {"limiteUMAAnuales": 5, "montoPesos": 213973.20, "fuente": "LISR art. 93 fr. XX"},
+    "deduccionPPR": {"porcentajeIngresos": 0.10, "topeUMAAnuales": 5, "topePesos": 213973.20, "fuente": "LISR art. 151 fr. V"}
+  },
+  "afore": {"comisionMaxima2026": 0.0054, "comisionMaxima2027": 0.0053, "estado2027": "VERIFICAR", "fuente": "CONSAR"},
+  "protecciones": {
+    "ipabUDIS": 400000, "prosofipoUDIS": 25000, "socapAutorizadaUDIS": 25000,
+    "sipcUSD": 500000, "sipcEfectivoUSD": 250000,
+    "fuente": "IPAB; CONDUSEF; SIPC"
+  },
+  "mercado": {"liquidacionCapitales": "T+1", "desde": "2024-05-27", "fuente": "Grupo BMV"},
+  "banxico": {"objetivoInflacion": 0.03, "intervalo": 0.01, "fuente": "Banxico"},
+  "iva": 0.16,
+  "tasasEjemploSimuladores": {
+    "nota": "Solo para casos de prueba; no son tasas recomendadas.",
+    "interes": 10, "dca": 7, "inflacion": 4, "comisiones": {"bruto": 7, "comision": 1}, "retiroReal": 3
+  }
+}
+</script>
+  <pre class="json" id="configVista" aria-label="Configuración en JSON"></pre>
+  <noscript><p>Abre el código fuente para ver el bloque JSON <code>#config-manual</code>.</p></noscript>
+</section>
+
+<footer>
+  <p class="legal" style="text-align:left">Material educativo; no es asesoría de inversión. Rendimientos pasados no garantizan futuros. Consulta a un asesor autorizado por la CNBV para tu caso.</p>
+  <p>«Invertir sin miedo» · v1.0 · Información vigente para 2026 — revisada el 24 de diciembre de 2026.</p>
+  <p>Sin rastreo, sin cuentas, sin conexión a internet. Tus datos se quedan en este navegador.</p>
+</footer>
+</main>
+</div>
+
+<nav class="bottomnav" aria-label="Navegación principal móvil">
+  <a href="#inicio"><span aria-hidden="true">🏠</span>Inicio</a>
+  <a href="#bases"><span aria-hidden="true">📚</span>Aprende</a>
+  <a href="#estrategias"><span aria-hidden="true">🧭</span>Estrategias</a>
+  <a href="#simuladores"><span aria-hidden="true">🧮</span>Simular</a>
+  <a href="#indice" id="navMas"><span aria-hidden="true">☰</span>Más</a>
+</nav>
+<a href="#top" class="btn subir" aria-label="Volver al inicio">↑ Inicio</a>
+
+<script>
+/* =====================================================================
+   SIMULADORES — funciones puras, sin DOM (reutilizables en «Mi Sueldo»)
+   Todas las tasas en porcentaje: 7 = 7 %.
+   ===================================================================== */
+(function (global) {
+  'use strict';
+  function num(v, d) { v = Number(v); return isFinite(v) ? v : (d || 0); }
+
+  /**
+   * Interés compuesto con capitalización mensual.
+   * Aportaciones al FINAL de cada mes.
+   * @param {{inicial:number, aportacionMensual:number, tasaAnual:number, anios:number}} p
+   * @returns {{final:number, aportado:number, intereses:number, serie:Array<{anio:number,saldo:number,aportado:number}>}}
+   */
+  function interesCompuesto(p) {
+    var P = num(p.inicial), A = num(p.aportacionMensual), i = num(p.tasaAnual) / 100 / 12, n = Math.max(0, Math.round(num(p.anios)));
+    var saldo = P, aportado = P, serie = [{ anio: 0, saldo: saldo, aportado: aportado }];
+    for (var m = 1; m <= n * 12; m++) {
+      saldo = saldo * (1 + i) + A; aportado += A;
+      if (m % 12 === 0) serie.push({ anio: m / 12, saldo: saldo, aportado: aportado });
+    }
+    return { final: saldo, aportado: aportado, intereses: saldo - aportado, serie: serie };
+  }
+
+  /**
+   * Compara invertir todo al inicio vs en partes iguales (DCA) al INICIO de cada mes.
+   * Capitalización mensual con tasa constante.
+   * @param {{monto:number, mesesDCA:number, tasaAnual:number, anios:number}} p
+   */
+  function dcaVsUnica(p) {
+    var M = num(p.monto), k = Math.max(1, Math.round(num(p.mesesDCA, 1))), i = num(p.tasaAnual) / 100 / 12, n = Math.max(0, Math.round(num(p.anios)));
+    var u = M, d = 0, parte = M / k, sU = [M], sD = [0];
+    var meses = n * 12;
+    for (var m = 0; m < meses; m++) {
+      if (m < k) d += parte;
+      u *= (1 + i); d *= (1 + i);
+      if ((m + 1) % 12 === 0) { sU.push(u); sD.push(d); }
+    }
+    return { unica: u, dca: d, serieUnica: sU, serieDCA: sD };
+  }
+
+  /**
+   * Pérdida de poder de compra.
+   * @param {{monto:number, inflacionAnual:number, anios:number}} p
+   */
+  function inflacion(p) {
+    var M = num(p.monto), r = num(p.inflacionAnual) / 100, n = Math.max(0, Math.round(num(p.anios)));
+    var serie = [], costo = [];
+    for (var a = 0; a <= n; a++) { serie.push(M / Math.pow(1 + r, a)); costo.push(M * Math.pow(1 + r, a)); }
+    return { poderCompra: serie[n], costoFuturo: costo[n], serie: serie, serieCosto: costo };
+  }
+
+  /**
+   * Efecto de una comisión anual. Capitalización anual; tasa neta = rendimiento − comisión.
+   * Aportación anual al FINAL de cada año.
+   * @param {{inicial:number, aportacionAnual:number, tasaAnual:number, comisionAnual:number, anios:number}} p
+   */
+  function comisiones(p) {
+    var P = num(p.inicial), A = num(p.aportacionAnual), r = num(p.tasaAnual) / 100, c = num(p.comisionAnual) / 100, n = Math.max(0, Math.round(num(p.anios)));
+    var s = P, k = P, sS = [P], sC = [P];
+    for (var a = 1; a <= n; a++) { s = s * (1 + r) + A; k = k * (1 + r - c) + A; sS.push(s); sC.push(k); }
+    return { sinComision: s, conComision: k, diferencia: s - k, serieSin: sS, serieCon: sC };
+  }
+
+  /**
+   * ¿Cuánto necesito para mi retiro? Todo en pesos de hoy (tasa REAL).
+   * Capital = valor presente de una renta mensual (gasto − pensión) durante el retiro.
+   * Aportación mensual (al final de cada mes) para cubrir el faltante tras crecer el ahorro actual.
+   * @param {{edadActual:number, edadRetiro:number, aniosRetiro:number, gastoMensual:number, pensionMensual:number, ahorroActual:number, tasaRealAnual:number}} p
+   */
+  function retiro(p) {
+    var i = num(p.tasaRealAnual) / 100 / 12;
+    var N = Math.max(0, Math.round(num(p.aniosRetiro))) * 12;
+    var M = Math.max(0, Math.round(num(p.edadRetiro) - num(p.edadActual))) * 12;
+    var necesidad = Math.max(0, num(p.gastoMensual) - num(p.pensionMensual));
+    var capital = i === 0 ? necesidad * N : necesidad * (1 - Math.pow(1 + i, -N)) / i;
+    var fvAhorro = num(p.ahorroActual) * Math.pow(1 + i, M);
+    var faltante = Math.max(0, capital - fvAhorro);
+    var aport = M === 0 ? faltante : (i === 0 ? faltante / M : faltante * i / (Math.pow(1 + i, M) - 1));
+    var serie = [], saldo = num(p.ahorroActual);
+    serie.push(saldo);
+    for (var m = 1; m <= M; m++) { saldo = saldo * (1 + i) + aport; if (m % 12 === 0) serie.push(saldo); }
+    return { capitalNecesario: capital, valorFuturoAhorro: fvAhorro, faltante: faltante, aportacionMensual: aport, necesidadMensual: necesidad, serie: serie };
+  }
+
+  var casos = [
+    { nombre: 'Interés compuesto', fn: function () { return interesCompuesto({ inicial: 10000, aportacionMensual: 0, tasaAnual: 10, anios: 10 }).final; }, esperado: 27070.41 },
+    { nombre: 'DCA vs única (única)', fn: function () { return dcaVsUnica({ monto: 120000, mesesDCA: 12, tasaAnual: 7, anios: 5 }).unica; }, esperado: 170115.03 },
+    { nombre: 'DCA vs única (DCA)', fn: function () { return dcaVsUnica({ monto: 120000, mesesDCA: 12, tasaAnual: 7, anios: 5 }).dca; }, esperado: 164792.37 },
+    { nombre: 'Inflación (poder de compra)', fn: function () { return inflacion({ monto: 100000, inflacionAnual: 4, anios: 10 }).poderCompra; }, esperado: 67556.42 },
+    { nombre: 'Comisiones (diferencia)', fn: function () { return comisiones({ inicial: 100000, aportacionAnual: 0, tasaAnual: 7, comisionAnual: 1, anios: 20 }).diferencia; }, esperado: 66254.90 },
+    { nombre: 'Retiro (capital necesario)', fn: function () { return retiro(CASO_RETIRO).capitalNecesario; }, esperado: 3163146.80 },
+    { nombre: 'Retiro (aportación mensual)', fn: function () { return retiro(CASO_RETIRO).aportacionMensual; }, esperado: 5217.29 }
+  ];
+  var CASO_RETIRO = { edadActual: 35, edadRetiro: 65, aniosRetiro: 25, gastoMensual: 20000, pensionMensual: 5000, ahorroActual: 50000, tasaRealAnual: 3 };
+
+  /** Ejecuta los casos de prueba documentados. Tolerancia: ±0.01 */
+  function pruebas() {
+    return casos.map(function (c) {
+      var o = Math.round(c.fn() * 100) / 100;
+      return { nombre: c.nombre, esperado: c.esperado, obtenido: o, ok: Math.abs(o - c.esperado) <= 0.011 };
+    });
+  }
+
+  var config = null;
+  try { var el = global.document && document.getElementById('config-manual'); if (el) config = JSON.parse(el.textContent); } catch (e) { config = null; }
+
+  global.Simuladores = { interesCompuesto: interesCompuesto, dcaVsUnica: dcaVsUnica, inflacion: inflacion, comisiones: comisiones, retiro: retiro, pruebas: pruebas, casoRetiro: CASO_RETIRO, config: config };
+})(typeof window !== 'undefined' ? window : this);
+
+/* =====================================================================
+   INTERFAZ
+   ===================================================================== */
+(function () {
+  'use strict';
+  var d = document, html = d.documentElement;
+  var LS = {
+    get: function (k) { try { return localStorage.getItem('isvm-' + k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem('isvm-' + k, v); } catch (e) {} },
+    clear: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('isvm-') === 0) localStorage.removeItem(k); }); } catch (e) {} }
+  };
+  function $(s, c) { return (c || d).querySelector(s); }
+  function $$(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
+  var fmt = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function money(v) { return fmt.format(v); }
+
+  html.classList.remove('no-js'); html.classList.add('js');
+  $$('form').forEach(function (f) { f.addEventListener('submit', function (e) { e.preventDefault(); }); });
+
+  /* ---- Vista: automático / móvil / escritorio ---- */
+  var selVista = $('#selVista');
+  function aplicarVista() {
+    var pref = LS.get('vista') || 'auto', w = window.innerWidth, c;
+    if (pref === 'auto') c = w < 768 ? 'm' : (w < 1024 ? 't' : 'd'); else c = pref;
+    html.classList.remove('lay-m', 'lay-t', 'lay-d');
+    html.classList.add('lay-' + c);
+    html.classList.toggle('forzado', pref !== 'auto');
+    if (selVista) selVista.value = pref;
+    if (c === 'd') cerrarIndice();
+  }
+  if (selVista) selVista.addEventListener('change', function () { LS.set('vista', selVista.value); aplicarVista(); });
+  window.addEventListener('resize', aplicarVista);
+
+  /* ---- Tema ---- */
+  var tema = LS.get('tema'); if (tema) html.setAttribute('data-theme', tema);
+  $('#btnTema').addEventListener('click', function () {
+    var actual = html.getAttribute('data-theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    var nuevo = actual === 'dark' ? 'light' : 'dark';
+    html.setAttribute('data-theme', nuevo); LS.set('tema', nuevo);
+  });
+
+  /* ---- Tamaño de letra ---- */
+  var fs = Number(LS.get('letra')) || 18;
+  function aplicarLetra() { html.style.setProperty('--fs', fs + 'px'); }
+  aplicarLetra();
+  $('#btnMenos').addEventListener('click', function () { fs = Math.max(16, fs - 2); aplicarLetra(); LS.set('letra', fs); });
+  $('#btnMas').addEventListener('click', function () { fs = Math.min(28, fs + 2); aplicarLetra(); LS.set('letra', fs); });
+
+  /* ---- Modo simple / detallado ---- */
+  var btnModo = $('#btnModo'), detallado = false;
+  function aplicarModo() {
+    $$('details.detalle').forEach(function (x) { x.open = detallado; });
+    btnModo.setAttribute('aria-pressed', String(detallado));
+    btnModo.querySelector('span:last-child').textContent = detallado ? 'Modo detallado' : 'Modo simple';
+  }
+  btnModo.addEventListener('click', function () { detallado = !detallado; aplicarModo(); });
+  aplicarModo();
+
+  /* ---- Índice deslizable ---- */
+  var indice = $('#indice'), velo = $('#velo'), btnIndice = $('#btnIndice');
+  function abrirIndice() { indice.classList.add('abierto'); velo.classList.add('on'); btnIndice.setAttribute('aria-expanded', 'true'); var a = indice.querySelector('a.activo') || indice.querySelector('nav a'); if (a) a.focus(); }
+  function cerrarIndice() { if (!indice) return; indice.classList.remove('abierto'); velo && velo.classList.remove('on'); btnIndice && btnIndice.setAttribute('aria-expanded', 'false'); }
+  btnIndice.addEventListener('click', function () { indice.classList.contains('abierto') ? cerrarIndice() : abrirIndice(); });
+  $('#navMas').addEventListener('click', function (e) { e.preventDefault(); abrirIndice(); });
+  $('#btnCerrarIndice').addEventListener('click', function (e) { e.preventDefault(); cerrarIndice(); btnIndice.focus(); });
+  velo.addEventListener('click', cerrarIndice);
+  indice.addEventListener('click', function (e) { if (e.target.closest('nav a') && !html.classList.contains('lay-d')) cerrarIndice(); });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cerrarIndice(); cerrarResultados(); } });
+
+  /* ---- Abrir <details> si se navega a algo dentro ---- */
+  function abrirDestino() {
+    var id = decodeURIComponent(location.hash.slice(1)); if (!id) return;
+    var t = d.getElementById(id); if (!t) return;
+    var p = t.parentElement;
+    while (p) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+  }
+  window.addEventListener('hashchange', abrirDestino);
+
+  /* ---- Tablas como tarjetas: etiquetas desde los encabezados ---- */
+  $$('table').forEach(function (t) {
+    var ths = $$('thead th', t).map(function (th) { return th.textContent.trim(); });
+    $$('tbody tr', t).forEach(function (tr) { $$('td', tr).forEach(function (td, i) { if (ths[i]) td.setAttribute('data-label', ths[i]); }); });
+  });
+
+  /* ---- Secciones, anterior/siguiente, progreso y sección activa ---- */
+  var secciones = $$('main section.sec[id]');
+  secciones.forEach(function (s, i) {
+    var nav = d.createElement('nav'); nav.className = 'pasos-sec'; nav.setAttribute('aria-label', 'Anterior y siguiente');
+    var ant = secciones[i - 1], sig = secciones[i + 1];
+    function titulo(x) { var h = x.querySelector('h1,h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : x.id; }
+    nav.innerHTML = (ant ? '<a href="#' + ant.id + '">← ' + titulo(ant) + '</a>' : '<span></span>') + (sig ? '<a href="#' + sig.id + '">' + titulo(sig) + ' →</a>' : '');
+    s.appendChild(nav);
+  });
+  var barra = $('#barraProgreso');
+  var linksIndice = $$('#indice nav a');
+  function onScroll() {
+    var h = d.documentElement, max = h.scrollHeight - h.clientHeight;
+    barra.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  var marcar = function (id) {
+    linksIndice.forEach(function (a) {
+      var on = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('activo', on);
+      if (on) { a.setAttribute('aria-current', 'location'); if (html.classList.contains('lay-d')) { var ind = d.getElementById('indice'), r = a.getBoundingClientRect(), ri = ind.getBoundingClientRect(); if (r.top < ri.top || r.bottom > ri.bottom) ind.scrollTop += r.top - ri.top - ri.height / 2; } } else a.removeAttribute('aria-current');
+    });
+  };
+  if ('IntersectionObserver' in window) {
+    var objetivos = $$('main section.sec[id], main .sim[id], main .grupo-titulo[id]');
+    var visibles = {};
+    var io = new IntersectionObserver(function (ents) {
+      ents.forEach(function (e) { visibles[e.target.id] = e.isIntersecting ? e.boundingClientRect.top : undefined; });
+      var mejor = null, top = Infinity;
+      objetivos.forEach(function (o) { var v = visibles[o.id]; if (v !== undefined && Math.abs(v) < top) { top = Math.abs(v); mejor = o.id; } });
+      if (mejor) marcar(mejor);
+    }, { rootMargin: '-15% 0px -60% 0px' });
+    objetivos.forEach(function (o) { io.observe(o); });
+  }
+
+  /* ---- Buscador en vivo ---- */
+  function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  var indiceBusqueda = secciones.map(function (s) {
+    var h = s.querySelector('h1,h2');
+    return { id: s.id, titulo: h ? h.textContent.replace(/\s+/g, ' ').trim() : s.id, texto: s.textContent.replace(/\s+/g, ' '), n: norm(s.textContent.replace(/\s+/g, ' ')) };
+  });
+  var buscador = $('#buscador'), resultados = $('#resultados');
+  function cerrarResultados() { resultados.hidden = true; buscador.setAttribute('aria-expanded', 'false'); }
+  function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  buscador.addEventListener('input', function () {
+    var q = norm(buscador.value.trim());
+    if (q.length < 2) { cerrarResultados(); return; }
+    var hits = [];
+    indiceBusqueda.forEach(function (it) {
+      var pos = it.n.indexOf(q);
+      if (pos >= 0) {
+        var score = norm(it.titulo).indexOf(q) >= 0 ? 0 : 1;
+        var a = Math.max(0, pos - 40), frag = it.texto.substr(a, 110);
+        hits.push({ it: it, score: score, frag: (a > 0 ? '…' : '') + frag + '…' });
+      }
+    });
+    hits.sort(function (x, y) { return x.score - y.score; });
+    resultados.innerHTML = hits.length ? hits.slice(0, 12).map(function (h) {
+      return '<a role="option" href="#' + h.it.id + '"><b>' + esc(h.it.titulo) + '</b><small>' + esc(h.frag) + '</small></a>';
+    }).join('') : '<p style="padding:.6rem">Sin resultados. Prueba con otra palabra o revisa el <a href="#glosario">glosario</a>.</p>';
+    resultados.hidden = false; buscador.setAttribute('aria-expanded', 'true');
+  });
+  buscador.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { var a = resultados.querySelector('a'); if (a) { e.preventDefault(); a.focus(); } } });
+  resultados.addEventListener('click', function (e) { if (e.target.closest('a')) { cerrarResultados(); } });
+  d.addEventListener('click', function (e) { if (!e.target.closest('.search-wrap')) cerrarResultados(); });
+
+  /* ---- Checklist ---- */
+  var checks = $$('#listaCheck input[type=checkbox]');
+  var guardado = {}; try { guardado = JSON.parse(LS.get('checklist') || '{}'); } catch (e) {}
+  function actualizarCheck() {
+    var n = checks.filter(function (c) { return c.checked; }).length;
+    $('#medidorCheck').style.width = (n / checks.length * 100) + '%';
+    $('#textoCheck').textContent = n + ' de ' + checks.length + ' listos.' + (n === checks.length ? ' 🎉 ¡Completo!' : '');
+  }
+  checks.forEach(function (c) {
+    c.checked = !!guardado[c.dataset.k];
+    c.addEventListener('change', function () { guardado[c.dataset.k] = c.checked; LS.set('checklist', JSON.stringify(guardado)); actualizarCheck(); });
+  });
+  actualizarCheck();
+  $('#btnBorrar').addEventListener('click', function () {
+    if (!confirm('¿Borrar tu checklist, cuestionario y preferencias guardadas en este navegador?')) return;
+    LS.clear(); guardado = {};
+    checks.forEach(function (c) { c.checked = false; });
+    $$('#formPerfil input').forEach(function (r) { r.checked = false; });
+    $('#resPerfil').hidden = true;
+    html.removeAttribute('data-theme'); fs = 18; aplicarLetra(); aplicarVista(); actualizarCheck();
+  });
+
+  /* ---- Cuestionario de perfil ---- */
+  var perfilGuardado = {}; try { perfilGuardado = JSON.parse(LS.get('perfil') || '{}'); } catch (e) {}
+  $$('#formPerfil input[type=radio]').forEach(function (r) {
+    if (perfilGuardado[r.name] === r.value) r.checked = true;
+    r.addEventListener('change', function () { perfilGuardado[r.name] = r.value; LS.set('perfil', JSON.stringify(perfilGuardado)); });
+  });
+  $('#btnPerfil').addEventListener('click', function () {
+    var total = 0, faltan = 0;
+    ['p1', 'p2', 'p3', 'p4', 'p5'].forEach(function (n) { var r = $('#formPerfil input[name=' + n + ']:checked'); if (r) total += Number(r.value); else faltan++; });
+    var res = $('#resPerfil'); res.hidden = false;
+    if (faltan) { res.innerHTML = '<p>Te faltan ' + faltan + ' pregunta(s) por responder.</p>'; return; }
+    var p, t;
+    if (total <= 8) { p = 'Conservador'; t = 'Priorizas la estabilidad. Revisa que tu dinero le gane a la inflación y lee <a href="#cetes">CETES</a> y <a href="#metas">Metas por plazo</a>.'; }
+    else if (total <= 12) { p = 'Moderado'; t = 'Buscas equilibrio. Lee <a href="#asignacion">Asignación por horizonte</a> y <a href="#rebalanceo">Rebalanceo</a>.'; }
+    else { p = 'Agresivo'; t = 'Toleras caídas fuertes. Antes, confirma tu fondo de emergencia y lee <a href="#errores">Errores conductuales</a>.'; }
+    if (Number(($('#formPerfil input[name=p3]:checked') || {}).value) === 1) t += ' <b>Primero arma tu fondo de emergencia</b> (ver <a href="#orden">El orden correcto</a>).';
+    res.innerHTML = '<p><b>Tu resultado: ' + p + '</b> (' + total + ' de 15 puntos).</p><p>' + t + '</p><p class="muted"><small>Solo autoconocimiento; no asigna productos. Tu institución hará su propio perfil.</small></p>';
+  });
+
+  /* ---- Gráfica SVG genérica ---- */
+  function abreviar(v) {
+    var a = Math.abs(v);
+    if (a >= 1e6) return '$' + (v / 1e6).toFixed(a >= 1e7 ? 0 : 1) + ' M';
+    if (a >= 1e3) return '$' + Math.round(v / 1e3) + ' k';
+    return '$' + Math.round(v);
+  }
+  function grafica(svg, series, etiquetaX) {
+    var W = 600, H = 300, L = 70, R = 15, T = 15, B = 40;
+    var todos = []; series.forEach(function (s) { todos = todos.concat(s.valores); });
+    var max = Math.max.apply(null, todos.concat([1])), min = Math.min.apply(null, todos.concat([0]));
+    var n = Math.max.apply(null, series.map(function (s) { return s.valores.length; })) - 1 || 1;
+    function x(i) { return L + (W - L - R) * i / n; }
+    function y(v) { return T + (H - T - B) * (1 - (v - min) / ((max - min) || 1)); }
+    var out = '';
+    for (var g = 0; g <= 4; g++) {
+      var v = min + (max - min) * g / 4, yy = y(v);
+      out += '<line class="eje" x1="' + L + '" x2="' + (W - R) + '" y1="' + yy + '" y2="' + yy + '"/><text x="' + (L - 8) + '" y="' + (yy + 4) + '" text-anchor="end">' + abreviar(v) + '</text>';
+    }
+    var paso = Math.max(1, Math.ceil(n / 8));
+    var marcas = []; for (var i = 0; i <= n; i += paso) marcas.push(i); if (marcas[marcas.length - 1] !== n) { if (n - marcas[marcas.length - 1] < paso / 2) marcas.pop(); marcas.push(n); }
+    marcas.forEach(function (i) { out += '<text x="' + x(i) + '" y="' + (H - B + 20) + '" text-anchor="middle">' + i + '</text>'; });
+    out += '<text x="' + ((W + L) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + etiquetaX + '</text>';
+    series.forEach(function (s, k) {
+      var pts = s.valores.map(function (v, i) { return x(i).toFixed(1) + ',' + y(v).toFixed(1); }).join(' ');
+      out += '<polyline class="s' + k + '" points="' + pts + '"><title>' + s.nombre + '</title></polyline>';
+    });
+    svg.innerHTML = out;
+  }
+  function leyenda(el, series) {
+    var col = ['var(--brand)', 'var(--accent)', 'var(--ok)'];
+    el.innerHTML = series.map(function (s, k) { return '<span><i style="background:' + col[k] + '"></i>' + s.nombre + '</span>'; }).join('');
+  }
+  function cifras(el, items) {
+    el.innerHTML = items.map(function (c) { return '<div class="cifra"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>'; }).join('');
+  }
+
+  /* ---- Conectar simuladores ---- */
+  var S = window.Simuladores;
+  var render = {
+    interes: function (p, o) {
+      var r = S.interesCompuesto(p);
+      cifras(o.cifras, [['Valor final', money(r.final)], ['Total aportado', money(r.aportado)], ['Intereses ganados', money(r.intereses)]]);
+      var series = [{ nombre: 'Saldo', valores: r.serie.map(function (s) { return s.saldo; }) }, { nombre: 'Aportado', valores: r.serie.map(function (s) { return s.aportado; }) }];
+      grafica(o.chart, series, 'Años'); leyenda(o.leyenda, series);
+    },
+    dca: function (p, o) {
+      var r = S.dcaVsUnica(p);
+      cifras(o.cifras, [['Aportación única', money(r.unica)], ['DCA', money(r.dca)], ['Diferencia', money(r.unica - r.dca)]]);
+      var series = [{ nombre: 'Aportación única', valores: r.serieUnica }, { nombre: 'DCA', valores: r.serieDCA }];
+      grafica(o.chart, series, 'Años'); leyenda(o.leyenda, series);
+    },
+    inflacion: function (p, o) {
+      var r = S.inflacion(p);
+      cifras(o.cifras, [['Poder de compra al final', money(r.poderCompra)], ['Lo mismo costará', money(r.costoFuturo)], ['Pérdida de poder de compra', money(Number(p.monto) - r.poderCompra)]]);
+      var series = [{ nombre: 'Poder de compra (pesos de hoy)', valores: r.serie }, { nombre: 'Costo futuro de lo mismo', valores: r.serieCosto }];
+      grafica(o.chart, series, 'Años'); leyenda(o.leyenda, series);
+    },
+    comisiones: function (p, o) {
+      var r = S.comisiones(p);
+      cifras(o.cifras, [['Sin comisión', money(r.sinComision)], ['Con comisión', money(r.conComision)], ['Te cuesta la comisión', money(r.diferencia)]]);
+      var series = [{ nombre: 'Sin comisión', valores: r.serieSin }, { nombre: 'Con comisión', valores: r.serieCon }];
+      grafica(o.chart, series, 'Años'); leyenda(o.leyenda, series);
+    },
+    retiro: function (p, o) {
+      var r = S.retiro(p);
+      cifras(o.cifras, [['Capital necesario al retirarte', money(r.capitalNecesario)], ['Tu ahorro actual crecería a', money(r.valorFuturoAhorro)], ['Aportación mensual estimada', money(r.aportacionMensual)]]);
+      var meta = r.serie.map(function () { return r.capitalNecesario; });
+      var series = [{ nombre: 'Ahorro proyectado', valores: r.serie }, { nombre: 'Meta de capital', valores: meta }];
+      grafica(o.chart, series, 'Años desde hoy'); leyenda(o.leyenda, series);
+    }
+  };
+  $$('.sim[data-sim]').forEach(function (sim) {
+    var tipo = sim.dataset.sim, form = sim.querySelector('form');
+    var o = { cifras: sim.querySelector('[data-out=cifras]'), chart: sim.querySelector('[data-out=chart]'), leyenda: sim.querySelector('[data-out=leyenda]') };
+    function leer() { var p = {}; $$('input', form).forEach(function (i) { p[i.name] = Number(i.value); }); return p; }
+    function actualizar() { try { render[tipo](leer(), o); } catch (e) { o.cifras.textContent = 'Revisa los datos: ' + e.message; } }
+    form.addEventListener('input', actualizar);
+    $$('[data-ir]', sim).forEach(function (b) {
+      b.addEventListener('click', function () {
+        sim.dataset.paso = b.dataset.ir;
+        var foco = b.dataset.ir === '2' ? sim.querySelector('.paso-2') : form.querySelector('input');
+        sim.scrollIntoView({ block: 'start' });
+        if (foco) { if (!foco.hasAttribute('tabindex') && foco.tagName !== 'INPUT') foco.setAttribute('tabindex', '-1'); foco.focus({ preventScroll: true }); }
+      });
+    });
+    actualizar();
+  });
+
+  /* ---- Configuración visible ---- */
+  var cv = $('#configVista'); if (cv && S.config) cv.textContent = JSON.stringify(S.config, null, 2);
+
+  /* ---- Impresión: todo expandido ---- */
+  var estadoDetalles = [];
+  window.addEventListener('beforeprint', function () { estadoDetalles = $$('details').map(function (x) { var o = x.open; x.open = true; return o; }); });
+  window.addEventListener('afterprint', function () { $$('details').forEach(function (x, i) { x.open = estadoDetalles[i]; }); });
+
+  aplicarVista();
+  abrirDestino();
+})();
+</script>
+</body>
+</html>

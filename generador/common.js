@@ -34,7 +34,7 @@
     root.classList.toggle('m-todo', todo);
     dets.forEach(function (x) { x.open = todo; });
     bModo.setAttribute('aria-pressed', todo ? 'true' : 'false');
-    bModo.textContent = todo ? '📄 Sencillo' : '📖 Ver todo';
+    bModo.querySelector('.mi').className = 'mi ' + (todo ? 'i-description' : 'i-menu-book'); bModo.querySelector('span:last-child').textContent = todo ? 'Sencillo' : 'Ver todo';
     if (guardar) Store.set('modo', todo ? 'todo' : 'sencillo');
   }
   ponModo(Store.get('modo') === 'todo');
