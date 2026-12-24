@@ -201,3 +201,10 @@ details.det>.det-c{padding:0 1rem .5rem}
   table.tc tr.tot td{border-top:0}
 }
 @media print{.paginado main section.sec{display:block!important}.paginado main>h1,.paginado main>.rev{display:block!important}.movil-nav,.rail{display:none!important}}
+
+/* ---- Objetivo de la guía (primer bloque) ---- */
+.objetivo{border:2px solid var(--acc);border-radius:12px;padding:.9rem 1.1rem;margin:1rem 0 1.25rem;background:var(--card)}
+.objetivo .lead{font-size:1.15rem;font-weight:600;line-height:1.45;margin:.35rem 0 .75rem}
+.objetivo ul{margin:.25rem 0 .75rem;padding-left:1.25rem}
+.objetivo li{margin:.2rem 0}
+.objetivo .muted{margin:0;font-size:.92rem}
