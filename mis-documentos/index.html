@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Une, divide, organiza y comprime PDF, y pasa imágenes a PDF. Gratis, sin internet y sin subir tus archivos a ningún lado.">
+<meta name="theme-color" content="#13344C">
+<title>Mis Documentos</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/app.js"></script>
+</head>
+<body data-modo="simple">
+<a class="saltar" href="#principal">Saltar al contenido</a>
+<header class="barra">
+  <a class="marca" href="#/" aria-label="Mis Documentos, inicio">
+    <img src="icons/icon-192.png" alt="" width="32" height="32">
+    <span>Mis Documentos</span>
+  </a>
+  <button type="button" class="interruptor" id="btn-modo" aria-pressed="false">
+    <span class="interruptor-pista" aria-hidden="true"><span></span></span>
+    <span><span class="largo">Modo detallado</span><span class="corto">Detallado</span></span>
+  </button>
+</header>
+<div class="marco">
+  <nav class="lateral" aria-label="Herramientas" id="nav-lateral"></nav>
+  <main id="principal" tabindex="-1">
+    <noscript><p class="aviso-js">Esta app necesita JavaScript activado para trabajar con tus archivos dentro de tu navegador.</p></noscript>
+  </main>
+</div>
+<nav class="inferior" aria-label="Navegación principal">
+  <a href="#/" data-ruta="inicio"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#inicio"/></svg><span>Inicio</span></a>
+  <a href="#/ayuda" data-ruta="ayuda"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#ayuda"/></svg><span>Ayuda</span></a>
+  <a href="#/ajustes" data-ruta="ajustes"><svg class="ic" aria-hidden="true"><use href="icons/ui.svg#ajustes"/></svg><span>Ajustes</span></a>
+</nav>
+<div class="aviso-flotante" id="aviso" role="status" aria-live="polite"></div>
+</body>
+</html>

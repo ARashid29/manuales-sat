@@ -6,6 +6,7 @@
 - **`manuales-sat/`** (guías SAT: `personas/`, `empresas/`): lo descrito en este documento.
 - **`manual-inversion/`** («Invertir sin miedo», PWA propia con id y scope `./`): mismo criterio que las guías SAT (misma CSP, sin scripts en línea, sin envío de datos, claves `isvm-` en `localStorage`); lo genera `manuales-sat/generador/`.
 - **`mi-sueldo/`**: tiene su propia política en [mi-sueldo/SECURITY.md](mi-sueldo/SECURITY.md).
+- **`mis-documentos/`**: tiene su propia política y revisión en [mis-documentos/SECURITY.md](mis-documentos/SECURITY.md).
 
 ## Cómo reportar una falla
 
