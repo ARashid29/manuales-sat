@@ -138,7 +138,7 @@ if (which === 'all' || which === 'm1') build({ dir: 'm1', out: 'Manual_SAT_Perso
 if (which === 'all' || which === 'm2') build({ dir: 'm2', out: 'Manual_SAT_Pequenas_Empresas.html', title: 'Manual SAT para pequeñas empresas 2026', short: 'SAT · Pequeñas empresas', key: 'msat-pyme', extraJs: ['nomina.js', 'mini.js'],
   pwa: { carpeta: 'empresas', nombre: 'Guía SAT · Pequeñas empresas 2026', corto: 'SAT Empresas', descripcion: 'Obligaciones ante el SAT para pequeñas empresas: sellos, nómina, pagos provisionales, DIOT y contabilidad. Funciona sin internet.', color: '#6d28d9', colorOscuro: '#c4b5fd', fondo: '#ffffff', icono: 'business' } });
 
-/* ---- «Invertir sin miedo»: fuente en inv/Manual_Inversion.html (archivo único) → PWA en invertir/ ---- */
+/* ---- «Invertir sin miedo»: fuente en inv/Manual_Inversion.html (archivo único) → PWA en ../../manual-inversion/ (raíz del repo) ---- */
 function buildInv() {
   let h = fs.readFileSync(path.join(SRC, 'inv/Manual_Inversion.html'), 'utf8').replace(/\r\n?/g, '\n');
   const css = /<style>([\s\S]*?)<\/style>/.exec(h)[1];
@@ -153,8 +153,8 @@ function buildInv() {
   h = h.replace(/🟢|🟡|🔴/gu, x => '<span class="dot ' + SEM[x] + '" aria-hidden="true"></span>');
   const AVI = { riesgo: 'warning', tip: 'lightbulb', error: 'cancel', comprobar: 'check_circle', seguridad: 'shield', costo: 'payments' };
   h = h.replace(/<(div|p) class="aviso (\w+)">/g, (m, tag, t) => m + PWA.icon(AVI[t]));
-  h = h.replace(/href="https:\/\/arashid29\.github\.io\/manuales-sat\/" rel="noopener"/, 'href="../personas/"');
-  h = h.replace('· <a href="#verificar">Datos por verificar</a></p>', '· <a href="#verificar">Datos por verificar</a> · <a href="../">Todas las guías</a></p>');
+  h = h.replace(/href="https:\/\/arashid29\.github\.io\/manuales-sat\/" rel="noopener"/, 'href="../manuales-sat/personas/"');
+  h = h.replace('· <a href="#verificar">Datos por verificar</a></p>', '· <a href="#verificar">Datos por verificar</a> · <a href="../manuales-sat/">Guías SAT</a></p>');
   h = h.replace(/(<button type="button" class="btn" id="btnModo"[\s\S]*?<\/button>)/, '$1\n      <button type="button" class="btn" data-instalar hidden><span class="mi i-install-mobile" aria-hidden="true"></span> Instalar app</button>');
   h = PWA.emojisAIconos(h);
   const RE = /\p{Extended_Pictographic}\uFE0F?/gu;
@@ -163,9 +163,9 @@ function buildInv() {
   const ids = new Set([...h.matchAll(/\sid="([^"]+)"/g)].map(x => x[1]));
   const rotos = [...h.matchAll(/href="#([^"]+)"/g)].map(x => x[1]).filter(x => !ids.has(x));
   if (rotos.length) console.warn('inv ENLACES ROTOS:', rotos.join(', '));
-  PWA.empaquetar(OUT, { carpeta: 'invertir', nombre: 'Invertir sin miedo · Guía 2026', corto: 'Invertir', descripcion: 'Aprende a invertir desde cero en México: CETES, SOFIPOs, ETFs, AFORE y PPR, impuestos y simuladores. Material educativo, funciona sin internet.', color: '#047857', colorOscuro: '#6ee7b7', fondo: '#ffffff', icono: 'trending_up' },
+  // Carpeta propia en la raíz del repo (/proyectos/manual-inversion/), al lado de manuales-sat/ y mi-sueldo/.
+  PWA.empaquetar(path.join(OUT, '..'), { carpeta: 'manual-inversion', nombre: 'Invertir sin miedo · Guía 2026', corto: 'Invertir', descripcion: 'Aprende a invertir desde cero en México: CETES, SOFIPOs, ETFs, AFORE y PPR, impuestos y simuladores. Material educativo, funciona sin internet.', color: '#047857', colorOscuro: '#6ee7b7', fondo: '#ffffff', icono: 'trending_up' },
     { html: h, css: cssFinal, js: jsFinal, extra: { 'vista.js': vista } });
-  PWA.redireccion(OUT, 'Manual_Inversion.html', 'invertir', 'Invertir sin miedo');
 }
 if (which === 'all' || which === 'inv') buildInv();
 if (which === 'all') fs.writeFileSync(path.join(OUT, 'redirigir.js'), PWA.REDIRIGIR_JS);
@@ -178,7 +178,7 @@ function buildPortada() {
   const guias = [
     ['personas/', 'person', '#1d4ed8', 'SAT · Personas físicas', 'Sueldo, rentas, ventas por apps o negocio a tu nombre: RFC, e.firma, facturas, declaración anual y calculadora de nómina.'],
     ['empresas/', 'business', '#6d28d9', 'SAT · Pequeñas empresas', 'RESICO o régimen general (menos de 35 millones): sellos digitales, nómina como patrón, pagos provisionales, DIOT y contabilidad.'],
-    ['invertir/', 'trending_up', '#047857', 'Invertir sin miedo', 'Invertir desde cero en México: CETES, SOFIPOs, ETFs, AFORE y PPR, impuestos y simuladores. Material educativo.'],
+    ['../manual-inversion/', 'trending_up', '#047857', 'Invertir sin miedo', 'Invertir desde cero en México: CETES, SOFIPOs, ETFs, AFORE y PPR, impuestos y simuladores. Material educativo.'],
   ];
   const html = `<!DOCTYPE html>
 <html lang="es-MX">

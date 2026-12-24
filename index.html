@@ -9,8 +9,8 @@
 <title>Proyectos · ARashid29</title>
 <link rel="icon" href="manuales-sat/favicon-32.png" sizes="32x32" type="image/png">
 <style>
-:root{--bg:#f7f8fa;--fg:#1b1f24;--card:#fff;--bd:#d6dae0;--mut:#555d66;--sat:#1d4ed8;--ms:#0f766e}
-@media (prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e8eaed;--card:#1d2127;--bd:#3a4048;--mut:#a9b0b8;--sat:#7db7f0;--ms:#5eead4}}
+:root{--bg:#f7f8fa;--fg:#1b1f24;--card:#fff;--bd:#d6dae0;--mut:#555d66;--sat:#1d4ed8;--ms:#0f766e;--inv:#7c3aed}
+@media (prefers-color-scheme:dark){:root{--bg:#14171b;--fg:#e8eaed;--card:#1d2127;--bd:#3a4048;--mut:#a9b0b8;--sat:#7db7f0;--ms:#5eead4;--inv:#c4b5fd}}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg)}
 main{max-width:820px;margin:0 auto;padding:32px 20px 48px}
@@ -22,7 +22,7 @@ a.card{display:flex;flex-direction:column;gap:6px;padding:20px;border:1px solid 
 a.card:hover,a.card:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 a.card strong{font-size:1.2rem;color:var(--c)}
 a.card .ir{margin-top:auto;font-weight:600;color:var(--c)}
-.sat{--c:var(--sat)}.ms{--c:var(--ms)}
+.sat{--c:var(--sat)}.ms{--c:var(--ms)}.inv{--c:var(--inv)}
 footer{margin-top:32px;font-size:.92rem}
 </style>
 </head>
@@ -33,8 +33,13 @@ footer{margin-top:32px;font-size:.92rem}
 <div class="cards">
 <a class="card sat" href="manuales-sat/">
 <strong>Manuales SAT 2026</strong>
-<span>Guías para hacer tus trámites ante el SAT paso a paso, para personas físicas y pequeñas empresas, con calculadora de nómina. Incluye «Invertir sin miedo».</span>
+<span>Guías para hacer tus trámites ante el SAT paso a paso, para personas físicas y pequeñas empresas, con calculadora de nómina.</span>
 <span class="ir">Abrir los manuales →</span>
+</a>
+<a class="card inv" href="manual-inversion/">
+<strong>Invertir sin miedo</strong>
+<span>Guía para empezar a invertir desde cero: perfil de riesgo, CETES, Sofipos, ETFs, fondos y retiro (AFORE y PPR), con simuladores.</span>
+<span class="ir">Abrir la guía →</span>
 </a>
 <a class="card ms" href="mi-sueldo/">
 <strong>Mi Sueldo</strong>

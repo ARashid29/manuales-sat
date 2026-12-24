@@ -3,7 +3,8 @@
 ## Alcance
 
 - **Portal de la raíz** (`index.html`): sin scripts ni service worker; CSP `default-src 'none'`. Las redirecciones `Manual_*.html` solo cargan `redirigir.js` (mismo origen) para conservar el `#ancla`.
-- **`manuales-sat/`** (las 3 guías: `personas/`, `empresas/`, `invertir/`): lo descrito en este documento.
+- **`manuales-sat/`** (guías SAT: `personas/`, `empresas/`): lo descrito en este documento.
+- **`manual-inversion/`** («Invertir sin miedo», PWA propia con id y scope `./`): mismo criterio que las guías SAT (misma CSP, sin scripts en línea, sin envío de datos, claves `isvm-` en `localStorage`); lo genera `manuales-sat/generador/`.
 - **`mi-sueldo/`**: tiene su propia política en [mi-sueldo/SECURITY.md](mi-sueldo/SECURITY.md).
 
 ## Cómo reportar una falla

@@ -4,7 +4,8 @@ Sitio publicado: https://arashid29.github.io/proyectos/
 
 | Carpeta | Proyecto | Dirección |
 |---|---|---|
-| `manuales-sat/` | Manuales SAT 2026: personas físicas, pequeñas empresas e «Invertir sin miedo» (cada guía es una app instalable) | https://arashid29.github.io/proyectos/manuales-sat/ |
+| `manuales-sat/` | Manuales SAT 2026: personas físicas y pequeñas empresas (cada guía es una app instalable) | https://arashid29.github.io/proyectos/manuales-sat/ |
+| `manual-inversion/` | «Invertir sin miedo»: guía para empezar a invertir (app instalable; la genera `manuales-sat/generador/`) | https://arashid29.github.io/proyectos/manual-inversion/ |
 | `mi-sueldo/` | Mi Sueldo: app para manejar tu sueldo y tus finanzas personales | https://arashid29.github.io/proyectos/mi-sueldo/ |
 
 Reglas del repositorio:
