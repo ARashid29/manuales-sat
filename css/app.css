@@ -159,6 +159,8 @@ legend { font-weight: 700; margin-bottom: .5rem; }
 .segmentado { display: flex; border: 1.5px solid var(--primario); border-radius: 12px; overflow: hidden; }
 .segmentado button { flex: 1; min-height: 44px; border: 0; background: transparent; color: var(--primario); font: inherit; font-weight: 600; }
 .segmentado button[aria-pressed="true"] { background: var(--primario); color: var(--primario-txt); }
+.segmentado a { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center; color: var(--primario); font-weight: 600; text-decoration: none; }
+.segmentado a[aria-current="page"] { background: var(--primario); color: var(--primario-txt); }
 
 /* Menú "Más" */
 .menu { list-style: none; padding: 0; margin: 0; }

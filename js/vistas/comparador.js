@@ -23,7 +23,7 @@ export default {
           <div><label for="cp-n">Plazo (meses)</label><input id="cp-n" name="meses" type="number" min="1" max="480" value="${entrada.meses}"></div>
         </div>
         <h3 style="margin-top:1rem">Tasas anuales (%)</h3>
-        <div class="rejilla">${c.instrumentos.map((i) => `<div><label for="t-${i.id}">${esc(i.nombre)}</label><input id="t-${i.id}" name="t_${i.id}" inputmode="decimal" value="${tasas[i.id]}"></div>`).join('')}</div>
+        <div class="rejilla">${c.instrumentos.map((i) => `<div><label for="t-${esc(i.id)}">${esc(i.nombre)}</label><input id="t-${esc(i.id)}" name="t_${esc(i.id)}" inputmode="decimal" value="${tasas[i.id]}"></div>`).join('')}</div>
       </form>
       <section class="tarjeta" aria-live="polite">
         <p>Si lo guardas "bajo el colchón" tendrías <strong>${mxn(colchon)}</strong> (y la inflación le quita valor).</p>

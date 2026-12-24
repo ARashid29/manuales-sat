@@ -1,6 +1,7 @@
 // Estado de la app por perfil, guardado en IndexedDB.
 import { db } from './db.js';
 import { uid, hoyISO } from './format.js';
+import { sanear } from './sanear.js';
 
 export const VERSION_DATOS = 1;
 
@@ -130,8 +131,11 @@ export function validarRespaldo(obj) {
   for (const p of obj.perfiles) if (!p.datos || !Array.isArray(p.datos.movimientos)) throw new Error('El respaldo está incompleto o dañado.');
   return true;
 }
-export async function importarTodo(obj) {
+export async function importarTodo(entrada) {
+  validarRespaldo(entrada);
+  const obj = sanear(entrada);
   validarRespaldo(obj);
+  for (const p of obj.perfiles) { if (!p.id) p.id = uid(); p.nombre = p.nombre || 'Perfil'; }
   const pin = meta?.pin || null;
   await db.borrarTodo();
   meta = { perfiles: obj.perfiles.map((p) => ({ id: p.id, nombre: p.nombre })), activo: obj.activo, pin };

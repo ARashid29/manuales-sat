@@ -29,7 +29,7 @@ export default {
           <label for="b-salario">¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span></label>
           <input id="b-salario" name="salario" inputmode="decimal" autocomplete="off" placeholder="Ej. 7,500" value="${esc(borrador.salario)}" required autofocus>
           <fieldset><legend style="margin-top:1rem">¿Cada cuándo te pagan?</legend>
-            <div class="opciones">${Object.entries(PERIODOS).map(([k, v]) => `<label class="opcion"><input type="radio" name="periodicidad" value="${k}" ${borrador.periodicidad === k ? 'checked' : ''}>${v.nombre}</label>`).join('')}</div>
+            <div class="opciones">${Object.entries(PERIODOS).map(([k, v]) => `<label class="opcion"><input type="radio" name="periodicidad" value="${k}" ${borrador.periodicidad === k ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}</div>
           </fieldset>
           <div id="b-extra"></div>
           <div class="acciones"><button class="btn bloque">Siguiente</button></div>
@@ -58,7 +58,7 @@ export default {
       <div class="tarjeta">
         <h1>¿Qué quieres lograr primero?</h1>
         <form id="f-paso">
-          <div class="opciones">${OBJETIVOS.map((o) => `<label class="opcion"><input type="radio" name="objetivo" value="${o.id}" ${borrador.objetivo === o.id ? 'checked' : ''}><span class="ico" aria-hidden="true">${o.ico}</span><strong>${o.nombre}</strong><span class="chico">${o.desc}</span></label>`).join('')}</div>
+          <div class="opciones">${OBJETIVOS.map((o) => `<label class="opcion"><input type="radio" name="objetivo" value="${esc(o.id)}" ${borrador.objetivo === o.id ? 'checked' : ''}><span class="ico" aria-hidden="true">${o.ico}</span><strong>${esc(o.nombre)}</strong><span class="chico">${o.desc}</span></label>`).join('')}</div>
           <p class="chico">Puedes cambiarlo después en Más › Ajustes.</p>
           <div class="acciones"><button class="btn">¡Empezar!</button><button type="button" class="btn sec2" data-atras>Atrás</button></div>
         </form>

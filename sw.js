@@ -18,6 +18,8 @@ const ARCHIVOS = [
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './js/app.js',
+  './js/tema.js',
+  './js/sanear.js',
   './js/db.js',
   './js/store.js',
   './js/format.js',

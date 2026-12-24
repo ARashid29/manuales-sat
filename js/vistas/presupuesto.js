@@ -29,7 +29,7 @@ export default {
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>
         <p class="chico">Una guía sencilla: la mitad para lo indispensable, 30 % para gustos y 20 % para tu yo del futuro. Ajusta los porcentajes a tu realidad.</p>
         <form id="f-pct" class="rejilla" novalidate>
-          ${Object.entries(GRUPOS).map(([g, v]) => `<div><label for="pc-${g}">${v.nombre} (%)</label><input id="pc-${g}" name="${g}" type="number" min="0" max="100" step="1" value="${pc[g]}" inputmode="numeric"><span class="chico">${mxn(tot[g])} · ${pct(r.base ? tot[g] / r.base * 100 : 0)}</span></div>`).join('')}
+          ${Object.entries(GRUPOS).map(([g, v]) => `<div><label for="pc-${g}">${esc(v.nombre)} (%)</label><input id="pc-${g}" name="${g}" type="number" min="0" max="100" step="1" value="${pc[g]}" inputmode="numeric"><span class="chico">${mxn(tot[g])} · ${pct(r.base ? tot[g] / r.base * 100 : 0)}</span></div>`).join('')}
           <div style="align-self:end"><button class="btn bloque">Aplicar porcentajes</button></div>
         </form>
         <div id="pct-err" class="error" role="alert"></div>
@@ -39,12 +39,12 @@ export default {
         <h2>Por categoría</h2>
         <p class="chico">Monto para cada ${per}. Puedes editarlo; la barra muestra cuánto llevas gastado en este periodo.</p>
         ${Object.entries(GRUPOS).map(([g, v]) => `
-          <h3 style="margin-top:1rem">${v.nombre}</h3><p class="chico">${v.desc}</p>
+          <h3 style="margin-top:1rem">${esc(v.nombre)}</h3><p class="chico">${v.desc}</p>
           ${CATEGORIAS.filter((c) => c.grupo === g).map((c) => {
             const gastado = r.porCategoria[c.id] || 0;
             return `<div style="margin-bottom:.75rem">
-              <div class="fila"><label for="m-${c.id}" style="margin:0"><span aria-hidden="true">${c.ico}</span> ${c.nombre}</label>
-              <input id="m-${c.id}" name="${c.id}" inputmode="decimal" value="${montos[c.id] || 0}" style="max-width:140px;text-align:right"></div>
+              <div class="fila"><label for="m-${esc(c.id)}" style="margin:0"><span aria-hidden="true">${c.ico}</span> ${esc(c.nombre)}</label>
+              <input id="m-${esc(c.id)}" name="${esc(c.id)}" inputmode="decimal" value="${montos[c.id] || 0}" style="max-width:140px;text-align:right"></div>
               ${barraSemaforo(gastado, montos[c.id] || 0)}
               <span class="chico">Gastado: ${mxn(gastado)}${montos[c.id] ? ` de ${mxn(montos[c.id])}` : ''}</span>
             </div>`;

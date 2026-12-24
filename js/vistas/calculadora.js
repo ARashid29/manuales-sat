@@ -30,7 +30,7 @@ export default {
         <label for="calc-monto">Monto <span class="ayuda" id="calc-ayuda">Sueldo bruto por periodo</span></label>
         <input id="calc-monto" name="monto" inputmode="decimal" autocomplete="off" placeholder="Ej. 7,500" value="${c.salario || ''}" aria-describedby="calc-ayuda">
         <label for="calc-per">Cada cuándo te pagan</label>
-        <select id="calc-per" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select>
+        <select id="calc-per" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select>
         <label for="calc-zona">Zona del salario mínimo</label>
         <select id="calc-zona" name="zona"><option value="general">Resto del país</option><option value="zlfn" ${c.zona === 'zlfn' ? 'selected' : ''}>Zona Libre de la Frontera Norte</option></select>
       </form>

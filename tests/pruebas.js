@@ -12,7 +12,9 @@ import { interpretarFrase } from '../js/voz.js';
 import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar } from '../js/store.js';
-import { parseMonto, parseFecha, mxn, fecha } from '../js/format.js';
+import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
+import { sanear } from '../js/sanear.js';
+import { validarPaquetePresupuesto } from '../js/familia.js';
 
 export async function correr(cargar, informar = () => {}) {
   const resultados = [];
@@ -227,6 +229,21 @@ export async function correr(cargar, informar = () => {}) {
   await prueba('Aguinaldo de 15 días con $15,000 mensuales: $7,401.32 bruto, exento 30 UMA', () => { const a = aguinaldo(15000, cfg); cerca(a.bruto, 7401.32, 0.01); cerca(a.exento, 3519.3, 0.01); verdad(a.isr > 0); });
   await prueba('Valor futuro sin tasa = suma de aportaciones', () => { igual(valorFuturo(1000, 500, 12, 0).final, 7000); });
   await prueba('Formato MXN y fecha dd/mm/aaaa', () => { igual(mxn(1234.5), '$1,234.50'); igual(fecha('2026-12-24'), '24/12/2026'); });
+
+  // ---------- Seguridad ----------
+  await prueba('Seguridad: esc() neutraliza HTML', () => { igual(esc('<img src=x onerror=alert(1)>"\''), '&lt;img src=x onerror=alert(1)&gt;&quot;&#39;'); });
+  await prueba('Seguridad: sanear() limpia ids, claves peligrosas y números inválidos', () => {
+    const r = sanear(JSON.parse('{"__proto__":{"x":1},"perfiles":[{"id":"\\"><script>","nombre":"Ana\\u0000","saldo":"NaN"}],"n":1e999}'));
+    igual(r.perfiles[0].id, ''); igual(r.perfiles[0].nombre, 'Ana'); verdad(!Object.prototype.x); igual(({}).x, undefined); igual(r.n === Infinity, false);
+  });
+  await prueba('Seguridad: presupuesto importado solo acepta montos válidos', () => {
+    const p = { app: 'mi-sueldo', tipo: 'presupuesto', de: 'X', montos: { comida: '-5', ocio: 'abc', renta: 100 }, porcentajes: { necesidades: 500 } };
+    validarPaquetePresupuesto(p); igual(p.montos.comida, 0); igual(p.montos.ocio, 0); igual(p.montos.renta, 100); igual(p.porcentajes.necesidades, 100);
+  });
+  await prueba('Seguridad: CSV exportado no ejecuta fórmulas', () => {
+    const t = movimientosACSV([{ fecha: '2026-12-01', tipo: 'gasto', categoria: 'otros', nota: '=HYPERLINK("x")', monto: 10 }]);
+    verdad(t.includes("\"'=HYPERLINK(\"\"x\"\")\"")); verdad(t.includes(',10.00,'));
+  });
 
   return resultados;
 }

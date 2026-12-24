@@ -38,8 +38,8 @@ export default {
         <ul class="lista">${e.deudas.map((d) => `<li><span aria-hidden="true">${d.saldo > 0 ? '💳' : '✅'}</span>
           <div class="crece col"><strong>${esc(d.nombre)}</strong><span class="chico">Tasa/CAT ${pct(d.tasa, 1)} · mínimo ${mxn(d.pagoMinimo)}${d.diaPago ? ` · paga el día ${d.diaPago}` : ''}</span></div>
           <span class="monto">${mxn(d.saldo)}</span>
-          <button class="icono-btn" type="button" data-pagar="${d.id}" aria-label="Registrar pago a ${esc(d.nombre)}">💵</button>
-          <button class="icono-btn" type="button" data-editar="${d.id}" aria-label="Editar ${esc(d.nombre)}">✏️</button></li>`).join('')}</ul>`
+          <button class="icono-btn" type="button" data-pagar="${esc(d.id)}" aria-label="Registrar pago a ${esc(d.nombre)}">💵</button>
+          <button class="icono-btn" type="button" data-editar="${esc(d.id)}" aria-label="Editar ${esc(d.nombre)}">✏️</button></li>`).join('')}</ul>`
         : vacio('🎉', 'Sin deudas registradas', 'Si tienes tarjetas o préstamos, agrégalos para armar un plan y saber cuándo terminas de pagar.')}
       </div>
       ${activas.length ? `
@@ -111,7 +111,7 @@ function pagarDeuda(d) {
     <form novalidate>
       <label for="pg-m">Monto pagado</label><input id="pg-m" name="monto" class="input-monto" inputmode="decimal" value="${d.pagoMinimo}" autofocus>
       <label class="check"><input type="checkbox" name="registrar" checked> Registrarlo como gasto en "Deudas"</label>
-      <label for="pg-c">Cuenta</label><select id="pg-c" name="cuentaId">${e.cuentas.filter((c) => c.tipo !== 'credito').map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select>
+      <label for="pg-c">Cuenta</label><select id="pg-c" name="cuentaId">${e.cuentas.filter((c) => c.tipo !== 'credito').map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
       <p class="chico">El saldo baja por el monto pagado. Cada mes actualiza el saldo con tu estado de cuenta para incluir intereses.</p>
       <div class="acciones"><button class="btn">Guardar pago</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
     </form>`, {

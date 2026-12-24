@@ -93,8 +93,10 @@ export async function compartirArchivo(nombre, contenido, tipo, titulo) {
   return 'descargado';
 }
 
+export const MAX_ARCHIVO = 10 * 1024 * 1024; // 10 MB
 export function leerArchivo(file) {
   return new Promise((resolve, reject) => {
+    if (file.size > MAX_ARCHIVO) { toast('El archivo es demasiado grande (máximo 10 MB).'); reject(new Error('Archivo demasiado grande')); return; }
     const r = new FileReader();
     r.onload = () => resolve(r.result);
     r.onerror = () => reject(r.error);

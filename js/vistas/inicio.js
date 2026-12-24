@@ -61,7 +61,7 @@ export default {
         <div class="fila"><h2 id="t-cats">Gasto vs presupuesto</h2><a href="#/presupuesto">Editar</a></div>
         ${cats.length ? cats.map(({ c, g, p }) => `
           <div style="margin-bottom:.875rem">
-            <div class="fila"><span><span aria-hidden="true">${c.ico}</span> ${c.nombre} <span class="sr">${{ verde: 'en verde', amarillo: 'en amarillo', rojo: 'en rojo' }[semaforo(g, p)]}</span></span><span class="monto">${mxn(g)} <span class="chico">/ ${mxn(p)}</span></span></div>
+            <div class="fila"><span><span aria-hidden="true">${c.ico}</span> ${esc(c.nombre)} <span class="sr">${{ verde: 'en verde', amarillo: 'en amarillo', rojo: 'en rojo' }[semaforo(g, p)]}</span></span><span class="monto">${mxn(g)} <span class="chico">/ ${mxn(p)}</span></span></div>
             ${barraSemaforo(g, p)}
           </div>`).join('') : '<p class="vacio">Cuando registres gastos verás aquí cómo vas en cada categoría.</p>'}
         <p class="chico"><i class="punto s-verde"></i> menos de 80 % · <i class="punto s-amarillo"></i> 80–100 % · <i class="punto s-rojo"></i> más de 100 %</p>

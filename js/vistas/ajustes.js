@@ -16,7 +16,7 @@ export default {
         <label for="aj-t">Ese monto es</label>
         <select id="aj-t" name="tipo"><option value="neto" ${c.tipo === 'neto' ? 'selected' : ''}>Neto (lo que me depositan)</option><option value="bruto" ${c.tipo === 'bruto' ? 'selected' : ''}>Bruto (antes de impuestos)</option></select>
         <label for="aj-p">Cada cuándo te pagan</label>
-        <select id="aj-p" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${v.nombre}</option>`).join('')}</select>
+        <select id="aj-p" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select>
         <div id="aj-extra"></div>
         <label for="aj-o">Otros ingresos fijos por pago <span class="ayuda">Opcional: vales de despensa en efectivo, una renta que cobras, etc.</span></label><input id="aj-o" name="otrosIngresosFijos" inputmode="decimal" value="${c.otrosIngresosFijos || 0}">
         <label for="aj-z">Zona del salario mínimo</label>

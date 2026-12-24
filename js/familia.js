@@ -1,3 +1,4 @@
+import { sanear } from './sanear.js';
 // Finanzas en pareja o familia: gastos compartidos, "quién le debe a quién" y presupuesto para compartir. Funciones puras.
 import { redondear as r2 } from './format.js';
 
@@ -39,6 +40,13 @@ export function paquetePresupuesto(e, montos, ingreso) {
   };
 }
 export function validarPaquetePresupuesto(p) {
-  if (!p || p.app !== 'mi-sueldo' || p.tipo !== 'presupuesto' || !p.montos) throw new Error('El archivo no es un presupuesto compartido de Mi Sueldo.');
+  if (!p || p.app !== 'mi-sueldo' || p.tipo !== 'presupuesto' || !p.montos || typeof p.montos !== 'object') throw new Error('El archivo no es un presupuesto compartido de Mi Sueldo.');
+  const limpio = sanear(p);
+  // Solo montos numéricos no negativos y porcentajes entre 0 y 100.
+  for (const k of Object.keys(limpio.montos)) { const v = Number(limpio.montos[k]); limpio.montos[k] = Number.isFinite(v) && v >= 0 ? v : 0; }
+  limpio.porcentajes = limpio.porcentajes && typeof limpio.porcentajes === 'object' ? limpio.porcentajes : {};
+  for (const k of Object.keys(limpio.porcentajes)) { const v = Number(limpio.porcentajes[k]); limpio.porcentajes[k] = Number.isFinite(v) ? Math.min(Math.max(v, 0), 100) : 0; }
+  for (const k of Object.keys(p)) delete p[k];
+  Object.assign(p, limpio);
   return true;
 }

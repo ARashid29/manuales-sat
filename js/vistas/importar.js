@@ -35,7 +35,7 @@ export default {
       <div class="tarjeta">
         <p>Descarga de tu banca en línea los movimientos en formato <strong>CSV</strong> (a veces dice "Excel/CSV" o "texto separado por comas") y elígelo aquí. El archivo no sale de tu teléfono.</p>
         <label for="imp-cta">¿A qué cuenta pertenecen?</label>
-        <select id="imp-cta">${e.cuentas.map((c) => `<option value="${c.id}" ${c.id === cuentaId ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+        <select id="imp-cta">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaId ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
         <label for="imp-arch">Archivo CSV</label>
         <input id="imp-arch" type="file" accept=".csv,text/csv,.txt">
         <details style="margin-top:1rem"><summary style="min-height:44px;display:flex;align-items:center">O pega el texto del CSV</summary>
@@ -68,7 +68,7 @@ export default {
             <div class="crece col"><strong>${esc(r.concepto || '(sin concepto)')}</strong><span class="chico">${fecha(r.fecha)}${r.duplicado ? ` · ⚠️ ${r.duplicado === 'archivo' ? 'repetido en el archivo' : r.duplicado === 'exacto' ? 'ya lo tienes registrado' : 'posible duplicado (misma fecha y monto)'}` : ''}</span></div>
             <span class="monto ${r.tipo === 'ingreso' ? 'pos' : 'neg'}">${r.tipo === 'ingreso' ? '+' : '−'}${mxn(r.monto)}</span>
             <label class="sr" for="cat-${i}">Categoría</label>
-            <select id="cat-${i}" data-cat="${i}" style="flex-basis:100%;min-height:44px">${(r.tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS).map((c) => `<option value="${c.id}" ${c.id === r.categoria ? 'selected' : ''}>${c.ico} ${c.nombre}</option>`).join('')}</select>
+            <select id="cat-${i}" data-cat="${i}" style="flex-basis:100%;min-height:44px">${(r.tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS).map((c) => `<option value="${esc(c.id)}" ${esc(c.id === r.categoria ? 'selected' : '')}>${c.ico} ${esc(c.nombre)}</option>`).join('')}</select>
           </li>`).join('')}</ul>
         <div class="acciones"><button type="button" class="btn" id="imp-ok" ${incl.length ? '' : 'disabled'}>Importar ${incl.length}</button><button type="button" class="btn sec2" data-atras>Atrás</button><button type="button" class="btn sec2" data-reiniciar>Cancelar</button></div>
       </div>`;

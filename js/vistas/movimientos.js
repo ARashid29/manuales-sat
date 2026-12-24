@@ -16,7 +16,7 @@ function itemMov(e, m) {
   const titulo = m.tipo === 'transferencia' ? `${nombreCuenta(e, m.cuentaId)} → ${nombreCuenta(e, m.cuentaDestinoId)}` : (m.nota || c.nombre);
   const ico = m.tipo === 'transferencia' ? '🔁' : c.ico;
   return `<li><span aria-hidden="true" style="font-size:1.5rem">${ico}</span>
-    <button type="button" class="crece col" data-editar="${m.id}" style="background:none;border:0;text-align:left;color:inherit;font:inherit;padding:0;min-height:44px">
+    <button type="button" class="crece col" data-editar="${esc(m.id)}" style="background:none;border:0;text-align:left;color:inherit;font:inherit;padding:0;min-height:44px">
       <strong>${esc(titulo)}</strong><span class="chico">${m.tipo === 'transferencia' ? 'Transferencia' : esc(c.nombre)} · ${esc(nombreCuenta(e, m.cuentaId))}${m.recurrenteId ? ' · 🔁' : ''}${m.compartido ? ' · 👥' : ''}</span>
     </button>
     <span class="monto ${m.tipo === 'ingreso' ? 'pos' : m.tipo === 'gasto' ? 'neg' : ''}">${signo}${mxn(m.monto)}</span></li>`;
@@ -93,20 +93,20 @@ export function abrirRegistro(opc = {}) {
       <input id="r-monto" name="monto" class="input-monto" inputmode="decimal" autocomplete="off" placeholder="$0" value="${mov ? mov.monto : opc.monto || ''}" autofocus style="margin-top:.75rem">
       ${tipo === 'transferencia' ? `
         <label for="r-origen">De la cuenta</label>
-        <select id="r-origen" name="cuentaId">${e.cuentas.map((c) => `<option value="${c.id}" ${c.id === (mov?.cuentaId || cuentaDef) ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+        <select id="r-origen" name="cuentaId">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === (mov?.cuentaId || cuentaDef) ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
         <label for="r-destino">A la cuenta <span class="ayuda">Para pagar una tarjeta, elige la tarjeta aquí.</span></label>
-        <select id="r-destino" name="cuentaDestinoId">${e.cuentas.map((c, i) => `<option value="${c.id}" ${c.id === (mov?.cuentaDestinoId || opc.cuentaDestino || e.cuentas.find((x) => x.tipo === 'credito')?.id || e.cuentas[1]?.id) ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+        <select id="r-destino" name="cuentaDestinoId">${e.cuentas.map((c, i) => `<option value="${esc(c.id)}" ${esc(c.id === (mov?.cuentaDestinoId || opc.cuentaDestino || e.cuentas.find((x) => x.tipo === 'credito')?.id || e.cuentas[1]?.id) ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
         <div class="acciones"><button class="btn bloque">Guardar transferencia</button></div>
       ` : `
         <p class="chico" style="margin:.5rem 0 0">Toca una categoría para guardar:</p>
-        <div class="cats">${(tipo === 'gasto' ? CATEGORIAS : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${c.id}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${c.nombre}</button>`).join('')}</div>
+        <div class="cats">${(tipo === 'gasto' ? CATEGORIAS : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${esc(c.id)}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${esc(c.nombre)}</button>`).join('')}</div>
       `}
       <details style="margin-top:1rem" ${mov || opc.abrirOpciones ? 'open' : ''}>
         <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, nota, repetir)</summary>
         <label for="r-fecha">Fecha</label>
         <input id="r-fecha" name="fecha" type="date" value="${mov?.fecha || opc.fecha || hoyISO()}">
         ${tipo !== 'transferencia' ? `<label for="r-cuenta">Cuenta</label>
-        <select id="r-cuenta" name="cuentaId">${e.cuentas.map((c) => `<option value="${c.id}" ${c.id === cuentaDef ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>` : ''}
+        <select id="r-cuenta" name="cuentaId">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaDef ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>` : ''}
         <label for="r-nota">Nota <span class="ayuda">Opcional. Ej. "Tacos", "Renta de mayo"</span></label>
         <input id="r-nota" name="nota" value="${esc(mov?.nota || opc.nota || '')}" maxlength="80" autocomplete="off">
         ${!mov && tipo !== 'transferencia' ? `<label for="r-rep">Repetir</label>
@@ -201,17 +201,17 @@ export function abrirRecurrentes() {
       ${e.recurrentes.length ? `<ul class="lista">${e.recurrentes.map((r) => `<li><span aria-hidden="true">${categoria(r.categoria).ico}</span>
         <div class="crece col"><strong>${esc(r.nombre)}</strong><span class="chico">${FRECUENCIAS[r.frecuencia]} · próximo: ${fecha(r.proxima)}${r.pausado ? ' · en pausa' : ''}</span></div>
         <span class="monto">${mxn(r.monto)}</span>
-        <button type="button" class="icono-btn" data-accion="pausar" data-id="${r.id}" aria-label="${r.pausado ? 'Reanudar' : 'Pausar'} ${esc(r.nombre)}">${r.pausado ? '▶️' : '⏸️'}</button>
-        <button type="button" class="icono-btn" data-accion="quitar" data-id="${r.id}" aria-label="Quitar ${esc(r.nombre)}">🗑️</button></li>`).join('')}</ul>`
+        <button type="button" class="icono-btn" data-accion="pausar" data-id="${esc(r.id)}" aria-label="${r.pausado ? 'Reanudar' : 'Pausar'} ${esc(r.nombre)}">${r.pausado ? '▶️' : '⏸️'}</button>
+        <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}">🗑️</button></li>`).join('')}</ul>`
       : vacio('🔁', 'Sin recurrentes', 'Agrega tu renta, luz, internet o suscripciones para que se anoten solas.')}
       <form id="f-rec" class="tarjeta" style="margin-top:1rem" novalidate>
         <h3>Agregar</h3>
         <label for="rc-n">Nombre</label><input id="rc-n" name="nombre" required placeholder="Ej. Renta, Netflix, Luz" maxlength="60">
         <label for="rc-m">Monto</label><input id="rc-m" name="monto" inputmode="decimal" required placeholder="Ej. 3,500">
-        <label for="rc-c">Categoría</label><select id="rc-c" name="categoria">${CATEGORIAS.map((c) => `<option value="${c.id}">${c.nombre}</option>`).join('')}</select>
+        <label for="rc-c">Categoría</label><select id="rc-c" name="categoria">${CATEGORIAS.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
         <label for="rc-f">Frecuencia</label><select id="rc-f" name="frecuencia">${Object.entries(FRECUENCIAS).map(([k, v]) => `<option value="${k}" ${k === 'mensual' ? 'selected' : ''}>${v}</option>`).join('')}</select>
         <label for="rc-p">Próxima fecha de pago</label><input id="rc-p" name="proxima" type="date" value="${hoyISO()}" required>
-        <label for="rc-cu">Cuenta</label><select id="rc-cu" name="cuentaId">${e.cuentas.map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select>
+        <label for="rc-cu">Cuenta</label><select id="rc-cu" name="cuentaId">${e.cuentas.map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
         <div class="acciones"><button class="btn">Agregar</button><button type="button" class="btn sec2" data-cerrar>Cerrar</button></div>
       </form>`;
   };

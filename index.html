@@ -2,6 +2,8 @@
 <html lang="es-MX">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mi Sueldo</title>
   <meta name="description" content="Gestiona tu sueldo y tus finanzas personales. Funciona sin internet y tus datos se quedan en tu teléfono.">
@@ -15,14 +17,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/app.css">
-  <script>
-    // Aplica el tema antes de pintar para evitar parpadeo.
-    try {
-      var t = localStorage.getItem('ms-tema') || 'auto';
-      if (t === 'auto') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
-      document.documentElement.dataset.tema = t;
-    } catch (e) {}
-  </script>
+  <script src="js/tema.js"></script>
 </head>
 <body>
   <a href="#contenido" class="sr">Saltar al contenido</a>

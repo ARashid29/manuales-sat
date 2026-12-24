@@ -49,6 +49,7 @@ export async function descifrar(paquete, contrasena) {
 export function paqueteACodigo(p) { return 'MS1.' + btoa(unescape(encodeURIComponent(JSON.stringify(p)))); }
 export function codigoAPaquete(c) {
   const t = String(c).trim();
+  if (t.length > 2_000_000) throw new Error('El código es demasiado largo.');
   if (!t.startsWith('MS1.')) throw new Error('El código no es de Mi Sueldo.');
   return JSON.parse(decodeURIComponent(escape(atob(t.slice(4)))));
 }

@@ -161,7 +161,12 @@ export function marcarDuplicados(nuevos, existentes) {
 }
 
 // ---------------- Exportar ----------------
-const celda = (v) => { const s = String(v ?? ''); return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+// Evita inyección de fórmulas al abrir el CSV en Excel o Sheets.
+const celda = (v) => {
+  let s = String(v ?? '');
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(\.\d+)?$/.test(s)) s = "'" + s;
+  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
 export function movimientosACSV(movimientos, cuentas = [], nombreCat = (id) => id) {
   const nom = (id) => cuentas.find((c) => c.id === id)?.nombre || '';
   const enc = ['Fecha', 'Tipo', 'Categoría', 'Concepto', 'Cargo', 'Abono', 'Cuenta', 'Cuenta destino'];

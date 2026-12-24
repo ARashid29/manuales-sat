@@ -11,7 +11,7 @@ import { resumenPeriodo } from '../resumen.js';
 export function abrirSelectorPerfil() {
   const meta = store.obtenerMeta();
   abrirDialogo(`<h2>Cambiar de perfil</h2>
-    <ul class="menu">${meta.perfiles.map((p) => `<li><button type="button" data-accion="ir" data-id="${p.id}"><span class="ico" aria-hidden="true">${p.id === meta.activo ? '✅' : '👤'}</span>${esc(p.nombre)}</button></li>`).join('')}</ul>
+    <ul class="menu">${meta.perfiles.map((p) => `<li><button type="button" data-accion="ir" data-id="${esc(p.id)}"><span class="ico" aria-hidden="true">${esc(p.id === meta.activo ? '✅' : '👤')}</span>${esc(p.nombre)}</button></li>`).join('')}</ul>
     <div class="acciones"><button type="button" class="btn sec2" data-accion="admin">Administrar perfiles</button></div>`, {
     onAccion: async (a, el, dlg) => {
       if (a === 'admin') { dlg.close(); location.hash = '#/familia'; return; }
@@ -37,10 +37,10 @@ export default {
 
       <section class="tarjeta"><h2>Perfiles en este teléfono</h2>
         <p class="chico">Cada perfil tiene su propio sueldo, cuentas y movimientos. Útil si comparten el mismo teléfono o tableta.</p>
-        <ul class="lista">${meta.perfiles.map((p) => `<li><span aria-hidden="true">${p.id === meta.activo ? '✅' : '👤'}</span><span class="crece">${esc(p.nombre)}${p.id === meta.activo ? ' <span class="chip">actual</span>' : ''}</span>
-          ${p.id !== meta.activo ? `<button type="button" class="btn chico2 sec2" data-ir="${p.id}">Usar</button>` : ''}
-          <button type="button" class="icono-btn" data-renombrar="${p.id}" aria-label="Renombrar ${esc(p.nombre)}">✏️</button>
-          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn" data-borrarperfil="${p.id}" aria-label="Borrar perfil ${esc(p.nombre)}">🗑️</button>` : ''}</li>`).join('')}</ul>
+        <ul class="lista">${meta.perfiles.map((p) => `<li><span aria-hidden="true">${esc(p.id === meta.activo ? '✅' : '👤')}</span><span class="crece">${esc(p.nombre)}${p.id === meta.activo ? ' <span class="chip">actual</span>' : ''}</span>
+          ${p.id !== meta.activo ? `<button type="button" class="btn chico2 sec2" data-ir="${esc(p.id)}">Usar</button>` : ''}
+          <button type="button" class="icono-btn" data-renombrar="${esc(p.id)}" aria-label="Renombrar ${esc(p.nombre)}">✏️</button>
+          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn" data-borrarperfil="${esc(p.id)}" aria-label="Borrar perfil ${esc(p.nombre)}">🗑️</button>` : ''}</li>`).join('')}</ul>
         <button type="button" class="btn" id="nuevo-perfil">+ Nuevo perfil</button>
       </section>
 
@@ -135,8 +135,8 @@ async function importarPresupuesto(texto) {
   const aplicar = (p) => {
     try { validarPaquetePresupuesto(p); } catch (err) { toast(err.message); return; }
     abrirDialogo(`<h2>Presupuesto de ${esc(p.de)}</h2>
-      <p class="chico">Del ${fecha(p.fecha.slice(0, 10))} · por ${PERIODOS[p.periodicidad]?.nombre.toLowerCase() || p.periodicidad} · ingreso ${mxn(p.ingreso)}</p>
-      <table class="tabla"><tbody>${CATEGORIAS.map((c) => `<tr><td>${c.ico} ${c.nombre}</td><td class="n">${mxn(p.montos[c.id] || 0)}</td></tr>`).join('')}</tbody></table>
+      <p class="chico">Del ${esc(fecha(String(p.fecha).slice(0, 10)))} · por ${esc(PERIODOS[p.periodicidad]?.nombre.toLowerCase() || p.periodicidad)} · ingreso ${mxn(p.ingreso)}</p>
+      <table class="tabla"><tbody>${CATEGORIAS.map((c) => `<tr><td>${c.ico} ${esc(c.nombre)}</td><td class="n">${mxn(p.montos[c.id] || 0)}</td></tr>`).join('')}</tbody></table>
       <div class="acciones"><button type="button" class="btn" data-accion="usar">Usar como mi presupuesto</button><button type="button" class="btn sec2" data-accion="perfil">Crear perfil "${esc(p.de)}"</button><button type="button" class="btn sec2" data-cerrar>Solo verlo</button></div>`, {
       onAccion: async (a, _el, dlg) => {
         if (a === 'usar') {

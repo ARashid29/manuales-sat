@@ -10,7 +10,7 @@ import { PERIODOS } from '../fiscal.js';
 
 export function subnavMetas(activa) {
   return `<nav class="segmentado" aria-label="Secciones de metas" style="margin-bottom:1rem">
-    ${[['metas', 'Metas'], ['deudas', 'Deudas'], ['credito', 'Crédito']].map(([r, t]) => `<button type="button" onclick="location.hash='#/${r}'" aria-pressed="${activa === r}">${t}</button>`).join('')}
+    ${[['metas', 'Metas'], ['deudas', 'Deudas'], ['credito', 'Crédito']].map(([r, t]) => `<a href="#/${r}" ${activa === r ? 'aria-current="page"' : ''}>${t}</a>`).join('')}
   </nav>`;
 }
 
@@ -31,12 +31,12 @@ export default {
         const sug = aportacionSugerida(m, e.config.periodicidad, hoy);
         const lista = (m.ahorrado || 0) >= m.monto;
         return `<article class="tarjeta">
-          <div class="fila"><h2 style="margin:0">${m.tipo === 'emergencia' ? '🛟' : '🎯'} ${esc(m.nombre)}</h2><button class="icono-btn" type="button" data-editar="${m.id}" aria-label="Editar ${esc(m.nombre)}">✏️</button></div>
+          <div class="fila"><h2 style="margin:0">${m.tipo === 'emergencia' ? '🛟' : '🎯'} ${esc(m.nombre)}</h2><button class="icono-btn" type="button" data-editar="${esc(m.id)}" aria-label="Editar ${esc(m.nombre)}">✏️</button></div>
           <p class="monto" style="font-size:1.25rem;margin:.5rem 0">${mxn(m.ahorrado || 0)} <span class="chico">de ${mxn(m.monto)}</span></p>
           <div class="barra-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="Avance de ${esc(m.nombre)}"><span class="s-verde" style="width:${p}%"></span></div>
           <p class="chico" style="margin-top:.5rem">${lista ? '🎉 ¡Meta cumplida! Felicidades.' : `${m.fecha ? `Para el ${fecha(m.fecha)}: aparta <strong>${mxn(sug)}</strong> por ${per}.` : 'Sin fecha límite.'}`}</p>
           ${metaAtrasada(m, hoy) ? '<p class="aviso amarillo">Va un poco atrasada. Puedes aumentar tu aportación o mover la fecha; lo importante es seguir.</p>' : ''}
-          ${!lista ? `<div class="acciones"><button type="button" class="btn chico2" data-abonar="${m.id}" data-sug="${sug}">+ Abonar</button><button type="button" class="btn chico2 sec2" data-retirar="${m.id}">Retirar</button></div>` : ''}
+          ${!lista ? `<div class="acciones"><button type="button" class="btn chico2" data-abonar="${esc(m.id)}" data-sug="${sug}">+ Abonar</button><button type="button" class="btn chico2 sec2" data-retirar="${esc(m.id)}">Retirar</button></div>` : ''}
         </article>`;
       }).join('') : `<div class="tarjeta">${vacio('🎯', 'Aún no tienes metas', 'Una meta con fecha te dice cuánto apartar cada pago. Empieza por tu fondo de emergencia.')}</div>`}
       <section class="tarjeta">
@@ -98,7 +98,7 @@ function movimientoMeta(m, signo, sugerido = 0) {
     <form novalidate>
       <label for="ab-m">Monto</label><input id="ab-m" name="monto" class="input-monto" inputmode="decimal" value="${sugerido || ''}" autofocus>
       <label class="check"><input type="checkbox" name="registrar" checked> Registrarlo también en mis movimientos</label>
-      <label for="ab-c">Cuenta</label><select id="ab-c" name="cuentaId">${e.cuentas.filter((c) => c.tipo !== 'credito').map((c) => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select>
+      <label for="ab-c">Cuenta</label><select id="ab-c" name="cuentaId">${e.cuentas.filter((c) => c.tipo !== 'credito').map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
       <div class="acciones"><button class="btn">${signo > 0 ? 'Abonar' : 'Retirar'}</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
     </form>`, {
     onSubmit: (d, form) => {
