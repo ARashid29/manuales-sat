@@ -114,7 +114,8 @@ export function movimientosDePDF(renglones) {
       if (s) texto.push(s);
     });
     if (!montos.length || montos.some((m) => !Number.isFinite(m.v))) continue;
-    candidatos.push({ i, fecha: f.iso, concepto: texto.join(' ').replace(/\s+/g, ' ').slice(0, 120), montos });
+    candidatos.push({ i, fecha: f.iso, concepto: texto.join(' ').replace(/\s+/g, ' ').slice(0, 120), montos,
+      origen: { pagina: renglones[i].pagina || 0, renglon: i + 1, texto: piezas.map((p) => p.s.trim()).join(' ').slice(0, 200) } });
   }
   if (candidatos.length < 2) return [];
   // 1) Si hay un renglón de encabezado («Cargos», «Abonos», «Saldo»…) antes del primer movimiento, sus posiciones son las columnas
@@ -144,6 +145,8 @@ export function movimientosDePDF(renglones) {
     const [y, mes, d] = c.fecha.split('-');
     filas.push([`${d}/${mes}/${y}`, c.concepto, ...celdas]);
   }
+  // Origen de cada fila de datos (página, renglón y texto tal cual), alineado con filas.slice(1)
+  Object.defineProperty(filas, 'origenes', { value: candidatos.map((c) => c.origen), enumerable: false });
   return filas;
 }
 

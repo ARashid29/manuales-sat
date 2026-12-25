@@ -45,6 +45,17 @@ const RE_MES = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 const TIPOS_CUENTA_OK = ['efectivo', 'debito', 'ahorro', 'credito'];
 const num = (v, min, max, def = 0) => (Number.isFinite(+v) && +v >= min && +v <= max ? +v : def);
 
+/** De dónde salió un movimiento importado (v1.13.0): archivo, página, renglón, texto original (≤ 200) y saldo. */
+function normalizarOrigen(o) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return null;
+  const r = { renglon: Math.round(num(o.renglon, 1, 1e6, 1)) };
+  if (typeof o.archivo === 'string') r.archivo = o.archivo.slice(0, 120);
+  if ('pagina' in o) { const p = Math.round(num(o.pagina, 1, 10000, 0)); if (p) r.pagina = p; }
+  if (typeof o.textoOriginal === 'string') r.textoOriginal = o.textoOriginal.slice(0, 200);
+  if (Number.isFinite(+o.saldo) && o.saldo !== null && o.saldo !== '' && Math.abs(+o.saldo) <= 1e12) r.saldo = +o.saldo;
+  return r;
+}
+
 /** Campos nuevos de cuentas (v1.8.0): tipo, rendimiento, compras a meses y plan de pagos. */
 function normalizarCuenta(c) {
   if (!TIPOS_CUENTA_OK.includes(c.tipo)) c.tipo = 'efectivo';
@@ -115,7 +126,7 @@ export function normalizarEstado(e, base) {
   e.cuentas = e.cuentas.filter(conId);
   if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
   e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
-  for (const m of e.movimientos) { if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
+  for (const m of e.movimientos) { if ('origen' in m) { const o = normalizarOrigen(m.origen); if (o) m.origen = o; else delete m.origen; } if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
   e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
   e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
   e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);

@@ -117,6 +117,7 @@ export function abrirRegistro(opc = {}) {
         </div>` : ''}
         <label for="r-nota">Nota <span class="ayuda">Opcional. Ej. "Tacos", "Renta de mayo"</span></label>
         <input id="r-nota" name="nota" value="${esc(mov?.nota || opc.nota || '')}" maxlength="80" autocomplete="off">
+        ${mov?.origen ? `<details class="chico"><summary>De dónde salió (importado)</summary><p>${esc(mov.origen.archivo || 'Archivo')}${mov.origen.pagina ? ` · página ${mov.origen.pagina}` : ''} · renglón ${mov.origen.renglon}${mov.origen.saldo !== undefined ? ` · saldo en el estado: ${mxn(mov.origen.saldo)}` : ''}</p>${mov.origen.textoOriginal ? `<p style="overflow-wrap:anywhere"><q>${esc(mov.origen.textoOriginal)}</q></p>` : ''}</details>` : ''}
         ${tipo === 'gasto' ? (() => { const f = mov?.factura || (opc.factura ? { estado: opc.factura } : null); return `
         <fieldset class="fac-campos"><legend>Factura</legend>
           <label for="r-fac">¿Pediste factura?</label>
@@ -164,6 +165,7 @@ export function abrirRegistro(opc = {}) {
     if (tipo === 'transferencia') nuevo.cuentaDestinoId = d.cuentaDestinoId;
     if (mov?.recurrenteId) nuevo.recurrenteId = mov.recurrenteId;
     if (mov?.importado) nuevo.importado = mov.importado;
+    if (mov?.origen) nuevo.origen = mov.origen;
     if (tipo === 'gasto' && d.facEstado) { const f = normalizarFactura({ estado: d.facEstado, emisor: d.facEmisor, folio: d.facFolio, deducible: !!d.facDeducible }); if (f) nuevo.factura = f; }
     if (d.compartido) {
       const entre = personas.filter((p) => d['entre_' + p]);

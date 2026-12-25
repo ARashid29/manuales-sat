@@ -7,7 +7,7 @@ import { saldoCuenta, infoTarjeta } from '../finanzas.js';
 import { agregarCompraMeses } from './cuentas.js';
 import { toast, leerArchivo, legal, botonArchivos, pedirTexto, abrirDialogo } from '../ui.js';
 import { movimientosDePDF, textoDeRenglones } from '../pdf-movimientos.js';
-import { parseCSV, filaEncabezado, sugerirMapeo, detectarOrdenFecha, convertirFilas, categorizar, aprenderRegla, marcarDuplicados } from '../csv.js';
+import { parseCSV, filaEncabezado, sugerirMapeo, detectarOrdenFecha, convertirFilas, categorizar, aprenderRegla, marcarDuplicados, conciliarSaldos } from '../csv.js';
 import { CATEGORIAS, CATEGORIAS_INGRESO } from '../presupuesto.js';
 
 // Estado del asistente (vive mientras la app está abierta)
@@ -43,18 +43,22 @@ function vistaTarjeta(e) {
     </div>`;
 }
 
-const CAMPOS = [['fecha', 'Fecha *'], ['concepto', 'Concepto o descripción'], ['cargo', 'Cargo (gasto)'], ['abono', 'Abono (ingreso)'], ['monto', 'Monto único (si no hay cargo/abono)']];
+const CAMPOS = [['fecha', 'Fecha *'], ['concepto', 'Concepto o descripción'], ['cargo', 'Cargo (gasto)'], ['abono', 'Abono (ingreso)'], ['monto', 'Monto único (si no hay cargo/abono)'], ['saldo', 'Saldo (para revisar que cuadre)']];
 
 function selectCol(campo, val) {
   return `<select id="map-${campo}" name="${campo}"><option value="-1">— No está en el archivo —</option>${enc.map((h, i) => `<option value="${i}" ${val === i ? 'selected' : ''}>${esc(h || `Columna ${i + 1}`)}</option>`).join('')}</select>`;
 }
 
 function construirRevision(e) {
-  const datos = filas.slice(filaEncabezado(filas) + 1);
-  const conv = convertirFilas(datos, mapeo, opciones);
-  revision = marcarDuplicados(conv, e.movimientos).map((m) => ({
+  const h = filaEncabezado(filas);
+  const datos = filas.slice(h + 1);
+  // En un PDF cada fila trae su página y renglón; en CSV/Excel, el renglón del archivo (el encabezado es el renglón h + 1).
+  const origenes = filas.origenes && h === 0 ? filas.origenes : null;
+  const conv = convertirFilas(datos, mapeo, { ...opciones, primerRenglon: h + 2, origenes });
+  revision = conciliarSaldos(marcarDuplicados(conv, e.movimientos)).filas.map((m) => ({
     ...m, categoria: m.error ? null : categorizar(m.concepto, m.tipo, e.reglas), categoriaAuto: null,
-    incluir: !m.error && !m.duplicado,
+    // Dos compras iguales el mismo día dentro del archivo pueden ser reales: se marcan, pero no se descartan.
+    incluir: !m.error && (!m.duplicado || m.duplicado === 'archivo'),
   }));
   revision.forEach((r) => { r.categoriaAuto = r.categoria; });
 }
@@ -130,15 +134,17 @@ export default {
         <div class="acciones"><button class="btn">Siguiente</button><button type="button" class="btn sec2" data-reiniciar>Empezar de nuevo</button></div>
       </form>`;
     const incl = revision.filter((r) => r.incluir);
-    const dups = revision.filter((r) => r.duplicado).length, errs = revision.filter((r) => r.error).length;
+    const dups = revision.filter((r) => r.duplicado && !r.incluir).length, errs = revision.filter((r) => r.error).length;
+    const noCuadran = revision.filter((r) => r.cuadra === false).length;
     return `<h1>Revisa y confirma</h1>${pasos}
       <div class="tarjeta">
-        <p><strong>${incl.length}</strong> movimiento(s) por importar. ${dups ? `<span class="chip"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${dups} posible(s) duplicado(s) sin marcar</span>` : ''} ${errs ? `<span class="chip">${errs} fila(s) no se pudieron leer</span>` : ''}</p>
+        <p><strong>${incl.length}</strong> movimiento(s) por importar. ${dups ? `<span class="chip"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${dups} posible(s) duplicado(s) sin marcar</span>` : ''} ${errs ? `<span class="chip">${errs} fila(s) no se pudieron leer</span>` : ''} ${noCuadran ? `<span class="chip"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${noCuadran} fila(s) no cuadran con el saldo</span>` : ''}</p>
+        ${noCuadran ? `<p class="aviso amarillo chico">El saldo de algunas filas no es el de la fila anterior más o menos su movimiento. Puede faltar un renglón o haberse leído mal un monto: compáralas con tu estado de cuenta antes de importar.</p>` : ''}
         <p class="chico">Revisa las categorías. Si corriges alguna, la app aprende y la próxima vez la pondrá sola.</p>
         <ul class="lista">${revision.map((r, i) => r.error ? `<li class="chico">Fila ${r.fila + 1}: ${esc(r.error)}</li>` : `
           <li style="flex-wrap:wrap">
             <input type="checkbox" data-incluir="${i}" ${r.incluir ? 'checked' : ''} aria-label="Importar ${esc(r.concepto)}">
-            <div class="crece col"><strong>${esc(r.concepto || '(sin concepto)')}</strong><span class="chico">${fecha(r.fecha)}${r.duplicado ? ` · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${r.duplicado === 'archivo' ? 'repetido en el archivo' : r.duplicado === 'exacto' ? 'ya lo tienes registrado' : 'posible duplicado (misma fecha y monto)'}` : ''}</span></div>
+            <div class="crece col"><strong>${esc(r.concepto || '(sin concepto)')}</strong><span class="chico">${fecha(r.fecha)}${r.duplicado ? ` · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${r.duplicado === 'archivo' ? 'igual a otro del archivo (revisa si son dos compras)' : r.duplicado === 'exacto' ? 'ya lo tienes registrado' : 'posible duplicado (misma fecha y monto)'}` : ''}${r.cuadra === false ? ` · <strong class="neg"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> el saldo no cuadra</strong><span class="detalle"> (esperábamos ${mxn(r.esperado)}; el estado dice ${mxn(r.origen.saldo)})</span>` : ''}${r.origen ? `<span class="detalle"> · ${r.origen.pagina ? `pág. ${r.origen.pagina}, ` : ''}renglón ${r.origen.renglon}</span>` : ''}</span></div>
             <span class="monto ${r.tipo === 'ingreso' ? 'pos' : 'neg'}">${r.tipo === 'ingreso' ? '+' : '−'}${mxn(r.monto)}</span>
             <label class="sr" for="cat-${i}">Categoría</label>
             <select id="cat-${i}" data-cat="${i}" style="flex-basis:100%;min-height:44px">${(r.tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS).map((c) => `<option value="${esc(c.id)}" ${esc(c.id === r.categoria ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
@@ -241,7 +247,8 @@ export default {
         let aprendidas = 0;
         store.cambiar((s) => {
           for (const r of sel) {
-            s.movimientos.push({ id: uid(), tipo: r.tipo, monto: r.monto, fecha: r.fecha, nota: r.concepto, categoria: r.categoria, cuentaId, importado: lote });
+            s.movimientos.push({ id: uid(), tipo: r.tipo, monto: r.monto, fecha: r.fecha, nota: r.concepto, categoria: r.categoria, cuentaId, importado: lote,
+              origen: { archivo: nombreArchivo.slice(0, 120), ...r.origen } });
             if (r.categoria !== r.categoriaAuto && aprenderRegla(s.reglas, r.concepto, r.categoria)) aprendidas++;
           }
         });

@@ -5,7 +5,7 @@ import { propuesta, totalesPorGrupo, semaforo, validarPorcentajes, gastoPorCateg
 import { periodoDe } from '../js/periodos.js';
 import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida, costoMensualRecurrente, avanzarFecha } from '../js/finanzas.js';
 import { cifrar, descifrar, hashPIN, verificarPIN, paqueteACodigo, codigoAPaquete } from '../js/cripto.js';
-import { parseCSV, filaEncabezado, sugerirMapeo, convertirFilas, detectarOrdenFecha, categorizar, aprenderRegla, marcarDuplicados, movimientosACSV } from '../js/csv.js';
+import { parseCSV, filaEncabezado, sugerirMapeo, convertirFilas, detectarOrdenFecha, categorizar, aprenderRegla, marcarDuplicados, movimientosACSV, conciliarSaldos } from '../js/csv.js';
 import { detectarHormiga, detectarSuscripciones } from '../js/hormiga.js';
 import { balances, quienDebe } from '../js/familia.js';
 import { interpretarFrase } from '../js/voz.js';
@@ -685,6 +685,45 @@ export async function correr(cargar, informar = () => {}) {
       igual((await db.metaVerificada()).meta.activo, 'z');
     });
     // ------------------------------------------------------------------
+    // ------------------------------------------------------------------
+    grupo = 'Fase 4: importación revisable (origen y cuadre de saldos)';
+    const MAPA = { fecha: 0, concepto: 1, cargo: 2, abono: 3, monto: -1, saldo: 4 };
+    await prueba('U4: el signo sale de la columna, no del texto («ABONO SPEI» en cargos es gasto)', () => {
+      const r = convertirFilas([['02/12/2026', 'ABONO SPEI A TERCERO', '500.00', '', '1500.00'], ['03/12/2026', 'CARGO DEVUELTO', '', '80.00', '1580.00']], MAPA);
+      igual(r[0].tipo, 'gasto'); igual(r[0].monto, 500); igual(r[1].tipo, 'ingreso');
+      igual(categorizar(r[0].concepto, r[0].tipo) === 'otros_ingresos', false, 'no se categoriza como ingreso');
+      igual(sugerirMapeo(['Fecha', 'Concepto', 'Cargo', 'Abono', 'Saldo']).saldo, 4);
+    });
+    await prueba('U5: dos compras idénticas el mismo día en el archivo se marcan «posible», no se descartan', () => {
+      const r = marcarDuplicados(convertirFilas([['05/12/2026', 'OXXO', '45.00', '', '955.00'], ['05/12/2026', 'OXXO', '45.00', '', '910.00']], MAPA), []);
+      igual(r[0].duplicado, null); igual(r[1].duplicado, 'archivo');
+      igual(conciliarSaldos(r).fallas, 0, 'el saldo confirma que son dos compras');
+    });
+    await prueba('U6: un saldo que no cuadra se marca con el esperado (en cualquier orden y en tarjeta)', () => {
+      const filas = [['01/12/2026', 'NOMINA', '', '10000.00', '11000.00'], ['02/12/2026', 'RENTA', '6000.00', '', '5000.00'], ['03/12/2026', 'OXXO', '45.00', '', '4900.00'], ['04/12/2026', 'CINE', '100.00', '', '4800.00']];
+      const r = conciliarSaldos(convertirFilas(filas, MAPA));
+      igual(r.revisadas, 3); igual(r.fallas, 1); igual(r.filas[2].cuadra, false); igual(r.filas[2].esperado, 4955);
+      igual(r.filas[3].cuadra, undefined, 'la siguiente cuadra contra el saldo impreso');
+      const inv = conciliarSaldos(convertirFilas([...filas].reverse(), MAPA)); igual(inv.fallas, 1, 'más reciente arriba');
+      const tdc = conciliarSaldos(convertirFilas([['01/12/2026', 'AMAZON', '300.00', '', '1300.00'], ['02/12/2026', 'PAGO', '', '1000.00', '300.00'], ['03/12/2026', 'UBER', '50.00', '', '350.00']], MAPA));
+      igual(tdc.fallas, 0, 'tarjeta: el gasto suma a lo que debes');
+      igual(conciliarSaldos(convertirFilas([['01/12/2026', 'X', '5.00', '', '']], MAPA)).revisadas, 0, 'sin saldo no se revisa');
+    });
+    await prueba('Origen: renglón del archivo, texto original ≤ 200 y página del PDF; se guarda y se sanea', async () => {
+      const r = convertirFilas([['05/12/2026', 'OXXO ' + 'x'.repeat(300), '45.00', '', '955.00']], MAPA, { primerRenglon: 3 });
+      igual(r[0].origen.renglon, 3); igual(r[0].origen.saldo, 955); verdad(r[0].origen.textoOriginal.length <= 200);
+      const R = (pag, ...p) => ({ pagina: pag, piezas: p.map(([s0, x, x2]) => ({ s: s0, x, x2 })) });
+      const pdf = movimientosDePDF([R(1, ['Fecha', 40, 67], ['Descripcion', 100, 160], ['Cargos', 370, 400], ['Saldo', 530, 560]), R(1, ['03/11/2026', 40, 67], ['OXXO', 100, 122], ['45.00', 373, 400], ['955.00', 528, 560]), R(2, ['04/11/2026', 40, 67], ['CINE', 100, 122], ['100.00', 373, 400], ['855.00', 528, 560])]);
+      igual(pdf.origenes[1].pagina, 2); igual(pdf.origenes[1].renglon, 3); verdad(pdf.origenes[0].texto.includes('OXXO'));
+      const c = convertirFilas(pdf.slice(1), sugerirMapeo(pdf[0]), { origenes: pdf.origenes });
+      igual(c[1].origen.pagina, 2); igual(conciliarSaldos(c).fallas, 0);
+      const e = estadoInicial('Yo'); e.movimientos.push({ id: 'i1', tipo: 'gasto', monto: 45, fecha: '2026-11-03', cuentaId: 'efectivo', categoria: 'comida', importado: 'imp-x',
+        origen: { archivo: 'estado.pdf', pagina: 1, renglon: 2, textoOriginal: '<img src=x onerror=alert(1)>' + 'y'.repeat(400), saldo: 955.1, extra: { a: 1 } } });
+      const m = migrar(JSON.parse(JSON.stringify(paraGuardar(migrar(e))))).movimientos[0];
+      igual(m.origen.saldo, 955.1); igual(m.origen.textoOriginal.length, 200); igual(m.origen.extra, undefined);
+      const mal = estadoInicial('Yo'); mal.movimientos.push({ ...e.movimientos[0], origen: 'texto' }); igual(migrar(mal).movimientos[0].origen, undefined);
+    });
+
     grupo = 'Fase 3: montos guardados en centavos enteros';
     /** Conjunto de prueba ficticio con decimales «difíciles» (0.1, 0.2, 19.99, 1,234.56). */
     const conjunto = () => {

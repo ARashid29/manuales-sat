@@ -153,3 +153,10 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - **Plan de tarjeta:** cada pago se muestra con el mes de su periodo (corte) y la fecha en que se paga (p. ej. corte 27 y límite 7: «dic 2026 · se paga el 7 ene»). Solo cambia la etiqueta; los planes guardados no cambian.
 - **Service worker:** en la primera visita ya no recarga la página al tomar el control (solo cuando reemplaza una versión anterior).
 - Prueba de aceptación: los totales (resumen del periodo, saldos, plan, metas, deudas, presupuesto) de un conjunto ficticio con decimales difíciles son idénticos antes y después de migrar. 109/109 pruebas y 16/16 ataques bloqueados. Sin dependencias nuevas ni red; CSP sin cambios.
+
+## Revisión registrada (25/12/2026, v1.13.0: importación revisable)
+- **Origen de cada movimiento importado** (`origen`: archivo, página del PDF, renglón, texto original ≤ 200 caracteres y saldo impreso). Se sanea al leer: solo esos campos, con tipos y límites; el texto se pinta siempre escapado (`esc`) y dentro de un diálogo, nunca como HTML. El saldo se guarda en centavos enteros como los demás montos.
+- **Cuadre de saldos antes de importar:** si el archivo trae columna «Saldo», cada fila debe ser la anterior ± su movimiento (prueba ambos órdenes y la convención de tarjeta). Las filas que no cuadran se marcan con el saldo esperado; no se descartan solas.
+- **Duplicados:** dos compras idénticas el mismo día dentro del archivo se marcan para revisar pero quedan seleccionadas (pueden ser dos compras reales); lo que ya tienes registrado se sigue desmarcando.
+- **El signo viene de la columna** (cargo = gasto, abono = ingreso), nunca del texto del concepto.
+- Pruebas U4–U6 con estados de cuenta sintéticos (no hay estados reales anonimizados). 113/113 pruebas y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.

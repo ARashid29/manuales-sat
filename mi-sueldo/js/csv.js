@@ -45,6 +45,7 @@ const PATRONES = {
   cargo: /cargo|retiro|d[eé]bito|egreso|salida|gasto/i,
   abono: /abono|dep[oó]sito|cr[eé]dito|ingreso|entrada/i,
   monto: /importe|monto|cantidad|amount|valor/i,
+  saldo: /saldo|balance/i,
 };
 
 /** Busca la fila de encabezados (la primera con una columna tipo "fecha"). */
@@ -55,9 +56,9 @@ export function filaEncabezado(filas) {
 
 /** Sugiere qué columna es cada dato. Devuelve índices (o -1). */
 export function sugerirMapeo(encabezados) {
-  const m = { fecha: -1, concepto: -1, cargo: -1, abono: -1, monto: -1 };
+  const m = { fecha: -1, concepto: -1, cargo: -1, abono: -1, monto: -1, saldo: -1 };
   encabezados.forEach((h, i) => {
-    for (const k of ['fecha', 'cargo', 'abono', 'concepto', 'monto']) if (m[k] === -1 && PATRONES[k].test(h) && !Object.values(m).includes(i)) { m[k] = i; break; }
+    for (const k of ['fecha', 'saldo', 'cargo', 'abono', 'concepto', 'monto']) if (m[k] === -1 && PATRONES[k].test(h) && !Object.values(m).includes(i)) { m[k] = i; break; }
   });
   if (m.cargo !== -1 || m.abono !== -1) m.monto = -1;
   return m;
@@ -77,7 +78,7 @@ export function detectarOrdenFecha(valores) {
  * Convierte filas de datos a movimientos según el mapeo.
  * opciones.signo: 'negativo_gasto' (monto negativo = gasto, lo más común) o 'positivo_gasto' (tarjetas de crédito).
  */
-export function convertirFilas(filas, mapeo, { orden = 'dmy', signo = 'negativo_gasto' } = {}) {
+export function convertirFilas(filas, mapeo, { orden = 'dmy', signo = 'negativo_gasto', primerRenglon = 1, origenes = null } = {}) {
   return filas.map((f, i) => {
     const fechaISO = parseFecha(f[mapeo.fecha], orden);
     const concepto = mapeo.concepto >= 0 ? (f[mapeo.concepto] || '').replace(/\s+/g, ' ').trim() : '';
@@ -91,7 +92,13 @@ export function convertirFilas(filas, mapeo, { orden = 'dmy', signo = 'negativo_
       if (Number.isFinite(v) && v !== 0) { monto = Math.abs(v); tipo = (v < 0) === (signo === 'negativo_gasto') ? 'gasto' : 'ingreso'; }
     }
     const error = !fechaISO ? 'Fecha no reconocida' : !(monto > 0) ? 'Sin monto' : null;
-    return { fila: i, fecha: fechaISO, concepto, monto: redondear(monto || 0), tipo, error };
+    const s = mapeo.saldo >= 0 ? parseMonto(f[mapeo.saldo]) : NaN;
+    // De dónde salió cada movimiento, para poder revisarlo contra el estado de cuenta (renglón contado desde 1).
+    const o = origenes?.[i];
+    const origen = { renglon: o?.renglon ?? primerRenglon + i, textoOriginal: (o?.texto ?? f.map((x) => String(x ?? '').trim()).filter(Boolean).join(' · ')).replace(/\s+/g, ' ').slice(0, 200) };
+    if (o?.pagina) origen.pagina = o.pagina;
+    if (Number.isFinite(s)) origen.saldo = redondear(s);
+    return { fila: i, fecha: fechaISO, concepto, monto: redondear(monto || 0), tipo, error, origen };
   });
 }
 
@@ -144,6 +151,31 @@ const clave = (m) => `${m.fecha}|${(+m.monto).toFixed(2)}|${m.tipo}`;
  * Marca duplicados: dentro del mismo archivo y contra lo ya registrado.
  * Exacto: misma fecha, monto, tipo y concepto. Posible: misma fecha, monto y tipo.
  */
+/**
+ * Cuadre contra la columna «Saldo» del estado de cuenta: el saldo de cada fila debe ser el de la fila anterior más o menos
+ * su movimiento. Prueba las dos direcciones (más antiguo arriba o abajo) y los dos sentidos (cuenta de débito: el gasto
+ * resta; tarjeta: el gasto suma a lo que debes) y usa la combinación que cuadra en más filas. Marca `cuadra: false` y
+ * `esperado` en las filas que no cuadran; no cambia nada si el archivo no trae saldo.
+ */
+export function conciliarSaldos(filas) {
+  const con = filas.filter((r) => !r.error && Number.isFinite(r.origen?.saldo));
+  if (con.length < 2) return { revisadas: 0, fallas: 0, filas };
+  const firmado = (r) => (r.tipo === 'ingreso' ? 1 : -1) * r.monto;
+  const c = (x) => Math.round(x * 100);
+  let mejor = null;
+  for (const abajo of [true, false]) for (const sentido of [1, -1]) {
+    const marcas = new Map(); let ok = 0;
+    for (let i = 1; i < con.length; i++) {
+      const [antes, ahora] = abajo ? [con[i - 1], con[i]] : [con[i], con[i - 1]];
+      const esperado = antes.origen.saldo + sentido * firmado(ahora);
+      if (c(esperado) === c(ahora.origen.saldo)) ok++; else marcas.set(ahora, Math.round(esperado * 100) / 100);
+    }
+    if (!mejor || ok > mejor.ok) mejor = { ok, marcas };
+  }
+  const out = filas.map((r) => (mejor.marcas.has(r) ? { ...r, cuadra: false, esperado: mejor.marcas.get(r) } : r));
+  return { revisadas: con.length - 1, fallas: mejor.marcas.size, filas: out };
+}
+
 export function marcarDuplicados(nuevos, existentes) {
   const exactos = new Set(existentes.map((m) => clave(m) + '|' + normalizar(m.nota || m.concepto)));
   const posibles = new Set(existentes.map(clave));

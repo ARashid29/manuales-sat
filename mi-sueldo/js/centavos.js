@@ -45,6 +45,7 @@ function aPesos(o, campos) {
 function recorrer(e, f, alArreglo) {
   for (const [lista, campos] of Object.entries(EN_LISTAS)) if (Array.isArray(e[lista])) for (const x of e[lista]) f(x, campos);
   for (const [donde, campos] of EN_OBJETOS) f(donde(e), campos);
+  if (Array.isArray(e.movimientos)) for (const m of e.movimientos) if (obj(m)) f(m.origen, ['saldo']);
   if (obj(e.presupuesto)) alArreglo(e.presupuesto, 'montos', true);
   for (const c of Array.isArray(e.cuentas) ? e.cuentas : []) {
     if (!obj(c)) continue;

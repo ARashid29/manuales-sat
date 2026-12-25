@@ -72,7 +72,7 @@ export async function renglonesDePDF(archivo, { pedirContrasena, alProgreso = ()
       alProgreso(n / doc.numPages);
       const pagina = await doc.getPage(n);
       const contenido = await pagina.getTextContent();
-      renglones.push(...renglonesDePagina(contenido.items));
+      for (const r of renglonesDePagina(contenido.items)) { r.pagina = n; renglones.push(r); }
       pagina.cleanup();
       if (renglones.length > 20000) break;
     }
