@@ -6,6 +6,7 @@ import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
 import { resumenPeriodo } from './resumen.js';
 import { ESTADOS_FACTURA, gastosConFactura, deducibleEnEfectivo } from './facturas.js';
+import { obligacionTarjeta } from './ppngi.js';
 import { TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado, estadoCompraMeses, pagadoEnPeriodo, mesesEntre, mesDelPeriodo } from './finanzas.js';
 
 const L = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -122,13 +123,14 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
   hojas.push({ nombre: 'Ahorros', anchos: [28, 24, 16, 16, 18, 18, 24], filas: fAh, fijarFila: 4, combinar: ['A1:G1', 'A2:G2'], altoFilas: { 1: 28, 2: 30 } });
 
   // ---------- 5. Deudas y tarjetas ----------
-  const fDe = encabezado('Deudas y tarjetas', 'Lo que debes en cada tarjeta, lo que va a meses y tu plan de pagos mes a mes. Revisa siempre tu estado de cuenta.', ['Tarjeta', 'Debes', 'A meses (futuro)', 'Pago para no generar intereses', 'Fecha límite', 'Tasa anual', 'Límite de crédito']);
+  const fDe = encabezado('Deudas y tarjetas', 'Lo que debes en cada tarjeta, lo que va a meses y tu plan de pagos mes a mes. Revisa siempre tu estado de cuenta.', ['Tarjeta', 'Debes', 'A meses (futuro)', 'Pago para no generar intereses', 'Fecha límite', 'Tasa anual', 'Límite de crédito', 'Pagado del periodo', 'Falta']);
   const iniD = fDe.length + 1;
   debes.forEach((c, k) => {
-    const i = infoTarjeta(c, e.movimientos, hoy);
-    fDe.push(alterna([T(c.nombre), { v: i.deudaActual, s: EST.rojo }, $(i.diferido), $(i.pagoNoIntereses), { v: i.fechaLimite, s: EST.fecha }, { v: (+c.tasa || 0) / 100, s: EST.porcentaje }, $(c.limiteCredito || 0)], k));
+    const i = infoTarjeta(c, e.movimientos, hoy), o = obligacionTarjeta(c, e.movimientos, hoy);
+    // El PPNGI solo sale del estado de cuenta: si no está registrado se escribe «Pendiente de registrar».
+    fDe.push(alterna([T(c.nombre), { v: i.deudaActual, s: EST.rojo }, $(i.diferido), o.pendiente ? T('Pendiente de registrar') : $(o.ppngi), { v: o.fechaLimite, s: EST.fecha }, { v: (+c.tasa || 0) / 100, s: EST.porcentaje }, $(c.limiteCredito || 0), $(o.pagado), o.pendiente ? T('—') : $(o.falta)], k));
   });
-  if (debes.length) fDe.push(filaTotal('Total', iniD, fDe.length, [1, 2, 3], 7));
+  if (debes.length) fDe.push(filaTotal('Total', iniD, fDe.length, [1, 2], 9));
   else fDe.push([T('Sin tarjetas de crédito registradas.', EST.nota)]);
   const conCompras = debes.filter((c) => (c.comprasMeses || []).length);
   if (conCompras.length) {
@@ -161,7 +163,7 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
     fDe.push([], [T('Otras deudas y préstamos', EST.subtitulo)], ['Deuda', 'Saldo', 'Tasa / CAT', 'Pago mínimo', 'Día de pago'].map((x) => T(x, EST.encabezado)));
     prest.forEach((d, k) => fDe.push(alterna([T(d.nombre), { v: d.saldo, s: EST.rojo }, { v: (+d.tasa || 0) / 100, s: EST.porcentaje }, $(d.pagoMinimo), T(d.diaPago || '—')], k)));
   }
-  hojas.push({ nombre: 'Deudas y tarjetas', anchos: [24, 22, 18, 26, 16, 14, 18], filas: fDe, fijarFila: 4, combinar: ['A1:G1', 'A2:G2'], altoFilas: { 1: 28, 2: 30 } });
+  hojas.push({ nombre: 'Deudas y tarjetas', anchos: [24, 22, 18, 26, 16, 14, 18, 18, 14], filas: fDe, fijarFila: 4, combinar: ['A1:G1', 'A2:G2'], altoFilas: { 1: 28, 2: 30 } });
 
   // ---------- 6. Movimientos ----------
   const fMov = encabezado('Movimientos', 'Todos tus movimientos, del más reciente al más antiguo. Puedes filtrarlos con las herramientas de Excel.', ['Fecha', 'Tipo', 'Categoría', 'Cuenta', 'Monto', 'Nota']);

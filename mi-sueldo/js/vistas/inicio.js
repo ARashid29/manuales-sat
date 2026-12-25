@@ -1,6 +1,6 @@
 // Tablero: lo que queda hasta el próximo pago, gasto diario, semáforo por categoría, tendencia y alertas.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, sumarMeses, mesClave, nombreMes, fechaLarga, sumar } from '../format.js';
+import { mxn, esc, fecha, hoyISO, sumarDias, sumarMeses, mesClave, nombreMes, fechaLarga, sumar } from '../format.js';
 import { legal, porque } from '../ui.js';
 import { CATEGORIAS, semaforo, montoPropio } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
@@ -11,6 +11,7 @@ import { saldoCuenta, proximosPagos, noDisponible } from '../finanzas.js';
 import { PERIODOS, netoDelUsuario } from '../fiscal.js';
 import { barraSemaforo } from './presupuesto.js';
 import { abrirRegistro } from './movimientos.js';
+import { montoProximo, compromisosTarjetas, listaCompromisos, totalCompromisos } from '../ppngi.js';
 
 function tendencia(e, cfg) {
   const hoy = hoyISO(), datos = [];
@@ -39,7 +40,8 @@ export default {
     const tarjetas = e.cuentas.filter((c) => c.tipo === 'credito');
     const deudaTarjetas = sumar(tarjetas, (c) => Math.max(0, -saldoCuenta(c, e.movimientos)));
     const noDisp = sumar(e.cuentas.filter(noDisponible), (c) => saldoCuenta(c, e.movimientos));
-    const prox = proximosPagos(e, hoy, 15).slice(0, 3);
+    const comp = compromisosTarjetas(e, hoy, hoy, sumarDias(hoy, 35)), tc = totalCompromisos(comp);
+    const prox = proximosPagos(e, hoy, 15).filter((x) => x.tipo !== 'tarjeta').slice(0, 3); // las tarjetas ya van arriba con su PPNGI
     const hayMovs = e.movimientos.length > 0;
     return `
       <h1 class="sr">Inicio: resumen de tu ${per}</h1>
@@ -59,9 +61,11 @@ export default {
           ${noDisp ? `<div><span class="chico">Caja de ahorro (no disponible)</span><br><strong class="monto">${mxn(noDisp)}</strong></div>` : ''}
         </div>
         <ul class="lista detalle">${e.cuentas.slice(0, 6).map((c) => { const s = saldoCuenta(c, e.movimientos); return `<li><span class="crece">${esc(c.nombre)}${c.tipo === 'credito' ? ' <span class="chico">(tarjeta)</span>' : noDisponible(c) ? ' <span class="chico">(no disponible)</span>' : ''}</span><span class="monto ${s < 0 ? 'neg' : ''}">${mxn(c.tipo === 'credito' ? -Math.max(0, -s) : s)}</span></li>`; }).join('')}</ul>
+        ${comp.length ? `<h3>Pagos para no generar intereses</h3>${listaCompromisos(comp, { esc, mxn, fecha })}
+          <p class="chico">${tc.falta > 0 ? `Si pagas lo que falta (${mxn(tc.falta)}), en efectivo y débito te quedarían <strong class="${saldo - tc.falta < 0 ? 'neg' : ''}">${mxn(saldo - tc.falta)}</strong>.` : ''}${tc.pendientes ? ` ${tc.pendientes} tarjeta(s) con el importe pendiente de registrar.` : ''}</p>` : ''}
         <p class="chico">Lo que gastes con cualquiera de tus cuentas, tarjetas incluidas, se suma solo a tu gasto y presupuesto del periodo.</p>`
         : '<p class="vacio">Agrega tu efectivo, tu cuenta de débito y tus tarjetas para ver aquí cuánto tienes y cuánto debes. <a href="#/cuentas">Agregar cuentas</a></p>'}
-        ${prox.length ? `<h3>Próximos pagos</h3><ul class="lista">${prox.map((p) => `<li><span class="crece">${esc(p.nombre)}<br><span class="chico">${fecha(p.fecha)}</span></span><span class="monto">${mxn(p.monto)}</span></li>`).join('')}</ul><a href="#/recordatorios">Ver todos</a>` : ''}
+        ${prox.length ? `<h3>Próximos pagos</h3><ul class="lista">${prox.map((p) => `<li><span class="crece">${esc(p.nombre)}<br><span class="chico">${fecha(p.fecha)}</span></span><span class="monto">${montoProximo(p, mxn)}</span></li>`).join('')}</ul><a href="#/recordatorios">Ver todos</a>` : ''}
       </section>
 
       <section class="tarjeta" aria-labelledby="t-cats">

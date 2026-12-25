@@ -3,6 +3,7 @@ import { redondear as r2, sumar, sumarDias, sumarMeses, difDias, deISO, aISO, di
 import { PERIODOS } from './fiscal.js';
 import { montoPropio, categoria } from './presupuesto.js';
 import { pagoSiguiente, periodoDe } from './periodos.js';
+import { obligacionTarjeta } from './ppngi.js';
 
 // ---------------- Cuentas ----------------
 const ico = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
@@ -330,7 +331,10 @@ export function saldoCuenta(cuenta, movimientos, hasta = null) {
 
 function fechaConDia(y, m, dia) { return aISO(new Date(y, m, Math.min(dia, diasDelMes(y, m)))); }
 
-/** Fechas de corte y límite de una tarjeta y el "pago para no generar intereses". */
+/**
+ * Fechas de corte y límite de una tarjeta y su deuda. El pago para no generar intereses NO se calcula aquí: sale solo
+ * del estado de cuenta registrado (ver ppngi.js).
+ */
 export function infoTarjeta(cuenta, movimientos, hoy) {
   const corteDia = +cuenta.diaCorte || 1, limiteDia = +cuenta.diaLimite || 20;
   const d = deISO(hoy);
@@ -342,14 +346,11 @@ export function infoTarjeta(cuenta, movimientos, hoy) {
   const cc = new Date(c.getFullYear(), c.getMonth() + 1, 1);
   const proximoCorte = fechaConDia(cc.getFullYear(), cc.getMonth(), corteDia);
   const deudaAlCorte = Math.max(0, -saldoCuenta(cuenta, movimientos, ultimoCorte));
-  const pagosDespues = sumar(movimientos
-    .filter((m) => m.fecha > ultimoCorte && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id)))); // suma en centavos
   return {
     ultimoCorte, proximoCorte, fechaLimite,
     deudaActual: Math.max(0, -saldoCuenta(cuenta, movimientos)),
     deudaAlCorte: r2(deudaAlCorte),
     diferido: diferidoTarjeta(cuenta, mesClave(ultimoCorte)),
-    pagoNoIntereses: r2(Math.max(0, deudaAlCorte - diferidoTarjeta(cuenta, mesClave(ultimoCorte), ultimoCorte) - pagosDespues)),
     diasParaLimite: difDias(hoy, fechaLimite),
     disponible: cuenta.limiteCredito ? r2(cuenta.limiteCredito - Math.max(0, -saldoCuenta(cuenta, movimientos))) : null,
   };
@@ -395,15 +396,20 @@ export function costoMensualRecurrente(r) {
 /** Próximos pagos: recurrentes de gasto, fechas límite de tarjetas y deudas con día de pago. */
 export function proximosPagos(e, hoy, dias = 45) {
   const hasta = sumarDias(hoy, dias), lista = [];
+  // Un recurrente que en realidad es el pago de una tarjeta («Pago Nu», categoría Deudas) no se repite: ya va su PPNGI.
+  const tarjetas = e.cuentas.filter((x) => x.tipo === 'credito').map((x) => String(x.nombre || '').toLowerCase()).filter((n) => n.length >= 2);
+  const esPagoDeTarjeta = (r) => r.categoria === 'deudas' && tarjetas.some((n) => String(r.nombre || '').toLowerCase().includes(n));
   for (const r of e.recurrentes) {
-    if (r.pausado || (r.tipo || 'gasto') !== 'gasto') continue;
+    if (r.pausado || (r.tipo || 'gasto') !== 'gasto' || esPagoDeTarjeta(r)) continue;
     let f = r.proxima, g = 0;
     while (f && f <= hasta && g++ < 20) { if (f >= hoy) lista.push({ fecha: f, nombre: r.nombre, monto: r.monto, tipo: 'recurrente', id: r.id, frecuencia: r.frecuencia }); f = avanzarFecha(f, r.frecuencia); }
   }
   for (const c of e.cuentas.filter((x) => x.tipo === 'credito')) {
-    const t = infoTarjeta(c, e.movimientos, hoy);
-    const pp = pagoDelPlan(c.plan, mesClave(t.fechaLimite));
-    if (t.fechaLimite >= hoy && t.fechaLimite <= hasta) lista.push(pp ? { fecha: t.fechaLimite, nombre: `Pago ${pp.n} de ${pp.de} de tu plan: ${c.nombre}`, monto: pp.monto, tipo: 'tarjeta', id: c.id } : { fecha: t.fechaLimite, nombre: `Pago de ${c.nombre} (para no generar intereses)`, monto: t.pagoNoIntereses, tipo: 'tarjeta', id: c.id });
+    // Una sola obligación por tarjeta y corte: el PPNGI del estado de cuenta. El plan solo se menciona, no se suma aparte.
+    const o = obligacionTarjeta(c, e.movimientos, hoy);
+    if (o.fechaLimite < hoy || o.fechaLimite > hasta || o.cubierto || (o.pendiente && o.saldoActual <= 0.005)) continue;
+    const pp = pagoDelPlan(c.plan, mesClave(o.fechaLimite));
+    lista.push({ fecha: o.fechaLimite, nombre: `Pago para no generar intereses: ${c.nombre}`, monto: o.pendiente ? null : o.falta, pendiente: o.pendiente, parcial: !o.pendiente && o.pagado > 0, ppngi: o.ppngi, plan: pp ? pp.monto : null, tipo: 'tarjeta', id: c.id });
   }
   for (const d of e.deudas.filter((x) => x.diaPago && x.saldo > 0)) {
     const h = deISO(hoy);

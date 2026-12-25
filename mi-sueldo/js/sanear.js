@@ -1,6 +1,7 @@
 // Limpieza defensiva de datos que vienen de fuera (respaldos, presupuestos compartidos).
 // Aunque toda vista escapa al pintar, aquí se normalizan tipos, ids y longitudes.
 
+import { normalizarEstado as normalizarEstadoCuenta, MAX_ESTADOS } from './ppngi.js';
 import { normalizarFactura } from './facturas.js';
 
 const CAMPOS_ID = new Set(['id', 'cuentaId', 'cuentaDestinoId', 'categoria', 'metaId', 'deudaId', 'activo', 'objetivo', 'tipo', 'frecuencia', 'periodicidad']);
@@ -78,6 +79,8 @@ function normalizarCuenta(c) {
       return o;
     }) : [];
   }
+  // Estados de cuenta de la tarjeta (v1.18.0): fuente oficial del pago para no generar intereses
+  if ('estados' in c) c.estados = Array.isArray(c.estados) ? c.estados.slice(0, MAX_ESTADOS).map(normalizarEstadoCuenta).filter(Boolean) : [];
   if ('plan' in c) {
     const p = c.plan;
     if (!p || typeof p !== 'object' || !RE_MES.test(p.desde || '') || !Array.isArray(p.pagos) || !p.pagos.length) delete c.plan;
@@ -139,7 +142,7 @@ export function normalizarEstado(e, base) {
   e.cuentas = e.cuentas.filter(conId);
   if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
   e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
-  for (const m of e.movimientos) { if ('aportacionCaja' in m && m.aportacionCaja !== true) delete m.aportacionCaja; if ('origen' in m) { const o = normalizarOrigen(m.origen); if (o) m.origen = o; else delete m.origen; } if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
+  for (const m of e.movimientos) { if ('aportacionCaja' in m && m.aportacionCaja !== true) delete m.aportacionCaja; if ('confirmado' in m && m.confirmado !== true) delete m.confirmado; if ('obligacion' in m && !/^\d{4}-\d{2}-\d{2}$/.test(m.obligacion || '')) delete m.obligacion; if ('origen' in m) { const o = normalizarOrigen(m.origen); if (o) m.origen = o; else delete m.origen; } if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
   e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
   e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
   e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);

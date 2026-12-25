@@ -32,10 +32,12 @@ const ETIQUETAS = {
   fechaLimite: [/fecha limite (?:de|para (?:realizar (?:el|tu|su) )?)?pago/, /pagar antes (?:de|del)/, /fecha limite/],
   pagoNoIntereses: [/pago para no generar intereses/, /pago sin intereses/],
   pagoMinimo: [/pago minimo(?! mas)/],
+  pagoMinimoMsi: [/pago minimo mas (?:compras|mensualidades|cargos|meses|msi)/],
+  saldoCorte: [/saldo (?:deudor )?(?:total )?al corte/],
   saldoTotal: [/saldo deudor total/, /adeudo total/, /saldo total/, /saldo al corte/, /saldo actual/, /deuda total/],
   limiteCredito: [/limite de credito/],
 };
-const TIPO = { fechaCorte: 'fecha', fechaLimite: 'fecha', pagoNoIntereses: 'monto', pagoMinimo: 'monto', saldoTotal: 'monto', limiteCredito: 'monto' };
+const TIPO = { fechaCorte: 'fecha', fechaLimite: 'fecha', pagoNoIntereses: 'monto', pagoMinimo: 'monto', pagoMinimoMsi: 'monto', saldoCorte: 'monto', saldoTotal: 'monto', limiteCredito: 'monto' };
 
 /** Busca el valor (fecha o monto) que sigue a una etiqueta, en la misma línea o la siguiente. */
 function valorTras(lineas, i, pos, tipo) {

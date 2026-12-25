@@ -14,11 +14,12 @@ import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar, leerRespaldo, interpretarRespaldo, importarTodo, obtener, MAX_RESPALDO, cargar as cargarStore, guardarYa, alCambiarGuardado, cambiar } from '../js/store.js';
 import { db, usarBase, VERSION_ESQUEMA } from '../js/db.js';
 import { claveValida } from '../js/cripto.js';
-import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
 import { resumenPeriodo as resumenP } from '../js/resumen.js';
+import { obligacionTarjeta, registrarEstado, normalizarEstado as normalizarEstadoTC, compromisosTarjetas } from '../js/ppngi.js';
+import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { sumar, aCentavos, sumarMeses as sumarMesesF } from '../js/format.js';
-import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, agregarCompraEnPlan, desgloseDelPlan, aplicarCajasAhorro, noDisponible, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
+import { proximosPagos, mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, agregarCompraEnPlan, desgloseDelPlan, aplicarCajasAhorro, noDisponible, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -143,7 +144,7 @@ export async function correr(cargar, informar = () => {}) {
     const c = { id: 't', tipo: 'credito', saldoInicial: 0, diaCorte: 5, diaLimite: 25 };
     const movs = [{ tipo: 'gasto', cuentaId: 't', monto: 1000, fecha: '2026-12-01' }, { tipo: 'gasto', cuentaId: 't', monto: 500, fecha: '2026-12-10' }, { tipo: 'transferencia', cuentaId: 'x', cuentaDestinoId: 't', monto: 400, fecha: '2026-12-12' }];
     const i = infoTarjeta(c, movs, '2026-12-15');
-    igual(i.ultimoCorte, '2026-12-05'); igual(i.fechaLimite, '2026-12-25'); igual(i.pagoNoIntereses, 600); igual(i.deudaActual, 1100);
+    igual(i.ultimoCorte, '2026-12-05'); igual(i.fechaLimite, '2026-12-25'); igual(i.deudaActual, 1100);
   });
   await prueba('Recurrentes vencidos se registran solos y avanzan su fecha', () => {
     const e = { recurrentes: [{ id: 'r', nombre: 'Renta', monto: 5000, categoria: 'vivienda', frecuencia: 'mensual', proxima: '2026-10-01' }], movimientos: [] };
@@ -330,9 +331,8 @@ export async function correr(cargar, informar = () => {}) {
   });
   await prueba('Tarjeta: el pago para no generar intereses descuenta las mensualidades futuras', () => {
     const c = { id: 't', tipo: 'credito', saldoInicial: -23000, diaCorte: 5, diaLimite: 25, comprasMeses: [{ monto: 12000, meses: 12, pagadas: 4, mesInicio: '2027-01', incluida: true }, { monto: 6000, meses: 6, pagadas: 0, mesInicio: '2027-01', incluida: true }] };
-    const i = infoTarjeta(c, [], '2026-12-20'); cerca(i.diferido, 14000); cerca(i.pagoNoIntereses, 9000);
+    const i = infoTarjeta(c, [], '2026-12-20'); cerca(i.diferido, 14000);
     const nueva = { ...c, comprasMeses: [{ monto: 6000, meses: 6, pagadas: 0, mesInicio: '2027-01', incluida: false, fecha: '2026-12-10' }] };
-    cerca(infoTarjeta(nueva, [], '2026-12-20').pagoNoIntereses, 23000);
   });
   await prueba('Plan automático: los tres modos dejan la deuda exactamente en cero', () => {
     const obl = mensualidadesFuturas([{ monto: 12000, meses: 12, pagadas: 4, mesInicio: '2027-01' }, { monto: 6000, meses: 6, mesInicio: '2027-01' }], '2026-12');
@@ -582,6 +582,42 @@ export async function correr(cargar, informar = () => {}) {
     igual(r.promedio.periodos, 2, 'septiembre sin ingresos no cuenta'); igual(r.base, 9000, '(6000 + 12000) / 2');
     e.config.ingreso = 'fijo'; r = resumenP(e, cfg, '2026-12-20');
     igual(r.ingreso, 10500, 'con sueldo fijo se supone el sueldo más lo extra'); igual(r.base, 8000);
+  });
+  await prueba('PPNGI: solo del estado de cuenta; pendiente si no está; abonos parciales, cubierto y confirmado', () => {
+    const hoy = '2026-12-30';
+    const c = { id: 'nu', nombre: 'Nu', tipo: 'credito', saldoInicial: -19000, diaCorte: 27, diaLimite: 7 };
+    const movs = [];
+    let o = obligacionTarjeta(c, movs, hoy);
+    verdad(o.pendiente, 'sin estado registrado'); igual(o.ppngi, null); igual(o.falta, null); igual(o.saldoActual, 19000, 'el saldo se muestra aparte');
+    igual(o.fechaLimite, '2027-01-07'); verdad(!o.cubierto);
+    registrarEstado(c, { corte: '2026-12-27', fechaLimite: '2027-01-07', ppngi: 4250, minimo: 600, minimoMsi: 1350, saldoCorte: 19000 }, hoy);
+    o = obligacionTarjeta(c, movs, hoy);
+    verdad(!o.pendiente); igual(o.ppngi, 4250, 'PPNGI ≠ saldo al corte ≠ saldo actual'); igual(o.saldoCorte, 19000); igual(o.minimo, 600); igual(o.minimoMsi, 1350);
+    movs.push({ id: 'p1', tipo: 'transferencia', monto: 1000, fecha: '2026-12-29', cuentaId: 'deb', cuentaDestinoId: 'nu', obligacion: '2026-12-27', confirmado: true });
+    movs.push({ id: 'p2', tipo: 'transferencia', monto: 500, fecha: '2026-12-29', cuentaId: 'deb', cuentaDestinoId: 'nu', obligacion: '2026-11-27' });
+    o = obligacionTarjeta(c, movs, hoy);
+    igual(o.pagado, 1000, 'un pago ligado a otro corte no cuenta'); igual(o.falta, 3250); igual(o.confirmado, 1000); verdad(!o.cubierto);
+    movs.push({ id: 'p3', tipo: 'transferencia', monto: 3250, fecha: '2026-12-30', cuentaId: null, cuentaDestinoId: 'nu' });
+    o = obligacionTarjeta(c, movs, hoy);
+    verdad(o.cubierto, 'cubierto al completar el importe'); igual(o.falta, 0); igual(o.pagado, 4250); igual(o.confirmado, 1000, 'registrado ≠ confirmado');
+    verdad(obligacionTarjeta(c, movs, '2027-01-28').pendiente, 'nuevo corte sin estado registrado: pendiente otra vez');
+    // el estado se reemplaza si es del mismo corte, y se descarta si las fechas no cuadran
+    registrarEstado(c, { corte: '2026-12-27', fechaLimite: '2027-01-07', ppngi: 4300 }, hoy); igual(c.estados.length, 1); igual(c.estados[0].ppngi, 4300);
+    igual(normalizarEstadoTC({ corte: '2027-01-07', fechaLimite: '2026-12-27', ppngi: 1 }), null); igual(normalizarEstadoTC({ corte: '2026-12-27', fechaLimite: '2027-01-07', ppngi: -5 }).ppngi, null);
+    // calendario y presupuesto: una sola obligación por tarjeta
+    const e = { cuentas: [c, { ...c, id: 'cero', nombre: 'Cero', saldoInicial: 0, estados: [] }], movimientos: movs.slice(0, 2), recurrentes: [{ id: 'r', nombre: 'Pago Nu', categoria: 'deudas', monto: 900, frecuencia: 'mensual', proxima: '2027-01-05' }], deudas: [] };
+    const l = compromisosTarjetas(e, hoy, '2026-12-30', '2027-01-14'); igual(l.length, 1, 'la tarjeta en ceros sin estado no aparece'); igual(l[0].falta, 3300);
+    const pp = proximosPagos(e, hoy, 30); igual(pp.filter((x) => x.tipo === 'tarjeta').length, 1); igual(pp.find((x) => x.tipo === 'tarjeta').monto, 3300);
+    verdad(!pp.some((x) => x.tipo === 'recurrente'), 'el recurrente «Pago Nu» no se duplica');
+    // centavos ida y vuelta
+    const g = estadoACentavos({ version: 1, cuentas: [c], movimientos: [] }); igual(g.cuentas[0].estados[0].ppngiCentavos, 430000);
+    igual(estadoAPesos(g).cuentas[0].estados[0].ppngi, 4300); igual(estadoAPesos(g).cuentas[0].estados[0].minimo, null);
+    const ec = leerEstadoCuenta('Fecha de corte: 27/12/2026\nFecha límite de pago: 07/01/2027\nPago para no generar intereses: $4,250.00\nPago mínimo: $600.00\nPago mínimo más compras a meses: $1,350.00\nSaldo al corte: $19,000.00').datos;
+    igual(ec.pagoNoIntereses, 4250); igual(ec.pagoMinimo, 600, 'el mínimo no se confunde con mínimo + meses'); igual(ec.pagoMinimoMsi, 1350); igual(ec.saldoCorte, 19000);
+    const n2 = normalizarEstado(sanear(structuredClone(estadoAPesos(estadoACentavos({ ...estadoInicial('X'), cuentas: [c] })))), estadoInicial('X'));
+    igual(n2.cuentas[0].estados[0].fechaLimite, '2027-01-07', 'el estado sobrevive al guardar y leer'); igual(n2.cuentas[0].estados[0].ppngi, 4300);
+    // el pago de tarjeta no es gasto
+    igual(gastoPorCategoria(movs, '2026-12-01', '2026-12-31').otros, undefined);
   });
   await prueba('Plan de Nu: compra a meses ya incluida (750, faltan 5) y compra nueva de 50 → ese mes paga 800 de compras', () => {
     const hoy = '2026-12-25';

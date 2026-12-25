@@ -57,6 +57,7 @@ function convertir(e, aCent) {
     const n = { ...c };
     if (Array.isArray(c.comprasMeses)) n.comprasMeses = c.comprasMeses.map((x) => fix(x, ['monto']));
     if (obj(c.plan)) n.plan = arreglo(fix(c.plan, ['total', 'monto']), 'pagos');
+    if (Array.isArray(c.estados)) n.estados = c.estados.map((x) => fix(x, ['ppngi', 'minimo', 'minimoMsi', 'saldoCorte'])); // estados de cuenta (v1.18.0)
     return n;
   });
   if (obj(e.config)) r.config = fix(e.config, ['salario', 'otrosIngresosFijos']);

@@ -186,3 +186,11 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 ## Revisión registrada (25/12/2026, v1.17.0: compras desde el plan, presupuesto mes con mes e ingreso variable)
 - Formularios nuevos (compra desde «Ver mi plan», tipo de ingreso): todo dato se valida (montos positivos, plazos de la lista, mensualidades restantes 1–120, nombre hasta 40 caracteres) y se pinta escapado. `config.ingreso` solo acepta `fijo` o `variable` al importar respaldos.
 - Sin red, sin dependencias y sin cambios en la CSP o el cifrado. 120/120 pruebas (Node), 119/119 (navegador) y 16/16 ataques.
+
+## Revisión registrada (25/12/2026, v1.18.0: pago para no generar intereses)
+- Estados de cuenta por tarjeta (`cuentas[].estados`, máximo 24): fechas de corte y límite validadas (la límite después del corte) e importes opcionales de 0 a 10 000 millones; lo alterado en un respaldo se descarta. Los importes se guardan en centavos.
+- El campo se llama `fechaLimite` y no `limite`, porque el sanitizador trata `limite` como número (límite de crédito); hay una prueba de regresión de guardar → leer.
+- Pagos de tarjeta: transferencias con `obligacion` (fecha de corte validada) y `confirmado` (solo `true`). No son gasto: no cuentan en el presupuesto.
+- El PPNGI nunca se estima: sin estado registrado se muestra «Pendiente de registrar». Se quitó la estimación anterior de `infoTarjeta`.
+- Todo dato del estado de cuenta (también el leído del PDF) se pinta escapado o como cifra formateada. Sin red, sin dependencias y sin cambios en la CSP o el cifrado.
+- 121/121 pruebas (Node), 120/120 (navegador) y 16/16 ataques.

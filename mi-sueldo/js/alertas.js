@@ -1,7 +1,8 @@
 // Alertas suaves dentro de la app (sin notificaciones push). Lenguaje positivo, sin culpar.
 import { mxn, fecha, difDias, hoyISO } from './format.js';
 import { CATEGORIAS } from './presupuesto.js';
-import { infoTarjeta, metaAtrasada, porcentajeDeuda, aportacionSugerida, proximosPagos } from './finanzas.js';
+import { obligacionTarjeta } from './ppngi.js';
+import { metaAtrasada, porcentajeDeuda, aportacionSugerida, proximosPagos } from './finanzas.js';
 import { PERIODOS } from './fiscal.js';
 import { resumenPeriodo } from './resumen.js';
 import { nombrePeriodo } from './periodos.js';
@@ -23,10 +24,11 @@ export function calcularAlertas(e, cfg, hoy = hoyISO()) {
   }
 
   for (const c of e.cuentas.filter((x) => x.tipo === 'credito')) {
-    const t = infoTarjeta(c, e.movimientos, hoy);
-    if (t.pagoNoIntereses > 0 && t.diasParaLimite >= 0 && t.diasParaLimite <= 7) {
-      lista.push({ id: `tc-${c.id}-${t.fechaLimite}`, nivel: t.diasParaLimite <= 2 ? 'rojo' : 'amarillo', texto: `El pago de tu tarjeta ${c.nombre} vence el ${fecha(t.fechaLimite)}. Paga ${mxn(t.pagoNoIntereses)} para no generar intereses.`, enlace: '#/cuentas' });
-    }
+    const o = obligacionTarjeta(c, e.movimientos, hoy);
+    if (o.cubierto || o.diasParaLimite < 0 || o.diasParaLimite > 7 || (o.pendiente && o.saldoActual <= 0.005)) continue;
+    lista.push({ id: `tc-${c.id}-${o.fechaLimite}`, nivel: o.diasParaLimite <= 2 ? 'rojo' : 'amarillo', enlace: '#/cuentas',
+      texto: o.pendiente ? `Tu tarjeta ${c.nombre} vence el ${fecha(o.fechaLimite)}. Registra el pago para no generar intereses de tu estado de cuenta.`
+        : `Tu tarjeta ${c.nombre} vence el ${fecha(o.fechaLimite)}. Para no generar intereses te faltan ${mxn(o.falta)}.` });
   }
 
   for (const m of e.metas) {

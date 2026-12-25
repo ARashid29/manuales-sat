@@ -1,6 +1,7 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
-import { mxn, esc, parseMonto, pct, hoyISO, nombreMes } from '../format.js';
+import { mxn, esc, parseMonto, pct, hoyISO, nombreMes, fecha } from '../format.js';
+import { compromisosTarjetas, listaCompromisos, totalCompromisos } from '../ppngi.js';
 import { toast, confirmar, legal, porque, activarPestanas, descargarExcel } from '../ui.js';
 
 let pestana = 'necesidades';
@@ -20,6 +21,16 @@ export function barraSemaforo(gastado, presup) {
 
 const corta = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${nombreMes(m - 1, true)}`; };
 const rango = (p) => `${corta(p.inicio)} – ${corta(p.fin)}`;
+/** Compromisos de tarjetas (PPNGI) con fecha límite en este periodo: flujo de efectivo, no gasto. */
+function compromisos(e, r) {
+  const lista = compromisosTarjetas(e, hoyISO(), r.periodo.inicio, r.periodo.fin);
+  if (!lista.length) return '';
+  const t = totalCompromisos(lista);
+  return `<section class="tarjeta"><h2>Compromisos de este periodo</h2>
+    <p class="chico">Pagos para no generar intereses de tus tarjetas. Por pagar: <strong>${mxn(t.falta)}</strong>${t.pendientes ? ` y ${t.pendientes} pendiente(s) de registrar` : ''}.</p>
+    ${listaCompromisos(lista, { esc, mxn, fecha })}
+    <p class="chico detalle">No cuentan en «Gasto vs presupuesto»: pagar la tarjeta liquida compras que ya se contaron cuando las hiciste. Sí salen de tu efectivo, por eso conviene apartarlos. <a href="#/cuentas">Ver tarjetas</a></p></section>`;
+}
 /** Tabla de los últimos 6 periodos (desde el que se está viendo): lo gastado contra el presupuesto. */
 function historial(e, ctx, per, totalPres) {
   const filas = Array.from({ length: 6 }, (_, k) => resumenPeriodo(e, ctx.fiscal, hoyISO(), desp - k));
@@ -48,6 +59,7 @@ export default {
       </div>
       <p class="sec">Gastado en este periodo: <strong>${mxn(r.gastos)}</strong>, de todas tus cuentas (tarjetas incluidas). ${r.variable ? `Tu presupuesto usa ${r.promedio ? "tu ingreso promedio" : "tu ingreso estimado"}` : `Tu ingreso`} por ${per}: <strong>${mxn(r.base)}</strong>.</p>
       ${r.sinCategoria ? `<div class="aviso amarillo"><strong>${mxn(r.sinCategoria)} sin categoría</strong> se cuentan en «Otros». <a href="#/hormiga">Clasificarlos</a> los pasa a su categoría.</div>` : ''}
+      ${desp === 0 ? compromisos(e, r) : ''}
       ${historial(e, ctx, per, totalPres)}
       <div class="tarjeta">
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>

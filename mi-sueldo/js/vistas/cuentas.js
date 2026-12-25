@@ -11,6 +11,7 @@ import {
   rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago, editarCompraMeses, agregarCompraEnPlan, desgloseDelPlan,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
+import { obligacionTarjeta, registrarEstado } from '../ppngi.js';
 import { nombrePeriodo, periodoDe } from '../periodos.js';
 
 let RETENCION = 0; // % anual de retención de ISR sobre el capital (config del año)
@@ -80,21 +81,38 @@ function tarjetaCredito(e, c) {
   // Concluidas (sin mensualidades pendientes o tarjeta saldada) no se cuentan aquí; se ven al abrir las compras de la tarjeta.
   const compras = i.deudaActual > 0.005 ? (c.comprasMeses || []).filter((x) => estadoCompraMeses(x, mesClave(i.ultimoCorte)).restantes > 0) : [];
   const planTerminado = c.plan && !pp && mesesEntre(c.plan.desde, mes) >= c.plan.pagos.length;
-  const montoPagar = pp ? falta : i.pagoNoIntereses;
+  const o = obligacionTarjeta(c, e.movimientos, hoy);
+  const dias = o.diasParaLimite;
+  const cuando = dias > 1 ? `faltan ${dias} días` : dias === 1 ? 'mañana' : dias === 0 ? 'hoy' : 'ya pasó';
+  const nivel = o.cubierto ? 'verde' : o.vencido ? 'rojo' : (o.pendiente || dias <= 5) && i.deudaActual > 0.005 ? 'amarillo' : 'info';
+  const fila = (txt, v) => `<li><span class="crece">${txt}</span><span class="monto">${v === null ? '<span class="chico">no registrado</span>' : mxn(v)}</span></li>`;
   return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${ICO('credit_card')}</span>
-    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes <strong class="neg">${mxn(i.deudaActual)}</strong>${i.diferido && i.deudaActual > 0.005 ? ` · ${mxn(i.diferido)} a meses` : ''}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
+    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes hoy ${mxn(i.deudaActual)}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
     ${btnEditar(c)}
-    <div style="flex-basis:100%" class="aviso ${montoPagar > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
-      ${pp ? `<div><strong>Tu plan: pago ${pp.n} de ${pp.de} (${esc(etiquetaPeriodo(c, mes))}) · ${mxn(pp.monto)}</strong></div>
-        <div class="chico">${falta > 0 ? `Llevas ${mxn(pagado)}; te faltan <strong>${mxn(falta)}</strong>.` : `${ICO('check_circle')} Ya cubriste el pago de este mes.`}</div>
-        ${pp.monto + 0.005 < i.pagoNoIntereses && +c.tasa > 0 ? `<div class="chico">Ojo: el pago para no generar intereses es ${mxn(i.pagoNoIntereses)}; si pagas menos, el resto genera intereses (tu plan ya los considera si así lo elegiste).</div>` : `<div class="chico detalle">Pago para no generar intereses este corte: ${mxn(i.pagoNoIntereses)}.</div>`}`
-      : `<div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>`}
+    <div style="flex-basis:100%" class="aviso ${nivel} ppngi">
+      <div class="sec chico">Pago para no generar intereses</div>
+      ${o.pendiente
+        ? `<div class="grande ppngi-monto">Pendiente de registrar</div>
+           <div class="chico">Escribe el importe de tu estado de cuenta del corte del ${fecha(o.corte)}. No lo calculamos: tu saldo actual o al corte no es lo mismo.</div>`
+        : `<div class="grande ppngi-monto ${o.cubierto ? 'pos' : ''}">${mxn(o.ppngi)}</div>
+           <div>${o.cubierto ? `${ICO('check_circle')} <strong>Cubierto</strong>${o.confirmado + 0.005 < o.pagado ? ' · falta confirmar algún pago con tu banco' : ''}`
+             : o.pagado > 0 ? `Llevas ${mxn(o.pagado)}; te faltan <strong>${mxn(o.falta)}</strong>.` : ''}</div>`}
+      <div><strong>Fecha límite: ${fecha(o.fechaLimite)}</strong> (${cuando})${o.vencido ? ' · <strong>vencido</strong>' : ''}</div>
+      <ul class="lista ppngi-otros">
+        ${fila('Pago mínimo', o.minimo)}${fila('Pago mínimo + compras a meses', o.minimoMsi)}${fila('Saldo al corte', o.saldoCorte)}
+        <li><span class="crece">Saldo actual</span><span class="monto">${mxn(o.saldoActual)}</span></li>
+      </ul>
+      ${o.pagos.length ? `<details class="detalle"><summary class="chico">Pagos de este periodo (${o.pagos.length}) · registrado ${mxn(o.pagado)} · confirmado ${mxn(o.confirmado)}</summary>
+        <ul class="lista">${o.pagos.map((m) => `<li><span class="crece chico">${fecha(m.fecha)} · ${esc(e.cuentas.find((x) => x.id === m.cuentaId)?.nombre || (m.tipo === 'ingreso' ? 'Abono directo' : 'Cuenta borrada'))}</span><span class="monto">${mxn(m.monto)}</span>
+          ${m.confirmado ? `<span class="chip">confirmado</span>` : `<button type="button" class="btn sec2 chico2" data-confirmar="${esc(m.id)}">Confirmar</button>`}</li>`).join('')}</ul></details>` : ''}
+      ${pp ? `<div class="chico">Tu plan este mes: pago ${pp.n} de ${pp.de} (${esc(etiquetaPeriodo(c, mes))}) · ${mxn(pp.monto)}${falta > 0 ? `, te faltan ${mxn(falta)}` : ', cubierto'}.${!o.pendiente && pp.monto + 0.005 < o.ppngi ? ' Es menos que el PPNGI: la diferencia puede generar intereses.' : ''}</div>` : ''}
       ${planTerminado ? `<div class="chico">${ICO('celebration')} Terminaste los pagos de tu plan.</div>` : ''}
-      <div class="chico">Fecha límite: ${fecha(i.fechaLimite)} (${i.diasParaLimite >= 0 ? `faltan ${i.diasParaLimite} días` : 'ya pasó'})<span class="detalle"> · Último corte: ${fecha(i.ultimoCorte)} · Próximo corte: ${fecha(i.proximoCorte)}</span></div>
-      ${i.diferido && i.deudaActual > 0.005 ? `<div class="chico detalle">No incluye ${mxn(i.diferido)} de mensualidades futuras de tus compras a meses: esas se cobran en los siguientes cortes.</div>` : ''}
-      <div class="chico detalle">Las compras después del corte se pagan hasta el siguiente periodo.</div>
+      <div class="chico solo-simple">Paga el PPNGI para evitar intereses; pagar solo el mínimo puede generarlos.</div>
+      <div class="chico detalle">Pagar solo el mínimo puede generar intereses sobre lo que quede. El PPNGI es la opción prioritaria para evitarlos sobre las compras del periodo, según las condiciones de tu banco. No incluye mensualidades futuras de compras a meses que aún no se cobran. El pago de tarjeta liquida deuda: no cuenta como gasto en tu presupuesto (las compras ya contaron cuando las hiciste).</div>
+      <div class="chico detalle">Corte: ${fecha(o.corte)} · Próximo corte: ${fecha(i.proximoCorte)}${o.estado ? ` · Importes ${o.estado.fuente === 'estado' ? 'leídos de tu estado de cuenta' : 'capturados por ti'}` : ''}</div>
       <div class="acciones" style="margin-top:.5rem">
-        <button type="button" class="btn chico2" data-pagar="${esc(c.id)}" data-monto="${montoPagar}">Registrar pago</button>
+        <button type="button" class="btn chico2" data-pagar="${esc(c.id)}">Registrar pago</button>
+        <button type="button" class="btn ${o.pendiente ? '' : 'sec2'} chico2" data-estado="${esc(c.id)}">${ICO('receipt_long')} ${o.pendiente ? 'Registrar estado de cuenta' : 'Editar estado de cuenta'}</button>
         <button type="button" class="btn sec2 chico2" data-plan="${esc(c.id)}">${ICO('calendar_month')} ${c.plan ? 'Ver mi plan' : 'Repartir mi deuda'}</button>
         <button type="button" class="btn sec2 chico2" data-msi="${esc(c.id)}">${ICO('receipt_long')} Compras a meses${compras.length ? ` (${compras.length})` : ''}</button>
       </div>
@@ -147,17 +165,92 @@ export default {
         const c = buscar(b.dataset.comparar);
         try { sessionStorage.setItem('ms-comparar', JSON.stringify({ nombre: c.nombre, tasa: +c.rendimiento || 0, saldo: saldoCuenta(c, store.obtener().movimientos) })); } catch { /* sin almacenamiento */ }
         location.hash = '#/comparador';
-      } else if (b.dataset.pagar) {
-        const e = store.obtener();
-        const origen = e.cuentas.find((c) => c.tipo === 'debito') || e.cuentas.find((c) => c.tipo === 'efectivo');
-        abrirRegistro({ tipo: 'transferencia', monto: +b.dataset.monto || '', cuentaOrigen: origen?.id, cuentaDestino: b.dataset.pagar });
+      } else if (b.dataset.pagar) pagarTarjeta(buscar(b.dataset.pagar));
+      else if (b.dataset.estado) capturarEstado(buscar(b.dataset.estado));
+      else if (b.dataset.confirmar) {
+        store.cambiar((s) => { const m = s.movimientos.find((x) => x.id === b.dataset.confirmar); if (m) m.confirmado = true; });
+        toast('Pago confirmado con tu banco.');
       }
     });
   },
 };
 
+// ---------------- Estado de cuenta y pagos de tarjeta (PPNGI) ----------------
+/** Captura a mano los importes oficiales del estado de cuenta de un corte. */
+export function capturarEstado(c, previo = null) {
+  if (!c) return;
+  const hoy = hoyISO();
+  const o = obligacionTarjeta(c, store.obtener().movimientos, hoy);
+  const v = previo || o.estado || { corte: o.corte, fechaLimite: o.fechaLimite };
+  const campo = (id, nombre, etiqueta, ayuda) => `<label for="${id}">${etiqueta}${ayuda ? ` <span class="ayuda">${ayuda}</span>` : ''}</label><input id="${id}" name="${nombre}" inputmode="decimal" value="${v[nombre] ?? ''}" placeholder="Como aparece en tu estado de cuenta">`;
+  abrirDialogo(`
+    <h2>Estado de cuenta · ${esc(c.nombre)}</h2>
+    <p class="chico">Copia los importes tal como vienen en tu estado de cuenta. Solo el pago para no generar intereses es obligatorio. También puedes leerlos del PDF en <a href="#/importar">Importar</a>.</p>
+    <form novalidate>
+      <div class="rejilla"><div><label for="ec-c">Fecha de corte</label><input id="ec-c" name="corte" type="date" value="${esc(v.corte)}" required></div>
+        <div><label for="ec-l">Fecha límite de pago</label><input id="ec-l" name="fechaLimite" type="date" value="${esc(v.fechaLimite)}" required></div></div>
+      ${campo('ec-p', 'ppngi', 'Pago para no generar intereses', 'A veces dice «pago sin intereses».')}
+      ${campo('ec-m', 'minimo', 'Pago mínimo', 'Opcional.')}
+      ${campo('ec-mm', 'minimoMsi', 'Pago mínimo + compras a meses', 'Opcional.')}
+      ${campo('ec-s', 'saldoCorte', 'Saldo al corte', 'Opcional.')}
+      <p class="chico neg" id="ec-err" role="alert"></p>
+      <div class="acciones"><button class="btn">Guardar</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+    </form>`, {
+    onSubmit: (d, form) => {
+      const err = form.querySelector('#ec-err');
+      const num = (x) => (String(x).trim() === '' ? null : parseMonto(x));
+      const datos = { corte: d.corte, fechaLimite: d.fechaLimite, ppngi: num(d.ppngi), minimo: num(d.minimo), minimoMsi: num(d.minimoMsi), saldoCorte: num(d.saldoCorte), fuente: previo?.fuente || 'manual' };
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(datos.corte) || !/^\d{4}-\d{2}-\d{2}$/.test(datos.fechaLimite)) { err.textContent = 'Escribe las fechas de corte y límite.'; return false; }
+      if (datos.fechaLimite <= datos.corte) { err.textContent = 'La fecha límite debe ser después del corte.'; return false; }
+      if (datos.ppngi === null || !(datos.ppngi >= 0)) { err.textContent = 'Escribe el pago para no generar intereses con números (puede ser 0).'; form.ppngi.focus(); return false; }
+      for (const k of ['minimo', 'minimoMsi', 'saldoCorte']) if (datos[k] !== null && !(datos[k] >= 0)) { err.textContent = 'Revisa los importes opcionales: solo números o déjalos vacíos.'; form[k].focus(); return false; }
+      let ok = false;
+      store.cambiar((s) => { ok = !!registrarEstado(s.cuentas.find((x) => x.id === c.id), datos, hoy); });
+      if (!ok) { err.textContent = 'No se pudo guardar. Revisa los datos.'; return false; }
+      toast('Estado de cuenta guardado.');
+    },
+  });
+}
+
+/** Registra un pago a la tarjeta: cuenta de origen, periodo (obligación) y si ya está confirmado por el banco. */
+export function pagarTarjeta(c) {
+  if (!c) return;
+  const e = store.obtener(), hoy = hoyISO();
+  const o = obligacionTarjeta(c, e.movimientos, hoy);
+  const origenes = e.cuentas.filter((x) => x.tipo !== 'credito' && !noDisponible(x));
+  const def = origenes.find((x) => x.tipo === 'debito') || origenes[0];
+  const periodos = [...new Map([[o.corte, o], ...(c.estados || []).map((x) => [x.corte, x])]).keys()].slice(0, 6);
+  abrirDialogo(`
+    <h2>Pago a ${esc(c.nombre)}</h2>
+    <p class="chico">${o.pendiente ? 'El pago para no generar intereses de este corte está pendiente de registrar.' : o.cubierto ? 'El pago para no generar intereses de este corte ya está cubierto.' : `Para no generar intereses te faltan <strong>${mxn(o.falta)}</strong> (fecha límite ${fecha(o.fechaLimite)}).`}</p>
+    <form novalidate>
+      <label for="pt-m">Monto pagado</label><input id="pt-m" name="monto" class="input-monto" inputmode="decimal" value="${!o.pendiente && o.falta > 0 ? o.falta : ''}" autofocus>
+      <label for="pt-o">¿Desde qué cuenta pagaste?</label><select id="pt-o" name="origen">${origenes.map((x) => `<option value="${esc(x.id)}" ${x === def ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}<option value="">Otra (no registrada en la app)</option></select>
+      <label for="pt-f">Fecha del pago</label><input id="pt-f" name="fecha" type="date" value="${hoy}">
+      <label for="pt-p">¿A qué corte corresponde?</label><select id="pt-p" name="obligacion">${periodos.map((k) => `<option value="${k}">Corte del ${fecha(k)}</option>`).join('')}</select>
+      <label class="fila" style="gap:.5rem;justify-content:flex-start;margin-top:.75rem"><input type="checkbox" name="confirmado"> Ya aparece en mi banco (confirmado)</label>
+      <p class="chico detalle">Un pago registrado es el que tú anotas; confirmado, el que ya ves aplicado en tu banco o estado de cuenta. No cuenta como gasto: solo mueve dinero de tu cuenta a la tarjeta.</p>
+      <p class="chico neg" id="pt-err" role="alert"></p>
+      <div class="acciones"><button class="btn">Guardar pago</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+    </form>`, {
+    onSubmit: (d, form) => {
+      const monto = parseMonto(d.monto), err = form.querySelector('#pt-err');
+      if (!(monto > 0) || monto > 1e9) { err.textContent = 'Escribe el monto pagado con números.'; form.monto.focus(); return false; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(d.fecha)) { err.textContent = 'Elige la fecha del pago.'; return false; }
+      const origen = origenes.some((x) => x.id === d.origen) ? d.origen : null;
+      const obligacion = periodos.includes(d.obligacion) ? d.obligacion : o.corte;
+      store.cambiar((s) => {
+        // Transferencia (liquidación de deuda, no gasto). Sin cuenta de origen registrada, cuentaId queda en null.
+        s.movimientos.push({ id: uid(), tipo: 'transferencia', monto, fecha: d.fecha, cuentaId: origen, cuentaDestinoId: c.id, nota: `Pago de tarjeta ${c.nombre}${origen ? '' : ' desde otra cuenta'}`.slice(0, 80), obligacion, ...(d.confirmado ? { confirmado: true } : {}) });
+      });
+      const n = obligacionTarjeta(store.obtener().cuentas.find((x) => x.id === c.id), store.obtener().movimientos, hoy);
+      toast(n.pendiente ? 'Pago guardado. Registra tu estado de cuenta para saber cuánto falta.' : n.cubierto ? 'Pago guardado: PPNGI cubierto.' : `Pago guardado. Te faltan ${mxn(n.falta)} para no generar intereses.`);
+    },
+  });
+}
+
 // ---------------- Alta y edición ----------------
-const CLASES = { tienes: 'Dinero que tienes', debes: 'Dinero que debes' };
+const CLASES ={ tienes: 'Dinero que tienes', debes: 'Dinero que debes' };
 const AYUDA_SALDO = {
   tienes: ['¿Cuánto tienes hoy?', 'El saldo que ves hoy en tu banco o app.'],
   debes: ['¿Cuánto debes hoy?', 'La deuda total de tu estado de cuenta o app, incluidas las compras a meses. Escríbela en positivo.'],

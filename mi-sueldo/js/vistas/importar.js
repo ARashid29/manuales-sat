@@ -4,6 +4,7 @@ import { mxn, esc, fecha, uid, hoyISO, mesClave, sumarMeses, pct } from '../form
 import { leerXLSX } from '../xlsx.js';
 import { leerEstadoCuenta } from '../estado-cuenta.js';
 import { saldoCuenta, infoTarjeta } from '../finanzas.js';
+import { registrarEstado } from '../ppngi.js';
 import { agregarCompraMeses } from './cuentas.js';
 import { toast, leerArchivo, legal, botonArchivos, pedirTexto, abrirDialogo } from '../ui.js';
 import { movimientosDePDF, textoDeRenglones } from '../pdf-movimientos.js';
@@ -29,6 +30,9 @@ function vistaTarjeta(e) {
   if (datos.fechaLimite) opc.push(['limite', `Día límite de pago: <strong>${diaDe(datos.fechaLimite)}</strong> (${fecha(datos.fechaLimite)})`, diaDe(datos.fechaLimite) !== +c.diaLimite]);
   if (datos.limiteCredito) opc.push(['lc', `Límite de crédito: <strong>${mxn(datos.limiteCredito)}</strong>`, datos.limiteCredito !== +c.limiteCredito]);
   if (datos.tasa) opc.push(['tasa', `Tasa de interés anual: <strong>${pct(datos.tasa, 1)}</strong>`, datos.tasa !== +c.tasa]);
+  // Importes oficiales del corte → estado de cuenta de la tarjeta (fuente del pago para no generar intereses)
+  const saldoCorteEC = datos.saldoCorte ?? datos.saldoTotal ?? null;
+  if (datos.fechaCorte && datos.fechaLimite && datos.fechaLimite > datos.fechaCorte && [datos.pagoNoIntereses, datos.pagoMinimo, datos.pagoMinimoMsi].some((x) => x != null)) opc.push(['ec', `Guardar el estado de cuenta del corte del ${fecha(datos.fechaCorte)}: pago para no generar intereses <strong>${datos.pagoNoIntereses != null ? mxn(datos.pagoNoIntereses) : 'no encontrado'}</strong>${datos.pagoMinimo != null ? ` · mínimo ${mxn(datos.pagoMinimo)}` : ''}${datos.pagoMinimoMsi != null ? ` · mínimo + meses ${mxn(datos.pagoMinimoMsi)}` : ''}${saldoCorteEC != null ? ` · saldo al corte ${mxn(saldoCorteEC)}` : ''}`, true]);
   if (datos.saldoTotal) opc.push(['saldo', `Ajustar lo que debes de ${mxn(deudaHoy)} a <strong>${mxn(datos.saldoTotal)}</strong> (saldo del estado de cuenta). Úsalo si no has registrado movimientos después del corte.`, false]);
   return `<h1>Revisa el resumen de tu tarjeta</h1>
     <div class="tarjeta">
@@ -229,6 +233,7 @@ export default {
           if (marc('limite')) { c.diaLimite = diaDe(datos.fechaLimite); n++; }
           if (marc('lc')) { c.limiteCredito = datos.limiteCredito; n++; }
           if (marc('tasa')) { c.tasa = datos.tasa; n++; }
+          if (marc('ec')) { if (registrarEstado(c, { corte: datos.fechaCorte, fechaLimite: datos.fechaLimite, ppngi: datos.pagoNoIntereses ?? null, minimo: datos.pagoMinimo ?? null, minimoMsi: datos.pagoMinimoMsi ?? null, saldoCorte: datos.saldoCorte ?? datos.saldoTotal ?? null, fuente: 'estado' }, hoy)) n++; }
           if (marc('saldo')) { c.saldoInicial = Math.round(((+c.saldoInicial || 0) + (-datos.saldoTotal - saldoCuenta(c, s.movimientos))) * 100) / 100; n++; }
           const mesInicio = datos.fechaCorte ? mesClave(sumarMeses(datos.fechaCorte, 1)) : mesClave(infoTarjeta(c, s.movimientos, hoy).proximoCorte);
           compras.forEach((x, i) => {

@@ -4,21 +4,25 @@ import { mxn, esc, fecha, hoyISO, parseMonto, uid, redondear, pct, nombreMes, su
 import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal, porque } from '../ui.js';
 import { compararEstrategias, porcentajeDeuda } from '../finanzas.js';
 import { estadoPlan } from './cuentas.js';
+import { obligacionTarjeta, listaCompromisos, totalCompromisos } from '../ppngi.js';
 import { PERIODOS } from '../fiscal.js';
 import { resumenPeriodo } from '../resumen.js';
 import { subnavMetas } from './metas.js';
 
 let pagoElegido = null;
 
-/** Tarjetas de crédito con plan de pagos: lo que toca este mes contra el presupuesto de deudas. */
+/** Tarjetas de crédito: su compromiso principal es el PPNGI del estado de cuenta; el plan se muestra como referencia. */
 function tarjetasConPlan(e, presDeudasMes) {
   const hoy = hoyISO();
-  const filas = e.cuentas.filter((c) => c.tipo === 'credito' && c.plan).map((c) => ({ c, s: estadoPlan(c, e.movimientos, hoy) })).filter((x) => x.s.pp);
+  const filas = e.cuentas.filter((c) => c.tipo === 'credito').map((c) => ({ c, o: obligacionTarjeta(c, e.movimientos, hoy), s: estadoPlan(c, e.movimientos, hoy) }))
+    .filter((x) => x.o.saldoActual > 0.005 || !x.o.pendiente);
   if (!filas.length) return '';
-  const total = filas.reduce((a, x) => a + x.s.pp.monto, 0);
-  return `<section class="tarjeta"><h2>Planes de tus tarjetas</h2>
-    <ul class="lista">${filas.map(({ c, s }) => `<li><div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Pago ${s.pp.n} de ${s.pp.de} · límite ${fecha(s.i.fechaLimite)}${s.falta > 0 ? ` · faltan ${mxn(s.falta)}` : ' · cubierto'}</span></div><span class="monto">${mxn(s.pp.monto)}</span></li>`).join('')}</ul>
-    <p class="chico">Este mes tus planes de tarjeta piden <strong>${mxn(total)}</strong>${presDeudasMes ? `; tu presupuesto para deudas es de ${mxn(presDeudasMes)} al mes${total > presDeudasMes ? ': no alcanza, ajusta tu presupuesto o el plan.' : '.'}` : '.'}</p>
+  const t = totalCompromisos(filas.map((x) => x.o));
+  const planes = filas.filter((x) => x.s.pp).reduce((a, x) => a + x.s.pp.monto, 0);
+  return `<section class="tarjeta"><h2>Tus tarjetas: pago para no generar intereses</h2>
+    ${listaCompromisos(filas.map((x) => ({ cuenta: x.c, ...x.o })), { esc, mxn, fecha })}
+    <p class="chico">Por pagar este corte: <strong>${mxn(t.falta)}</strong>${t.pendientes ? ` · ${t.pendientes} pendiente(s) de registrar` : ''}.${planes ? ` Tus planes de tarjeta piden ${mxn(planes)} este mes.` : ''}${presDeudasMes ? ` Tu presupuesto para deudas es de ${mxn(presDeudasMes)} al mes${t.falta > presDeudasMes ? ': no alcanza para cubrir los PPNGI.' : '.'}` : ''}</p>
+    <p class="chico detalle">Pagar solo el mínimo puede generar intereses; el PPNGI es la opción prioritaria para evitarlos, según las condiciones de tu banco.</p>
     <a class="btn sec2 chico2" href="#/cuentas">Ver en Mis cuentas</a></section>`;
 }
 
