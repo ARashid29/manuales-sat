@@ -26,9 +26,13 @@ export default {
         <h1>¡Hola!</h1>
         <p>${esc(marca.mensajeBienvenida || 'Te ayudamos a que tu sueldo te rinda más.')} Son 3 pasos y tus datos se quedan solo en este teléfono.</p>
         <form id="f-paso" novalidate>
-          <label for="b-salario">¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span></label>
+          <fieldset><legend>¿Tienes sueldo fijo?</legend>
+            <div class="opciones"><label class="opcion"><input type="radio" name="ingreso" value="fijo" ${borrador.ingreso !== 'variable' ? 'checked' : ''}>Sí, tengo sueldo</label>
+              <label class="opcion"><input type="radio" name="ingreso" value="variable" ${borrador.ingreso === 'variable' ? 'checked' : ''}>No, mi ingreso varía</label></div>
+          </fieldset>
+          <label for="b-salario" id="b-sal-lbl">${borrador.ingreso === 'variable' ? '¿Cuánto te entra en un periodo normal, aproximado? <span class="ayuda">Solo para tu primer presupuesto; después usamos lo que registres.</span>' : '¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span>'}</label>
           <input id="b-salario" name="salario" inputmode="decimal" autocomplete="off" placeholder="Ej. 7,500" value="${esc(borrador.salario)}" required autofocus>
-          <fieldset><legend style="margin-top:1rem">¿Cada cuándo te pagan?</legend>
+          <fieldset><legend style="margin-top:1rem" id="b-per-lbl">${borrador.ingreso === 'variable' ? '¿Cada cuánto quieres hacer tus cuentas?' : '¿Cada cuándo te pagan?'}</legend>
             <div class="opciones">${Object.entries(PERIODOS).filter(([, v]) => v.comun).map(([k, v]) => `<label class="opcion"><input type="radio" name="periodicidad" value="${k}" ${borrador.periodicidad === k ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}
               <label class="opcion"><input type="radio" name="periodicidad" value="otra" ${PERIODOS[borrador.periodicidad] && !PERIODOS[borrador.periodicidad].comun ? 'checked' : ''}>Otra</label></div>
             <div id="b-otra" hidden><label for="b-per-otra">¿Cuál?</label><select id="b-per-otra" name="perOtra">${Object.entries(PERIODOS).filter(([, v]) => !v.comun).map(([k, v]) => `<option value="${k}" ${borrador.periodicidad === k ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></div>
@@ -89,8 +93,14 @@ export default {
       } else extra.innerHTML = '<p class="chico" style="margin-top:.75rem">Tomamos como días de pago el 15 y el último día de cada mes.</p>';
     };
     form.addEventListener('change', pintarExtra);
+    form.addEventListener('change', (ev) => {
+      if (ev.target.name !== 'ingreso') return;
+      const v = ev.target.value === 'variable';
+      $('#b-sal-lbl', raiz).innerHTML = v ? '¿Cuánto te entra en un periodo normal, aproximado? <span class="ayuda">Solo para tu primer presupuesto; después usamos lo que registres.</span>' : '¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span>';
+      $('#b-per-lbl', raiz).textContent = v ? '¿Cada cuánto quieres hacer tus cuentas?' : '¿Cada cuándo te pagan?';
+    });
     pintarExtra();
-    raiz.querySelector('[data-atras]')?.addEventListener('click', () => { paso--; store.refrescar(); });
+    raiz.querySelector('[data-atras]')?.addEventListener('click', () => { paso -= paso === 3 && borrador.ingreso === 'variable' ? 2 : 1; store.refrescar(); });
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(form));
@@ -102,10 +112,11 @@ export default {
         if (m > 5000000) return errorCampo(form.salario, 'Ese monto parece muy alto. Revisa que esté bien escrito.');
         Object.assign(borrador, d, { salario: m });
       } else Object.assign(borrador, d);
-      if (paso < 3) { paso++; store.refrescar(); return; }
+      if (paso < 3) { paso += paso === 1 && borrador.ingreso === 'variable' ? 2 : 1; store.refrescar(); return; } // sin sueldo fijo no hay bruto/neto
       store.cambiar((s) => {
         Object.assign(s.config, {
-          salario: +borrador.salario, periodicidad: borrador.periodicidad, tipo: borrador.tipo || 'neto', objetivo: borrador.objetivo || 'controlar', modo: borrador.modo === 'detallado' ? 'detallado' : 'simple',
+          ingreso: borrador.ingreso === 'variable' ? 'variable' : 'fijo',
+          salario: +borrador.salario, periodicidad: borrador.periodicidad, tipo: borrador.ingreso === 'variable' ? 'neto' : borrador.tipo || 'neto', objetivo: borrador.objetivo || 'controlar', modo: borrador.modo === 'detallado' ? 'detallado' : 'simple',
           fechaAncla: borrador.fechaAncla || s.config.fechaAncla, diaPagoMensual: +borrador.diaPagoMensual || 30,
         });
         s.configurado = true;

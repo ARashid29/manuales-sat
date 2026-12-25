@@ -182,3 +182,7 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
   - La credencial pertenece al dominio donde se publica la app. Otra página del mismo dominio podría pedirla, pero también podría leer la base de datos de la app (misma regla del navegador). Por eso en ese dominio solo se publican apps propias.
 - Pruebas: reglas de contraseña, cifrado con contraseña, salida PRF correcta, incorrecta o alterada, y PRF borrada al cambiar el PIN. Prueba de punta a punta en Chrome con autenticador virtual (CDP WebAuthn, `hasPrf`): registrar, bloquear, abrir con huella, contraseña incorrecta, quitar, y autenticador sin PRF. No probado con un teléfono real.
 - 117/117 pruebas (Node), 116/116 (navegador) y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios. Política de privacidad actualizada (permisos).
+
+## Revisión registrada (25/12/2026, v1.17.0: compras desde el plan, presupuesto mes con mes e ingreso variable)
+- Formularios nuevos (compra desde «Ver mi plan», tipo de ingreso): todo dato se valida (montos positivos, plazos de la lista, mensualidades restantes 1–120, nombre hasta 40 caracteres) y se pinta escapado. `config.ingreso` solo acepta `fijo` o `variable` al importar respaldos.
+- Sin red, sin dependencias y sin cambios en la CSP o el cifrado. 120/120 pruebas (Node), 119/119 (navegador) y 16/16 ataques.

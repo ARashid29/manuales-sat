@@ -46,7 +46,7 @@ export default {
         <div class="col" style="text-align:center"><strong>${desp === 0 ? 'Esta ' + per : 'Periodo anterior'}</strong><span class="chico">${r.periodo.etiqueta}</span></div>
         <button class="icono-btn" type="button" data-pdesp="1" aria-label="Siguiente ${per}" ${desp >= 0 ? 'disabled' : ''}><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></button>
       </div>
-      <p class="sec">Gastado en este periodo: <strong>${mxn(r.gastos)}</strong>, de todas tus cuentas (tarjetas incluidas). Tu ingreso por ${per}: <strong>${mxn(r.base)}</strong>.</p>
+      <p class="sec">Gastado en este periodo: <strong>${mxn(r.gastos)}</strong>, de todas tus cuentas (tarjetas incluidas). ${r.variable ? `Tu presupuesto usa ${r.promedio ? "tu ingreso promedio" : "tu ingreso estimado"}` : `Tu ingreso`} por ${per}: <strong>${mxn(r.base)}</strong>.</p>
       ${r.sinCategoria ? `<div class="aviso amarillo"><strong>${mxn(r.sinCategoria)} sin categoría</strong> se cuentan en «Otros». <a href="#/hormiga">Clasificarlos</a> los pasa a su categoría.</div>` : ''}
       ${historial(e, ctx, per, totalPres)}
       <div class="tarjeta">

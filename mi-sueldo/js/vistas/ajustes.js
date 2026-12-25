@@ -11,8 +11,11 @@ export default {
     const c = e.config, tema = localStorage.getItem('ms-tema') || 'auto';
     return `<h1>Ajustes</h1>
       <form class="tarjeta" id="f-aj" novalidate>
-        <h2>Tu sueldo</h2>
-        <label for="aj-s">Monto por pago</label><input id="aj-s" name="salario" inputmode="decimal" value="${c.salario || ''}">
+        <h2>Tu sueldo o ingreso</h2>
+        <label for="aj-ing">Tipo de ingreso</label>
+        <select id="aj-ing" name="ingreso"><option value="fijo" ${c.ingreso !== 'variable' ? 'selected' : ''}>Fijo: tengo sueldo</option><option value="variable" ${c.ingreso === 'variable' ? 'selected' : ''}>Variable: no tengo sueldo fijo (negocio, comisiones, propinas, por proyecto)</option></select>
+        <p class="chico" id="aj-ing-ayuda"></p>
+        <label for="aj-s" id="aj-s-lbl">Monto por pago</label><input id="aj-s" name="salario" inputmode="decimal" value="${c.salario || ''}">
         <label for="aj-t">Ese monto es</label>
         <select id="aj-t" name="tipo"><option value="neto" ${c.tipo === 'neto' ? 'selected' : ''}>Neto (lo que me depositan)</option><option value="bruto" ${c.tipo === 'bruto' ? 'selected' : ''}>Bruto (antes de impuestos)</option></select>
         <label for="aj-p">Cada cuándo te pagan</label>
@@ -58,6 +61,13 @@ export default {
           : '<p class="chico" style="margin-top:.5rem">Días de pago: 15 y último día de cada mes.</p>';
     };
     f.periodicidad.addEventListener('change', pintarExtra); pintarExtra();
+    const pintarIngreso = () => {
+      const v = f.ingreso.value === 'variable';
+      raiz.querySelector('#aj-s-lbl').textContent = v ? 'Ingreso estimado por periodo (para tu primer presupuesto)' : 'Monto por pago';
+      raiz.querySelector('#aj-ing-ayuda').textContent = v ? 'Contamos lo que de verdad te entra: registra cada ingreso. El presupuesto usa el promedio de tus últimos 3 periodos; mientras no haya historial, usa esta estimación.' : '';
+      f.tipo.closest('select').disabled = v;
+    };
+    f.ingreso.addEventListener('change', pintarIngreso); pintarIngreso();
     f.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(f));
@@ -65,7 +75,7 @@ export default {
       if (!(s > 0)) return errorCampo(f.salario, 'Escribe tu sueldo con números, por ejemplo 7500.');
       if (!(o >= 0)) return errorCampo(f.otrosIngresosFijos, 'Escribe un monto válido o deja 0.');
       store.cambiar((st) => {
-        Object.assign(st.config, { salario: s, tipo: d.tipo, periodicidad: d.periodicidad, otrosIngresosFijos: o, zona: d.zona, objetivo: d.objetivo });
+        Object.assign(st.config, { ingreso: d.ingreso === 'variable' ? 'variable' : 'fijo', salario: s, tipo: d.ingreso === 'variable' ? 'neto' : d.tipo, periodicidad: d.periodicidad, otrosIngresosFijos: o, zona: d.zona, objetivo: d.objetivo });
         if (d.fechaAncla) st.config.fechaAncla = d.fechaAncla;
         if (d.diaPagoMensual) st.config.diaPagoMensual = +d.diaPagoMensual;
       });

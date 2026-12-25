@@ -569,6 +569,20 @@ export async function correr(cargar, informar = () => {}) {
     igual(sinCategoria(movs, '2026-12-01', '2026-12-15'), 60);
     igual(gastoPorCategoria(movs, '2026-11-16', '2026-11-30').comida, 999, 'cada periodo con sus gastos');
   });
+  await prueba('Ingreso variable: cuenta solo lo percibido y el presupuesto usa el promedio de 3 periodos', () => {
+    const e = estadoInicial('Yo');
+    Object.assign(e.config, { ingreso: 'variable', salario: 8000, tipo: 'neto', periodicidad: 'mensual', diaPagoMensual: 1 });
+    e.creado = '2026-01-01';
+    let r = resumenP(e, cfg, '2026-12-20');
+    igual(r.variable, true); igual(r.ingreso, 0, 'sin ingresos registrados no se supone un sueldo'); igual(r.base, 8000, 'sin historial usa la estimación'); igual(r.promedio, null);
+    e.movimientos.push({ tipo: 'ingreso', monto: 6000, fecha: '2026-11-10', categoria: 'otros' }, { tipo: 'ingreso', monto: 12000, fecha: '2026-10-05', categoria: 'otros' },
+      { tipo: 'ingreso', monto: 2500, fecha: '2026-12-03', categoria: 'otros' }, { tipo: 'gasto', monto: 1000, fecha: '2026-12-04', categoria: 'comida' });
+    r = resumenP(e, cfg, '2026-12-20');
+    igual(r.ingreso, 2500); igual(r.percibido, 2500); igual(r.queda, 1500);
+    igual(r.promedio.periodos, 2, 'septiembre sin ingresos no cuenta'); igual(r.base, 9000, '(6000 + 12000) / 2');
+    e.config.ingreso = 'fijo'; r = resumenP(e, cfg, '2026-12-20');
+    igual(r.ingreso, 10500, 'con sueldo fijo se supone el sueldo más lo extra'); igual(r.base, 8000);
+  });
   await prueba('Plan de Nu: compra a meses ya incluida (750, faltan 5) y compra nueva de 50 → ese mes paga 800 de compras', () => {
     const hoy = '2026-12-25';
     const st = { config: {}, movimientos: [], cuentas: [{ id: 'nu', nombre: 'Nu', tipo: 'credito', saldoInicial: -19000, diaCorte: 27, diaLimite: 7,

@@ -89,7 +89,7 @@ export const LIMITES = { movimientos: 100000, cuentas: 200, recurrentes: 500, me
 const FRECUENCIAS_OK = ['semanal', 'catorcenal', 'quincenal', 'mensual', 'bimestral', 'trimestral', 'cuatrimestral', 'semestral', 'anual'];
 const ENUMS = {
   periodicidad: ['diario', 'semanal', 'decenal', 'catorcenal', 'quincenal', 'mensual', 'bimestral', 'trimestral', 'cuatrimestral', 'semestral'],
-  tipo: ['neto', 'bruto'], modo: ['simple', 'detallado'], zona: ['general', 'zlfn'], objetivo: ['ahorrar', 'deudas', 'controlar'], estrategiaDeudas: ['avalancha', 'bola'],
+  tipo: ['neto', 'bruto'], ingreso: ['fijo', 'variable'], modo: ['simple', 'detallado'], zona: ['general', 'zlfn'], objetivo: ['ahorrar', 'deudas', 'controlar'], estrategiaDeudas: ['avalancha', 'bola'],
 };
 
 export const esFechaISO = (v) => typeof v === 'string' && RE_FECHA.test(v);

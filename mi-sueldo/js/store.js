@@ -18,6 +18,7 @@ export function estadoInicial(nombre = 'Yo') {
     configurado: false,
     config: {
       salario: 0, periodicidad: 'quincenal', tipo: 'neto', objetivo: 'controlar',
+      ingreso: 'fijo', // 'fijo' (sueldo) o 'variable' (sin sueldo fijo: cuenta lo que de verdad entra)
       diaPagoMensual: 30, fechaAncla: hoyISO(), zona: 'general', otrosIngresosFijos: 0,
       estrategiaDeudas: 'avalancha', // plan para salir de deudas: 'avalancha' o 'bola'
       modo: 'simple', // 'simple' (lo mínimo) o 'detallado' (explica el porqué)
