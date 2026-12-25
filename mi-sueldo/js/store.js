@@ -38,7 +38,13 @@ let estado = null;
 const oyentes = new Set();
 let temporizador = null;
 
+/** Lee meta. Si los datos están cifrados con PIN y aún no se escribe, devuelve null (hay que llamar cargar() después). */
 export async function iniciar() {
+  meta = (await db.get('meta')) || null;
+  if (await db.conPIN() && !(await db.abierta())) return null;
+  return cargar();
+}
+export async function cargar() {
   await db.cifrarPendientes(); // datos de versiones anteriores quedan cifrados al abrir
   meta = (await db.get('meta')) || null;
   if (!meta) {
@@ -142,10 +148,11 @@ export async function importarTodo(entrada) {
   const pin = meta?.pin || null;
   const nuevoMeta = { perfiles: perfiles.map((p) => ({ id: p.id, nombre: p.nombre })), activo: obj.activo, pin };
   if (!nuevoMeta.perfiles.some((p) => p.id === nuevoMeta.activo)) nuevoMeta.activo = nuevoMeta.perfiles[0].id;
-  await db.borrarTodo();
+  // Un solo paso: o se restaura todo o no cambia nada. Se conserva la protección actual (PIN o dispositivo).
+  const registros = { meta: nuevoMeta };
+  for (const p of perfiles) registros['perfil:' + p.id] = p.datos;
+  await db.reemplazar(registros);
   meta = nuevoMeta;
-  for (const p of perfiles) await db.set('perfil:' + p.id, p.datos);
-  await guardarMeta();
   estado = perfiles.find((p) => p.id === meta.activo).datos;
   oyentes.forEach((o) => o(estado));
 }

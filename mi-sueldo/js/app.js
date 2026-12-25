@@ -237,7 +237,9 @@ async function arrancar() {
     const [fiscal, marca] = await Promise.all([cargarJSON('config/2026.json'), cargarJSON('config/marca.json').catch(() => null)]);
     contexto.fiscal = fiscal; contexto.marca = marca;
     aplicarMarca();
-    await store.iniciar();
+    const seg = await import('./vistas/seguridad.js');
+    // Con PIN, los datos no se pueden leer hasta escribirlo: primero se pide y luego se cargan.
+    if (!(await store.iniciar())) { await seg.bloquearSiHayPin(); await store.cargar(); } else await seg.bloquearSiHayPin();
     const { aplicarRecurrentes, aplicarRendimientos } = await import('./finanzas.js');
     store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
     aplicarTema();
@@ -249,8 +251,6 @@ async function arrancar() {
     $('#btn-perfil').addEventListener('click', elegirPerfil);
     $('#btn-modo').addEventListener('click', alternarModo);
     atajosTeclado();
-    const seg = await import('./vistas/seguridad.js');
-    await seg.bloquearSiHayPin();
     seg.vigilarInactividad();
     await pintar();
     await atenderAccionURL();

@@ -1,7 +1,22 @@
 // Bloqueo opcional con PIN de 4 a 6 dígitos (hash con salt en el dispositivo).
 import * as store from '../store.js';
 import { $, abrirDialogo, toast, confirmar, errorCampo } from '../ui.js';
-import { hashPIN, verificarPIN, pinValido } from '../cripto.js';
+import { verificarPIN, pinValido } from '../cripto.js';
+import { db } from '../db.js';
+
+const MARCA_PIN = { v: 2, cifrado: true }; // con PIN cifrado ya no se guarda ninguna huella del PIN
+
+/** ¿El PIN es correcto? Con datos cifrados lo comprueba abriendo la llave; con un PIN viejo, con su huella. */
+async function comprobarPIN(pin) {
+  if (await db.conPIN()) return db.probarPIN(pin);
+  return verificarPIN(pin, store.obtenerMeta().pin);
+}
+/** Cifra todos los datos con el PIN (o con la llave del dispositivo si pin es null) y actualiza meta en el mismo paso. */
+async function protegerCon(pin) {
+  const m = { ...store.obtenerMeta(), pin: pin ? { ...MARCA_PIN } : null };
+  await db.recifrar(pin, { meta: m });
+  store.obtenerMeta().pin = m.pin;
+}
 
 const MINUTOS_BLOQUEO = 5;
 let bloqueada = false;
@@ -39,7 +54,15 @@ export function bloquearSiHayPin() {
       const it = leerIntentos();
       if (Date.now() < it.esperaHasta) { msg.textContent = `Espera ${Math.ceil((it.esperaHasta - Date.now()) / 1000)} segundos para intentar de nuevo.`; return; }
       if (valor.length < 4) { msg.textContent = 'El PIN tiene de 4 a 6 dígitos.'; return; }
-      if (await verificarPIN(valor, pin)) { guardarIntentos({ fallos: 0, esperaHasta: 0, bloqueos: 0 }); capa.remove(); fondo.forEach((el) => { el.inert = false; }); bloqueada = false; resolve(); return; }
+      msg.textContent = 'Comprobando…';
+      let correcto = false;
+      if (await db.conPIN()) correcto = await db.abrirConPIN(valor);
+      else if (await verificarPIN(valor, pin)) {
+        correcto = true;
+        // PIN de una versión anterior: desde ahora también cifra tus datos con él.
+        try { await protegerCon(valor); } catch (err) { console.error(err); }
+      }
+      if (correcto) { guardarIntentos({ fallos: 0, esperaHasta: 0, bloqueos: 0 }); capa.remove(); fondo.forEach((el) => { el.inert = false; }); bloqueada = false; resolve(); return; }
       it.fallos++; valor = ''; input.value = ''; pintar();
       if (it.fallos >= 5) { const seg = Math.min(30 * 2 ** it.bloqueos, 3600); it.esperaHasta = Date.now() + seg * 1000; it.fallos = 0; it.bloqueos++; guardarIntentos(it); msg.textContent = `Demasiados intentos. Espera ${seg >= 60 ? Math.round(seg / 60) + ' minutos' : seg + ' segundos'}.`; return; }
       guardarIntentos(it);
@@ -85,11 +108,11 @@ export default {
         <h2>Para que sepas (con honestidad)</h2>
         <ul>
           <li>El PIN evita que alguien con tu teléfono en la mano vea tus finanzas de un vistazo.</li>
-          <li>Tu PIN no se guarda: se guarda una "huella" (hash con sal, PBKDF2) que no permite saber cuál es.</li>
-          <li><strong>Tus datos se guardan cifrados</strong> (AES-GCM 256) con una llave que crea tu navegador y que ningún código puede copiar. Otros sitios web no pueden abrirlos.</li>
-          <li><strong>Límite honesto:</strong> esa llave vive en este navegador, así que quien tenga tu teléfono desbloqueado y conocimientos técnicos aún podría usar la app para verlos. Protege tu teléfono con bloqueo de pantalla.</li>
+          <li><strong>Con PIN, tus datos se cifran con él</strong> (AES-GCM 256; la llave se protege con tu PIN mediante PBKDF2 de ${(600000).toLocaleString('es-MX')} vueltas). Sin escribirlo nadie puede leerlos, ni otra app ni otro sitio. Tu PIN no se guarda en ningún lado.</li>
+          <li>Sin PIN, tus datos igual se guardan cifrados, pero con una llave del navegador: protege contra otros sitios, no contra alguien que use tu teléfono.</li>
+          <li><strong>Límite honesto:</strong> un PIN de 4 a 6 dígitos tiene pocas combinaciones. Si alguien copiara los archivos del navegador, podría probarlas todas con equipo potente; por eso usa 6 dígitos y mantén bloqueado tu teléfono.</li>
           <li>Lo más importante es el bloqueo de tu teléfono (huella, rostro o contraseña).</li>
-          <li>Si olvidas el PIN no se puede recuperar. Haz respaldos: esos sí van cifrados con contraseña.</li>
+          <li><strong>Si olvidas el PIN, tus datos no se pueden recuperar</strong>: solo quedará borrarlos y restaurar un respaldo. Haz respaldos (van cifrados con su propia contraseña).</li>
         </ul>
       </div>`;
   },
@@ -101,7 +124,7 @@ export default {
         definirPin();
       } else if (b.id === 'quitar-pin') {
         if (!(await pedirPinActual())) return;
-        store.obtenerMeta().pin = null; await store.guardarMeta(); store.refrescar(); toast('PIN desactivado.');
+        await protegerCon(null); store.refrescar(); toast('PIN desactivado. Tus datos siguen cifrados con la llave de este navegador.');
       }
     });
   },
@@ -114,7 +137,7 @@ function pedirPinActual() {
       <div class="acciones"><button class="btn">Continuar</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div></form>`, {
       centro: true,
       onSubmit: async (d, form) => {
-        if (!(await verificarPIN(d.pin, store.obtenerMeta().pin))) return errorCampo(form.pin, 'PIN incorrecto.');
+        if (!(await comprobarPIN(d.pin))) return errorCampo(form.pin, 'PIN incorrecto.');
         ok = true;
       },
       alCerrar: () => resolve(ok),
@@ -126,14 +149,13 @@ function definirPin() {
   abrirDialogo(`<h2>Nuevo PIN</h2><form novalidate>
       <label for="p1">PIN de 4 a 6 dígitos</label><input id="p1" name="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" autofocus>
       <label for="p2">Repite el PIN</label><input id="p2" name="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">
-      <p class="chico">Evita fechas de cumpleaños o 1234.</p>
+      <p class="chico">Usa 6 dígitos y evita fechas o 1234. Tus datos se cifrarán con este PIN: <strong>si lo olvidas, solo podrás recuperarlos con un respaldo.</strong></p>
       <div class="acciones"><button class="btn">Guardar PIN</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div></form>`, {
     centro: true,
     onSubmit: async (d, form) => {
       if (!pinValido(d.p1)) return errorCampo(form.p1, 'Usa solo números, de 4 a 6 dígitos.');
       if (d.p1 !== d.p2) return errorCampo(form.p2, 'Los PIN no coinciden.');
-      store.obtenerMeta().pin = await hashPIN(d.p1);
-      await store.guardarMeta(); store.refrescar(); toast('PIN activado.');
+      await protegerCon(d.p1); store.refrescar(); toast('PIN activado: tus datos quedan cifrados con él.');
     },
   });
 }
