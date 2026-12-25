@@ -22,9 +22,10 @@ const MINUTOS_BLOQUEO = 5;
 let bloqueada = false;
 
 /** Muestra la pantalla de PIN si hay uno. Resuelve cuando se desbloquea. */
-export function bloquearSiHayPin() {
-  const pin = store.obtenerMeta()?.pin;
-  if (!pin || bloqueada) return Promise.resolve();
+export async function bloquearSiHayPin() {
+  // Aunque alguien borre el PIN de «meta» a mano, si la llave está envuelta con PIN se pide igual.
+  const pin = store.obtenerMeta()?.pin || ((await db.conPIN()) ? { ...MARCA_PIN } : null);
+  if (!pin || bloqueada) return;
   bloqueada = true;
   return new Promise((resolve) => {
     // Los intentos fallidos y la espera sobreviven a recargar la página; la espera crece en cada bloqueo.

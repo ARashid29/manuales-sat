@@ -12,7 +12,7 @@ import { interpretarFrase } from '../js/voz.js';
 import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar, leerRespaldo, interpretarRespaldo, importarTodo, obtener, MAX_RESPALDO, cargar as cargarStore, guardarYa, alCambiarGuardado, cambiar } from '../js/store.js';
-import { db } from '../js/db.js';
+import { db, usarBase, VERSION_ESQUEMA } from '../js/db.js';
 import { sumar, aCentavos } from '../js/format.js';
 import { rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
@@ -483,9 +483,10 @@ export async function correr(cargar, informar = () => {}) {
     verdad(validarRespaldo(base()), 'uno correcto sí pasa');
   });
   await prueba('I1 (simulado): si guardar falla por cuota llena hay aviso fijo; al guardar bien se quita', async () => {
-    const orig = { set: db.set, get: db.get, cifrarPendientes: db.cifrarPendientes };
+    const orig = { set: db.set, get: db.get, cifrarPendientes: db.cifrarPendientes, metaVerificada: db.metaVerificada, limpiarCopiaVieja: db.limpiarCopiaVieja };
     try {
       db.cifrarPendientes = async () => {}; db.get = async () => null; db.set = async () => {};
+      db.metaVerificada = async () => ({ meta: null, alterada: false }); db.limpiarCopiaVieja = async () => {};
       await cargarStore();
       const avisos = []; const quitar = alCambiarGuardado((e) => avisos.push(e ? e.name : null));
       db.set = async () => { const e = new Error('lleno'); e.name = 'QuotaExceededError'; throw e; };
@@ -540,6 +541,142 @@ export async function correr(cargar, informar = () => {}) {
     const n = normalizarEstado({ movimientos: [{ id: 'z', tipo: 'gasto', monto: 1, fecha: '2026-12-01', sumadoAlPlan: 'si' }], cuentas: [{ id: 'tdc', tipo: 'credito', comprasMeses: [{ monto: 10, meses: 3, mesInicio: '2026-12', movimientoId: '<x>' }] }] }, estadoInicial());
     verdad(!('sumadoAlPlan' in n.movimientos[0])); verdad(!('movimientoId' in n.cuentas.find((c) => c.id === 'tdc').comprasMeses[0]));
   });
+
+  // ------------------------------------------------------------------
+  grupo = 'Fase 2: llaves por propósito, meta protegida y migración';
+  /** Almacén en memoria con transacciones de todo o nada (Node no tiene IndexedDB). fallarTras(n) simula cerrar la pestaña. */
+  const almacenMemoria = () => {
+    let datos = new Map(); let fallar = null;
+    return {
+      fallarTras(n) { fallar = n; },
+      tx: async (modo, fn) => {
+        const copia = new Map(datos); let puts = 0;
+        const req = (v) => ({ result: v });
+        const st = {
+          get: (k) => req(copia.get(k)), getAllKeys: () => req([...copia.keys()]),
+          put: (v, k) => { if (fallar !== null && ++puts > fallar) { fallar = null; throw new Error('Pestaña cerrada (simulado)'); } copia.set(k, v); return req(k); },
+          delete: (k) => { copia.delete(k); return req(undefined); }, clear: () => { copia.clear(); return req(undefined); },
+        };
+        const r = fn(st);
+        if (modo === 'readwrite') datos = copia;
+        return r && 'result' in r ? r.result : undefined;
+      },
+    };
+  };
+  const enNavegador = typeof indexedDB !== 'undefined';
+  const basesCreadas = [];
+  const nuevaBase = () => {
+    if (!enNavegador) { const m = almacenMemoria(); usarBase('memoria', m); return m; }
+    const n = 'mi-sueldo-pruebas-' + Date.now() + '-' + basesCreadas.length; basesCreadas.push(n); usarBase(n); return null;
+  };
+  const sub = globalThis.crypto.subtle, te = new TextEncoder();
+  /** Datos como los guardaba la v1.10 (esquema 1): llave AES directa y perfiles con cifrado: 1. */
+  const armarV1 = async ({ pin = null, danado = false } = {}) => {
+    const bytes = globalThis.crypto.getRandomValues(new Uint8Array(32));
+    const llave = await sub.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const perfil = { nombre: 'Yo', movimientos: [{ id: 'm1', tipo: 'gasto', monto: 123.45, fecha: '2026-12-01' }] };
+    const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
+    let ct = await sub.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode('perfil:p1') }, llave, te.encode(JSON.stringify(perfil)));
+    if (danado) { const b = new Uint8Array(ct); b[0] ^= 1; ct = b.buffer; }
+    await db.crudo.poner('perfil:p1', { cifrado: 1, iv, datos: ct });
+    await db.crudo.poner('meta', { perfiles: [{ id: 'p1', nombre: 'Yo' }], activo: 'p1', pin: pin ? { v: 2, cifrado: true } : null });
+    if (pin) {
+      const salt = globalThis.crypto.getRandomValues(new Uint8Array(16)), iv2 = globalThis.crypto.getRandomValues(new Uint8Array(12));
+      const base = await sub.importKey('raw', te.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      const kp = await sub.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: 100000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+      await db.crudo.poner('llave-pin', { salt, iv: iv2, iter: 100000, datos: await sub.encrypt({ name: 'AES-GCM', iv: iv2, additionalData: te.encode('mi-sueldo/llave-pin') }, kp, bytes) });
+      await db.crudo.poner('modo-llave', 'pin');
+    } else { await db.crudo.poner('llave-datos', llave); await db.crudo.poner('modo-llave', 'dispositivo'); }
+    db.olvidarLlaves();
+    return { llave, perfil, ct };
+  };
+  const bytesIguales = (a, b) => { const x = new Uint8Array(a), y = new Uint8Array(b); return x.length === y.length && x.every((v, i) => v === y[i]); };
+
+  try {
+    await prueba('M3: base nueva usa raíz HKDF no extraíble y llaves derivadas; perfil con cifrado: 2', async () => {
+      nuevaBase();
+      await db.set('perfil:a', { hola: 'mundo' });
+      igual(JSON.stringify(await db.get('perfil:a')), '{"hola":"mundo"}');
+      const raiz = await db.crudo.leer('raiz');
+      igual(raiz.algorithm.name, 'HKDF'); igual(raiz.extractable, false);
+      igual((await db.crudo.leer('perfil:a')).cifrado, 2); igual(await db.crudo.leer('esquema'), VERSION_ESQUEMA);
+      igual(await db.copiaPrevia(), null, 'una base nueva no necesita copia');
+    });
+    await prueba('I4: migración v1 → v2 con copia previa; los datos se leen igual', async () => {
+      nuevaBase(); const { perfil } = await armarV1();
+      igual(JSON.stringify(await db.get('perfil:p1')), JSON.stringify(perfil));
+      igual(await db.crudo.leer('esquema'), 2); igual(await db.crudo.leer('llave-datos'), undefined);
+      igual((await db.crudo.leer('perfil:p1')).cifrado, 2); verdad(await db.copiaPrevia(), 'debe quedar copia previa');
+      verdad(await db.crudo.leer('meta-cifrada'), 'meta queda también cifrada');
+    });
+    await prueba('I4: si la migración falla a la mitad, los datos quedan como antes', async () => {
+      nuevaBase(); await armarV1({ danado: true });
+      let fallo = false; try { await db.get('perfil:p1'); } catch { fallo = true; }
+      verdad(fallo); igual(await db.crudo.leer('esquema'), undefined); verdad(await db.crudo.leer('llave-datos'), 'la llave v1 sigue ahí');
+      igual((await db.crudo.leer('perfil:p1')).cifrado, 1);
+    });
+    await prueba('I5: deshacer la migración deja los datos v1 idénticos byte por byte', async () => {
+      nuevaBase(); const { llave, perfil, ct } = await armarV1();
+      await db.get('perfil:p1'); await db.set('perfil:p1', { ...perfil, nombre: 'Cambio después de migrar' });
+      await db.deshacerMigracion();
+      const v = await db.crudo.leer('perfil:p1');
+      igual(v.cifrado, 1); verdad(bytesIguales(v.datos, ct), 'mismos bytes cifrados');
+      const pt = await sub.decrypt({ name: 'AES-GCM', iv: v.iv, additionalData: te.encode('perfil:p1') }, llave, v.datos);
+      igual(new TextDecoder().decode(pt), JSON.stringify(perfil));
+      igual(await db.crudo.leer('esquema'), undefined); igual(await db.crudo.leer('raiz'), undefined);
+    });
+    await prueba('Migración con PIN: sin PIN no se lee; con el PIN correcto migra y sigue pidiendo PIN', async () => {
+      nuevaBase(); const { perfil } = await armarV1({ pin: '482193' });
+      verdad(!(await db.abierta())); verdad(!(await db.abrirConPIN('000000')));
+      verdad(await db.abrirConPIN('482193')); igual(JSON.stringify(await db.get('perfil:p1')), JSON.stringify(perfil));
+      const env = await db.crudo.leer('llave-pin'); igual(env.v, 2); igual(env.iter, 600000); igual(await db.crudo.leer('raiz'), undefined);
+      db.olvidarLlaves(); verdad(!(await db.abierta()), 'tras recargar vuelve a pedir PIN');
+      verdad(await db.abrirConPIN('482193')); igual(JSON.stringify(await db.get('perfil:p1')), JSON.stringify(perfil));
+    });
+    await prueba('I2: poner PIN interrumpido a la mitad: o todo con PIN o todo sin PIN, nunca a medias', async () => {
+      const m = nuevaBase();
+      await db.set('perfil:a', { n: 1 }); await db.set('perfil:b', { n: 2 }); await db.set('meta', { perfiles: [], pin: null });
+      if (m) {
+        m.fallarTras(2);
+        let fallo = false; try { await db.recifrar('135790', { meta: { perfiles: [], pin: { v: 2 } } }); } catch { fallo = true; }
+        verdad(fallo, 'debía interrumpirse'); verdad(!(await db.conPIN()), 'sigue sin PIN');
+        db.olvidarLlaves(); igual((await db.get('perfil:b')).n, 2, 'los datos se leen con la llave anterior');
+      }
+      await db.recifrar('135790', { meta: { perfiles: [], pin: { v: 2 } } });
+      verdad(await db.conPIN()); db.olvidarLlaves(); verdad(!(await db.abierta()));
+      verdad(await db.abrirConPIN('135790')); igual((await db.get('perfil:a')).n, 1);
+    });
+    await prueba('I7: si alguien borra la llave a mano, error claro (no se inventa otra)', async () => {
+      nuevaBase(); await db.set('perfil:a', { n: 1 });
+      await db.del('raiz'); db.olvidarLlaves();
+      let msg = ''; try { await db.get('perfil:a'); } catch (e) { msg = e.message; }
+      verdad(/No se encontró la llave/.test(msg), msg); igual(await db.crudo.leer('raiz'), undefined, 'no se creó otra raíz');
+    });
+    await prueba('M2: meta alterada (sin PIN, nombres cambiados) se detecta y se repara con la copia cifrada', async () => {
+      nuevaBase();
+      const meta = { perfiles: [{ id: 'p', nombre: 'Yo' }], activo: 'p', pin: { v: 2, cifrado: true } };
+      await db.set('meta', meta);
+      await db.crudo.poner('meta', { ...meta, pin: null, perfiles: [{ id: 'p', nombre: 'Otro' }] });
+      const v = await db.metaVerificada();
+      verdad(v.alterada); igual(JSON.stringify(v.meta), JSON.stringify(meta)); igual(JSON.stringify(await db.crudo.leer('meta')), JSON.stringify(meta));
+      igual((await db.metaVerificada()).alterada, false);
+    });
+    await prueba('M2: con PIN, cambiar «modo-llave» a mano no quita el PIN', async () => {
+      nuevaBase(); await db.set('perfil:a', { n: 1 }); await db.recifrar('246810');
+      await db.crudo.poner('modo-llave', 'dispositivo'); db.olvidarLlaves();
+      verdad(await db.conPIN()); verdad(!(await db.abierta()));
+      verdad(await db.abrirConPIN('246810')); igual(await db.crudo.leer('modo-llave'), 'pin', 'al desbloquear se repara el modo');
+    });
+    await prueba('Restaurar un respaldo v1 en el esquema 2 conserva el modo y se lee', async () => {
+      nuevaBase(); await db.set('perfil:a', { n: 1 });
+      await db.reemplazar({ meta: { perfiles: [{ id: 'z', nombre: 'Yo' }], activo: 'z', pin: null }, 'perfil:z': estadoInicial() });
+      igual(await db.crudo.leer('perfil:a'), undefined); igual((await db.get('perfil:z')).version, 1);
+      igual((await db.metaVerificada()).meta.activo, 'z');
+    });
+  } finally {
+    usarBase('mi-sueldo');
+    if (enNavegador) for (const n of basesCreadas) indexedDB.deleteDatabase(n);
+  }
 
   return resultados;
 }

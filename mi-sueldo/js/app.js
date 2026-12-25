@@ -80,7 +80,8 @@ export async function pintar() {
   const e = store.obtener();
   const main = $('#contenido');
   const nav = $('#nav'), fab = $('#btn-mas');
-  if (!e.configurado) {
+  // Sin configurar se muestra la bienvenida, salvo Respaldo: así se puede restaurar sin pasar por los 3 pasos.
+  if (!e.configurado && leerRuta().nombre !== 'respaldo') {
     nav.hidden = true; fab.hidden = true; $('#btn-voz').hidden = true; $('#btn-modo').hidden = true;
     const v = (await import('./vistas/bienvenida.js')).default;
     montarVista(main, v, e, []);
@@ -266,6 +267,7 @@ async function arrancar() {
     const seg = await import('./vistas/seguridad.js');
     // Con PIN, los datos no se pueden leer hasta escribirlo: primero se pide y luego se cargan.
     if (!(await store.iniciar())) { await seg.bloquearSiHayPin(); await store.cargar(); } else await seg.bloquearSiHayPin();
+    if (store.fueAlteradaMeta()) toast('Se detectó un cambio externo en los ajustes de tus perfiles y se restauró la versión protegida.', { ms: 8000 });
     vigilarGuardado();
     const { aplicarRecurrentes, aplicarRendimientos } = await import('./finanzas.js');
     store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
@@ -283,7 +285,12 @@ async function arrancar() {
     await atenderAccionURL();
   } catch (err) {
     console.error(err);
-    $('#contenido').innerHTML = `<div class="aviso rojo"><p><strong>No se pudo iniciar la app.</strong></p><p>${esc(err.message)}</p><p>Revisa que tu navegador permita guardar datos (no uses modo incógnito) y vuelve a abrirla.</p><p>Si el problema sigue, puedes borrar los datos guardados en este dispositivo y empezar de nuevo.</p><button type="button" class="btn peligro" id="restablecer">Borrar datos y empezar de nuevo</button></div>`;
+    $('#contenido').innerHTML = `<div class="aviso rojo"><p><strong>No se pudo iniciar la app.</strong></p><p>${esc(err.message)}</p><p>Revisa que tu navegador permita guardar datos (no uses modo incógnito) y vuelve a abrirla.</p><p>Si el problema sigue, puedes borrar los datos guardados en este dispositivo y empezar de nuevo.</p><div class="acciones"><button type="button" class="btn" id="restaurar">Borrar y restaurar un respaldo</button><button type="button" class="btn peligro" id="restablecer">Borrar datos y empezar de nuevo</button></div></div>`;
+    $('#restaurar')?.addEventListener('click', () => {
+      if (!window.confirm('Se borrarán los datos de Mi Sueldo en este dispositivo y podrás elegir tu archivo de respaldo. ¿Continuar?')) return;
+      const r = indexedDB.deleteDatabase('mi-sueldo');
+      r.onsuccess = r.onerror = r.onblocked = () => { location.hash = '#/respaldo'; location.reload(); };
+    });
     $('#restablecer')?.addEventListener('click', () => {
       if (!window.confirm('Se borrarán todos los datos de Mi Sueldo en este dispositivo. No se puede deshacer. ¿Continuar?')) return;
       const r = indexedDB.deleteDatabase('mi-sueldo');

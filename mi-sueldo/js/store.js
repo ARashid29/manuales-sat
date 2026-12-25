@@ -46,9 +46,14 @@ export async function iniciar() {
   if (await db.conPIN() && !(await db.abierta())) return null;
   return cargar();
 }
+let metaAlterada = false;
+/** ¿Se detectó (y reparó) un «meta» alterado al abrir? Se avisa una vez. */
+export const fueAlteradaMeta = () => { const x = metaAlterada; metaAlterada = false; return x; };
 export async function cargar() {
-  await db.cifrarPendientes(); // datos de versiones anteriores quedan cifrados al abrir
-  meta = (await db.get('meta')) || null;
+  await db.cifrarPendientes(); // datos de versiones anteriores quedan cifrados (y migrados al esquema 2) al abrir
+  const v = await db.metaVerificada(); // la copia cifrada manda sobre la visible
+  meta = v.meta || null; metaAlterada = v.alterada;
+  await db.limpiarCopiaVieja(30);
   if (!meta) {
     const id = uid();
     meta = { perfiles: [{ id, nombre: 'Yo' }], activo: id, pin: null };
