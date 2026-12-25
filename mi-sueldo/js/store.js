@@ -39,6 +39,7 @@ const oyentes = new Set();
 let temporizador = null;
 
 export async function iniciar() {
+  await db.cifrarPendientes(); // datos de versiones anteriores quedan cifrados al abrir
   meta = (await db.get('meta')) || null;
   if (!meta) {
     const id = uid();

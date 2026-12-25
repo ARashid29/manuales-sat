@@ -86,7 +86,8 @@ export default {
         <ul>
           <li>El PIN evita que alguien con tu teléfono en la mano vea tus finanzas de un vistazo.</li>
           <li>Tu PIN no se guarda: se guarda una "huella" (hash con sal, PBKDF2) que no permite saber cuál es.</li>
-          <li><strong>No es cifrado bancario.</strong> Los datos de la app no se cifran con el PIN; alguien con conocimientos técnicos y acceso al teléfono desbloqueado podría leerlos.</li>
+          <li><strong>Tus datos se guardan cifrados</strong> (AES-GCM 256) con una llave que crea tu navegador y que ningún código puede copiar. Otros sitios web no pueden abrirlos.</li>
+          <li><strong>Límite honesto:</strong> esa llave vive en este navegador, así que quien tenga tu teléfono desbloqueado y conocimientos técnicos aún podría usar la app para verlos. Protege tu teléfono con bloqueo de pantalla.</li>
           <li>Lo más importante es el bloqueo de tu teléfono (huella, rostro o contraseña).</li>
           <li>Si olvidas el PIN no se puede recuperar. Haz respaldos: esos sí van cifrados con contraseña.</li>
         </ul>

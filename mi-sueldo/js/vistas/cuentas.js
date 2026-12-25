@@ -313,7 +313,11 @@ export function repartirDeuda(c) {
   const obl = mensualidadesFuturas(c.comprasMeses, mesClave(i.ultimoCorte));
   const diferido = obl.reduce((a, x) => a + x, 0);
   const revolvente = Math.max(0, Math.round((i.deudaActual - diferido) * 100) / 100);
-  const desde = c.plan?.desde || mesClave(i.fechaLimite >= hoy ? i.fechaLimite : sumarMeses(i.fechaLimite, 1));
+  const desdeSugerido = mesClave(i.fechaLimite >= hoy ? i.fechaLimite : sumarMeses(i.fechaLimite, 1));
+  let desde = c.plan?.desde || desdeSugerido;
+  // Meses que se pueden elegir como inicio: desde el plan guardado (o el próximo pago) hasta un año después
+  const primerMes = mesesEntre(desde, desdeSugerido) > 0 ? desde : desdeSugerido;
+  const opcionesMes = (inicio, n, sel) => Array.from({ length: n }, (_, k) => sumaMes(inicio, k)).map((m) => `<option value="${m}" ${m === sel ? 'selected' : ''}>${esc(etiquetaMes(m))}</option>`).join('');
   const conTasa = +c.tasa > 0;
   const plan0 = c.plan;
   let pagos = plan0?.pagos?.slice() || [];
@@ -330,8 +334,15 @@ export function repartirDeuda(c) {
       <div id="pl-m" hidden><label for="pl-monto">¿Cuánto puedes pagar al mes?</label><input id="pl-monto" name="monto" inputmode="decimal" value="${plan0?.monto || ''}" placeholder="Ej. 3000"></div>
       ${conTasa ? `<label class="fila" style="gap:.5rem;margin-top:.75rem;justify-content:flex-start"><input type="checkbox" name="intereses" id="pl-int" checked> Considerar intereses (${pct(c.tasa, 1)} anual + IVA)</label>`
         : '<p class="chico">Tu tarjeta no tiene tasa registrada, así que el plan no incluye intereses. Edita la tarjeta para agregarla.</p>'}
+      <div id="pl-filas" hidden>
+        <div class="rejilla pl-rango"><div><label for="pl-desde">Desde</label><select id="pl-desde" name="desde">${opcionesMes(primerMes, 13, desde)}</select></div>
+          <div><label for="pl-hasta">Hasta</label><select id="pl-hasta" name="hasta"></select></div></div>
+        <p class="chico" id="pl-rango-txt" aria-live="polite"></p>
+        <p class="chico">${ICO('drag_indicator')} Arrastra un pago desde su agarradera para pasarlo a otro mes (o usa las flechas ↑ ↓ con la agarradera seleccionada).</p>
+      </div>
       <div style="overflow-x:auto;margin-top:.75rem"><table class="tabla" id="pl-tabla"></table></div>
-      <div class="acciones" id="pl-filas" hidden><button type="button" class="btn sec2 chico2" data-accion="mas">+ Agregar mes</button><button type="button" class="btn sec2 chico2" data-accion="menos">− Quitar mes</button></div>
+      <div class="pl-orden" id="pl-orden" hidden><span class="chico">Acomodar:</span><button type="button" class="btn sec2 chico2" data-accion="ordenar-mayor">Mayores primero</button><button type="button" class="btn sec2 chico2" data-accion="ordenar-menor">Menores primero</button></div>
+      <p class="sr" id="pl-anuncio" aria-live="assertive"></p>
       <p id="pl-res" class="aviso info" aria-live="polite"></p>
       <div class="acciones"><button class="btn" id="pl-guardar">Guardar plan</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${plan0 ? '<button type="button" class="btn borrar" data-accion="quitar-plan"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Quitar plan</button>' : ''}</div>
     </form>`, {
@@ -341,11 +352,11 @@ export function repartirDeuda(c) {
       const modo = () => f.querySelector('input[name=modo]:checked')?.value || 'iguales';
       const tasa = () => (conTasa && dlg.querySelector('#pl-int')?.checked ? +c.tasa : 0);
       const pintarTabla = (filas, editable) => {
-        tabla.innerHTML = `<thead><tr><th>Mes</th><th class="n">Pago</th>${diferido ? '<th class="n col-msi">De compras a meses</th>' : ''}<th class="n">Te queda</th></tr></thead><tbody>${pagos.map((p, k) => {
+        tabla.innerHTML = `<thead><tr>${editable ? '<th><span class="sr">Mover</span></th>' : ''}<th>Mes</th><th class="n">Pago</th>${diferido ? '<th class="n col-msi">De compras a meses</th>' : ''}<th class="n">Te queda</th></tr></thead><tbody>${pagos.map((p, k) => {
           const fl = filas[k] || {};
           const mes = sumaMes(desde, k);
           const pagado = mesesEntre(mesClave(hoy), mes) < 0 ? pagadoEnPeriodo(c, e.movimientos, mes) : null;
-          return `<tr><td>${esc(etiquetaMes(mes))}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
+          return `<tr data-fila="${k}">${editable ? `<td class="pl-asa-td"><button type="button" class="icono-btn pl-asa" data-asa="${k}" aria-label="Mover el pago de ${esc(etiquetaMes(mes))}. Flechas arriba y abajo para moverlo.">${ICO('drag_indicator')}</button></td>` : ''}<td>${esc(etiquetaMes(mes))}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
             <td class="n">${editable ? `<input name="p${k}" inputmode="decimal" value="${Number.isFinite(p) ? p : ''}" aria-label="Pago de ${esc(etiquetaMes(mes))}" style="width:7rem;max-width:100%;text-align:right">` : mxn(p)}</td>
             ${diferido ? `<td class="n col-msi">${mxn(fl.mensualidades || 0)}</td>` : ''}<td class="n">${mxn((fl.saldoConIntereses || 0) + (fl.diferido || 0))}</td></tr>`;
         }).join('')}</tbody>`;
@@ -369,16 +380,19 @@ export function repartirDeuda(c) {
         dlg.querySelector('#pl-n').hidden = !(m === 'iguales' || m === 'mensualidades');
         dlg.querySelector('#pl-m').hidden = m !== 'intereses';
         dlg.querySelector('#pl-filas').hidden = m !== 'manual';
+        dlg.querySelector('#pl-orden').hidden = m !== 'manual';
         if (m === 'manual') {
           if (!pagos.length) pagos = planAutomatico({ revolvente, tasa: tasa(), obligatorias: obl, modo: 'iguales', meses: Math.max(6, obl.length - 1) }).pagos || [];
-          pintarTabla(revisar().filas, true); return;
+          if (!pagos.length) pagos = [0]; // sin plan sugerido: empieza con un mes y el usuario elige el rango
+          pintarTabla(revisar().filas, true); pintarHasta(); return;
         }
+        desde = c.plan?.desde || desdeSugerido; // los modos automáticos empiezan en el próximo pago
         const p = planAutomatico({ revolvente, tasa: tasa(), obligatorias: obl, modo: m, meses: +f.meses.value || 1, montoMensual: parseMonto(f.monto.value) || 0 });
         if (p.error) { pagos = []; guardar.disabled = true; tabla.innerHTML = ''; res.className = 'aviso amarillo'; res.textContent = p.error; return; }
         pagos = p.pagos;
         pintarTabla(revisar().filas, false);
       };
-      f.addEventListener('change', (ev) => { if (/^p\d+$/.test(ev.target.name || '')) return; calcular(); });
+      f.addEventListener('change', (ev) => { if (/^p\d+$/.test(ev.target.name || '') || ev.target.name === 'desde' || ev.target.name === 'hasta') return; calcular(); });
       f.addEventListener('input', (ev) => {
         const n = ev.target.name || '';
         if (/^p\d+$/.test(n)) {
@@ -387,11 +401,78 @@ export function repartirDeuda(c) {
           tabla.querySelectorAll('tbody tr').forEach((tr, k) => { const fl = r.filas[k]; if (fl) tr.lastElementChild.textContent = mxn(fl.saldoConIntereses + fl.diferido); });
         } else if (n === 'meses' || n === 'monto') calcular();
       });
-      dlg._ajustar = (accion) => {
-        if (accion === 'mas' && pagos.length < 120) pagos.push(0);
-        if (accion === 'menos' && pagos.length > 1) pagos.pop();
-        pintarTabla(revisar().filas, true);
+      const selHasta = dlg.querySelector('#pl-hasta'), selDesde = dlg.querySelector('#pl-desde');
+      const pintarHasta = () => {
+        const fin = sumaMes(desde, Math.max(0, pagos.length - 1));
+        selHasta.innerHTML = opcionesMes(desde, 120, fin);
+        dlg.querySelector('#pl-rango-txt').textContent = `${pagos.length} mes(es): de ${etiquetaMes(desde)} a ${etiquetaMes(fin)}.`;
       };
+      const repintar = () => { pintarTabla(revisar().filas, true); pintarHasta(); };
+      /** Cambia el rango conservando el monto de cada mes que sigue dentro; los meses nuevos empiezan en 0. */
+      const cambiarRango = (nuevoDesde, nuevoHasta) => {
+        const n = Math.min(120, Math.max(1, mesesEntre(nuevoDesde, nuevoHasta) + 1));
+        const corrimiento = mesesEntre(desde, nuevoDesde);
+        pagos = Array.from({ length: n }, (_, k) => { const v = pagos[k + corrimiento]; return Number.isFinite(v) ? v : 0; });
+        desde = nuevoDesde;
+        repintar();
+      };
+      selDesde.addEventListener('change', () => {
+        const fin = sumaMes(desde, pagos.length - 1);
+        cambiarRango(selDesde.value, mesesEntre(selDesde.value, fin) >= 0 ? fin : selDesde.value);
+      });
+      selHasta.addEventListener('change', () => cambiarRango(desde, selHasta.value));
+      const anunciar = (t) => { dlg.querySelector('#pl-anuncio').textContent = t; };
+      /** Mueve el pago de la fila «de» a la fila «a»; los de en medio se recorren un mes. */
+      const mover = (de, a) => {
+        if (de === a || a < 0 || a >= pagos.length) return;
+        const [v] = pagos.splice(de, 1); pagos.splice(a, 0, v);
+        repintar();
+        tabla.querySelector(`[data-asa="${a}"]`)?.focus();
+        anunciar(`Pago de ${mxn(v)} movido a ${etiquetaMes(sumaMes(desde, a))}.`);
+      };
+      dlg._ajustar = (accion) => {
+        if (accion === 'ordenar-mayor') pagos.sort((x, y) => y - x);
+        if (accion === 'ordenar-menor') pagos.sort((x, y) => x - y);
+        repintar();
+      };
+      // Teclado: flechas sobre la agarradera
+      tabla.addEventListener('keydown', (ev) => {
+        const h = ev.target.closest('[data-asa]'); if (!h) return;
+        const k = +h.dataset.asa;
+        if (ev.key === 'ArrowUp') { ev.preventDefault(); mover(k, k - 1); }
+        if (ev.key === 'ArrowDown') { ev.preventDefault(); mover(k, k + 1); }
+      });
+      // Arrastrar con dedo o ratón (Pointer Events: funciona en celular, a diferencia del arrastre nativo de HTML)
+      let arr = null;
+      const filaBajo = (x, y) => document.elementFromPoint(x, y)?.closest('#pl-tabla tr[data-fila]');
+      tabla.addEventListener('pointerdown', (ev) => {
+        const h = ev.target.closest('[data-asa]'); if (!h || ev.button > 0) return;
+        ev.preventDefault();
+        try { h.setPointerCapture(ev.pointerId); } catch { /* puntero ya liberado */ }
+        const tr = h.closest('tr');
+        arr = { de: +h.dataset.asa, a: +h.dataset.asa, tr, id: ev.pointerId, caja: dlg.querySelector('.contenido') };
+        tr.classList.add('pl-arrastrando');
+      });
+      tabla.addEventListener('pointermove', (ev) => {
+        if (!arr || ev.pointerId !== arr.id) return;
+        // Desplaza el diálogo si el dedo llega al borde
+        const r = arr.caja.getBoundingClientRect();
+        if (ev.clientY < r.top + 48) arr.caja.scrollTop -= 12; else if (ev.clientY > r.bottom - 48) arr.caja.scrollTop += 12;
+        const destino = filaBajo(ev.clientX, ev.clientY);
+        tabla.querySelectorAll('.pl-destino-arriba, .pl-destino-abajo').forEach((x) => x.classList.remove('pl-destino-arriba', 'pl-destino-abajo'));
+        if (!destino) return;
+        arr.a = +destino.dataset.fila;
+        if (arr.a !== arr.de) destino.classList.add(arr.a < arr.de ? 'pl-destino-arriba' : 'pl-destino-abajo');
+      });
+      const soltar = (ev) => {
+        if (!arr || ev.pointerId !== arr.id) return;
+        const { de, a, tr } = arr; arr = null;
+        tr.classList.remove('pl-arrastrando');
+        tabla.querySelectorAll('.pl-destino-arriba, .pl-destino-abajo').forEach((x) => x.classList.remove('pl-destino-arriba', 'pl-destino-abajo'));
+        if (ev.type === 'pointerup') mover(de, a);
+      };
+      tabla.addEventListener('pointerup', soltar);
+      tabla.addEventListener('pointercancel', soltar);
       calcular();
     },
     onSubmit: (d, _form, dlg) => {
@@ -401,7 +482,7 @@ export function repartirDeuda(c) {
       toast(`Plan guardado: ${plan.pagos.length} pago(s). Te lo recordaremos cada mes.`);
     },
     onAccion: async (a, _el, dlg) => {
-      if (a === 'mas' || a === 'menos') { dlg._ajustar(a); return; }
+      if (a === 'ordenar-mayor' || a === 'ordenar-menor') { dlg._ajustar(a); return; }
       if (a !== 'quitar-plan') return;
       if (!(await confirmar('Se quitará tu plan de pagos. Tu deuda y tus movimientos no cambian.', { ok: 'Quitar', peligro: true }))) return;
       store.cambiar((st) => { delete st.cuentas.find((x) => x.id === c.id).plan; });

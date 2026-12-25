@@ -416,3 +416,15 @@ dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
 .fila-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; }
 .fila-titulo h1 { margin: 0; }
 .fila-titulo { margin-bottom: 1rem; }
+
+/* Plan manual de la tarjeta: rango de meses y arrastrar pagos */
+.pl-rango { grid-template-columns: 1fr 1fr; gap: .5rem .75rem; }
+.pl-orden { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+.pl-orden[hidden] { display: none; }
+#pl-filas { margin-top: .75rem; }
+#pl-tabla .pl-asa-td { width: 44px; padding: 0; }
+.pl-asa { cursor: grab; touch-action: none; color: var(--texto-2); }
+.pl-asa:active { cursor: grabbing; }
+#pl-tabla tr.pl-arrastrando td { opacity: .45; }
+#pl-tabla tr.pl-destino-arriba td { box-shadow: inset 0 3px 0 var(--primario); }
+#pl-tabla tr.pl-destino-abajo td { box-shadow: inset 0 -3px 0 var(--primario); }

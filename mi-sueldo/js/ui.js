@@ -185,7 +185,7 @@ export function explicarArchivos() {
     <h3 class="chico" style="margin:1rem 0 .25rem">Después</h3>
     <ul class="lista puntos-archivos">
       ${punto('delete', 'El archivo se descarta', 'La app solo toma el texto o los números y suelta el archivo al terminar. Las fotos de tickets tampoco se guardan.')}
-      ${punto('check_circle', 'Solo se guarda lo que confirmas', 'Lo que revisas y aceptas queda en este navegador, en este dispositivo. Puedes bloquear la app con PIN y borrar tus datos cuando quieras.')}
+      ${punto('check_circle', 'Solo se guarda lo que confirmas', 'Lo que revisas y aceptas queda cifrado en este navegador, en este dispositivo. Otros sitios no pueden leerlo. Puedes bloquear la app con PIN y borrar tus datos cuando quieras.')}
       ${punto('save', 'Lo que exportas sí es un archivo', 'El Excel y el CSV quedan sin cifrar en tus descargas: guárdalos en un lugar seguro. El respaldo completo va cifrado con tu contraseña.')}
     </ul>
     <p class="chico detalle">Los lectores (pdf.js de Mozilla para PDF y Tesseract.js para fotos) vienen dentro de la app. La primera vez se descargan desde esta misma página (unos 1.7 MB y 6 MB) y después funcionan sin internet. No usan servicios externos.</p>
