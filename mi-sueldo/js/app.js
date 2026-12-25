@@ -2,7 +2,8 @@
 import * as store from './store.js';
 import { pedirPersistencia } from './db.js';
 import { $, $$, toast } from './ui.js';
-import { esc, hoyISO } from './format.js';
+import { esc, hoyISO, mxn } from './format.js';
+import { resumenPeriodo } from './resumen.js';
 
 export const contexto = { fiscal: null, marca: null };
 
@@ -102,10 +103,48 @@ export async function pintar() {
     console.error(err);
     main.innerHTML = `<div class="aviso rojo"><p><strong>No se pudo abrir esta sección.</strong></p><p>${esc(err.message)}</p></div>`;
   }
+  actualizarResumenFijo(e, nombre);
   const perfiles = store.obtenerMeta().perfiles;
   $('#btn-perfil').hidden = perfiles.length < 2;
   $('#btn-perfil').setAttribute('aria-label', `Perfil actual: ${e.nombre}. Cambiar de perfil`);
 }
+
+// Barra delgada bajo el encabezado: al bajar, sigue a la vista lo que te queda y cuánto puedes gastar al día.
+let rutaResumen = 'inicio';
+function actualizarResumenFijo(e, nombre) {
+  rutaResumen = nombre;
+  const el = $('#resumen-fijo');
+  try {
+    const r = resumenPeriodo(e, contexto.fiscal, hoyISO());
+    el.textContent = r.queda > 0
+      ? `Te quedan ${mxn(r.queda)} · ${mxn(r.porDia)}/día`
+      : `Te quedan ${mxn(r.queda)} · prioriza lo indispensable`;
+    el.classList.toggle('neg', r.queda <= 0);
+    el.setAttribute('aria-label', el.textContent + '. Ir al inicio');
+  } catch { el.textContent = ''; }
+  revisarDesplazamiento();
+}
+
+// Al bajar: aparece el resumen fijo y se esconden los botones flotantes; al subir, vuelven.
+let ultimoY = 0, pendiente = false;
+function revisarDesplazamiento() {
+  const y = window.scrollY, el = $('#resumen-fijo');
+  const saldo = rutaResumen === 'inicio' ? $('#saldo') : null;
+  const alto = $('.barra').getBoundingClientRect().height;
+  const mostrar = !!el.textContent && !$('#nav').hidden &&
+    (saldo ? saldo.getBoundingClientRect().bottom < alto : y > 120);
+  el.hidden = !mostrar;
+  const baja = y > ultimoY + 6, sube = y < ultimoY - 6;
+  const enfoqueEnFab = document.activeElement?.classList?.contains('fab');
+  if (baja && y > 80 && !enfoqueEnFab) document.body.classList.add('fab-oculto');
+  else if (sube || y <= 80) document.body.classList.remove('fab-oculto');
+  if (baja || sube) ultimoY = y;
+}
+window.addEventListener('scroll', () => {
+  if (pendiente) return; pendiente = true;
+  requestAnimationFrame(() => { pendiente = false; revisarDesplazamiento(); });
+}, { passive: true });
+document.addEventListener('focusin', (ev) => { if (ev.target.classList?.contains('fab')) document.body.classList.remove('fab-oculto'); });
 
 function montarVista(main, vista, e, params) {
   const div = document.createElement('div');

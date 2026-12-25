@@ -123,7 +123,7 @@ export function legal() {
   return '<p class="legal">Herramienta informativa; no es asesoría financiera ni fiscal.</p>';
 }
 
-/** Recuadro "Por qué" que solo se ve en modo detallado. cuerpo es HTML ya escapado. */
+/** Recuadro "Por qué" que solo se ve en modo detallado. Empieza cerrado para no alargar la pantalla. cuerpo es HTML ya escapado. */
 export function porque(titulo, cuerpo) {
-  return `<div class="porque detalle"><p class="porque-t"><span aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg></span> ${titulo}</p>${cuerpo}</div>`;
+  return `<details class="porque detalle"><summary class="porque-t"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg><span class="crece">${titulo}</span><svg class="mi flecha" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></summary><div class="porque-c">${cuerpo}</div></details>`;
 }
