@@ -4,7 +4,8 @@ import { legal } from '../ui.js';
 import { alternarModo } from '../app.js';
 
 // Herramientas que solo aparecen en modo detallado.
-const AVANZADAS = new Set(['hormiga', 'simulador', 'prestaciones', 'comparador', 'credito', 'retos', 'familia']);
+// Gastos hormiga se ve siempre: ahí está la foto de tickets, que es una forma básica de registrar gastos.
+const AVANZADAS = new Set(['simulador', 'prestaciones', 'comparador', 'credito', 'retos', 'familia']);
 
 const SECCIONES = [
   ['Tu dinero', [
@@ -12,7 +13,7 @@ const SECCIONES = [
     ['recordatorios', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#notifications"></use></svg>', 'Próximos pagos', 'Lista de pagos y exportar a calendario'],
     ['calculadora', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#calculate"></use></svg>', 'Calculadora de sueldo', 'Bruto ↔ neto con ISR e IMSS'],
     ['importar', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg>', 'Importar estado de cuenta', 'CSV de cualquier banco'],
-    ['hormiga', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#coffee"></use></svg>', 'Gastos hormiga', 'Lo pequeño que suma mucho al año'],
+    ['hormiga', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#coffee"></use></svg>', 'Gastos hormiga y tickets', 'Foto de tickets y lo pequeño que suma al año'],
   ]],
   ['Planea', [
     ['simulador', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#alt_route"></use></svg>', 'Simulador "¿y si…?"', 'Aumento, pago extra o nuevo gasto'],
@@ -38,7 +39,7 @@ export default {
     return `<h1>Más</h1>
       ${pi?.mostrar ? `<section class="tarjeta"><h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#apartment"></use></svg> ${esc(pi.titulo || 'Prestaciones internas')}</h2>${(pi.elementos || []).map((x) => `<details><summary style="min-height:44px;display:flex;align-items:center"><strong>${esc(x.titulo)}</strong></summary><p>${esc(x.descripcion)}</p></details>`).join('')}</section>` : ''}
       ${SECCIONES.map(([t, items]) => `<section class="tarjeta ${items.every(([r]) => AVANZADAS.has(r)) ? 'detalle' : ''}"><h2>${t}</h2><ul class="menu">${items.map(([r, ico, n, d]) => `<li class="${AVANZADAS.has(r) ? 'detalle' : ''}"><a href="#/${r}"><span class="ico" aria-hidden="true">${ico}</span><span class="col"><strong>${n}</strong><span class="chico">${d}</span></span><span class="flecha" aria-hidden="true">›</span></a></li>`).join('')}</ul></section>`).join('')}
-      <section class="tarjeta solo-simple"><h2>¿Quieres más herramientas?</h2><p>En el modo detallado verás también el simulador "¿y si…?", aguinaldo y PTU, comparador de ahorro, calculadora de crédito, gastos hormiga, retos y pareja y familia, y el porqué de cada cálculo.</p><button type="button" class="btn" id="mas-modo">Cambiar a modo detallado</button></section>
+      <section class="tarjeta solo-simple"><h2>¿Quieres más herramientas?</h2><p>En el modo detallado verás también el simulador "¿y si…?", aguinaldo y PTU, comparador de ahorro, calculadora de crédito, retos y pareja y familia, y el porqué de cada cálculo.</p><button type="button" class="btn" id="mas-modo">Cambiar a modo detallado</button></section>
       <section class="tarjeta"><h2>Privacidad</h2><p>Sin cuentas, sin servidores y sin rastreo. Todo lo que capturas se guarda solo en este dispositivo. La app no envía tus datos a ningún lado.</p></section>
       ${legal()}`;
   },
