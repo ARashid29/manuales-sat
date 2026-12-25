@@ -58,11 +58,11 @@ La interfaz usa [Material Symbols](https://github.com/google/material-design-ico
 - **Código:** https://github.com/ARashid29/proyectos (carpeta `mi-sueldo/`, junto con los demás proyectos personales).
 - Este repo local se integra allá con `git subtree`, desde un clon de `ARashid29/proyectos` con la cuenta ARashid29:
   `git subtree pull --prefix=mi-sueldo <ruta-a-este-repo> main -m "Actualiza Mi Sueldo"` y luego `git push`.
-- Antes de cada publicación: sube `VERSION` en `sw.js` y corre `node tests/correr-node.mjs` y `node tests/ataques/ataques.mjs`.
+- Antes de cada publicación: sube `VERSION` en `sw.js` y corre `node tests/correr-node.mjs` y las pruebas de seguridad (se guardan fuera del repo público).
 
 ## Seguridad
 
-Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md). Método, resultados y cómo repetir las pruebas de ataque: [docs/pruebas-seguridad.md](docs/pruebas-seguridad.md) (`node tests/ataques/ataques.mjs`). Resumen: CSP estricta sin scripts en línea, cero dependencias, escapado de todo dato al pintarlo, saneo de archivos importados (límite de 10 MB), CSV sin fórmulas ejecutables, cifrado AES-GCM + PBKDF2 y sin rastreo.
+Revisión hecha antes de publicar; detalles y cómo reportar fallas en [SECURITY.md](SECURITY.md).
 
 ## Estructura
 

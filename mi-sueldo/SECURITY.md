@@ -20,7 +20,7 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - **Contra XSS:** todo texto que escribe el usuario o que viene de un archivo importado se escapa antes de mostrarse.
 - **Importaciones validadas:** los respaldos y presupuestos compartidos se validan contra un esquema (tipos, fechas, ids, longitudes, límites por colección y claves peligrosas como `__proto__`) **antes** de reemplazar tus datos. Los archivos tienen un límite de 10 MB.
 - **Bloqueo con PIN:** cierra cualquier ventana abierta, y la espera tras 5 intentos fallidos sigue aunque se recargue la página; crece hasta 1 hora.
-- **Pruebas:** cómo se probó cada defensa y cómo repetirlo está en [docs/pruebas-seguridad.md](docs/pruebas-seguridad.md).
+- **Pruebas:** cada defensa se comprueba con pruebas de ataque automáticas antes de publicar. Por seguridad, esas pruebas no se publican.
 - **CSV seguro:** al exportar, las celdas que empiezan con `=`, `+`, `-` o `@` se neutralizan para que Excel o Sheets no las ejecuten como fórmula.
 - **Cifrado estándar:** los respaldos y presupuestos compartidos se cifran con AES-GCM de 256 bits; la llave se deriva de tu contraseña con PBKDF2-SHA256 (310,000 iteraciones). El PIN se guarda como hash PBKDF2 con sal y se compara en tiempo constante.
 

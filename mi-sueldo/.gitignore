@@ -2,3 +2,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 tests/ataques/ultimo-resultado.json
+# Pruebas de seguridad: se guardan solo en local
+tests/ataques/
+docs/pruebas-seguridad.md
