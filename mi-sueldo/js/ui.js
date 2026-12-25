@@ -127,3 +127,27 @@ export function legal() {
 export function porque(titulo, cuerpo) {
   return `<details class="porque detalle"><summary class="porque-t"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg><span class="crece">${titulo}</span><svg class="mi flecha" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></summary><div class="porque-c">${cuerpo}</div></details>`;
 }
+
+/** Pestañas accesibles (patrón ARIA tablist). Flechas, Inicio y Fin cambian de pestaña. alCambiar(id) recuerda la elegida. */
+export function activarPestanas(raiz, alCambiar) {
+  const tabs = [...raiz.querySelectorAll('[role="tab"]')];
+  const elegir = (t, enfocar) => {
+    for (const x of tabs) {
+      const sel = x === t;
+      x.setAttribute('aria-selected', sel); x.tabIndex = sel ? 0 : -1;
+      const panel = raiz.querySelector('#' + x.getAttribute('aria-controls'));
+      if (panel) panel.hidden = !sel;
+    }
+    if (enfocar) t.focus();
+    alCambiar?.(t.dataset.pestana);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => elegir(t, false));
+    t.addEventListener('keydown', (ev) => {
+      const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[ev.key];
+      if (n === undefined) return;
+      ev.preventDefault(); elegir(tabs[(n + tabs.length) % tabs.length], true);
+    });
+  });
+  return (id) => { const t = tabs.find((x) => x.dataset.pestana === id); if (t) elegir(t, false); };
+}

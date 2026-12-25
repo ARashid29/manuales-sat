@@ -159,7 +159,7 @@ export function abrirRegistro(opc = {}) {
       if (!mov && d.repetir) s.recurrentes.push({ id: uid(), nombre: nuevo.nota || categoria(nuevo.categoria).nombre, monto: nuevo.monto, categoria: nuevo.categoria, cuentaId: nuevo.cuentaId, tipo, frecuencia: d.repetir, proxima: avanzarFecha(nuevo.fecha, d.repetir) });
     });
     dlg.close('ok');
-    toast(mov ? 'Cambios guardados.' : `${tipo === 'gasto' ? 'Gasto' : tipo === 'ingreso' ? 'Ingreso' : 'Transferencia'} de ${mxn(nuevo.monto)} guardado.`, mov ? {} : {
+    toast(mov ? 'Cambios guardados.' : `${tipo === 'gasto' ? 'Gasto' : tipo === 'ingreso' ? 'Ingreso' : 'Transferencia'} de ${mxn(nuevo.monto)} ${tipo === 'transferencia' ? 'guardada' : 'guardado'}.`, mov ? {} : {
       accion: 'Deshacer', fn: () => store.cambiar((s) => { s.movimientos = s.movimientos.filter((m) => m.id !== nuevo.id); }),
     });
     return true;

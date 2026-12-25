@@ -29,10 +29,12 @@ export default {
         </div>
         <label for="calc-monto">Monto <span class="ayuda" id="calc-ayuda">Sueldo bruto por periodo</span></label>
         <input id="calc-monto" name="monto" inputmode="decimal" autocomplete="off" placeholder="Ej. 7,500" value="${c.salario || ''}" aria-describedby="calc-ayuda">
-        <label for="calc-per">Cada cuándo te pagan</label>
-        <select id="calc-per" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select>
-        <label for="calc-zona">Zona del salario mínimo</label>
-        <select id="calc-zona" name="zona"><option value="general">Resto del país</option><option value="zlfn" ${c.zona === 'zlfn' ? 'selected' : ''}>Zona Libre de la Frontera Norte</option></select>
+        <div class="rejilla">
+          <div><label for="calc-per">Cada cuándo te pagan</label>
+          <select id="calc-per" name="periodicidad">${Object.entries(PERIODOS).map(([k, v]) => `<option value="${k}" ${k === c.periodicidad ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></div>
+          <div><label for="calc-zona">Zona del salario mínimo</label>
+          <select id="calc-zona" name="zona"><option value="general">Resto del país</option><option value="zlfn" ${c.zona === 'zlfn' ? 'selected' : ''}>Frontera Norte (zona libre)</option></select></div>
+        </div>
       </form>
       <div id="calc-res" aria-live="polite"></div>
       ${legal()}`;
@@ -56,9 +58,10 @@ export default {
             <div><div class="sec">Neto ${PERIODOS[per].nombre.toLowerCase()}</div><div class="grande pos">${mxn(r.neto)}</div></div>
           </div>
           <p class="chico">Equivale a ${mxn(r.mensual.neto)} netos al mes. Descuentos: ${r.tasaEfectiva} % de tu sueldo bruto.</p>
+          <div class="acciones" style="margin-top:0"><button type="button" class="btn" id="calc-usar">Usar como mi sueldo</button></div>
           ${r.estimacion ? bannerEstimacion(cfg) : ''}
-          <div class="detalle"><h2>Desglose línea por línea</h2>
-          ${tablaDesglose(r)}</div>
+          <details class="plegable detalle"><summary><span class="crece">Desglose línea por línea</span><svg class="mi flecha" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></summary>
+          ${tablaDesglose(r)}</details>
           <p class="chico solo-simple">¿Quieres ver de dónde sale cada descuento? Cambia a <strong>modo detallado</strong> con el botón de arriba.</p>
           ${porque('Cómo se calcula tu neto', `<ol>
             <li><strong>Convertimos tu sueldo a mensual</strong> (${per === 'mensual' ? 'ya es mensual' : 'la ley calcula el ISR por mes; usamos 30.4 días por mes'}).</li>
@@ -68,7 +71,6 @@ export default {
             <li><strong>Neto = bruto − ISR − IMSS.</strong> Si ganas el salario mínimo, la ley no te descuenta ISR.</li>
           </ol>
           <p>${sentido === 'neto' ? 'Como diste el neto, buscamos el bruto que, después de descuentos, deja ese neto.' : ''} Tablas ${cfg.anio}. Es un estimado: tu recibo puede variar por otras prestaciones o deducciones.</p>`)}
-          <div class="acciones"><button type="button" class="btn" id="calc-usar">Usar como mi sueldo</button></div>
         </div>`;
       $('#calc-usar', res).onclick = () => {
         store.cambiar((s) => { Object.assign(s.config, { salario: sentido === 'bruto' ? r.bruto : r.neto, tipo: sentido, periodicidad: per, zona }); });

@@ -71,6 +71,7 @@ export default {
       const v = parseMonto(ev.target.pago.value);
       if (!(v > 0)) { errorCampo(ev.target.pago, 'Escribe un monto mayor a cero.'); return; }
       pagoElegido = v; store.refrescar();
+      toast(`Plan actualizado con ${mxn(v)} al mes.`);
     });
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;

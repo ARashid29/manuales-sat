@@ -1,7 +1,7 @@
 // Prestaciones de ley: calendario y cálculo estimado de aguinaldo, PTU y prima vacacional, con plan sugerido.
 import * as store from '../store.js';
 import { mxn, esc, parseMonto, hoyISO } from '../format.js';
-import { $, legal } from '../ui.js';
+import { $, legal, toast } from '../ui.js';
 import { brutoDelUsuario, PERIODOS } from '../fiscal.js';
 import { aguinaldo, primaVacacional, ptu, planIngresoExtra } from '../prestaciones.js';
 import { gastoMensualPromedio, fondoEmergencia } from '../finanzas.js';
@@ -66,6 +66,9 @@ export default {
     $('#f-prest', raiz)?.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));
+      const ajustes = [];
+      if (d.diasAguinaldo !== '' && +d.diasAguinaldo < 15) ajustes.push('la ley marca al menos 15 días de aguinaldo');
+      if (d.primaVacacionalPct !== '' && +d.primaVacacionalPct < 25) ajustes.push('la prima vacacional mínima es 25 %');
       store.cambiar((s) => {
         Object.assign(s.prestaciones, {
           antiguedadAnios: Math.max(0, +d.antiguedadAnios || 0), diasAguinaldo: Math.max(15, +d.diasAguinaldo || 15),
@@ -73,6 +76,7 @@ export default {
           ptuEstimada: Math.max(0, parseMonto(d.ptuEstimada) || 0),
         });
       });
+      toast(ajustes.length ? `Recalculado. Ajustamos al mínimo: ${ajustes.join(' y ')}.` : 'Cálculo actualizado.', { ms: ajustes.length ? 6000 : 3500 });
     });
   },
 };

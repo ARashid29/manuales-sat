@@ -89,7 +89,7 @@ export default {
       if (f.size > 5 * 1024 * 1024) { toast('El archivo es muy grande (más de 5 MB).'); return; }
       cargar(await leerArchivo(f), f.name);
     });
-    raiz.querySelector('#imp-pegar')?.addEventListener('click', () => { const t = raiz.querySelector('#imp-txt').value; if (t.trim()) cargar(t, 'texto pegado'); });
+    raiz.querySelector('#imp-pegar')?.addEventListener('click', () => { const area = raiz.querySelector('#imp-txt'), t = area.value; if (t.trim()) cargar(t, 'texto pegado'); else { area.focus(); toast('Primero pega el texto del CSV en el cuadro.'); } });
     raiz.querySelector('#f-map')?.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));

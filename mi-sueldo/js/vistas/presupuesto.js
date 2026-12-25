@@ -1,7 +1,11 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
 import { mxn, esc, parseMonto, pct } from '../format.js';
-import { toast, confirmar, legal, porque } from '../ui.js';
+import { toast, confirmar, legal, porque, activarPestanas } from '../ui.js';
+
+let pestana = 'necesidades';
+const CORTO = { necesidades: 'Necesidades', gustos: 'Gustos', ahorro: 'Ahorro' };
+const gastoDe = (r, g) => CATEGORIAS.filter((c) => c.grupo === g).reduce((a, c) => a + (r.porCategoria[c.id] || 0), 0);   // pestaña elegida; se conserva al guardar
 import { CATEGORIAS, GRUPOS, totalesPorGrupo, semaforo, validarPorcentajes, propuesta } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -42,8 +46,15 @@ export default {
         <h2>Por categoría</h2>
         <p class="chico solo-simple">Si un monto no te cuadra, cámbialo y toca Guardar. Nada más.</p>
         <p class="chico">Monto para cada ${per}. Puedes editarlo; la barra muestra cuánto llevas gastado en este periodo.</p>
+        <div class="pestanas" role="tablist" aria-label="Grupos del presupuesto">
+          ${Object.entries(GRUPOS).map(([g, v]) => {
+            const usado = tot[g] ? Math.round(gastoDe(r, g) / tot[g] * 100) : 0;
+            return `<button type="button" role="tab" id="tab-${g}" data-pestana="${g}" aria-controls="panel-${g}" aria-selected="${g === pestana}" tabindex="${g === pestana ? 0 : -1}"><span>${CORTO[g] || esc(v.nombre)}</span><span class="pestana-dato">${usado} % usado</span></button>`;
+          }).join('')}
+        </div>
         ${Object.entries(GRUPOS).map(([g, v]) => `
-          <h3 style="margin-top:1rem">${esc(v.nombre)}</h3><p class="chico">${v.desc}</p>
+          <div role="tabpanel" id="panel-${g}" aria-labelledby="tab-${g}" tabindex="0" ${g === pestana ? '' : 'hidden'}>
+          <p class="chico"><strong>${esc(v.nombre)}:</strong> llevas ${mxn(gastoDe(r, g))} de ${mxn(tot[g])}. ${v.desc}</p>
           ${CATEGORIAS.filter((c) => c.grupo === g).map((c) => {
             const gastado = r.porCategoria[c.id] || 0;
             return `<div style="margin-bottom:.75rem">
@@ -52,12 +63,13 @@ export default {
               ${barraSemaforo(gastado, montos[c.id] || 0)}
               <span class="chico">Gastado: ${mxn(gastado)}${montos[c.id] ? ` de ${mxn(montos[c.id])}` : ''}</span>
             </div>`;
-          }).join('')}`).join('')}
+          }).join('')}</div>`).join('')}
         <div class="acciones"><button class="btn">Guardar presupuesto</button>${e.presupuesto.personalizado ? '<button type="button" class="btn sec2" id="reset-pres">Volver a la propuesta automática</button>' : ''}</div>
       </form>
       ${legal()}`;
   },
   montar(raiz, e, _p, ctx) {
+    const irA = activarPestanas(raiz, (id) => { pestana = id; });
     raiz.querySelector('#f-pct')?.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));
@@ -74,7 +86,7 @@ export default {
       const montos = {};
       for (const c of CATEGORIAS) {
         const v = parseMonto(d[c.id] || '0');
-        if (Number.isNaN(v) || v < 0) { const i = ev.target.elements[c.id]; i.setAttribute('aria-invalid', 'true'); i.focus(); toast(`Revisa el monto de ${c.nombre}: escribe solo números.`); return; }
+        if (Number.isNaN(v) || v < 0) { const i = ev.target.elements[c.id]; irA(c.grupo); i.setAttribute('aria-invalid', 'true'); i.focus(); toast(`Revisa el monto de ${c.nombre}: escribe solo números.`); return; }
         montos[c.id] = v;
       }
       store.cambiar((s) => { s.presupuesto.montos = montos; s.presupuesto.personalizado = true; });

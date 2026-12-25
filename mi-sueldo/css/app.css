@@ -317,7 +317,7 @@ h2 > .mi, h3 > .mi, .porque-t .mi { color: var(--primario); margin-right: .25rem
 
 /* Resumen fijo bajo el encabezado (aparece al bajar) */
 .barra { flex-wrap: wrap; }
-.resumen-fijo { flex-basis: 100%; display: block; margin: .25rem -1rem -.5rem; padding: .375rem 1rem; color: inherit; text-decoration: none; font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; border-top: 1px solid color-mix(in srgb, var(--primario-txt) 25%, transparent); background: color-mix(in srgb, var(--primario-txt) 8%, var(--primario)); }
+.resumen-fijo { flex-basis: calc(100% + 2rem); display: block; margin: .25rem -1rem -.5rem; padding: .375rem 1rem; color: inherit; text-decoration: none; font-size: .9375rem; font-weight: 700; font-variant-numeric: tabular-nums; border-top: 1px solid color-mix(in srgb, var(--primario-txt) 25%, transparent); background: color-mix(in srgb, var(--primario-txt) 8%, var(--primario)); }
 .resumen-fijo.neg { background: var(--rojo); color: var(--rojo-txt); }
 .resumen-fijo:hover { text-decoration: underline; }
 
@@ -327,3 +327,23 @@ body.fab-oculto .fab { transform: translateY(calc(100% + 2rem)); opacity: 0; poi
 @media (prefers-reduced-motion: reduce) { .fab { transition: none; } }
 .resumen-fijo { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 380px) { .resumen-fijo { font-size: .875rem; } }
+
+/* Pestañas (Presupuesto) */
+.pestanas { display: flex; gap: .25rem; margin: .75rem 0 1rem; border-bottom: 1px solid var(--borde); }
+.pestanas [role="tab"] { flex: 1 1 0; min-width: 0; min-height: 52px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: .125rem; padding: .375rem .75rem; border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--texto-2); font: inherit; font-weight: 700; cursor: pointer; }
+.pestanas [role="tab"][aria-selected="true"] { color: var(--primario); border-bottom-color: var(--primario); }
+.pestanas [role="tab"]:hover { color: var(--texto); }
+.pestana-dato { font-size: .875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+[role="tabpanel"]:focus-visible { outline-offset: 4px; }
+
+/* Secciones plegables genéricas */
+.plegable { margin: .75rem 0; border-top: 1px solid var(--borde); }
+.plegable > summary { display: flex; align-items: center; gap: .375rem; min-height: 48px; font-weight: 700; font-size: 1.0625rem; cursor: pointer; list-style: none; }
+.plegable > summary::-webkit-details-marker { display: none; }
+.plegable > summary .crece { flex: 1; }
+.plegable > summary .flecha { transition: transform .15s; color: var(--texto-2); }
+.plegable[open] > summary .flecha { transform: rotate(90deg); }
+#calc-res .rejilla { gap: .75rem 1.25rem; }
+#calc-res .grande { font-size: clamp(1.5rem, 7vw, 2.25rem); overflow-wrap: anywhere; }
+@media (max-width: 400px) { .pestanas { gap: 0; } .pestanas [role="tab"] { padding: .375rem .125rem; font-size: .9375rem; } }
+@media (min-width: 1024px) { .resumen-fijo { flex-basis: calc(100% + 4rem); margin-left: -2rem; margin-right: -2rem; padding-left: 2rem; padding-right: 2rem; } }
