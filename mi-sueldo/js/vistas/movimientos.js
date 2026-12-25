@@ -123,8 +123,8 @@ export function abrirRegistro(opc = {}) {
       </details>
       <div class="acciones">
         ${!mov && opc.confirmar && tipo !== 'transferencia' ? '<button class="btn">Guardar</button>' : ''}
-        ${mov ? '<button type="button" class="btn peligro" data-accion="borrar">Borrar</button>' : ''}
         <button type="button" class="btn sec2" data-cerrar>Cancelar</button>
+        ${mov ? '<button type="button" class="btn borrar" data-accion="borrar"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar movimiento</button>' : ''}
       </div>
     </form>`;
 
@@ -202,7 +202,7 @@ export function abrirRecurrentes() {
         <div class="crece col"><strong>${esc(r.nombre)}</strong><span class="chico">${FRECUENCIAS[r.frecuencia]} · próximo: ${fecha(r.proxima)}${r.pausado ? ' · en pausa' : ''}</span></div>
         <span class="monto">${mxn(r.monto)}</span>
         <button type="button" class="icono-btn" data-accion="pausar" data-id="${esc(r.id)}" aria-label="${r.pausado ? 'Reanudar' : 'Pausar'} ${esc(r.nombre)}">${r.pausado ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#play_arrow"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#pause"></use></svg>'}</button>
-        <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button></li>`).join('')}</ul>`
+        <button type="button" class="icono-btn quitar" data-accion="quitar" data-id="${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button></li>`).join('')}</ul>`
       : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>', 'Sin recurrentes', 'Agrega tu renta, luz, internet o suscripciones para que se anoten solas.')}
       <form id="f-rec" class="tarjeta" style="margin-top:1rem" novalidate>
         <h3>Agregar</h3>
@@ -231,7 +231,7 @@ export function abrirRecurrentes() {
     onAccion: async (a, el, dlg) => {
       const id = el.dataset.id;
       if (a === 'quitar') {
-        if (!(await confirmar('Ya no se anotará solo. Los movimientos que ya se registraron se conservan.', { ok: 'Quitar' }))) return;
+        if (!(await confirmar('Ya no se anotará solo. Los movimientos que ya se registraron se conservan.', { ok: 'Quitar', peligro: true }))) return;
         store.cambiar((s) => { s.recurrentes = s.recurrentes.filter((r) => r.id !== id); });
       } else if (a === 'pausar') store.cambiar((s) => { const r = s.recurrentes.find((x) => x.id === id); r.pausado = !r.pausado; });
       $('.contenido', dlg).innerHTML = pintar();

@@ -29,7 +29,7 @@ export default {
       <section class="tarjeta">
         <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar todos mis datos</h2>
         <p>Elimina todo lo guardado en este teléfono: perfiles, movimientos y ajustes. No se puede deshacer.</p>
-        <button class="btn peligro" id="borrar-todo">Borrar todos mis datos</button>
+        <div class="acciones"><button type="button" class="btn borrar" id="borrar-todo"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar todos mis datos</button></div>
       </section>`;
   },
   montar(raiz, _e, _p, ctx) {
@@ -112,7 +112,7 @@ async function borrarTodo() {
     <p>Se eliminarán <strong>todos</strong> los perfiles, movimientos, metas, deudas y ajustes de este teléfono. No se puede deshacer.</p>
     <p>Si quieres conservarlos, primero crea un respaldo.</p>
     <form novalidate><label for="conf">Para confirmar escribe <strong>BORRAR</strong></label><input id="conf" name="t" autocomplete="off" autocapitalize="characters" autofocus>
-      <div class="acciones"><button class="btn peligro">Borrar todo</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div></form>`, {
+      <div class="acciones"><button type="button" class="btn sec2" data-cerrar>Cancelar</button><button class="btn peligro">Borrar todo</button></div></form>`, {
     centro: true,
     onSubmit: async (d, form) => {
       if (d.t.trim().toUpperCase() !== 'BORRAR') return errorCampo(form.t, 'Escribe BORRAR para confirmar.');

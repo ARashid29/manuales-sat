@@ -392,3 +392,19 @@ body.fab-oculto .fab { transform: translateY(calc(100% + 2rem)); opacity: 0; poi
   .pd-tabla { max-height: 26rem; }
 }
 .pd-ahorro .mi { color: var(--verde); flex: none; margin-top: .125rem; }
+
+/* ---------- Botones de diálogos: uno por fila y separados para evitar toques por error ---------- */
+/* Orden: acción principal, Cancelar y, aparte, la acción de borrar (contorno rojo, con confirmación) */
+dialog .acciones:has([data-cerrar]), .acciones:has(> .btn.borrar) { flex-direction: column; align-items: stretch; gap: .75rem; margin-top: 1.25rem; }
+dialog .acciones:has([data-cerrar]) > .btn, .acciones:has(> .btn.borrar) > .btn { width: 100%; min-height: 52px; }
+.btn.borrar { position: relative; background: transparent; color: var(--rojo); border-color: var(--rojo); }
+.acciones > .btn.borrar:not(:first-child) { margin-top: 1.5rem; }
+.acciones > .btn.borrar:not(:first-child)::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% + .75rem); border-top: 1px solid var(--borde); pointer-events: none;
+}
+dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
+@media (hover: hover) and (pointer: fine) {
+  .btn.borrar:hover, .icono-btn.quitar:hover { background: color-mix(in srgb, var(--rojo) 10%, transparent); }
+}
+/* Íconos de quitar en listas: rojos y apartados del ícono vecino (editar, pausar) */
+.icono-btn.quitar { color: var(--rojo); margin-left: .5rem; }

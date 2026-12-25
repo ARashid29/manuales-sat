@@ -40,7 +40,7 @@ export default {
         <ul class="lista">${meta.perfiles.map((p) => `<li><span aria-hidden="true">${p.id === meta.activo ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#check_circle"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#person"></use></svg>'}</span><span class="crece">${esc(p.nombre)}${p.id === meta.activo ? ' <span class="chip">actual</span>' : ''}</span>
           ${p.id !== meta.activo ? `<button type="button" class="btn chico2 sec2" data-ir="${esc(p.id)}">Usar</button>` : ''}
           <button type="button" class="icono-btn" data-renombrar="${esc(p.id)}" aria-label="Renombrar ${esc(p.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button>
-          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn" data-borrarperfil="${esc(p.id)}" aria-label="Borrar perfil ${esc(p.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button>` : ''}</li>`).join('')}</ul>
+          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn quitar" data-borrarperfil="${esc(p.id)}" aria-label="Borrar perfil ${esc(p.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button>` : ''}</li>`).join('')}</ul>
         <button type="button" class="btn" id="nuevo-perfil">+ Nuevo perfil</button>
       </section>
 
@@ -53,7 +53,7 @@ export default {
 
       <section class="tarjeta"><h2>Gastos compartidos</h2>
         <p class="chico">Personas con quienes divides gastos. Al registrar un gasto, abre "Más opciones" y marca "Dividir este gasto".</p>
-        <div class="acciones" style="margin-top:0">${pers.map((p, i) => `<span class="chip">${esc(p)}${i ? ` <button type="button" class="icono-btn" style="min-height:32px;min-width:32px" data-quitarpersona="${esc(p)}" aria-label="Quitar a ${esc(p)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#close"></use></svg></button>` : ' (tú)'}</span>`).join('')}
+        <div class="acciones" style="margin-top:0">${pers.map((p, i) => `<span class="chip">${esc(p)}${i ? ` <button type="button" class="icono-btn quitar" data-quitarpersona="${esc(p)}" aria-label="Quitar a ${esc(p)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#close"></use></svg></button>` : ' (tú)'}</span>`).join('')}
           <button type="button" class="btn chico2 sec2" id="nueva-persona">+ Persona</button></div>
         <h3 style="margin-top:1rem">¿Quién le debe a quién?</h3>
         ${pers.length < 2 ? '<p class="chico">Agrega al menos una persona para dividir gastos.</p>' : pagos.length ? `<ul class="lista">${pagos.map((p) => `<li><span class="crece"><strong>${esc(p.de)}</strong> le debe a <strong>${esc(p.a)}</strong></span><span class="monto">${mxn(p.monto)}</span><button type="button" class="btn chico2" data-saldar='${esc(JSON.stringify(p))}'>Saldar</button></li>`).join('')}</ul>` : '<p class="aviso verde">¡Están a mano! Nadie le debe a nadie.</p>'}
@@ -81,7 +81,7 @@ export default {
         const n = await pedirTexto('Agregar persona', { etiqueta: 'Nombre', atributos: 'maxlength="20"' });
         if (n?.trim() && !store.obtener().familia.personas.includes(n.trim())) store.cambiar((s) => { s.familia.personas.push(n.trim()); });
       } else if (b.dataset.quitarpersona) {
-        if (await confirmar(`¿Quitar a ${b.dataset.quitarpersona}? Sus gastos compartidos se conservan.`, { ok: 'Quitar' })) store.cambiar((s) => { s.familia.personas = s.familia.personas.filter((p) => p !== b.dataset.quitarpersona); });
+        if (await confirmar(`¿Quitar a ${b.dataset.quitarpersona}? Sus gastos compartidos se conservan.`, { ok: 'Quitar', peligro: true })) store.cambiar((s) => { s.familia.personas = s.familia.personas.filter((p) => p !== b.dataset.quitarpersona); });
       } else if (b.dataset.saldar) {
         const p = JSON.parse(b.dataset.saldar);
         if (await confirmar(`Registrar que ${p.de} le pagó ${mxn(p.monto)} a ${p.a}.`, { titulo: 'Saldar cuenta', ok: 'Registrar pago' })) {

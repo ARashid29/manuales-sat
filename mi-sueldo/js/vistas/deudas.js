@@ -146,7 +146,7 @@ function editarDeuda(d = null) {
       <label for="d-t">Tasa de interés anual o CAT (%) <span class="ayuda">Viene en tu estado de cuenta. Si no lo sabes, una tarjeta suele estar entre 40 % y 90 %.</span></label><input id="d-t" name="tasa" inputmode="decimal" value="${d?.tasa ?? ''}">
       <label for="d-m">Pago mínimo mensual</label><input id="d-m" name="pagoMinimo" inputmode="decimal" value="${d?.pagoMinimo ?? ''}">
       <label for="d-dp">Día de pago <span class="ayuda">Opcional, para tus recordatorios.</span></label><input id="d-dp" name="diaPago" type="number" min="1" max="31" value="${d?.diaPago || ''}">
-      <div class="acciones"><button class="btn">Guardar</button>${d ? '<button type="button" class="btn peligro" data-accion="borrar">Borrar</button>' : ''}<button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+      <div class="acciones"><button class="btn">Guardar</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${d ? '<button type="button" class="btn borrar" data-accion="borrar"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar deuda</button>' : ''}</div>
     </form>`, {
     onSubmit: (v, form) => {
       const saldo = parseMonto(v.saldo), tasa = parseMonto(v.tasa), min = parseMonto(v.pagoMinimo);

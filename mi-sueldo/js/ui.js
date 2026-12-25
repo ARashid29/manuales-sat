@@ -55,10 +55,15 @@ export function confirmar(mensaje, { titulo = '¿Estás seguro?', ok = 'Sí, con
     abrirDialogo(`
       <h2>${esc(titulo)}</h2>
       <p>${esc(mensaje)}</p>
-      <div class="acciones">
-        <button type="button" class="btn ${peligro ? 'peligro' : ''}" data-cerrar="si">${esc(ok)}</button>
-        <button type="button" class="btn sec2" data-cerrar="no" autofocus>${esc(cancelar)}</button>
-      </div>`, { centro: true, alCerrar: (v) => resolve(v === 'si') });
+      <div class="acciones">${peligro
+        ? `<button type="button" class="btn sec2" data-cerrar="no" autofocus>${esc(cancelar)}</button><button type="button" class="btn peligro" data-cerrar="si" disabled>${esc(ok)}</button>`
+        : `<button type="button" class="btn" data-cerrar="si">${esc(ok)}</button><button type="button" class="btn sec2" data-cerrar="no" autofocus>${esc(cancelar)}</button>`}
+      </div>`, {
+      centro: true,
+      alCerrar: (v) => resolve(v === 'si'),
+      // Un segundo toque rápido en el mismo lugar no debe confirmar algo que no se puede deshacer
+      alAbrir: (dlg) => { const b = dlg.querySelector('.btn.peligro[disabled]'); if (b) setTimeout(() => { b.disabled = false; }, 700); },
+    });
   });
 }
 

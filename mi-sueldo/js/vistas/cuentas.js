@@ -172,7 +172,7 @@ export function editarCuenta(c = null) {
         <label for="c-lc">Límite de crédito <span class="ayuda">Opcional</span></label><input id="c-lc" name="limiteCredito" inputmode="decimal" value="${c?.limiteCredito || ''}">
         <label for="c-tasa">Tasa de interés anual (%) <span class="ayuda">Opcional, para calcular intereses. Viene en tu contrato.</span></label><input id="c-tasa" name="tasa" inputmode="decimal" value="${c?.tasa || ''}" placeholder="Ej. 60">
       </div>
-      <div class="acciones"><button class="btn">Guardar</button>${c && store.obtener().cuentas.length > 1 ? '<button type="button" class="btn peligro" data-accion="borrar">Borrar</button>' : ''}<button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+      <div class="acciones"><button class="btn">Guardar</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${c && store.obtener().cuentas.length > 1 ? '<button type="button" class="btn borrar" data-accion="borrar"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar cuenta</button>' : ''}</div>
     </form>`, {
     alAbrir: (dlg) => {
       const sel = dlg.querySelector('#c-t');
@@ -254,7 +254,7 @@ export function comprasAMeses(c) {
   const mensualTotal = activas.reduce((a, o) => a + o.s.mensualidad, 0);
   const item = ({ x, s }) => `<li><div class="crece col"><strong>${esc(x.nombre || 'Compra')}</strong>
       <span class="chico">${mxn(s.mensualidad)} al mes · ${s.restantes > 0 ? `van ${s.cobradas} de ${s.meses} · faltan ${mxn(s.pendienteDespues)}` : 'terminada'}${+x.tasa ? ` · con intereses (${pct(x.tasa, 1)})` : ' · sin intereses'}</span></div>
-      <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre || 'compra')}">${ICO('delete')}</button></li>`;
+      <button type="button" class="icono-btn quitar" data-accion="quitar" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre || 'compra')}">${ICO('delete')}</button></li>`;
   abrirDialogo(`
     <h2>Compras a meses · ${esc(c.nombre)}</h2>
     <p class="chico">Registra cada compra a meses de esta tarjeta, nueva o ya iniciada. La app suma la mensualidad de todas en cada corte y no las pide completas en el pago para no generar intereses.</p>
@@ -333,7 +333,7 @@ export function repartirDeuda(c) {
       <div style="overflow-x:auto;margin-top:.75rem"><table class="tabla" id="pl-tabla"></table></div>
       <div class="acciones" id="pl-filas" hidden><button type="button" class="btn sec2 chico2" data-accion="mas">+ Agregar mes</button><button type="button" class="btn sec2 chico2" data-accion="menos">− Quitar mes</button></div>
       <p id="pl-res" class="aviso info" aria-live="polite"></p>
-      <div class="acciones"><button class="btn" id="pl-guardar">Guardar plan</button>${plan0 ? '<button type="button" class="btn peligro" data-accion="quitar-plan">Quitar plan</button>' : ''}<button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+      <div class="acciones"><button class="btn" id="pl-guardar">Guardar plan</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${plan0 ? '<button type="button" class="btn borrar" data-accion="quitar-plan"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Quitar plan</button>' : ''}</div>
     </form>`, {
     alAbrir: (dlg) => {
       const f = dlg.querySelector('form');

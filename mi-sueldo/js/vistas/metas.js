@@ -72,7 +72,7 @@ function editarMeta(m = null, nueva = false) {
       <label for="mt-m">Monto de la meta</label><input id="mt-m" name="monto" inputmode="decimal" value="${m?.monto || ''}" placeholder="Ej. 20,000">
       <label for="mt-f">¿Para cuándo? <span class="ayuda">Opcional. Con fecha te decimos cuánto apartar cada pago.</span></label><input id="mt-f" name="fecha" type="date" min="${hoyISO()}" value="${m?.fecha || ''}">
       ${!existe ? '<label for="mt-a">¿Ya tienes algo ahorrado? <span class="ayuda">Opcional</span></label><input id="mt-a" name="ahorrado" inputmode="decimal" placeholder="0">' : ''}
-      <div class="acciones"><button class="btn">Guardar</button>${existe ? '<button type="button" class="btn peligro" data-accion="borrar">Borrar</button>' : ''}<button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+      <div class="acciones"><button class="btn">Guardar</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${existe ? '<button type="button" class="btn borrar" data-accion="borrar"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar meta</button>' : ''}</div>
     </form>`, {
     onSubmit: (d, form) => {
       const monto = parseMonto(d.monto);

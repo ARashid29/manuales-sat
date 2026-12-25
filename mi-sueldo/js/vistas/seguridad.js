@@ -79,7 +79,7 @@ export default {
       <div class="tarjeta">
         <p>Estado: <strong>${tiene ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock"></use></svg> Activado' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock_open"></use></svg> Desactivado'}</strong></p>
         <p>Con PIN, la app pide un código de 4 a 6 dígitos al abrirla y si la dejas de usar más de ${MINUTOS_BLOQUEO} minutos.</p>
-        <div class="acciones">${tiene ? '<button class="btn" id="cambiar-pin">Cambiar PIN</button><button class="btn sec2" id="quitar-pin">Quitar PIN</button>' : '<button class="btn" id="poner-pin">Activar PIN</button>'}</div>
+        <div class="acciones">${tiene ? '<button class="btn" id="cambiar-pin">Cambiar PIN</button><button type="button" class="btn borrar" id="quitar-pin"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock_open"></use></svg> Quitar PIN</button>' : '<button class="btn" id="poner-pin">Activar PIN</button>'}</div>
       </div>
       <div class="aviso info">
         <h2>Para que sepas (con honestidad)</h2>
