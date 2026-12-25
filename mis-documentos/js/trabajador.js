@@ -2,6 +2,7 @@
 // Mensaje de entrada: { id, op, args }  ·  salida: { id, ok, res } | { id, ok:false, error:{codigo,mensaje} } | { id, progreso }
 import { PDFDocument, PDFDict, PDFName, StandardFonts, rgb, degrees } from '../vendor/pdf-lib.min.js';
 import { crearOps } from './ops2.js';
+import { crearOps3 } from './ops3.js';
 
 const SIN_MARCAS = { updateMetadata: false };              // no agregar «pdf-lib» ni fechas al documento
 const GUARDAR = { useObjectStreams: true };
@@ -15,7 +16,7 @@ async function abrir(bytes) {
   try {
     return await PDFDocument.load(bytes, SIN_MARCAS);
   } catch (e) {
-    if (/encrypt/i.test(e && (e.name + ' ' + e.message))) throw new ErrorApp('cifrado', 'Este PDF tiene contraseña. Quítasela y vuelve a intentarlo.');
+    if (/encrypt/i.test(e && (e.name + ' ' + e.message))) throw new ErrorApp('cifrado', 'Este PDF tiene contraseña o restricciones. Primero usa «Quitar contraseña».');
     throw new ErrorApp('danado', 'No se pudo leer este PDF. Puede estar dañado o no ser un PDF real.');
   }
 }
@@ -190,7 +191,8 @@ async function borrarMetadatos({ archivo }) {
 }
 
 const OPS = { unir, organizar, dividir, contar, imagenes, comprimirLigero, desdeImagenes, numerar, marcaAgua, leerMetadatos, borrarMetadatos,
-  ...crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR }) };
+  ...crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR }),
+  ...crearOps3({ abrir, nuevo, texto, ErrorApp, GUARDAR }) };
 
 self.onmessage = async ({ data }) => {
   const { id, op, args } = data || {};
@@ -202,6 +204,7 @@ self.onmessage = async ({ data }) => {
     if (res instanceof Uint8Array) transferir.push(res.buffer);
     else if (Array.isArray(res)) res.forEach(r => r.bytes && transferir.push(r.bytes.buffer));
     else if (res && res.datos instanceof ArrayBuffer) transferir.push(res.datos);
+    else if (res && res.bytes instanceof Uint8Array) transferir.push(res.bytes.buffer);
     self.postMessage({ id, ok: true, res }, transferir);
   } catch (e) {
     self.postMessage({ id, ok: false, error: { codigo: e.codigo || 'error', mensaje: e.codigo ? e.message : 'Algo salió mal al procesar el archivo. Intenta de nuevo o con otro archivo.' } });

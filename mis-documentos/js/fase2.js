@@ -1,13 +1,14 @@
 // Herramientas de la fase 2: firmar, llenar formularios, escanear, OCR, proteger, ajustar a un tamaño y factura XML a PDF.
 // Misma regla que el resto: DOM con textContent, nada sale del dispositivo.
 import { h, ic, fmtBytes, plural, base, avisar, tick, pedir, vista, seg, campo, nota, valor } from './comun.js';
+import { resumenCsv } from './cfdi.js';
 
 export const HERR2 = [
   { id: 'escanear', grupo: 'convertir', nombre: 'Escanear con cámara', icono: 'camara', desc: 'Toma fotos de tus hojas, recórtalas y júntalas en un PDF.', acepta: 'img', multiple: true, min: 1, camara: true, panel: 'escaner', accion: 'Crear PDF',
     detalle: 'Mueve las 4 esquinas a las orillas de la hoja: la app la endereza y limpia las sombras, como un escáner.' },
-  { id: 'cfdi', grupo: 'convertir', nombre: 'Factura XML a PDF', icono: 'factura', desc: 'Convierte el XML de una factura (CFDI) en un PDF fácil de leer.', acepta: 'xml', multiple: true, min: 1, panel: 'lista', accion: 'Crear PDF',
-    detalle: 'Lee CFDI 3.3 y 4.0 con su timbre, sellos y código QR de verificación del SAT. El comprobante válido sigue siendo el XML.' },
-  { id: 'ocr', grupo: 'convertir', nombre: 'Reconocer texto (OCR)', icono: 'ocr', desc: 'Haz que el texto de un escaneo se pueda buscar y copiar.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Reconocer texto',
+  { id: 'cfdi', grupo: 'convertir', nombre: 'Factura XML a PDF', icono: 'factura', desc: 'Convierte una o muchas facturas XML (CFDI) en PDF, con resumen para Excel.', acepta: 'xml', multiple: true, min: 1, panel: 'lista', accion: 'Crear PDF',
+    detalle: 'Lee CFDI 3.3 y 4.0 con su timbre, sellos y código QR de verificación del SAT. Con varias facturas puedes sacar un resumen en CSV para Excel. El comprobante válido sigue siendo el XML.' },
+  { id: 'ocr', grupo: 'revisar', nombre: 'Reconocer texto (OCR)', icono: 'ocr', desc: 'Haz que el texto de un escaneo se pueda buscar y copiar.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Reconocer texto',
     detalle: 'Usa Tesseract (en español) dentro de tu navegador. Agrega una capa de texto invisible encima de cada página: se ve igual, pero ya puedes buscar y copiar.' },
   { id: 'ajustar', grupo: 'ligero', nombre: 'Ajustar a un tamaño', icono: 'peso', desc: 'Haz que tu PDF pese menos de lo que pide un portal (por ejemplo 2 MB).', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Ajustar',
     detalle: 'Prueba primero sin perder calidad; si no alcanza, vuelve a dibujar las páginas con menos resolución hasta quedar debajo del límite.' },
@@ -15,11 +16,11 @@ export const HERR2 = [
     detalle: 'Es una firma autógrafa en imagen, como firmar en papel. No es la e.firma del SAT ni una firma electrónica avanzada.' },
   { id: 'formulario', grupo: 'firmar', nombre: 'Llenar formulario', icono: 'formulario', desc: 'Escribe en los campos de un PDF rellenable.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Guardar',
     detalle: 'Funciona con PDF que traen campos para llenar. Si el tuyo es un escaneo, usa «Firmar PDF» con la opción «Escribir».' },
-  { id: 'proteger', grupo: 'firmar', nombre: 'Proteger con contraseña', icono: 'candado', desc: 'Pide una contraseña para abrir el PDF.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Proteger',
+  { id: 'proteger', grupo: 'privacidad', nombre: 'Proteger con contraseña', icono: 'candado', desc: 'Pide una contraseña para abrir el PDF.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Proteger',
     detalle: 'Cifrado AES de 256 bits (el estándar de PDF 2.0). Si olvidas la contraseña no hay forma de recuperar el archivo.' },
 ];
 
-export const GRUPOS = [['paginas', 'Juntar, separar y ordenar'], ['convertir', 'Convertir'], ['ligero', 'Hacer más ligero'], ['firmar', 'Firmar, llenar y proteger']];
+export const GRUPOS = [['paginas', 'Juntar, separar y ordenar'], ['convertir', 'Convertir'], ['revisar', 'Revisar y leer'], ['ligero', 'Hacer más ligero'], ['firmar', 'Firmar y llenar'], ['privacidad', 'Privacidad y seguridad']];
 
 /* ======================= Paneles propios ======================= */
 export const PANELES = { firmar: panelFirma, formulario: panelFormulario, escanear: panelEscaner, ocr: panelOcr };
@@ -206,7 +207,7 @@ function recortar(l) {
 }
 
 /** Arrastre con puntero (mouse, dedo o pluma) relativo al tamaño del marco. */
-function arrastrable(el, marco, alMover, estado, tirador) {
+export function arrastrable(el, marco, alMover, estado, tirador) {
   let ini = null;
   el.addEventListener('pointerdown', e => {
     e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch { /* puntero ya liberado */ } el.focus({ preventScroll: true });
@@ -330,7 +331,8 @@ export const OPCIONES2 = {
     campo('Nombre del archivo', h('input', { type: 'text', name: 'nombre', value: 'escaneo', maxlength: 80, autocomplete: 'off' }), null, 'det')],
   cfdi: () => [
     seg('salida', 'Guardar como', [['separados', 'Un PDF por factura'], ['uno', 'Todas en un PDF']], 'separados'),
-    nota('El PDF incluye emisor, receptor, conceptos, impuestos, importe con letra, sellos, cadena original del timbre y el QR para verificar en el portal del SAT.')],
+    h('label', { class: 'casilla' }, h('input', { type: 'checkbox', name: 'resumen' }), 'Agregar resumen para Excel (CSV)'),
+    nota('El PDF incluye emisor, receptor, conceptos, impuestos, importe con letra, sellos, cadena original del timbre y el QR para verificar en el portal del SAT. El resumen CSV trae una fila por factura (UUID, fecha, emisor, receptor, subtotal, impuestos y total) y se abre en Excel o Google Sheets.')],
   ocr: () => [
     seg('salida', 'Resultado', [['pdf', 'PDF con texto'], ['txt', 'Solo el texto (.txt)']], 'pdf'),
     seg('calidad', 'Precisión', [['normal', 'Normal'], ['alta', 'Alta (más lento)']], 'normal', 'det'),
@@ -512,6 +514,7 @@ export const TAREAS2 = {
     const vistos = new Map();
     for (const x of facturas) { const n = vistos.get(x.archivoSalida) || 0; vistos.set(x.archivoSalida, n + 1); if (n) x.archivoSalida = x.archivoSalida.replace(/\.pdf$/, `-${n + 1}.pdf`); }
     const res = await pedir('cfdi', { facturas, unirTodas: valor(f, 'salida') === 'uno' }, [], (x, n) => av(x, n, `Creando PDF ${x} de ${n}…`));
-    return { archivos: res, zip: 'facturas.zip' };
+    if (valor(f, 'resumen')) res.push({ nombre: 'resumen-facturas.csv', bytes: resumenCsv(facturas) });
+    return { archivos: res, zip: 'facturas.zip', aviso: facturas.length > 1 ? `Se convirtieron ${plural(facturas.length, 'factura', 'facturas')}.` : null };
   },
 };

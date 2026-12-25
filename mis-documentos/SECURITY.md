@@ -6,7 +6,7 @@ Para reportar una falla, usa **GitHub → pestaña Security → «Report a vulne
 - Los archivos que abres se leen en la memoria del navegador y desaparecen al cerrar la pestaña. No se suben, no se guardan y no se cachean (el service worker solo guarda los archivos de la app).
 - Solo se guardan dos preferencias en `localStorage` con prefijo `mdoc-` (modo y apariencia). «Ajustes → Borrar todo» las elimina.
 - Sin servidor, cuentas, analítica, anuncios ni peticiones a otros sitios.
-- Las contraseñas de «Proteger con contraseña» solo viven en memoria mientras se cifra; el campo se vacía al terminar.
+- Las contraseñas de «Proteger con contraseña» y «Quitar contraseña» solo viven en memoria mientras se cifra o descifra; el campo se vacía al terminar.
 - El OCR guarda su motor y el idioma español (unos 5 MB, archivos de la app, no del usuario) en una caché aparte del service worker la primera vez que se usa. No usa IndexedDB.
 
 ## Revisión de seguridad registrada (24/12/2026, versión 1)
@@ -34,7 +34,20 @@ Para reportar una falla, usa **GitHub → pestaña Security → «Report a vulne
 | Dependencias nuevas | tesseract.js 7.0.0, tesseract.js-core 6.1.2 y @tesseract.js-data/spa 1.0.0, descargadas del registro oficial de npm con `npm pack` (sin ejecutar scripts de instalación); huella sha512 igual a la del registro; `npm audit` del conjunto completo: 0 vulnerabilidades. Solo se copió el núcleo SIMD-LSTM y el idioma español «best_int». |
 | QR | Generador propio (`js/qr.js`), comparado módulo por módulo contra la librería `qrcode` 1.5.4 en 36 casos (todas las máscaras y la automática): idénticos. |
 
+## Revisión de seguridad registrada (25/12/2026, versión 3: fase 3)
+
+| Punto | Estado |
+|---|---|
+| Quitar contraseña | Descifrador propio del manejador estándar de ISO 32000: RC4 40/128 (R2–R4), AES-128 (AESV2) y AES-256 (R5 y R6, algoritmo 2.B), con contraseña de apertura o de propietario. Solo funciona si se conoce la contraseña; si el PDF solo tiene restricciones (abre sin contraseña), se quitan. No hay fuerza bruta ni adivinanza. MD5 y RC4 se implementaron solo para leer archivos antiguos (no se usan para proteger nada); MD5 se comparó contra `node:crypto` y RC4 contra el vector de prueba conocido. Probado con 5 archivos cifrados de prueba (RC4 40, RC4 128, AES-128, AES-256 y AES-128 solo con restricciones, con flujos de objetos), validados antes con PDF.js como referencia independiente. PDF con certificado digital (Adobe.PubSec) se rechazan con un mensaje claro. |
+| Tachar datos | Las hojas con tachados se vuelven imagen con los recuadros en negro (el texto, las imágenes y las anotaciones de esa hoja desaparecen). Las demás hojas se copian a un documento nuevo: sin marcadores, adjuntos, formularios del documento ni metadatos; a cada hoja se le quitan de sus recursos las imágenes que no dibuja, y antes de guardar se borran todos los objetos a los que ya no llega nada (probado: una imagen que solo se veía en la hoja tachada, compartida en los recursos de otra hoja, ya no queda en el archivo). La búsqueda (RFC, CURP, correo, teléfono, cuentas) corre en el navegador y no se guarda. |
+| Comparar | Solo lee los dos PDF y crea un informe nuevo; el texto del informe pasa por el mismo filtro de caracteres que el resto de la app. |
+| CSV de facturas | Cada celda de texto va entre comillas; las que empiezan con `= + - @`, tabulador o retorno se anteponen con `'` para evitar inyección de fórmulas en Excel. Probado con valores maliciosos. |
+| Dependencias | Sin dependencias nuevas en la fase 3. |
+
 ### Riesgos que quedan (documentados)
+- **Tachar en escaneos:** si el PDF es una foto, la búsqueda no encuentra texto; hay que dibujar los recuadros a mano o hacer OCR antes. La app lo avisa.
+- **Tachar texto partido:** la búsqueda revisa cada renglón de texto del PDF; si un dato quedó partido en dos piezas (raro), puede no encontrarse. Por eso se pide revisar las hojas antes de guardar.
+- **Quitar contraseña es para documentos propios:** la app lo indica en la herramienta. No permite abrir un PDF sin conocer su contraseña.
 - **CSP de los Web Workers:** GitHub Pages no permite encabezados HTTP, así que la CSP de la página (en `<meta>`) no se hereda a los trabajadores. Los trabajadores solo cargan archivos de este mismo sitio; el código de Tesseract trae direcciones de CDN por defecto, pero la app siempre le pasa rutas locales, así que nunca se usan.
 - **WebAssembly del OCR:** Tesseract necesita WebAssembly; corre solo dentro de su trabajador, no en la página (la página sigue sin `wasm-unsafe-eval`). Requiere un navegador con SIMD (Chrome 91+, Firefox 89+, Safari 16.4+); en uno más viejo el OCR muestra un error claro.
 - **Firma en imagen:** no es una firma electrónica avanzada ni la e.firma del SAT; la app lo dice en la herramienta y en Ayuda.

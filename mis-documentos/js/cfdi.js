@@ -97,6 +97,7 @@ export function leerCfdi(bytes, nombre) {
     subtotal: dinero(A('SubTotal')), descuento: +A('Descuento') ? dinero(A('Descuento')) : '', traslados, retenciones, total: dinero(total),
     totalLetra: isNaN(+total) || total === '' ? '' : enLetra(+total, moneda),
     sello, timbre, complementos, relacionados, urlVerificacion: url,
+    num: { subtotal: +A('SubTotal') || 0, descuento: +A('Descuento') || 0, trasladados: +at(imp, 'TotalImpuestosTrasladados') || 0, retenidos: +at(imp, 'TotalImpuestosRetenidos') || 0, total: +total || 0 },
     archivoSalida: `${limpio(rfcE) || 'factura'}-${limpio(serieFolio) || limpio(timbre.uuid.slice(0, 8)) || 'cfdi'}.pdf`,
   };
 }
@@ -129,4 +130,20 @@ export function enLetra(total, moneda) {
   let letras = numeroALetras(entero);
   if (entero % 10 === 1 && entero % 100 !== 11) letras = apocope(letras);
   return `(${letras}${/MILL(ÓN|ONES)$/.test(letras) ? ' DE' : ''} ${nombre} ${String(cent).padStart(2, '0')}/100 ${sufijo})`.replace(/\s+\)/, ')');
+}
+
+/* ---------- Resumen CSV (una fila por factura) ---------- */
+// Protegido contra inyección de fórmulas: un texto que empieza con = + - @ o tabulador se antepone con «'».
+const celda = v => {
+  if (typeof v === 'number') return Number.isFinite(v) ? v.toFixed(2) : '';
+  let s = String(v ?? '').replace(/[\r\n]+/g, ' ');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+  return '"' + s.replace(/"/g, '""') + '"';
+};
+export function resumenCsv(facturas) {
+  const cab = ['Archivo PDF', 'UUID', 'Fecha', 'Tipo', 'Serie y folio', 'RFC emisor', 'Emisor', 'RFC receptor', 'Receptor', 'Uso CFDI', 'Método de pago', 'Forma de pago', 'Moneda', 'Subtotal', 'Descuento', 'Impuestos trasladados', 'Impuestos retenidos', 'Total'];
+  const filas = facturas.map(f => [f.archivoSalida, f.timbre.uuid, f.fecha, f.tipoTexto, f.serieFolio, f.emisor.rfc, f.emisor.nombre, f.receptor.rfc, f.receptor.nombre, f.receptor.uso, f.metodoPago, f.formaPago, f.moneda,
+    f.num.subtotal, f.num.descuento, f.num.trasladados, f.num.retenidos, f.num.total]);
+  const txt = [cab, ...filas].map(r => r.map(celda).join(',')).join('\r\n') + '\r\n';
+  return new TextEncoder().encode('\uFEFF' + txt);   // BOM para que Excel lea bien los acentos
 }

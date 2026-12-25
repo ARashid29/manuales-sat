@@ -4,6 +4,8 @@ import { crearZip } from './zip.js';
 
 import { $, h, ic, fmtBytes, plural, base, avisar, descargar, tick, pedir, vista, seg, campo, nota, valor, rangos } from './comun.js';
 import { HERR2, GRUPOS, PANELES, OPCIONES2, TAREAS2 } from './fase2.js';
+import { HERR3, PANELES3, OPCIONES3, TAREAS3 } from './fase3.js';
+Object.assign(PANELES, PANELES3);
 import { esXml, leerCfdi } from './cfdi.js';
 
 
@@ -71,10 +73,10 @@ const HERR = [
     detalle: 'El número se escribe encima del contenido, a 1 cm del borde inferior.' },
   { id: 'marca', grupo: 'firmar', nombre: 'Marca de agua', icono: 'marca', desc: 'Escribe un texto como «COPIA» en cada página.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Agregar marca',
     detalle: 'Útil para entregar copias de identificaciones: escribe para qué es («Solo para trámite de…»).' },
-  { id: 'metadatos', grupo: 'firmar', nombre: 'Ver y borrar metadatos', icono: 'escudo', desc: 'Revisa y quita autor, programa y fechas ocultas.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Borrar metadatos',
+  { id: 'metadatos', grupo: 'privacidad', nombre: 'Ver y borrar metadatos', icono: 'escudo', desc: 'Revisa y quita autor, programa y fechas ocultas.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Borrar metadatos',
     detalle: 'Los metadatos son datos ocultos dentro del PDF. Pueden revelar tu nombre, el programa que usaste o cuándo lo hiciste.' },
 ];
-HERR.push(...HERR2);
+HERR.push(...HERR2, ...HERR3);
 const ORDEN = GRUPOS.map(g => g[0]);
 HERR.sort((a, b) => ORDEN.indexOf(a.grupo) - ORDEN.indexOf(b.grupo));
 const porId = Object.fromEntries(HERR.map(t => [t.id, t]));
@@ -142,14 +144,17 @@ async function agregarLeidos(leidos) {
   c.el.resultado.replaceChildren();
   if (c.t.acepta === 'pdf') {
     for (const a of leidos) {
-      try { a.paginas = (await pedir('contar', { archivo: a.bytes.slice() })).paginas; }
-      catch (e) { a.error = e.message; }
+      try {
+        a.paginas = (await pedir('contar', { archivo: a.bytes.slice() })).paginas;
+        if (c.t.cifrados) a.error = 'Este PDF no tiene contraseña ni restricciones: ya puedes usarlo en cualquier herramienta.';
+      } catch (e) { if (c.t.cifrados && e.codigo === 'cifrado') a.cifrado = true; else a.error = e.message; }
     }
   }
   if (c.t.acepta === 'xml') for (const a of leidos) { try { a.cfdi = leerCfdi(a.bytes, a.nombre); } catch (e) { a.error = e.message; } }
   if (c !== ctx) return;
   const malos = c.archivos.filter(a => a.error);
   if (malos.length) { malos.forEach(a => avisar(a.error.includes(a.nombre) ? a.error : `«${a.nombre}»: ${a.error}`)); c.archivos = c.archivos.filter(a => !a.error); }
+  if (c.t.max && c.archivos.length > c.t.max) { avisar(`Esta herramienta usa ${c.t.max} archivos: se quedaron los primeros ${c.t.max}.`); c.archivos = c.archivos.slice(0, c.t.max); }
   if (c.t.panel === 'paginas' && c.archivos[0]) {
     c.plan = Array.from({ length: c.archivos[0].paginas }, (_, i) => ({ i, r: 0, k: crypto.randomUUID() }));
     c.sel = new Set(); c.deshacer = []; c.docVista = null;
@@ -181,8 +186,9 @@ function filaArchivo(a, k) {
   const c = ctx, n = c.archivos.length;
   const meta = [fmtBytes(a.tam)];
   if (a.paginas) meta.unshift(plural(a.paginas, 'página', 'páginas'));
+  if (a.cifrado) meta.unshift('Protegido');
   if (a.cfdi) meta.unshift(`${a.cfdi.emisor.nombre || a.cfdi.emisor.rfc} · ${a.cfdi.total}`);
-  const mini = a.tipo === 'xml' ? h('span', { class: 'mini mini-ic', 'aria-hidden': 'true' }, ic('factura')) : a.tipo === 'pdf' ? h('canvas', { class: 'mini', width: 40, height: 52, 'aria-hidden': 'true' }) : h('img', { class: 'mini', alt: '', src: (a.url ||= URL.createObjectURL(new Blob([a.bytes]))) });
+  const mini = a.tipo === 'xml' || a.cifrado ? h('span', { class: 'mini mini-ic', 'aria-hidden': 'true' }, ic(a.cifrado ? 'candado' : 'factura')) : a.tipo === 'pdf' ? h('canvas', { class: 'mini', width: 40, height: 52, 'aria-hidden': 'true' }) : h('img', { class: 'mini', alt: '', src: (a.url ||= URL.createObjectURL(new Blob([a.bytes]))) });
   const fila = h('li', { class: 'fila', draggable: c.t.multiple ? 'true' : null, dataset: { k } },
     c.t.multiple && h('span', { class: 'num', text: k + 1, 'aria-hidden': 'true' }),
     mini,
@@ -191,7 +197,7 @@ function filaArchivo(a, k) {
     c.t.multiple && h('button', { type: 'button', class: 'icono', 'aria-label': `Subir ${a.nombre}`, disabled: k === 0, onclick: () => mover(k, k - 1) }, ic('arriba')),
     c.t.multiple && h('button', { type: 'button', class: 'icono', 'aria-label': `Bajar ${a.nombre}`, disabled: k === n - 1, onclick: () => mover(k, k + 1) }, ic('abajo')),
     h('button', { type: 'button', class: 'icono', 'aria-label': `Quitar ${a.nombre}`, onclick: () => quitar(k) }, ic('borrar')));
-  if (a.tipo === 'pdf') primeraPagina(a, mini);
+  if (a.tipo === 'pdf' && !a.cifrado) primeraPagina(a, mini);
   if (c.t.multiple) {
     fila.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', String(k)); e.dataTransfer.effectAllowed = 'move'; fila.classList.add('arrastrando'); });
     fila.addEventListener('dragend', () => fila.classList.remove('arrastrando'));
@@ -367,7 +373,7 @@ function pintarOpciones() {
   f.append(...extra);
   if (t.panel === 'paginas') f.append(h('p', { class: 'resumen mut' }));
   f.append(h('div', { class: 'error-op', 'aria-live': 'assertive' }));
-  const btn = h('button', { type: 'submit', class: 'btn btn-p btn-ancho' }, ic({ metadatos: 'escudo', proteger: 'candado', ocr: 'ocr', firmar: 'firma' }[t.id] || 'descargar'), t.accion);
+  const btn = h('button', { type: 'submit', class: 'btn btn-p btn-ancho' }, ic({ metadatos: 'escudo', proteger: 'candado', ocr: 'ocr', firmar: 'firma', desproteger: 'candado-abierto', tachar: 'tachar', comparar: 'comparar' }[t.id] || 'descargar'), t.accion);
   f.append(h('div', { class: 'accion-fija' }, btn));
   f.append(h('div', { class: 'progreso', hidden: true }, h('progress', { max: 100, value: 0 }), h('p', { class: 'estado' })));
   if (!listo) f.append(h('p', { class: 'mut', text: t.min > 1 ? `Agrega al menos ${t.min} archivos para continuar.` : 'Primero elige tu archivo.' }));
@@ -414,6 +420,7 @@ const OPCIONES = {
     nota('Para identificaciones, escribe para qué entregas la copia («Solo para trámite de crédito»). Así es más difícil que la usen para otra cosa.')],
   metadatos: () => [h('p', { class: 'mut', text: 'Se crea una copia sin título, autor, programa ni fechas. El contenido de las páginas no cambia.' })],
   ...OPCIONES2,
+  ...OPCIONES3,
 };
 
 /* ---------- Ejecutar ---------- */
@@ -558,6 +565,7 @@ const TAREAS = {
     return { archivos: [{ nombre: `${base(a.nombre)}-sin-metadatos.pdf`, bytes }] };
   },
   ...TAREAS2,
+  ...TAREAS3,
 };
 
 /* ---------- Resultado ---------- */
@@ -566,7 +574,7 @@ function mostrarResultado(r) {
   const total = r.archivos.reduce((s, a) => s + a.bytes.length, 0);
   const varios = r.archivos.length > 1;
   const esPdf = !varios && r.archivos[0].nombre.endsWith('.pdf');
-  const tipo = esPdf ? 'application/pdf' : r.archivos[0].nombre.endsWith('.txt') ? 'text/plain;charset=utf-8' : 'application/octet-stream';
+  const tipo = esPdf ? 'application/pdf' : r.archivos[0].nombre.endsWith('.txt') ? 'text/plain;charset=utf-8' : r.archivos[0].nombre.endsWith('.csv') ? 'text/csv;charset=utf-8' : 'application/octet-stream';
   const bajar = () => varios ? descargar(crearZip(r.archivos), r.zip || 'archivos.zip') : descargar(new Blob([r.archivos[0].bytes], { type: tipo }), r.archivos[0].nombre);
   const cifras = h('div', { class: 'cifras' },
     h('div', {}, h('b', { text: r.archivos.length }), h('span', { text: varios ? 'archivos' : 'archivo' })),
@@ -609,7 +617,9 @@ function pantallaAyuda() {
     p('¿Funciona sin internet?', 'Sí. Después de abrirla una vez con internet, funciona aunque estés sin conexión.'),
     p('¿Cómo la instalo como app?', 'Android (Chrome): menú ⋮ y luego «Instalar app». iPhone (Safari): Compartir y luego «Agregar a inicio». Computadora (Chrome o Edge): ícono de instalar a la derecha de la barra de direcciones.',
       h('p', {}, h('a', { href: '../#tuto-t', text: 'Ver el video de cómo instalar' }))),
-    p('Dice que mi PDF tiene contraseña', 'Por seguridad la app no abre PDF protegidos. Ábrelo con su contraseña en otro programa, guárdalo sin contraseña e inténtalo de nuevo.'),
+    p('Dice que mi PDF tiene contraseña', 'Usa «Quitar contraseña»: escribe la contraseña y la app te da el mismo PDF sin protección para usarlo en las demás herramientas. Si solo tiene restricciones (no deja imprimir o copiar), se quitan sin contraseña.'),
+    p('¿«Tachar datos» es seguro?', 'Sí, si revisas el resultado. A diferencia de dibujar un rectángulo negro encima (que deja el texto debajo), aquí la hoja tachada se vuelve imagen y el dato deja de existir. Si el PDF es una foto o escaneo, la búsqueda no encuentra texto: dibuja los recuadros a mano.'),
+    p('¿Qué compara «Comparar dos PDF»?', 'El aspecto de cada página (marca en rojo lo que cambió) y el texto palabra por palabra. Sirve para revisar la nueva versión de un contrato o una cotización. Si las páginas se movieron de lugar, verás cambios en todas las que se recorrieron.'),
     p('¿La firma de «Firmar PDF» es la e.firma del SAT?', 'No. Es una imagen de tu firma, igual que firmar en papel y escanear. Para trámites que piden e.firma (FIEL) usa los programas del SAT.'),
     p('¿Qué tan segura es la contraseña?', 'El PDF se cifra con AES de 256 bits, el estándar actual. Usa una contraseña de 10 o más caracteres y no la pierdas: no hay forma de recuperarla.'),
     p('El OCR se equivocó en algunas palabras', 'El reconocimiento depende de la calidad de la imagen. Usa «Escanear con cámara» con buena luz y la hoja derecha, o elige precisión alta en modo detallado.'),

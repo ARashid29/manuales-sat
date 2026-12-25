@@ -21,7 +21,7 @@ export async function abrir(bytes) {
   try {
     return await tarea.promise;
   } catch (e) {
-    if (e && e.name === 'PasswordException') throw Object.assign(new Error('Este PDF tiene contraseña. Quítasela y vuelve a intentarlo.'), { codigo: 'cifrado' });
+    if (e && e.name === 'PasswordException') throw Object.assign(new Error('Este PDF tiene contraseña. Primero usa «Quitar contraseña».'), { codigo: 'cifrado' });
     throw Object.assign(new Error('No se pudo leer este PDF. Puede estar dañado o no ser un PDF real.'), { codigo: 'danado' });
   }
 }

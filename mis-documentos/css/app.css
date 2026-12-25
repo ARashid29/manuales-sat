@@ -247,3 +247,13 @@ kbd{font:var(--fs-sm) var(--mono);padding:1px 6px;border:1px solid var(--line-ui
 .acciones-escaneo .num{font-size:var(--fs-sm);font-weight:700}
 .acciones-escaneo .sep{flex:1}
 .firma-modo>legend{font-size:var(--fs-md);font-weight:700;color:var(--ink)}
+/* Fase 3: tachar */
+.marco-tachar{cursor:crosshair;touch-action:pan-y}
+.capa-tachas{position:absolute;inset:0}
+.caja-tacha{position:absolute;background:rgb(0 0 0 / .82);outline:2px solid var(--danger);outline-offset:0;cursor:move;touch-action:none;box-sizing:border-box;min-width:6px;min-height:4px}
+.caja-tacha.dibujando{background:rgb(0 0 0 / .45);outline-style:dashed;pointer-events:none}
+.caja-tacha:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.caja-tacha .tirador{position:absolute;right:-10px;bottom:-10px;width:20px;height:20px;border-radius:50%;background:var(--danger);border:3px solid var(--surface);cursor:nwse-resize}
+.caja-tacha .tirador::before{content:"";position:absolute;inset:-10px}
+.casillas-tachar{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:0 var(--s-3)}
+.campo-clave[hidden]{display:none}

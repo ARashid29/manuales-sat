@@ -9,12 +9,37 @@ import {
 } from '../vendor/pdf-lib.min.js';
 import { qrMatriz } from './qr.js';
 
-export function crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR }) {
+/* ---------- Cifrado compartido (también lo usa ops3.js) ---------- */
+export const unir = (...partes) => { const n = partes.reduce((s, p) => s + p.length, 0), r = new Uint8Array(n); let o = 0; for (const p of partes) { r.set(p, o); o += p.length; } return r; };
+export const azar = n => crypto.getRandomValues(new Uint8Array(n));
+export const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+export async function aesSinRelleno(clave, iv, datos) {
+  const k = await crypto.subtle.importKey('raw', clave, 'AES-CBC', false, ['encrypt']);
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, datos));
+  return c.subarray(0, datos.length);       // AES-CBC de WebCrypto agrega relleno PKCS#7: se quita el bloque extra
+}
+async function aesConIv(clave, datos) {
+  const iv = azar(16);
+  const k = await crypto.subtle.importKey('raw', clave, 'AES-CBC', false, ['encrypt']);
+  return unir(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, datos)));
+}
+// Algoritmo 2.B de ISO 32000-2 (el mismo que valida PDF.js).
+export async function hash2B(pw, sal, extra) {
+  let K = new Uint8Array(await crypto.subtle.digest('SHA-256', unir(pw, sal, extra)));
+  let E = null, i = 0;
+  while (i < 64 || E[E.length - 1] > i - 32) {
+    const bloque = unir(pw, K, extra);
+    const K1 = new Uint8Array(bloque.length * 64);
+    for (let j = 0; j < 64; j++) K1.set(bloque, j * bloque.length);
+    E = await aesSinRelleno(K.subarray(0, 16), K.subarray(16, 32), K1);
+    let s = 0; for (let j = 0; j < 16; j++) s += E[j];
+    K = new Uint8Array(await crypto.subtle.digest(['SHA-256', 'SHA-384', 'SHA-512'][s % 3], E));
+    i++;
+  }
+  return K.subarray(0, 32);
+}
 
-  /* ---------- Utilidades ---------- */
-  const unir = (...partes) => { const n = partes.reduce((s, p) => s + p.length, 0), r = new Uint8Array(n); let o = 0; for (const p of partes) { r.set(p, o); o += p.length; } return r; };
-  const azar = n => crypto.getRandomValues(new Uint8Array(n));
-  const hex = b => Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+export function crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR }) {
 
   /** Envuelve el contenido existente en q … Q para que lo que se dibuje encima no herede transformaciones. */
   function envolver(doc, pag) {
@@ -40,31 +65,6 @@ export function crearOps({ abrir, nuevo, texto, ErrorApp, SIN_MARCAS, GUARDAR })
   }
 
   /* ---------- Proteger con contraseña: AES-256 (PDF 2.0, manejador estándar V5 R6) ---------- */
-  async function aesSinRelleno(clave, iv, datos) {
-    const k = await crypto.subtle.importKey('raw', clave, 'AES-CBC', false, ['encrypt']);
-    const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, datos));
-    return c.subarray(0, datos.length);       // AES-CBC de WebCrypto agrega relleno PKCS#7: se quita el bloque extra
-  }
-  async function aesConIv(clave, datos) {
-    const iv = azar(16);
-    const k = await crypto.subtle.importKey('raw', clave, 'AES-CBC', false, ['encrypt']);
-    return unir(iv, new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, datos)));
-  }
-  // Algoritmo 2.B de ISO 32000-2 (el mismo que valida PDF.js).
-  async function hash2B(pw, sal, extra) {
-    let K = new Uint8Array(await crypto.subtle.digest('SHA-256', unir(pw, sal, extra)));
-    let E = null, i = 0;
-    while (i < 64 || E[E.length - 1] > i - 32) {
-      const bloque = unir(pw, K, extra);
-      const K1 = new Uint8Array(bloque.length * 64);
-      for (let j = 0; j < 64; j++) K1.set(bloque, j * bloque.length);
-      E = await aesSinRelleno(K.subarray(0, 16), K.subarray(16, 32), K1);
-      let s = 0; for (let j = 0; j < 16; j++) s += E[j];
-      K = new Uint8Array(await crypto.subtle.digest(['SHA-256', 'SHA-384', 'SHA-512'][s % 3], E));
-      i++;
-    }
-    return K.subarray(0, 32);
-  }
 
   async function proteger({ archivo, clave, permisos = {} }) {
     const pw = new TextEncoder().encode(String(clave).normalize('NFKC')).subarray(0, 127);
