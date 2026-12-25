@@ -35,12 +35,12 @@ export default {
       ${pd > 30 ? `<p class="aviso rojo">Tus pagos mínimos son <strong>${pct(pd, 1)}</strong> de tu ingreso mensual. Lo recomendable es menos de 30 %. Un plan te ayuda a bajarlo; evita adquirir nuevas deudas mientras tanto.</p>` : activas.length ? `<p class="aviso verde">Tus pagos mínimos son ${pct(pd, 1)} de tu ingreso mensual (menos de 30 %: bien).</p>` : ''}
       <div class="tarjeta">
         ${activas.length ? `<p>Debes en total <strong class="monto">${mxn(total)}</strong>. Pagos mínimos: ${mxn(sumaMin)} al mes.</p>
-        <ul class="lista">${e.deudas.map((d) => `<li><span aria-hidden="true">${d.saldo > 0 ? '💳' : '✅'}</span>
+        <ul class="lista">${e.deudas.map((d) => `<li><span aria-hidden="true">${d.saldo > 0 ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#check_circle"></use></svg>'}</span>
           <div class="crece col"><strong>${esc(d.nombre)}</strong><span class="chico">Tasa/CAT ${pct(d.tasa, 1)} · mínimo ${mxn(d.pagoMinimo)}${d.diaPago ? ` · paga el día ${d.diaPago}` : ''}</span></div>
           <span class="monto">${mxn(d.saldo)}</span>
-          <button class="icono-btn" type="button" data-pagar="${esc(d.id)}" aria-label="Registrar pago a ${esc(d.nombre)}">💵</button>
-          <button class="icono-btn" type="button" data-editar="${esc(d.id)}" aria-label="Editar ${esc(d.nombre)}">✏️</button></li>`).join('')}</ul>`
-        : vacio('🎉', 'Sin deudas registradas', 'Si tienes tarjetas o préstamos, agrégalos para armar un plan y saber cuándo terminas de pagar.')}
+          <button class="icono-btn" type="button" data-pagar="${esc(d.id)}" aria-label="Registrar pago a ${esc(d.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#payments"></use></svg></button>
+          <button class="icono-btn" type="button" data-editar="${esc(d.id)}" aria-label="Editar ${esc(d.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button></li>`).join('')}</ul>`
+        : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#celebration"></use></svg>', 'Sin deudas registradas', 'Si tienes tarjetas o préstamos, agrégalos para armar un plan y saber cuándo terminas de pagar.')}
       </div>
       ${activas.length ? `
       <section class="tarjeta">
@@ -50,8 +50,8 @@ export default {
           <div class="fila"><input id="pl-m" name="pago" inputmode="decimal" value="${pago}"><button class="btn">Calcular</button></div>
         </form>
         <div class="rejilla" style="margin-top:1rem">
-          <div class="aviso info"><h3>❄️ Bola de nieve</h3><p class="chico">Pagas primero la deuda más pequeña. Ganas motivación al ver deudas terminadas.</p>${describe(comp.bola)}</div>
-          <div class="aviso info"><h3>🏔️ Avalancha</h3><p class="chico">Pagas primero la de mayor tasa. Pagas menos intereses.</p>${describe(comp.avalancha)}</div>
+          <div class="aviso info"><h3><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#ac_unit"></use></svg> Bola de nieve</h3><p class="chico">Pagas primero la deuda más pequeña. Ganas motivación al ver deudas terminadas.</p>${describe(comp.bola)}</div>
+          <div class="aviso info"><h3><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#landscape"></use></svg> Avalancha</h3><p class="chico">Pagas primero la de mayor tasa. Pagas menos intereses.</p>${describe(comp.avalancha)}</div>
         </div>
         ${comp.bola.factible && comp.avalancha.factible ? `<p class="aviso verde">Con avalancha ahorras <strong>${mxn(Math.max(0, comp.bola.intereses - comp.avalancha.intereses))}</strong> en intereses frente a bola de nieve. Ambos funcionan: elige el que te motive a seguir.</p>` : ''}
         <div class="aviso amarillo"><h3>Si solo pagas los mínimos</h3>${comp.minimos.factible ? `<p>Terminas el ${fechaLarga(comp.minimos.fecha)} y pagas ${mxn(comp.minimos.intereses)} de intereses.</p>${comp.avalancha.factible ? `<p>Con el plan ahorras <strong>${mxn(Math.max(0, comp.minimos.intereses - comp.avalancha.intereses))}</strong> en intereses.</p>` : ''}` : `<p>${esc(comp.minimos.motivo)}</p>`}</div>
@@ -129,7 +129,7 @@ function pagarDeuda(d) {
         x.saldo = redondear(Math.max(0, x.saldo - m));
         if (v.registrar) s.movimientos.push({ id: uid(), tipo: 'gasto', categoria: 'deudas', monto: m, fecha: hoyISO(), cuentaId: v.cuentaId, nota: `Pago ${x.nombre}` });
       });
-      toast(d.saldo - m <= 0 ? `🎉 ¡Terminaste de pagar ${d.nombre}!` : '¡Pago registrado! Cada pago cuenta.');
+      toast(d.saldo - m <= 0 ? `¡Terminaste de pagar ${d.nombre}!` : '¡Pago registrado! Cada pago cuenta.');
     },
   });
 }

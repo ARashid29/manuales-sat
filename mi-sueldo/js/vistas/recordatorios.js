@@ -22,15 +22,15 @@ export default {
   render(e) {
     const hoy = hoyISO();
     const lista = proximosPagos(e, hoy, 60);
-    return `<h1>Próximos pagos 🔔</h1>
+    return `<h1>Próximos pagos</h1>
       <p class="sec">Los siguientes 60 días, con tus gastos recurrentes, tarjetas y deudas.</p>
       <div class="tarjeta">${lista.length ? `<ul class="lista">${lista.map((p) => {
         const dias = difDias(hoy, p.fecha);
-        return `<li><span aria-hidden="true">${p.tipo === 'tarjeta' ? '💳' : p.tipo === 'deuda' ? '⛓️' : '🔁'}</span><div class="crece col"><strong>${esc(p.nombre)}</strong><span class="chico">${fecha(p.fecha)} · ${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`}</span></div><span class="monto">${mxn(p.monto)}</span></li>`;
-      }).join('')}</ul>` : vacio('📅', 'Sin pagos próximos', 'Agrega gastos recurrentes (renta, luz, suscripciones), tus tarjetas o tus deudas con día de pago.')}
-        <div class="acciones"><button type="button" class="btn sec2" id="rec-gestionar">🔁 Gastos recurrentes</button><a class="btn sec2" href="#/cuentas">💳 Tarjetas</a><a class="btn sec2" href="#/deudas">⛓️ Deudas</a></div>
+        return `<li><span aria-hidden="true">${p.tipo === 'tarjeta' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg>' : p.tipo === 'deuda' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#link"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>'}</span><div class="crece col"><strong>${esc(p.nombre)}</strong><span class="chico">${fecha(p.fecha)} · ${dias === 0 ? 'hoy' : dias === 1 ? 'mañana' : `en ${dias} días`}</span></div><span class="monto">${mxn(p.monto)}</span></li>`;
+      }).join('')}</ul>` : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#calendar_month"></use></svg>', 'Sin pagos próximos', 'Agrega gastos recurrentes (renta, luz, suscripciones), tus tarjetas o tus deudas con día de pago.')}
+        <div class="acciones"><button type="button" class="btn sec2" id="rec-gestionar"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg> Gastos recurrentes</button><a class="btn sec2" href="#/cuentas"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg> Tarjetas</a><a class="btn sec2" href="#/deudas"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#link"></use></svg> Deudas</a></div>
       </div>
-      <section class="tarjeta"><h2>📲 Agregar a tu calendario</h2>
+      <section class="tarjeta"><h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#event"></use></svg> Agregar a tu calendario</h2>
         <p>Descarga un archivo de calendario (.ics) con tus pagos que se repiten. Tu teléfono te avisará un día antes, aunque no abras la app.</p>
         <button type="button" class="btn" id="exp-ics">Exportar a calendario</button>
         <p class="chico" style="margin-top:.75rem">En iPhone, abre el archivo y toca "Agregar todo". En Android, ábrelo con Google Calendar. Si cambias un pago, vuelve a exportar.</p>

@@ -15,18 +15,18 @@ export default {
       <p class="sec">Tus datos viven solo en este teléfono. Si lo pierdes o borras la app, se pierden. Un respaldo los protege.</p>
       <div class="aviso ${dias === null || dias > 30 ? 'amarillo' : 'verde'}">${ult ? `Último respaldo: ${fecha(ult.slice(0, 10))} (hace ${dias} días).` : 'Aún no has hecho ningún respaldo.'} Te recomendamos respaldar una vez al mes; te lo recordaremos en Inicio.</div>
       <section class="tarjeta">
-        <h2>🔐 Respaldo completo</h2>
+        <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock"></use></svg> Respaldo completo</h2>
         <p>Incluye todos los perfiles, cuentas, movimientos, metas y ajustes. Se cifra con una contraseña que tú eliges: sin ella nadie puede leerlo (ni nosotros).</p>
         <div class="acciones"><button class="btn" id="exp-json">Crear respaldo</button><button class="btn sec2" id="imp-json">Restaurar respaldo</button></div>
         <input type="file" id="arch-json" accept=".json,application/json" hidden>
       </section>
       <section class="tarjeta">
-        <h2>📄 Movimientos en CSV</h2>
+        <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#description"></use></svg> Movimientos en CSV</h2>
         <p>Para abrir en Excel u hojas de cálculo. No va cifrado.</p>
         <div class="acciones"><button class="btn sec2" id="exp-csv">Exportar CSV</button><a class="btn sec2" href="#/importar">Importar CSV</a></div>
       </section>
       <section class="tarjeta">
-        <h2>🗑️ Borrar todos mis datos</h2>
+        <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar todos mis datos</h2>
         <p>Elimina todo lo guardado en este teléfono: perfiles, movimientos y ajustes. No se puede deshacer.</p>
         <button class="btn peligro" id="borrar-todo">Borrar todos mis datos</button>
       </section>`;

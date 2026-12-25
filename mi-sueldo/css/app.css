@@ -295,3 +295,14 @@ kbd { font: inherit; font-size: .85em; border: 1px solid var(--borde); border-bo
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print { .nav, .fab, .barra button { display: none; } body { padding: 0; } [data-modo] .detalle { display: block !important; } }
+
+/* Íconos Material Symbols (sprite icons/simbolos.svg). Toman el color del texto. */
+.mi { display: inline-block; width: 1.25em; height: 1.25em; fill: currentColor; vertical-align: -.25em; flex: none; }
+.ico .mi, .vacio .ico .mi { width: 1em; height: 1em; vertical-align: middle; }
+.nav a .ico { display: inline-flex; justify-content: center; }
+.nav a[aria-current="page"] .mi, .nav a.activo .mi { fill: var(--primario); }
+.icono-btn .mi { width: 1.375rem; height: 1.375rem; vertical-align: middle; }
+.vacio .ico { color: var(--texto-2); }
+.menu .ico, .lista > li > span[aria-hidden="true"]:first-child { color: var(--primario); }
+h2 > .mi, h3 > .mi, .porque-t .mi { color: var(--primario); margin-right: .25rem; }
+.fab > .mi { width: 1.75rem; height: 1.75rem; }

@@ -49,6 +49,9 @@ App web progresiva (PWA) en español de México para gestionar tu sueldo y tus f
 
 Se revisó sin desbordes horizontales en 320, 375, 768, 1024 y 1440 px, en ambos modos.
 
+### Íconos
+La interfaz usa [Material Symbols](https://github.com/google/material-design-icons) de Google (estilo Outlined, grosor 300), con licencia Apache 2.0 (`icons/LICENCIA-material-symbols.txt`). Se guardaron dentro de la app en un solo archivo, `icons/simbolos.svg`, sin CDN ni fuentes externas; cada SVG se revisó para que solo tenga trazos. Para usar uno: `<svg class="mi" aria-hidden="true"><use href="icons/simbolos.svg#nombre"></use></svg>`.
+
 ## Dónde está publicada
 
 - **App:** https://arashid29.github.io/proyectos/mi-sueldo/

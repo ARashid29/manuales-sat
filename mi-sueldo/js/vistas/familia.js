@@ -11,7 +11,7 @@ import { resumenPeriodo } from '../resumen.js';
 export function abrirSelectorPerfil() {
   const meta = store.obtenerMeta();
   abrirDialogo(`<h2>Cambiar de perfil</h2>
-    <ul class="menu">${meta.perfiles.map((p) => `<li><button type="button" data-accion="ir" data-id="${esc(p.id)}"><span class="ico" aria-hidden="true">${esc(p.id === meta.activo ? '✅' : '👤')}</span>${esc(p.nombre)}</button></li>`).join('')}</ul>
+    <ul class="menu">${meta.perfiles.map((p) => `<li><button type="button" data-accion="ir" data-id="${esc(p.id)}"><span class="ico" aria-hidden="true">${p.id === meta.activo ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#check_circle"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#person"></use></svg>'}</span>${esc(p.nombre)}</button></li>`).join('')}</ul>
     <div class="acciones"><button type="button" class="btn sec2" data-accion="admin">Administrar perfiles</button></div>`, {
     onAccion: async (a, el, dlg) => {
       if (a === 'admin') { dlg.close(); location.hash = '#/familia'; return; }
@@ -32,15 +32,15 @@ export default {
     const compartidos = e.movimientos.filter((m) => m.compartido).sort((a, b) => b.fecha.localeCompare(a.fecha));
     const bal = balances(pers, e.movimientos, e.familia.liquidaciones || []);
     const pagos = quienDebe(bal);
-    return `<h1>Pareja y familia 👨‍👩‍👧</h1>
+    return `<h1>Pareja y familia</h1>
       <p class="sec">Todo funciona sin servidor: los datos se comparten con archivos cifrados que tú envías.</p>
 
       <section class="tarjeta"><h2>Perfiles en este teléfono</h2>
         <p class="chico">Cada perfil tiene su propio sueldo, cuentas y movimientos. Útil si comparten el mismo teléfono o tableta.</p>
-        <ul class="lista">${meta.perfiles.map((p) => `<li><span aria-hidden="true">${esc(p.id === meta.activo ? '✅' : '👤')}</span><span class="crece">${esc(p.nombre)}${p.id === meta.activo ? ' <span class="chip">actual</span>' : ''}</span>
+        <ul class="lista">${meta.perfiles.map((p) => `<li><span aria-hidden="true">${p.id === meta.activo ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#check_circle"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#person"></use></svg>'}</span><span class="crece">${esc(p.nombre)}${p.id === meta.activo ? ' <span class="chip">actual</span>' : ''}</span>
           ${p.id !== meta.activo ? `<button type="button" class="btn chico2 sec2" data-ir="${esc(p.id)}">Usar</button>` : ''}
-          <button type="button" class="icono-btn" data-renombrar="${esc(p.id)}" aria-label="Renombrar ${esc(p.nombre)}">✏️</button>
-          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn" data-borrarperfil="${esc(p.id)}" aria-label="Borrar perfil ${esc(p.nombre)}">🗑️</button>` : ''}</li>`).join('')}</ul>
+          <button type="button" class="icono-btn" data-renombrar="${esc(p.id)}" aria-label="Renombrar ${esc(p.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button>
+          ${meta.perfiles.length > 1 ? `<button type="button" class="icono-btn" data-borrarperfil="${esc(p.id)}" aria-label="Borrar perfil ${esc(p.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button>` : ''}</li>`).join('')}</ul>
         <button type="button" class="btn" id="nuevo-perfil">+ Nuevo perfil</button>
       </section>
 
@@ -53,11 +53,11 @@ export default {
 
       <section class="tarjeta"><h2>Gastos compartidos</h2>
         <p class="chico">Personas con quienes divides gastos. Al registrar un gasto, abre "Más opciones" y marca "Dividir este gasto".</p>
-        <div class="acciones" style="margin-top:0">${pers.map((p, i) => `<span class="chip">${esc(p)}${i ? ` <button type="button" class="icono-btn" style="min-height:32px;min-width:32px" data-quitarpersona="${esc(p)}" aria-label="Quitar a ${esc(p)}">✕</button>` : ' (tú)'}</span>`).join('')}
+        <div class="acciones" style="margin-top:0">${pers.map((p, i) => `<span class="chip">${esc(p)}${i ? ` <button type="button" class="icono-btn" style="min-height:32px;min-width:32px" data-quitarpersona="${esc(p)}" aria-label="Quitar a ${esc(p)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#close"></use></svg></button>` : ' (tú)'}</span>`).join('')}
           <button type="button" class="btn chico2 sec2" id="nueva-persona">+ Persona</button></div>
         <h3 style="margin-top:1rem">¿Quién le debe a quién?</h3>
         ${pers.length < 2 ? '<p class="chico">Agrega al menos una persona para dividir gastos.</p>' : pagos.length ? `<ul class="lista">${pagos.map((p) => `<li><span class="crece"><strong>${esc(p.de)}</strong> le debe a <strong>${esc(p.a)}</strong></span><span class="monto">${mxn(p.monto)}</span><button type="button" class="btn chico2" data-saldar='${esc(JSON.stringify(p))}'>Saldar</button></li>`).join('')}</ul>` : '<p class="aviso verde">¡Están a mano! Nadie le debe a nadie.</p>'}
-        ${compartidos.length ? `<h3>Últimos gastos compartidos</h3><ul class="lista">${compartidos.slice(0, 10).map((m) => `<li><span aria-hidden="true">${categoria(m.categoria).ico}</span><span class="crece">${esc(m.nota || categoria(m.categoria).nombre)}<br><span class="chico">${fecha(m.fecha)} · pagó ${esc(m.compartido.pagoPor)} · entre ${m.compartido.entre.map(esc).join(', ')}</span></span><span class="monto">${mxn(m.monto)}</span></li>`).join('')}</ul>` : (pers.length > 1 ? vacio('🧾', 'Sin gastos compartidos', 'Registra un gasto y márcalo como compartido.') : '')}
+        ${compartidos.length ? `<h3>Últimos gastos compartidos</h3><ul class="lista">${compartidos.slice(0, 10).map((m) => `<li><span aria-hidden="true">${categoria(m.categoria).ico}</span><span class="crece">${esc(m.nota || categoria(m.categoria).nombre)}<br><span class="chico">${fecha(m.fecha)} · pagó ${esc(m.compartido.pagoPor)} · entre ${m.compartido.entre.map(esc).join(', ')}</span></span><span class="monto">${mxn(m.monto)}</span></li>`).join('')}</ul>` : (pers.length > 1 ? vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#receipt"></use></svg>', 'Sin gastos compartidos', 'Registra un gasto y márcalo como compartido.') : '')}
       </section>
       ${legal()}`;
   },

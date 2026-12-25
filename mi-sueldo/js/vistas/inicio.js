@@ -63,7 +63,7 @@ export default {
       ${alertas.length ? `<section aria-label="Alertas">${alertas.map((a) => `
         <div class="aviso ${a.nivel} fila">
           <span>${esc(a.texto)} ${a.enlace ? `<a href="${a.enlace}">Ver</a>` : ''}</span>
-          <button type="button" class="icono-btn" data-ocultar="${esc(a.id)}" aria-label="Ocultar aviso">✕</button>
+          <button type="button" class="icono-btn" data-ocultar="${esc(a.id)}" aria-label="Ocultar aviso"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#close"></use></svg></button>
         </div>`).join('')}</section>` : ''}
 
       ${!hayMovs ? `<section class="tarjeta"><h2>Empieza en 3 toques</h2><ol><li>Toca <strong>+</strong> abajo a la derecha.</li><li>Escribe cuánto gastaste.</li><li>Toca la categoría. ¡Listo!</li></ol><p class="chico">También puedes <a href="#/importar">importar tu estado de cuenta</a> o <a href="#/cuentas">agregar tus cuentas y tarjetas</a>.</p></section>` : ''}

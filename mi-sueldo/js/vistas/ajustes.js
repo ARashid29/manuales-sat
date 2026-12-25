@@ -27,11 +27,11 @@ export default {
         <div class="acciones"><button class="btn">Guardar</button></div>
       </form>
       <section class="tarjeta"><h2>Modo de uso</h2>
-        <div class="segmentado" role="group" aria-label="Modo de uso">${[['simple', '⚡ Simple'], ['detallado', '🔎 Detallado']].map(([k, t]) => `<button type="button" data-modo="${k}" aria-pressed="${(c.modo || 'simple') === k}">${t}</button>`).join('')}</div>
+        <div class="segmentado" role="group" aria-label="Modo de uso">${[['simple', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#bolt"></use></svg> Simple'], ['detallado', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg> Detallado']].map(([k, t]) => `<button type="button" data-modo="${k}" aria-pressed="${(c.modo || 'simple') === k}">${t}</button>`).join('')}</div>
         <p class="chico" style="margin-top:.5rem"><strong>Simple:</strong> solo lo esencial. <strong>Detallado:</strong> todas las herramientas y explicaciones de cada cálculo. También puedes cambiarlo con el botón de arriba o con la tecla <kbd>M</kbd> en computadora.</p>
       </section>
       <section class="tarjeta"><h2>Apariencia</h2>
-        <div class="segmentado" role="group" aria-label="Tema">${[['claro', '☀️ Claro'], ['oscuro', '🌙 Oscuro'], ['auto', '⚙️ Automático']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}">${t}</button>`).join('')}</div>
+        <div class="segmentado" role="group" aria-label="Tema">${[['claro', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#light_mode"></use></svg> Claro'], ['oscuro', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#dark_mode"></use></svg> Oscuro'], ['auto', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#brightness_auto"></use></svg> Automático']].map(([k, t]) => `<button type="button" data-tema="${k}" aria-pressed="${tema === k}">${t}</button>`).join('')}</div>
         <p class="chico" style="margin-top:.5rem">Automático usa el modo de tu teléfono.</p>
       </section>
       <section class="tarjeta"><h2>Perfil</h2><p>Nombre: <strong>${esc(e.nombre)}</strong></p><a class="btn sec2" href="#/familia">Perfiles y familia</a></section>

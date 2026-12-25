@@ -125,5 +125,5 @@ export function legal() {
 
 /** Recuadro "Por qué" que solo se ve en modo detallado. cuerpo es HTML ya escapado. */
 export function porque(titulo, cuerpo) {
-  return `<div class="porque detalle"><p class="porque-t"><span aria-hidden="true">🔎</span> ${titulo}</p>${cuerpo}</div>`;
+  return `<div class="porque detalle"><p class="porque-t"><span aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg></span> ${titulo}</p>${cuerpo}</div>`;
 }

@@ -47,15 +47,15 @@ export default {
         </div>
         <div class="acciones"><button class="btn">Recalcular</button></div>
       </form>
-      <section class="tarjeta"><h2>📅 Calendario</h2><ul class="lista">
-        <li><span aria-hidden="true">🎄</span><div class="crece"><strong>Aguinaldo</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.aguinaldo)} de ${anioInicio}</span></div></li>
-        <li><span aria-hidden="true">🏢</span><div class="crece"><strong>PTU (reparto de utilidades)</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.ptuEmpresa)}</span></div></li>
-        <li><span aria-hidden="true">🏖️</span><div class="crece"><strong>Prima vacacional</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.primaVacacional)}. Te tocan ${pv.diasVacaciones} días de vacaciones.</span></div></li>
+      <section class="tarjeta"><h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#calendar_month"></use></svg> Calendario</h2><ul class="lista">
+        <li><span aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#redeem"></use></svg></span><div class="crece"><strong>Aguinaldo</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.aguinaldo)} de ${anioInicio}</span></div></li>
+        <li><span aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#apartment"></use></svg></span><div class="crece"><strong>PTU (reparto de utilidades)</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.ptuEmpresa)}</span></div></li>
+        <li><span aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#beach_access"></use></svg></span><div class="crece"><strong>Prima vacacional</strong><br><span class="chico">${esc(cfg.prestaciones.fechas.primaVacacional)}. Te tocan ${pv.diasVacaciones} días de vacaciones.</span></div></li>
       </ul></section>
-      ${fila('🎄 Aguinaldo', ag, `<p class="chico">${ag.dias} días de salario (${mxn(ag.salarioDiario)} diarios)${(+pr.diasTrabajados || 365) < 365 ? ', proporcional a los días trabajados' : ''}. Exentos hasta 30 UMA.</p>`)}
-      ${fila('🏖️ Prima vacacional', pv, `<p class="chico">${pr.primaVacacionalPct || 25} % de ${pv.diasVacaciones} días de vacaciones. Exenta hasta 15 UMA.</p>`)}
-      ${pt.bruto > 0 ? fila('🏢 PTU', pt, `<p class="chico">${pt.topado ? `Se aplicó el tope de 3 meses de salario (${mxn(pt.tope)}). ` : ''}Exenta hasta 15 UMA.</p>`) : ''}
-      <section class="tarjeta"><h2>💡 Plan sugerido para ${mxn(total)}</h2>
+      ${fila('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#redeem"></use></svg> Aguinaldo', ag, `<p class="chico">${ag.dias} días de salario (${mxn(ag.salarioDiario)} diarios)${(+pr.diasTrabajados || 365) < 365 ? ', proporcional a los días trabajados' : ''}. Exentos hasta 30 UMA.</p>`)}
+      ${fila('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#beach_access"></use></svg> Prima vacacional', pv, `<p class="chico">${pr.primaVacacionalPct || 25} % de ${pv.diasVacaciones} días de vacaciones. Exenta hasta 15 UMA.</p>`)}
+      ${pt.bruto > 0 ? fila('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#apartment"></use></svg> PTU', pt, `<p class="chico">${pt.topado ? `Se aplicó el tope de 3 meses de salario (${mxn(pt.tope)}). ` : ''}Exenta hasta 15 UMA.</p>`) : ''}
+      <section class="tarjeta"><h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lightbulb"></use></svg> Plan sugerido para ${mxn(total)}</h2>
         <p class="chico">Una idea para que este dinero extra te deje algo duradero. Ajústalo a tus prioridades.</p>
         <ul class="lista">${plan.map((p) => `<li><div class="crece"><strong>${esc(p.concepto)}</strong><br><span class="chico">${esc(p.porque)}</span></div><span class="monto">${mxn(p.monto)}</span></li>`).join('')}</ul>
         <div class="acciones"><a class="btn sec2" href="#/deudas">Ver deudas</a><a class="btn sec2" href="#/metas">Ver metas</a></div>

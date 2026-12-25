@@ -14,10 +14,10 @@ function itemMov(e, m) {
   const c = categoria(m.categoria);
   const signo = m.tipo === 'ingreso' ? '+' : m.tipo === 'gasto' ? '−' : '';
   const titulo = m.tipo === 'transferencia' ? `${nombreCuenta(e, m.cuentaId)} → ${nombreCuenta(e, m.cuentaDestinoId)}` : (m.nota || c.nombre);
-  const ico = m.tipo === 'transferencia' ? '🔁' : c.ico;
+  const ico = m.tipo === 'transferencia' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#swap_horiz"></use></svg>' : c.ico;
   return `<li><span aria-hidden="true" style="font-size:1.5rem">${ico}</span>
     <button type="button" class="crece col" data-editar="${esc(m.id)}" style="background:none;border:0;text-align:left;color:inherit;font:inherit;padding:0;min-height:44px">
-      <strong>${esc(titulo)}</strong><span class="chico">${m.tipo === 'transferencia' ? 'Transferencia' : esc(c.nombre)} · ${esc(nombreCuenta(e, m.cuentaId))}${m.recurrenteId ? ' · 🔁' : ''}${m.compartido ? ' · 👥' : ''}</span>
+      <strong>${esc(titulo)}</strong><span class="chico">${m.tipo === 'transferencia' ? 'Transferencia' : esc(c.nombre)} · ${esc(nombreCuenta(e, m.cuentaId))}${m.recurrenteId ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>' : ''}${m.compartido ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#group"></use></svg>' : ''}</span>
     </button>
     <span class="monto ${m.tipo === 'ingreso' ? 'pos' : m.tipo === 'gasto' ? 'neg' : ''}">${signo}${mxn(m.monto)}</span></li>`;
 }
@@ -41,22 +41,22 @@ export default {
     const gastos = movs.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0);
     const ingresos = movs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0);
     return `
-      <div class="fila"><h1>Movimientos</h1><button class="btn chico2 sec2" type="button" id="btn-recurrentes">🔁 Recurrentes</button></div>
+      <div class="fila"><h1>Movimientos</h1><button class="btn chico2 sec2" type="button" id="btn-recurrentes"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg> Recurrentes</button></div>
       <label for="buscar" class="sr">Buscar movimientos</label>
-      <input id="buscar" type="search" placeholder="🔎 Buscar por nota, categoría o monto" value="${esc(busqueda)}" autocomplete="off">
+      <input id="buscar" type="search" placeholder="Buscar por nota, categoría o monto" value="${esc(busqueda)}" autocomplete="off">
       <div class="segmentado" role="group" aria-label="Filtrar" style="margin-top:.75rem">
         ${['todos', 'gastos', 'ingresos', 'transferencias'].map((f) => `<button type="button" data-filtro="${f}" aria-pressed="${filtro === f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join('')}
       </div>
       ${q ? `<p class="chico" style="margin-top:.75rem">${movs.length} resultado(s) en todos tus movimientos.</p>` : `
       <div class="fila" style="margin-top:.75rem">
-        <button class="icono-btn" type="button" data-desp="-1" aria-label="${nombrePeriodo(e.config.periodicidad)} anterior">◀</button>
+        <button class="icono-btn" type="button" data-desp="-1" aria-label="${nombrePeriodo(e.config.periodicidad)} anterior"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_left"></use></svg></button>
         <div class="col" style="text-align:center"><strong>${desplazamiento === 0 ? 'Esta ' + nombrePeriodo(e.config.periodicidad) : 'Periodo'}</strong><span class="chico">${p.etiqueta}</span></div>
-        <button class="icono-btn" type="button" data-desp="1" aria-label="Siguiente ${nombrePeriodo(e.config.periodicidad)}" ${desplazamiento >= 0 ? 'disabled' : ''}>▶</button>
+        <button class="icono-btn" type="button" data-desp="1" aria-label="Siguiente ${nombrePeriodo(e.config.periodicidad)}" ${desplazamiento >= 0 ? 'disabled' : ''}><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></button>
       </div>`}
       <div class="tarjeta" style="margin-top:.75rem">
         <div class="rejilla"><div><span class="sec">Gastos</span><div class="monto neg">${mxn(gastos)}</div></div><div><span class="sec">Ingresos</span><div class="monto pos">${mxn(ingresos)}</div></div></div>
       </div>
-      <div class="tarjeta">${movs.length ? listaMovimientos(e, movs) : vacio('📝', q ? 'Sin resultados' : 'Aún no hay movimientos aquí', q ? 'Prueba con otra palabra.' : 'Toca el botón + para anotar tu primer gasto. Toma 3 toques: monto, categoría y listo.')}</div>`;
+      <div class="tarjeta">${movs.length ? listaMovimientos(e, movs) : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit_note"></use></svg>', q ? 'Sin resultados' : 'Aún no hay movimientos aquí', q ? 'Prueba con otra palabra.' : 'Toca el botón + para anotar tu primer gasto. Toma 3 toques: monto, categoría y listo.')}</div>`;
   },
   montar(raiz) {
     const b = $('#buscar', raiz);
@@ -201,9 +201,9 @@ export function abrirRecurrentes() {
       ${e.recurrentes.length ? `<ul class="lista">${e.recurrentes.map((r) => `<li><span aria-hidden="true">${categoria(r.categoria).ico}</span>
         <div class="crece col"><strong>${esc(r.nombre)}</strong><span class="chico">${FRECUENCIAS[r.frecuencia]} · próximo: ${fecha(r.proxima)}${r.pausado ? ' · en pausa' : ''}</span></div>
         <span class="monto">${mxn(r.monto)}</span>
-        <button type="button" class="icono-btn" data-accion="pausar" data-id="${esc(r.id)}" aria-label="${r.pausado ? 'Reanudar' : 'Pausar'} ${esc(r.nombre)}">${r.pausado ? '▶️' : '⏸️'}</button>
-        <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}">🗑️</button></li>`).join('')}</ul>`
-      : vacio('🔁', 'Sin recurrentes', 'Agrega tu renta, luz, internet o suscripciones para que se anoten solas.')}
+        <button type="button" class="icono-btn" data-accion="pausar" data-id="${esc(r.id)}" aria-label="${r.pausado ? 'Reanudar' : 'Pausar'} ${esc(r.nombre)}">${r.pausado ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#play_arrow"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#pause"></use></svg>'}</button>
+        <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(r.id)}" aria-label="Quitar ${esc(r.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg></button></li>`).join('')}</ul>`
+      : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>', 'Sin recurrentes', 'Agrega tu renta, luz, internet o suscripciones para que se anoten solas.')}
       <form id="f-rec" class="tarjeta" style="margin-top:1rem" novalidate>
         <h3>Agregar</h3>
         <label for="rc-n">Nombre</label><input id="rc-n" name="nombre" required placeholder="Ej. Renta, Netflix, Luz" maxlength="60">

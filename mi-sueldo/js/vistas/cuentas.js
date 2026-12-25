@@ -12,12 +12,12 @@ function tarjetaCuenta(e, c) {
     return `<li><span aria-hidden="true" style="font-size:1.5rem">${t.ico}</span>
       <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">${esc(t.nombre)}</span></div>
       <span class="monto ${saldo < 0 ? 'neg' : ''}">${mxn(saldo)}</span>
-      <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}">✏️</button></li>`;
+      <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button></li>`;
   }
   const i = infoTarjeta(c, e.movimientos, hoyISO());
   return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${t.ico}</span>
     <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes ${mxn(i.deudaActual)}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
-    <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}">✏️</button>
+    <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button>
     <div style="flex-basis:100%" class="aviso ${i.pagoNoIntereses > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
       <div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>
       <div class="chico">Fecha límite: ${fecha(i.fechaLimite)} (${i.diasParaLimite >= 0 ? `faltan ${i.diasParaLimite} días` : 'ya pasó'}) · Último corte: ${fecha(i.ultimoCorte)} · Próximo corte: ${fecha(i.proximoCorte)}</div>
@@ -37,7 +37,7 @@ export default {
         <div><span class="sec">Deuda en tarjetas</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
       </div>
       <div class="tarjeta"><ul class="lista">${e.cuentas.map((c) => tarjetaCuenta(e, c)).join('')}</ul>
-        <div class="acciones"><button class="btn" type="button" id="nueva-cuenta">+ Agregar cuenta</button><button class="btn sec2" type="button" id="transferir">🔁 Transferir</button></div>
+        <div class="acciones"><button class="btn" type="button" id="nueva-cuenta">+ Agregar cuenta</button><button class="btn sec2" type="button" id="transferir"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#swap_horiz"></use></svg> Transferir</button></div>
       </div>
       <p class="chico">El saldo se calcula con el saldo inicial que capturaste más tus movimientos. Si no cuadra con tu banco, edita la cuenta y ajusta el saldo inicial.</p>`;
   },
@@ -63,7 +63,7 @@ export function editarCuenta(c = null) {
     <form novalidate>
       <label for="c-n">Nombre</label><input id="c-n" name="nombre" value="${esc(c?.nombre || '')}" required maxlength="40" placeholder="Ej. Nómina, Tarjeta azul" autofocus>
       <label for="c-t">Tipo</label>
-      <select id="c-t" name="tipo" ${c ? 'disabled' : ''}>${Object.entries(TIPOS_CUENTA).map(([k, v]) => `<option value="${k}" ${c?.tipo === k ? 'selected' : ''}>${v.ico} ${esc(v.nombre)}</option>`).join('')}</select>
+      <select id="c-t" name="tipo" ${c ? 'disabled' : ''}>${Object.entries(TIPOS_CUENTA).map(([k, v]) => `<option value="${k}" ${c?.tipo === k ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select>
       <label for="c-s"><span id="c-s-txt">${c?.tipo === 'credito' ? 'Cuánto debes hoy' : 'Saldo inicial'}</span><span class="ayuda">Lo que hay hoy en la cuenta (o lo que debes, si es tarjeta).</span></label>
       <input id="c-s" name="saldo" inputmode="decimal" value="${c ? deuda : ''}" placeholder="0">
       <div id="c-tc" ${c?.tipo === 'credito' ? '' : 'hidden'}>

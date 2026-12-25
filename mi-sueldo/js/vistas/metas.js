@@ -31,17 +31,17 @@ export default {
         const sug = aportacionSugerida(m, e.config.periodicidad, hoy);
         const lista = (m.ahorrado || 0) >= m.monto;
         return `<article class="tarjeta">
-          <div class="fila"><h2 style="margin:0">${m.tipo === 'emergencia' ? '🛟' : '🎯'} ${esc(m.nombre)}</h2><button class="icono-btn" type="button" data-editar="${esc(m.id)}" aria-label="Editar ${esc(m.nombre)}">✏️</button></div>
+          <div class="fila"><h2 style="margin:0">${m.tipo === 'emergencia' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#shield"></use></svg>' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#flag"></use></svg>'} ${esc(m.nombre)}</h2><button class="icono-btn" type="button" data-editar="${esc(m.id)}" aria-label="Editar ${esc(m.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button></div>
           <p class="monto" style="font-size:1.25rem;margin:.5rem 0">${mxn(m.ahorrado || 0)} <span class="chico">de ${mxn(m.monto)}</span></p>
           <div class="barra-prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="Avance de ${esc(m.nombre)}"><span class="s-verde" style="width:${p}%"></span></div>
-          <p class="chico" style="margin-top:.5rem">${lista ? '🎉 ¡Meta cumplida! Felicidades.' : `${m.fecha ? `Para el ${fecha(m.fecha)}: aparta <strong>${mxn(sug)}</strong> por ${per}.` : 'Sin fecha límite.'}`}</p>
+          <p class="chico" style="margin-top:.5rem">${lista ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#celebration"></use></svg> ¡Meta cumplida! Felicidades.' : `${m.fecha ? `Para el ${fecha(m.fecha)}: aparta <strong>${mxn(sug)}</strong> por ${per}.` : 'Sin fecha límite.'}`}</p>
           ${!lista && m.fecha ? porque('Por qué esta aportación', `<p>Te faltan ${mxn(Math.max(0, m.monto - (m.ahorrado || 0)))}. Lo dividimos entre los pagos (${per}s) que quedan hasta el ${fecha(m.fecha)}: así llegas justo a tiempo sin apartar de más.</p>`) : ''}
           ${metaAtrasada(m, hoy) ? '<p class="aviso amarillo">Va un poco atrasada. Puedes aumentar tu aportación o mover la fecha; lo importante es seguir.</p>' : ''}
           ${!lista ? `<div class="acciones"><button type="button" class="btn chico2" data-abonar="${esc(m.id)}" data-sug="${sug}">+ Abonar</button><button type="button" class="btn chico2 sec2" data-retirar="${esc(m.id)}">Retirar</button></div>` : ''}
         </article>`;
-      }).join('') : `<div class="tarjeta">${vacio('🎯', 'Aún no tienes metas', 'Una meta con fecha te dice cuánto apartar cada pago. Empieza por tu fondo de emergencia.')}</div>`}
+      }).join('') : `<div class="tarjeta">${vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#flag"></use></svg>', 'Aún no tienes metas', 'Una meta con fecha te dice cuánto apartar cada pago. Empieza por tu fondo de emergencia.')}</div>`}
       <section class="tarjeta">
-        <h2>🛟 Fondo de emergencia recomendado</h2>
+        <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#shield"></use></svg> Fondo de emergencia recomendado</h2>
         <p>Es dinero para imprevistos (enfermedad, perder el empleo, una reparación). Se recomienda tener de 3 a 6 meses de tus gastos.</p>
         ${porque('Por qué de 3 a 6 meses', `<p>Es el tiempo que suele tomar resolver una emergencia grande, como encontrar un nuevo empleo. Multiplicamos tu gasto mensual ${promedio !== null ? `promedio de los últimos meses completos (${mxn(promedio)})` : 'estimado con tu presupuesto de necesidades'} por 3 (mínimo) y por 6 (ideal). Guárdalo donde puedas sacarlo rápido y sin penalización.</p>`)}
         <div class="rejilla"><div><span class="sec">Mínimo (3 meses)</span><div class="monto">${mxn(fe.minimo)}</div></div><div><span class="sec">Ideal (6 meses)</span><div class="monto">${mxn(fe.ideal)}</div></div></div>

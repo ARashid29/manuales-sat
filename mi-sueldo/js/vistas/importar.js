@@ -60,15 +60,15 @@ export default {
     const dups = revision.filter((r) => r.duplicado).length, errs = revision.filter((r) => r.error).length;
     return `<h1>Revisa y confirma</h1>${pasos}
       <div class="tarjeta">
-        <p><strong>${incl.length}</strong> movimiento(s) por importar. ${dups ? `<span class="chip">⚠️ ${dups} posible(s) duplicado(s) sin marcar</span>` : ''} ${errs ? `<span class="chip">${errs} fila(s) no se pudieron leer</span>` : ''}</p>
+        <p><strong>${incl.length}</strong> movimiento(s) por importar. ${dups ? `<span class="chip"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${dups} posible(s) duplicado(s) sin marcar</span>` : ''} ${errs ? `<span class="chip">${errs} fila(s) no se pudieron leer</span>` : ''}</p>
         <p class="chico">Revisa las categorías. Si corriges alguna, la app aprende y la próxima vez la pondrá sola.</p>
         <ul class="lista">${revision.map((r, i) => r.error ? `<li class="chico">Fila ${r.fila + 1}: ${esc(r.error)}</li>` : `
           <li style="flex-wrap:wrap">
             <input type="checkbox" data-incluir="${i}" ${r.incluir ? 'checked' : ''} aria-label="Importar ${esc(r.concepto)}">
-            <div class="crece col"><strong>${esc(r.concepto || '(sin concepto)')}</strong><span class="chico">${fecha(r.fecha)}${r.duplicado ? ` · ⚠️ ${r.duplicado === 'archivo' ? 'repetido en el archivo' : r.duplicado === 'exacto' ? 'ya lo tienes registrado' : 'posible duplicado (misma fecha y monto)'}` : ''}</span></div>
+            <div class="crece col"><strong>${esc(r.concepto || '(sin concepto)')}</strong><span class="chico">${fecha(r.fecha)}${r.duplicado ? ` · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#warning"></use></svg> ${r.duplicado === 'archivo' ? 'repetido en el archivo' : r.duplicado === 'exacto' ? 'ya lo tienes registrado' : 'posible duplicado (misma fecha y monto)'}` : ''}</span></div>
             <span class="monto ${r.tipo === 'ingreso' ? 'pos' : 'neg'}">${r.tipo === 'ingreso' ? '+' : '−'}${mxn(r.monto)}</span>
             <label class="sr" for="cat-${i}">Categoría</label>
-            <select id="cat-${i}" data-cat="${i}" style="flex-basis:100%;min-height:44px">${(r.tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS).map((c) => `<option value="${esc(c.id)}" ${esc(c.id === r.categoria ? 'selected' : '')}>${c.ico} ${esc(c.nombre)}</option>`).join('')}</select>
+            <select id="cat-${i}" data-cat="${i}" style="flex-basis:100%;min-height:44px">${(r.tipo === 'ingreso' ? CATEGORIAS_INGRESO : CATEGORIAS).map((c) => `<option value="${esc(c.id)}" ${esc(c.id === r.categoria ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
           </li>`).join('')}</ul>
         <div class="acciones"><button type="button" class="btn" id="imp-ok" ${incl.length ? '' : 'disabled'}>Importar ${incl.length}</button><button type="button" class="btn sec2" data-atras>Atrás</button><button type="button" class="btn sec2" data-reiniciar>Cancelar</button></div>
       </div>`;

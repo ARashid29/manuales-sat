@@ -77,7 +77,7 @@ export default {
     const tiene = !!store.obtenerMeta().pin;
     return `<h1>Bloqueo con PIN</h1>
       <div class="tarjeta">
-        <p>Estado: <strong>${tiene ? '🔒 Activado' : '🔓 Desactivado'}</strong></p>
+        <p>Estado: <strong>${tiene ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock"></use></svg> Activado' : '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock_open"></use></svg> Desactivado'}</strong></p>
         <p>Con PIN, la app pide un código de 4 a 6 dígitos al abrirla y si la dejas de usar más de ${MINUTOS_BLOQUEO} minutos.</p>
         <div class="acciones">${tiene ? '<button class="btn" id="cambiar-pin">Cambiar PIN</button><button class="btn sec2" id="quitar-pin">Quitar PIN</button>' : '<button class="btn" id="poner-pin">Activar PIN</button>'}</div>
       </div>
@@ -132,7 +132,7 @@ function definirPin() {
       if (!pinValido(d.p1)) return errorCampo(form.p1, 'Usa solo números, de 4 a 6 dígitos.');
       if (d.p1 !== d.p2) return errorCampo(form.p2, 'Los PIN no coinciden.');
       store.obtenerMeta().pin = await hashPIN(d.p1);
-      await store.guardarMeta(); store.refrescar(); toast('PIN activado. 🔒');
+      await store.guardarMeta(); store.refrescar(); toast('PIN activado.');
     },
   });
 }

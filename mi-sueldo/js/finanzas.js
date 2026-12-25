@@ -5,9 +5,9 @@ import { montoPropio } from './presupuesto.js';
 
 // ---------------- Cuentas ----------------
 export const TIPOS_CUENTA = {
-  efectivo: { nombre: 'Efectivo', ico: '💵' },
-  debito: { nombre: 'Débito / nómina', ico: '🏦' },
-  credito: { nombre: 'Tarjeta de crédito', ico: '💳' },
+  efectivo: { nombre: 'Efectivo', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#payments"></use></svg>' },
+  debito: { nombre: 'Débito / nómina', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#account_balance"></use></svg>' },
+  credito: { nombre: 'Tarjeta de crédito', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg>' },
 };
 
 /** Saldo de una cuenta. En tarjetas de crédito un saldo negativo es lo que debes. */

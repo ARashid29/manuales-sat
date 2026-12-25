@@ -64,7 +64,7 @@ export async function registrarPorVoz() {
   const rec = new SR();
   rec.lang = 'es-MX'; rec.interimResults = false; rec.maxAlternatives = 1;
   let resultado = null;
-  const dlg = abrirDialogo(`<h2>🎤 Te escucho…</h2><p>Di algo como: <em>"gasté 150 en comida"</em> o <em>"me pagaron 7500 de sueldo"</em>.</p><p id="voz-estado" class="sec" role="status" aria-live="polite">Habla ahora.</p><div class="acciones"><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>`, {
+  const dlg = abrirDialogo(`<h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#mic"></use></svg> Te escucho…</h2><p>Di algo como: <em>"gasté 150 en comida"</em> o <em>"me pagaron 7500 de sueldo"</em>.</p><p id="voz-estado" class="sec" role="status" aria-live="polite">Habla ahora.</p><div class="acciones"><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>`, {
     centro: true, alCerrar: () => { try { rec.abort(); } catch { /* */ } },
   });
   rec.onresult = (ev) => { resultado = ev.results[0][0].transcript; };

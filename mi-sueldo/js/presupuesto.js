@@ -2,22 +2,22 @@
 import { redondear } from './format.js';
 
 export const CATEGORIAS = [
-  { id: 'vivienda', nombre: 'Vivienda', ico: '🏠', grupo: 'necesidades', peso: 40, color: '#2563eb' },
-  { id: 'comida', nombre: 'Comida', ico: '🛒', grupo: 'necesidades', peso: 30, color: '#16a34a' },
-  { id: 'transporte', nombre: 'Transporte', ico: '🚌', grupo: 'necesidades', peso: 12, color: '#9333ea' },
-  { id: 'servicios', nombre: 'Servicios', ico: '💡', grupo: 'necesidades', peso: 10, color: '#0891b2' },
-  { id: 'salud', nombre: 'Salud', ico: '🩺', grupo: 'necesidades', peso: 5, color: '#dc2626' },
-  { id: 'educacion', nombre: 'Educación', ico: '📚', grupo: 'necesidades', peso: 3, color: '#ca8a04' },
-  { id: 'ocio', nombre: 'Ocio', ico: '🎉', grupo: 'gustos', peso: 60, color: '#db2777' },
-  { id: 'otros', nombre: 'Otros', ico: '📦', grupo: 'gustos', peso: 40, color: '#64748b' },
-  { id: 'deudas', nombre: 'Deudas', ico: '💳', grupo: 'ahorro', peso: 50, color: '#ea580c' },
-  { id: 'ahorro', nombre: 'Ahorro', ico: '🐷', grupo: 'ahorro', peso: 50, color: '#0d9488' },
+  { id: 'vivienda', nombre: 'Vivienda', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#home"></use></svg>', grupo: 'necesidades', peso: 40, color: '#2563eb' },
+  { id: 'comida', nombre: 'Comida', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#shopping_cart"></use></svg>', grupo: 'necesidades', peso: 30, color: '#16a34a' },
+  { id: 'transporte', nombre: 'Transporte', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#directions_bus"></use></svg>', grupo: 'necesidades', peso: 12, color: '#9333ea' },
+  { id: 'servicios', nombre: 'Servicios', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lightbulb"></use></svg>', grupo: 'necesidades', peso: 10, color: '#0891b2' },
+  { id: 'salud', nombre: 'Salud', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#medical_services"></use></svg>', grupo: 'necesidades', peso: 5, color: '#dc2626' },
+  { id: 'educacion', nombre: 'Educación', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#school"></use></svg>', grupo: 'necesidades', peso: 3, color: '#ca8a04' },
+  { id: 'ocio', nombre: 'Ocio', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#celebration"></use></svg>', grupo: 'gustos', peso: 60, color: '#db2777' },
+  { id: 'otros', nombre: 'Otros', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#inventory_2"></use></svg>', grupo: 'gustos', peso: 40, color: '#64748b' },
+  { id: 'deudas', nombre: 'Deudas', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg>', grupo: 'ahorro', peso: 50, color: '#ea580c' },
+  { id: 'ahorro', nombre: 'Ahorro', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#savings"></use></svg>', grupo: 'ahorro', peso: 50, color: '#0d9488' },
 ];
 export const CATEGORIAS_INGRESO = [
-  { id: 'sueldo', nombre: 'Sueldo', ico: '💼' },
-  { id: 'extra', nombre: 'Ingreso extra', ico: '✨' },
-  { id: 'prestacion', nombre: 'Aguinaldo/PTU', ico: '🎁' },
-  { id: 'otros_ingresos', nombre: 'Otros ingresos', ico: '➕' },
+  { id: 'sueldo', nombre: 'Sueldo', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#work"></use></svg>' },
+  { id: 'extra', nombre: 'Ingreso extra', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#auto_awesome"></use></svg>' },
+  { id: 'prestacion', nombre: 'Aguinaldo/PTU', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#redeem"></use></svg>' },
+  { id: 'otros_ingresos', nombre: 'Otros ingresos', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#add_circle"></use></svg>' },
 ];
 export const GRUPOS = {
   necesidades: { nombre: 'Necesidades', desc: 'Lo indispensable: casa, comida, transporte, servicios, salud y escuela.' },
@@ -25,7 +25,7 @@ export const GRUPOS = {
   ahorro: { nombre: 'Ahorro y deudas', desc: 'Tu yo del futuro: metas, fondo de emergencia y pagar deudas.' },
 };
 
-export const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS_INGRESO.find((c) => c.id === id) || { id, nombre: id || 'Sin categoría', ico: '❔', color: '#64748b' };
+export const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS_INGRESO.find((c) => c.id === id) || { id, nombre: id || 'Sin categoría', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#help"></use></svg>', color: '#64748b' };
 
 /**
  * Propuesta automática 50/30/20 para un ingreso por periodo.

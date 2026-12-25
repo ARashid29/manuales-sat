@@ -8,9 +8,9 @@ let paso = 1;
 const borrador = {};
 
 const OBJETIVOS = [
-  { id: 'ahorrar', ico: '🐷', nombre: 'Ahorrar', desc: 'Juntar dinero para una meta o emergencias' },
-  { id: 'deudas', ico: '⛓️', nombre: 'Salir de deudas', desc: 'Pagar tarjetas y préstamos más rápido' },
-  { id: 'controlar', ico: '🧭', nombre: 'Controlar mis gastos', desc: 'Saber en qué se va mi dinero' },
+  { id: 'ahorrar', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#savings"></use></svg>', nombre: 'Ahorrar', desc: 'Juntar dinero para una meta o emergencias' },
+  { id: 'deudas', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#link"></use></svg>', nombre: 'Salir de deudas', desc: 'Pagar tarjetas y préstamos más rápido' },
+  { id: 'controlar', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#explore"></use></svg>', nombre: 'Controlar mis gastos', desc: 'Saber en qué se va mi dinero' },
 ];
 
 function puntos() { return `<div class="pasos" aria-label="Paso ${paso} de 3">${[1, 2, 3].map((i) => `<span class="${i <= paso ? 'activo' : ''}"></span>`).join('')}</div>`; }
@@ -23,7 +23,7 @@ export default {
     if (paso === 1) return `
       ${puntos()}
       <div class="tarjeta">
-        <h1>¡Hola! 👋</h1>
+        <h1>¡Hola!</h1>
         <p>${esc(marca.mensajeBienvenida || 'Te ayudamos a que tu sueldo te rinda más.')} Son 3 pasos y tus datos se quedan solo en este teléfono.</p>
         <form id="f-paso" novalidate>
           <label for="b-salario">¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span></label>
@@ -45,8 +45,8 @@ export default {
         <p class="sec"><strong>Neto</strong> es lo que te llega a la cuenta. <strong>Bruto</strong> es antes de impuestos (ISR e IMSS). Si no sabes, elige neto.</p>
         <form id="f-paso">
           <div class="opciones" role="radiogroup">
-            <label class="opcion"><input type="radio" name="tipo" value="neto" ${borrador.tipo !== 'bruto' ? 'checked' : ''}><span class="ico" aria-hidden="true">💳</span><strong>Neto</strong><span class="chico">Es lo que me depositan</span></label>
-            <label class="opcion"><input type="radio" name="tipo" value="bruto" ${borrador.tipo === 'bruto' ? 'checked' : ''}><span class="ico" aria-hidden="true">📄</span><strong>Bruto</strong><span class="chico">Recibiría aprox. ${mxn(comoBruto.neto)} netos</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="neto" ${borrador.tipo !== 'bruto' ? 'checked' : ''}><span class="ico" aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#account_balance_wallet"></use></svg></span><strong>Neto</strong><span class="chico">Es lo que me depositan</span></label>
+            <label class="opcion"><input type="radio" name="tipo" value="bruto" ${borrador.tipo === 'bruto' ? 'checked' : ''}><span class="ico" aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#description"></use></svg></span><strong>Bruto</strong><span class="chico">Recibiría aprox. ${mxn(comoBruto.neto)} netos</span></label>
           </div>
           <p class="chico">Si es neto, tu sueldo bruto sería de aprox. ${mxn(comoNeto.bruto)}. <span class="estimacion">Estimación</span></p>
           <div class="acciones"><button class="btn">Siguiente</button><button type="button" class="btn sec2" data-atras>Atrás</button></div>
@@ -61,8 +61,8 @@ export default {
           <div class="opciones">${OBJETIVOS.map((o) => `<label class="opcion"><input type="radio" name="objetivo" value="${esc(o.id)}" ${borrador.objetivo === o.id ? 'checked' : ''}><span class="ico" aria-hidden="true">${o.ico}</span><strong>${esc(o.nombre)}</strong><span class="chico">${o.desc}</span></label>`).join('')}</div>
           <fieldset><legend style="margin-top:1rem"><strong>¿Cómo prefieres usar la app?</strong></legend>
             <div class="opciones">
-              <label class="opcion"><input type="radio" name="modo" value="simple" ${borrador.modo !== 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true">⚡</span><strong>Simple</strong><span class="chico">Solo lo necesario: cuánto me queda y registrar gastos.</span></label>
-              <label class="opcion"><input type="radio" name="modo" value="detallado" ${borrador.modo === 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true">🔎</span><strong>Detallado</strong><span class="chico">Todas las herramientas y el porqué de cada cálculo.</span></label>
+              <label class="opcion"><input type="radio" name="modo" value="simple" ${borrador.modo !== 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#bolt"></use></svg></span><strong>Simple</strong><span class="chico">Solo lo necesario: cuánto me queda y registrar gastos.</span></label>
+              <label class="opcion"><input type="radio" name="modo" value="detallado" ${borrador.modo === 'detallado' ? 'checked' : ''}><span class="ico" aria-hidden="true"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#info"></use></svg></span><strong>Detallado</strong><span class="chico">Todas las herramientas y el porqué de cada cálculo.</span></label>
             </div>
           </fieldset>
           <p class="chico">Puedes cambiar ambas cosas cuando quieras: el modo con el botón de arriba y el objetivo en Más › Ajustes.</p>
