@@ -80,9 +80,10 @@ export async function cargar() {
 async function leerPerfil(id) {
   const crudo = await db.get('perfil:' + id);
   if (!crudo) return estadoInicial();
-  const original = structuredClone(crudo);
+  const esV1 = !(crudo.version >= VERSION_CENTAVOS);
+  const original = esV1 ? structuredClone(crudo) : null; // copia exacta solo si hay que migrar
   const e = migrar(crudo);
-  if (!(original.version >= VERSION_CENTAVOS)) {
+  if (esV1) {
     await db.setVarios({ ['perfil:' + id]: paraGuardar(e), [COPIA_PERFIL(id)]: { fecha: new Date().toISOString(), datos: original } });
   }
   return e;

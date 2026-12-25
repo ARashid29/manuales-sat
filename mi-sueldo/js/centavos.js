@@ -14,69 +14,67 @@ const EN_LISTAS = {
   deudas: ['saldo', 'pagoMinimo'],
   cuentas: ['saldoInicial', 'limite', 'limiteCredito', 'tope', 'aportacion', 'aportacionEmpresa'],
 };
-const EN_OBJETOS = [
-  [(e) => e.config, ['salario', 'otrosIngresosFijos']],
-  [(e) => e.retos?.redondeo, ['acumulado']],
-  [(e) => e.prestaciones, ['ptuEstimada']],
-];
 const obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+const aPesosValor = (v) => (Number.isSafeInteger(v) ? v / 100 : 0); // un valor alterado o con decimales queda en 0
 
-function aEnteros(o, campos) {
-  if (!obj(o)) return;
-  for (const c of campos) {
-    if (!(c in o)) continue;
-    const v = o[c];
-    if (v === null || v === undefined || v === '') continue; // vacío opcional (p. ej. sin tope)
-    o[c + SUFIJO] = aCentavos(v);
-    delete o[c];
-  }
-}
-function aPesos(o, campos) {
-  if (!obj(o)) return;
-  for (const c of campos) {
-    const k = c + SUFIJO;
-    if (!(k in o)) continue;
+/**
+ * Copia de un objeto con sus campos de dinero renombrados y convertidos (monto ↔ montoCentavos). Copia solo este nivel
+ * (lo demás se comparte) y no usa delete: es mucho más rápido que clonar todo el perfil en cada guardado.
+ */
+function renombrar(o, campos, aCent) {
+  if (!obj(o)) return o;
+  const r = {};
+  for (const k in o) {
+    if (!Object.prototype.hasOwnProperty.call(o, k)) continue;
     const v = o[k];
-    // Solo enteros seguros: un valor alterado o con decimales se descarta (queda en 0 y la validación decide).
-    o[c] = Number.isSafeInteger(v) ? v / 100 : 0;
-    delete o[k];
+    if (aCent && campos.includes(k)) {
+      if (v === null || v === undefined || v === '') r[k] = v; // vacío opcional (p. ej. sin tope)
+      else r[k + SUFIJO] = aCentavos(v);
+    } else if (!aCent && k.endsWith(SUFIJO) && campos.includes(k.slice(0, -SUFIJO.length))) {
+      r[k.slice(0, -SUFIJO.length)] = aPesosValor(v);
+    } else r[k] = v;
   }
+  return r;
 }
-function recorrer(e, f, alArreglo) {
-  for (const [lista, campos] of Object.entries(EN_LISTAS)) if (Array.isArray(e[lista])) for (const x of e[lista]) f(x, campos);
-  for (const [donde, campos] of EN_OBJETOS) f(donde(e), campos);
-  if (Array.isArray(e.movimientos)) for (const m of e.movimientos) if (obj(m)) f(m.origen, ['saldo']);
-  if (obj(e.presupuesto)) alArreglo(e.presupuesto, 'montos', true);
-  for (const c of Array.isArray(e.cuentas) ? e.cuentas : []) {
-    if (!obj(c)) continue;
-    if (Array.isArray(c.comprasMeses)) for (const x of c.comprasMeses) f(x, ['monto']);
-    if (obj(c.plan)) { f(c.plan, ['total', 'monto']); alArreglo(c.plan, 'pagos', false); }
-  }
+function convertir(e, aCent) {
+  const r = { ...e };
+  const fix = (o, campos) => renombrar(o, campos, aCent);
+  const lista = (v, f2) => (Array.isArray(v) ? v.map(f2) : v);
+  // Arreglos y mapas de montos: pagos del plan ↔ pagosCentavos, montos del presupuesto ↔ montosCentavos
+  const arreglo = (o, campo) => {
+    if (!obj(o)) return o;
+    const [de, a] = aCent ? [campo, campo + SUFIJO] : [campo + SUFIJO, campo];
+    if (!(de in o)) return o;
+    const { [de]: v, ...resto } = o;
+    if (Array.isArray(v)) resto[a] = v.map(aCent ? aCentavos : aPesosValor);
+    else if (obj(v)) { const m = {}; for (const [k, x] of Object.entries(v)) m[k] = aCent ? aCentavos(x) : aPesosValor(x); resto[a] = m; }
+    return resto;
+  };
+  for (const [nombre, campos] of Object.entries(EN_LISTAS)) r[nombre] = lista(e[nombre], (x) => fix(x, campos));
+  r.movimientos = lista(r.movimientos, (m) => (obj(m) && obj(m.origen) ? { ...m, origen: fix(m.origen, ['saldo']) } : m));
+  r.cuentas = lista(r.cuentas, (c) => {
+    if (!obj(c)) return c;
+    const n = { ...c };
+    if (Array.isArray(c.comprasMeses)) n.comprasMeses = c.comprasMeses.map((x) => fix(x, ['monto']));
+    if (obj(c.plan)) n.plan = arreglo(fix(c.plan, ['total', 'monto']), 'pagos');
+    return n;
+  });
+  if (obj(e.config)) r.config = fix(e.config, ['salario', 'otrosIngresosFijos']);
+  if (obj(e.prestaciones)) r.prestaciones = fix(e.prestaciones, ['ptuEstimada']);
+  if (obj(e.retos) && obj(e.retos.redondeo)) r.retos = { ...e.retos, redondeo: fix(e.retos.redondeo, ['acumulado']) };
+  if (obj(e.presupuesto)) r.presupuesto = arreglo(e.presupuesto, 'montos');
+  return r;
 }
 
 /** Copia del estado lista para guardar: montos en centavos enteros y version 2. No cambia el original. */
 export function estadoACentavos(estado) {
-  const e = structuredClone(estado);
-  recorrer(e, aEnteros, (o, campo, esMapa) => {
-    const v = o[campo];
-    if (esMapa && obj(v)) { const r = {}; for (const [k, x] of Object.entries(v)) r[k] = aCentavos(x); o[campo + SUFIJO] = r; delete o[campo]; }
-    if (!esMapa && Array.isArray(v)) { o[campo + SUFIJO] = v.map(aCentavos); delete o[campo]; }
-  });
+  const e = convertir(estado, true);
   e.version = VERSION_CENTAVOS;
   return e;
 }
 
-/** Estado guardado en centavos (version 2) → pesos en memoria. Los datos de version 1 se devuelven tal cual. */
+/** Estado guardado en centavos (version 2) → pesos en memoria. No cambia el original. Los de version 1 se devuelven tal cual. */
 export function estadoAPesos(guardado) {
   if (!obj(guardado) || !(guardado.version >= VERSION_CENTAVOS)) return guardado;
-  const e = structuredClone(guardado);
-  recorrer(e, aPesos, (o, campo, esMapa) => {
-    const k = campo + SUFIJO, v = o[k];
-    if (!(k in o)) return;
-    const p = (x) => (Number.isSafeInteger(x) ? x / 100 : 0);
-    if (esMapa && obj(v)) { const r = {}; for (const [id, x] of Object.entries(v)) r[id] = p(x); o[campo] = r; }
-    if (!esMapa && Array.isArray(v)) o[campo] = v.map(p);
-    delete o[k];
-  });
-  return e;
+  return convertir(guardado, false);
 }

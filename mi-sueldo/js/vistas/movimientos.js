@@ -8,6 +8,8 @@ import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes, PLAZOS_MSI, compraEnTarj
 import { ESTADOS_FACTURA, normalizarFactura } from '../facturas.js';
 
 let desplazamiento = 0, filtro = 'todos', busqueda = '';
+const POR_PAGINA = 300; // una búsqueda puede encontrar miles: se pintan de 300 en 300
+let limite = POR_PAGINA;
 
 function nombreCuenta(e, id) { return e.cuentas.find((c) => c.id === id)?.nombre || 'Sin cuenta'; }
 
@@ -57,19 +59,20 @@ export default {
       <div class="tarjeta" style="margin-top:.75rem">
         <div class="rejilla"><div><span class="sec">Gastos</span><div class="monto neg">${mxn(gastos)}</div></div><div><span class="sec">Ingresos</span><div class="monto pos">${mxn(ingresos)}</div></div></div>
       </div>
-      <div class="tarjeta">${movs.length ? listaMovimientos(e, movs) : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit_note"></use></svg>', q ? 'Sin resultados' : 'Aún no hay movimientos aquí', q ? 'Prueba con otra palabra.' : 'Toca el botón + para anotar tu primer gasto. Toma 3 toques: monto, categoría y listo.')}</div>`;
+      <div class="tarjeta">${movs.length ? listaMovimientos(e, [...movs].sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0)).slice(0, limite)) + (movs.length > limite ? `<p class="chico">Se muestran ${limite} de ${movs.length}.</p><div class="acciones"><button type="button" class="btn sec2" id="ver-mas">Ver ${Math.min(POR_PAGINA, movs.length - limite)} más</button></div>` : '') : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit_note"></use></svg>', q ? 'Sin resultados' : 'Aún no hay movimientos aquí', q ? 'Prueba con otra palabra.' : 'Toca el botón + para anotar tu primer gasto. Toma 3 toques: monto, categoría y listo.')}</div>`;
   },
   montar(raiz) {
     const b = $('#buscar', raiz);
+    $('#ver-mas', raiz)?.addEventListener('click', () => { limite += POR_PAGINA; store.refrescar(); });
     b.addEventListener('input', () => {
-      busqueda = b.value; const pos = b.selectionStart;
+      busqueda = b.value; limite = POR_PAGINA; const pos = b.selectionStart;
       store.refrescar();
       const nb = $('#buscar'); nb?.focus(); nb?.setSelectionRange(pos, pos);
     });
     raiz.addEventListener('click', (ev) => {
       const t = ev.target.closest('button'); if (!t) return;
-      if (t.dataset.filtro) { filtro = t.dataset.filtro; store.refrescar(); }
-      else if (t.dataset.desp) { desplazamiento = Math.min(0, desplazamiento + +t.dataset.desp); store.refrescar(); }
+      if (t.dataset.filtro) { filtro = t.dataset.filtro; limite = POR_PAGINA; store.refrescar(); }
+      else if (t.dataset.desp) { desplazamiento = Math.min(0, desplazamiento + +t.dataset.desp); limite = POR_PAGINA; store.refrescar(); }
       else if (t.dataset.editar) abrirRegistro({ mov: store.obtener().movimientos.find((m) => m.id === t.dataset.editar) });
       else if (t.id === 'btn-recurrentes') abrirRecurrentes();
     });

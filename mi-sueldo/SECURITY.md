@@ -165,3 +165,9 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - **Compras a meses editables:** nombre, monto, plazo, tasa y mensualidades pagadas. Si la compra creó un gasto, el gasto cambia con ella; si se sumó al plan, se restan sus mensualidades anteriores y se suman las nuevas. Las concluidas (sin mensualidades pendientes o con la tarjeta saldada) ya no aparecen en Cuentas; se ven al abrir las compras de esa tarjeta.
 - **Ahorro de plazo indefinido (caja o fondo de ahorro):** aportación por pago editable, aportación opcional de la empresa y origen (descuento de nómina o una cuenta). Se registra sola en cada día de pago como transferencia: no cuenta como gasto ni como ingreso. Suma a «Lo que tienes» marcada como no disponible y no entra en el dinero disponible de Inicio. «Retirar y concluir» pasa el saldo a una cuenta y registra la diferencia (rendimiento o retención).
 - Campos nuevos saneados (enumeración, montos en rango y en centavos enteros, ids y fechas válidos). Nombres y textos se pintan escapados. 115/115 pruebas y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.
+
+## Revisión registrada (25/12/2026, v1.15.0: rendimiento)
+- Sin cambios de seguridad. La conversión a centavos ahora copia solo los objetos que cambian (sin `structuredClone` del perfil completo ni `delete`); la validación de números y fechas (`tipar`) usa `Object.keys`. Mismo resultado campo por campo: las pruebas de fases 1–4 siguen pasando.
+- La lista de movimientos pinta de 300 en 300; evita que una búsqueda congele la pantalla con miles de filas.
+- Con 20 000 movimientos ficticios: abrir en Chrome pasó de ~420 ms a ~155 ms; preparar el guardado, de 93 ms a 11 ms. Detalle y protocolo para medir en Android en `tests/RENDIMIENTO.md` (pendiente de medir en un teléfono real).
+- 115/115 pruebas (Node), 114/114 (navegador) y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.
