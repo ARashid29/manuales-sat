@@ -1,7 +1,7 @@
 // Pruebas de Mi Sueldo sin dependencias. Se ejecutan en el navegador (tests/index.html) o con Node (tests/correr-node.mjs).
 // `cargar(ruta)` devuelve el texto de un archivo relativo a la raíz de la app.
 import { brutoANeto, netoABruto } from '../js/fiscal.js';
-import { propuesta, totalesPorGrupo, semaforo, validarPorcentajes, gastoPorCategoria } from '../js/presupuesto.js';
+import { propuesta, totalesPorGrupo, semaforo, validarPorcentajes, gastoPorCategoria, sinCategoria } from '../js/presupuesto.js';
 import { periodoDe } from '../js/periodos.js';
 import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida, costoMensualRecurrente, avanzarFecha } from '../js/finanzas.js';
 import { cifrar, descifrar, hashPIN, verificarPIN, paqueteACodigo, codigoAPaquete } from '../js/cripto.js';
@@ -373,10 +373,10 @@ export async function correr(cargar, informar = () => {}) {
     verdad(r.items.length <= 80); verdad(r.items.every((x) => !/[<>]/.test(x.nombre)));
     igual(leerTicket('').total, null);
   });
-  await prueba('Por clasificar: cuenta en lo gastado pero en ningún grupo del presupuesto', () => {
+  await prueba('Por clasificar: se cuenta en «Otros» del presupuesto hasta que se clasifique', () => {
     igual(categoria('pendiente').nombre, 'Por clasificar'); igual(CATEGORIA_PENDIENTE.grupo, null);
     const g = gastoPorCategoria([{ tipo: 'gasto', monto: 50, categoria: 'pendiente', fecha: '2026-12-10' }, { tipo: 'gasto', monto: 20, categoria: 'comida', fecha: '2026-12-10' }], '2026-12-01', '2026-12-31');
-    igual(g.pendiente, 50); igual(totalesPorGrupo(g).necesidades, 20);
+    igual(g.otros, 50); igual(g.pendiente, undefined); igual(totalesPorGrupo(g).necesidades, 20);
   });
 
   await prueba('Seguridad v1.8: respaldo hostil no inyecta HTML ni rompe vistas', () => {
@@ -550,6 +550,24 @@ export async function correr(cargar, informar = () => {}) {
     igual(paraGuardar(e).cuentas[1].aportacionCentavos, 50000);
     const mal = migrar({ ...estadoInicial('Yo'), cuentas: [{ id: 'x', nombre: 'x', tipo: 'ahorro', disponibilidad: '<b>', aportacion: -5, ultimaAportacion: 'ayer' }] });
     const cx = mal.cuentas.find((c) => c.id === 'x'); igual(cx.disponibilidad, 'libre'); igual(cx.aportacion, 0); igual(cx.ultimaAportacion, undefined);
+  });
+  await prueba('Presupuesto: gastos de todas las cuentas por periodo; sin categoría, «Por clasificar» o desconocida → Otros', () => {
+    const movs = [
+      { tipo: 'gasto', monto: 100, categoria: 'comida', fecha: '2026-12-03', cuentaId: 'efectivo' },
+      { tipo: 'gasto', monto: 50, categoria: 'comida', fecha: '2026-12-04', cuentaId: 'nu' },
+      { tipo: 'gasto', monto: 30, fecha: '2026-12-05', cuentaId: 'nu' },
+      { tipo: 'gasto', monto: 20, categoria: 'pendiente', fecha: '2026-12-06' },
+      { tipo: 'gasto', monto: 10, categoria: 'inventada', fecha: '2026-12-07' },
+      { tipo: 'gasto', monto: 5, categoria: 'otros', fecha: '2026-12-08' },
+      { tipo: 'gasto', monto: 999, categoria: 'comida', fecha: '2026-11-30' },
+      { tipo: 'ingreso', monto: 500, fecha: '2026-12-02' },
+      { tipo: 'transferencia', monto: 700, fecha: '2026-12-02' },
+    ];
+    const r = gastoPorCategoria(movs, '2026-12-01', '2026-12-15');
+    igual(r.comida, 150, 'efectivo y tarjeta'); igual(r.otros, 65, '30 + 20 + 10 sin categoría válida + 5 de Otros');
+    igual(Object.keys(r).sort().join(), 'comida,otros', 'no quedan categorías fuera del presupuesto');
+    igual(sinCategoria(movs, '2026-12-01', '2026-12-15'), 60);
+    igual(gastoPorCategoria(movs, '2026-11-16', '2026-11-30').comida, 999, 'cada periodo con sus gastos');
   });
   await prueba('Plan de Nu: compra a meses ya incluida (750, faltan 5) y compra nueva de 50 → ese mes paga 800 de compras', () => {
     const hoy = '2026-12-25';

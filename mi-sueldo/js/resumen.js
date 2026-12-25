@@ -2,7 +2,7 @@
 import { hoyISO, redondear as r2, sumar } from './format.js';
 import { periodoDesplazado } from './periodos.js';
 import { netoDelUsuario } from './fiscal.js';
-import { presupuestoVigente, gastoPorCategoria } from './presupuesto.js';
+import { presupuestoVigente, gastoPorCategoria, sinCategoria } from './presupuesto.js';
 
 export function ingresoPorPeriodo(e, cfg) {
   return r2(netoDelUsuario(e.config, cfg) + (+e.config.otrosIngresosFijos || 0));
@@ -23,6 +23,7 @@ export function resumenPeriodo(e, cfg, hoy = hoyISO(), desplazamiento = 0) {
   const esActual = desplazamiento === 0;
   return {
     periodo, ingreso, base, extras: r2(extras), gastos, porCategoria, presupuesto, queda,
+    sinCategoria: sinCategoria(e.movimientos, periodo.inicio, periodo.fin),
     porDia: esActual ? r2(Math.max(0, queda) / periodo.diasRestantes) : null,
   };
 }

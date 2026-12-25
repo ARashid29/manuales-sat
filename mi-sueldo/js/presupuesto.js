@@ -64,14 +64,26 @@ export function totalesPorGrupo(montos) {
 export function montoPropio(m) { return m.compartido ? (m.miParte ?? m.monto) : m.monto; }
 
 /** Suma de gastos por categoría dentro de un rango de fechas. */
+/** ¿El gasto tiene una categoría del presupuesto? Sin categoría, «Por clasificar» o una que ya no existe → no. */
+export const conCategoria = (m) => CATEGORIAS.some((c) => c.id === m.categoria);
+/**
+ * Gasto por categoría entre dos fechas, de todos los movimientos de gasto de cualquier cuenta (efectivo, débito o
+ * tarjeta). Todo gasto sin categoría válida se cuenta en «Otros», para que ningún gasto quede fuera del presupuesto.
+ */
 export function gastoPorCategoria(movimientos, inicio, fin) {
   const r = {};
   for (const m of movimientos) {
     if (m.tipo !== 'gasto' || m.fecha < inicio || m.fecha > fin) continue;
-    const monto = montoPropio(m);
-    r[m.categoria] = (r[m.categoria] || 0) + monto;
+    const id = conCategoria(m) ? m.categoria : 'otros';
+    r[id] = (r[id] || 0) + montoPropio(m);
   }
   return r;
+}
+/** Parte de «Otros» que viene de gastos sin categoría (para invitar a clasificarlos). */
+export function sinCategoria(movimientos, inicio, fin) {
+  let s = 0;
+  for (const m of movimientos) if (m.tipo === 'gasto' && m.fecha >= inicio && m.fecha <= fin && !conCategoria(m)) s += montoPropio(m);
+  return Math.round(s * 100) / 100;
 }
 
 /** verde < 80 %, amarillo 80–100 %, rojo > 100 % */

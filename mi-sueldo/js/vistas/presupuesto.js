@@ -1,12 +1,12 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
-import { mxn, esc, parseMonto, pct } from '../format.js';
+import { mxn, esc, parseMonto, pct, hoyISO, nombreMes } from '../format.js';
 import { toast, confirmar, legal, porque, activarPestanas, descargarExcel } from '../ui.js';
 
 let pestana = 'necesidades';
 const CORTO = { necesidades: 'Necesidades', gustos: 'Gustos', ahorro: 'Ahorro' };
 const gastoDe = (r, g) => CATEGORIAS.filter((c) => c.grupo === g).reduce((a, c) => a + (r.porCategoria[c.id] || 0), 0);   // pestaña elegida; se conserva al guardar
-import { CATEGORIA_PENDIENTE } from '../presupuesto.js';
+let desp = 0; // periodo que se ve: 0 = actual; -1, -2… anteriores
 import { CATEGORIAS, GRUPOS, totalesPorGrupo, semaforo, validarPorcentajes, propuesta } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -18,10 +18,22 @@ export function barraSemaforo(gastado, presup) {
   return `<div class="barra-prog" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(p)}" aria-label="${Math.round(presup ? gastado / presup * 100 : 0)} % usado, ${txt}"><span class="s-${s}" style="width:${p}%"></span></div>`;
 }
 
+const corta = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${nombreMes(m - 1, true)}`; };
+const rango = (p) => `${corta(p.inicio)} – ${corta(p.fin)}`;
+/** Tabla de los últimos 6 periodos (desde el que se está viendo): lo gastado contra el presupuesto. */
+function historial(e, ctx, per, totalPres) {
+  const filas = Array.from({ length: 6 }, (_, k) => resumenPeriodo(e, ctx.fiscal, hoyISO(), desp - k));
+  if (!filas.some((x) => x.gastos)) return '';
+  return `<details class="tarjeta"><summary><strong>Mes con mes</strong> <span class="chico">últimos 6 periodos</span></summary>
+    <div style="overflow-x:auto"><table class="tabla"><thead><tr><th>Periodo</th><th class="n">Gastado</th><th class="n solo-detallado">Necesidades</th><th class="n solo-detallado">Gustos</th><th class="n solo-detallado">Otros</th><th class="n">Presupuesto</th></tr></thead>
+    <tbody>${filas.map((x) => `<tr><td style="white-space:nowrap">${esc(rango(x.periodo))}</td><td class="n ${x.gastos > totalPres + 0.005 ? 'neg' : ''}">${mxn(x.gastos)}</td><td class="n solo-detallado">${mxn(gastoDe(x, 'necesidades'))}</td><td class="n solo-detallado">${mxn(gastoDe(x, 'gustos'))}</td><td class="n solo-detallado">${mxn(x.porCategoria.otros || 0)}</td><td class="n">${mxn(totalPres)}</td></tr>`).join('')}</tbody></table></div>
+    <p class="chico solo-detallado">Suma los gastos de cada ${per} en todas tus cuentas, tarjetas incluidas, con la fecha de la compra. «Otros» (que cuenta en gustos) incluye los gastos sin categoría.</p></details>`;
+}
+
 export default {
   titulo: 'Presupuesto',
   render(e, _p, ctx) {
-    const r = resumenPeriodo(e, ctx.fiscal);
+    const r = resumenPeriodo(e, ctx.fiscal, hoyISO(), desp);
     const per = nombrePeriodo(e.config.periodicidad);
     const montos = r.presupuesto, tot = totalesPorGrupo(montos);
     const totalPres = tot.necesidades + tot.gustos + tot.ahorro;
@@ -29,8 +41,14 @@ export default {
     if (!r.base) return `<h1>Presupuesto</h1><div class="tarjeta">${'<p>Primero captura tu sueldo en Más › Ajustes para proponerte un presupuesto.</p><a class="btn" href="#/ajustes">Ir a Ajustes</a>'}</div>`;
     return `
       <div class="fila"><h1>Presupuesto por ${per}</h1><button type="button" class="btn sec2 chico2" id="pres-xlsx"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg> Excel</button></div>
-      <p class="sec">Periodo actual: ${r.periodo.etiqueta}. Tu ingreso por ${per}: <strong>${mxn(r.base)}</strong>.</p>
-      ${r.porCategoria[CATEGORIA_PENDIENTE.id] ? `<div class="aviso amarillo"><strong>${mxn(r.porCategoria[CATEGORIA_PENDIENTE.id])} por clasificar.</strong> Ya cuentan en lo que gastaste este periodo (${mxn(r.gastos)}), pero aún no aparecen en ninguna categoría. <a href="#/hormiga">Clasificarlos</a></div>` : ''}
+      <div class="fila tarjeta" style="justify-content:space-between;align-items:center">
+        <button class="icono-btn" type="button" data-pdesp="-1" aria-label="${per} anterior"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_left"></use></svg></button>
+        <div class="col" style="text-align:center"><strong>${desp === 0 ? 'Esta ' + per : 'Periodo anterior'}</strong><span class="chico">${r.periodo.etiqueta}</span></div>
+        <button class="icono-btn" type="button" data-pdesp="1" aria-label="Siguiente ${per}" ${desp >= 0 ? 'disabled' : ''}><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#chevron_right"></use></svg></button>
+      </div>
+      <p class="sec">Gastado en este periodo: <strong>${mxn(r.gastos)}</strong>, de todas tus cuentas (tarjetas incluidas). Tu ingreso por ${per}: <strong>${mxn(r.base)}</strong>.</p>
+      ${r.sinCategoria ? `<div class="aviso amarillo"><strong>${mxn(r.sinCategoria)} sin categoría</strong> se cuentan en «Otros». <a href="#/hormiga">Clasificarlos</a> los pasa a su categoría.</div>` : ''}
+      ${historial(e, ctx, per, totalPres)}
       <div class="tarjeta">
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>
         <p class="chico">Una guía sencilla: la mitad para lo indispensable, 30 % para gustos y 20 % para tu yo del futuro. Ajusta los porcentajes a tu realidad.</p>
@@ -72,6 +90,7 @@ export default {
   },
   montar(raiz, e, _p, ctx) {
     const irA = activarPestanas(raiz, (id) => { pestana = id; });
+    raiz.querySelectorAll('[data-pdesp]').forEach((b) => b.addEventListener('click', () => { desp = Math.min(0, desp + +b.dataset.pdesp); store.refrescar(); }));
     raiz.querySelector('#pres-xlsx')?.addEventListener('click', () => descargarExcel(store.obtener(), ctx.fiscal));
     raiz.querySelector('#f-pct')?.addEventListener('submit', async (ev) => {
       ev.preventDefault();

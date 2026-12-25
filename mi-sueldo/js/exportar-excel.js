@@ -1,7 +1,7 @@
 // Exporta el presupuesto y las finanzas a un Excel por secciones, con los colores de la app (índigo y durazno).
 import { crearXLSX, EST } from './xlsx.js';
 import { hoyISO, mesClave, sumarMeses, nombreMes, redondear as r2, sumar } from './format.js';
-import { CATEGORIAS, CATEGORIA_PENDIENTE, GRUPOS, categoria, montoPropio, totalesPorGrupo } from './presupuesto.js';
+import { CATEGORIAS, GRUPOS, categoria, montoPropio, totalesPorGrupo, conCategoria } from './presupuesto.js';
 import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
 import { resumenPeriodo } from './resumen.js';
@@ -72,7 +72,7 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
   for (let k = 11; k >= 0; k--) meses.push(mesClave(sumarMeses(`${mesAct}-01`, -k)));
   const primero = e.movimientos.reduce((a, m) => (m.fecha < a ? m.fecha : a), hoy);
   const mostrar = meses.filter((m) => m >= mesClave(primero));
-  const cats = [...CATEGORIAS.filter((c) => c.grupo), CATEGORIA_PENDIENTE]; // «Por clasificar»: gastos de tickets sin categoría aún
+  const cats = CATEGORIAS.filter((c) => c.grupo); // los gastos sin categoría se cuentan en «Otros»
   const cols = ['Mes', 'Ingresos', 'Gastos', 'Diferencia', ...cats.map((c) => c.nombre)];
   const fMes = encabezado('Mes a mes', 'Ingresos, gastos y gasto por categoría de los últimos 12 meses. La diferencia es lo que te quedó (o te faltó).', cols);
   const ini = fMes.length + 1;
@@ -80,7 +80,7 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
     const ms = e.movimientos.filter((m) => mesClave(m.fecha) === mes);
     const row = fMes.length + 1;
     const porCat = {};
-    for (const m of ms) if (m.tipo === 'gasto') porCat[m.categoria] = (porCat[m.categoria] || 0) + montoPropio(m);
+    for (const m of ms) if (m.tipo === 'gasto') { const id = conCategoria(m) ? m.categoria : 'otros'; porCat[id] = (porCat[id] || 0) + montoPropio(m); }
     fMes.push(alterna([T(etiquetaMes(mes)), $(sumar(ms.filter((m) => m.tipo === 'ingreso'))),
       $(sumar(ms.filter((m) => m.tipo === 'gasto'), montoPropio)), { f: `B${row}-C${row}`, s: EST.moneda },
       ...cats.map((c) => $(porCat[c.id] || 0))], k));
