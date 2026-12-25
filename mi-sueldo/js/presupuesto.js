@@ -25,7 +25,10 @@ export const GRUPOS = {
   ahorro: { nombre: 'Ahorro y deudas', desc: 'Tu yo del futuro: metas, fondo de emergencia y pagar deudas.' },
 };
 
-export const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS_INGRESO.find((c) => c.id === id) || { id, nombre: id || 'Sin categoría', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#help"></use></svg>', color: '#64748b' };
+/** Gastos de tickets que el usuario aún no asigna: cuentan en lo gastado pero en ningún grupo del presupuesto. */
+export const CATEGORIA_PENDIENTE = { id: 'pendiente', nombre: 'Por clasificar', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#help"></use></svg>', grupo: null, color: '#9ca3af' };
+
+export const categoria = (id) => CATEGORIAS.find((c) => c.id === id) || CATEGORIAS_INGRESO.find((c) => c.id === id) || (id === CATEGORIA_PENDIENTE.id ? CATEGORIA_PENDIENTE : null) || { id, nombre: id || 'Sin categoría', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#help"></use></svg>', color: '#64748b' };
 
 /**
  * Propuesta automática 50/30/20 para un ingreso por periodo.

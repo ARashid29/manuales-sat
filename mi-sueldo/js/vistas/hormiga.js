@@ -3,6 +3,7 @@ import * as store from '../store.js';
 import { mxn, esc, hoyISO, fecha } from '../format.js';
 import { toast, vacio, legal } from '../ui.js';
 import { detectarHormiga, detectarSuscripciones } from '../hormiga.js';
+import { tarjetaTicket, seccionPendientes, montarTickets } from './tickets.js';
 
 let umbral = 150;
 
@@ -28,6 +29,8 @@ export default {
     const totalRed = e.reducir.reduce((a, r) => a + r.anual / 2, 0);
     return `<h1>Gastos hormiga</h1>
       <p class="sec">Son gastos pequeños y frecuentes (un café, un antojo, una recarga) que casi no se notan pero suman mucho. No se trata de dejarlos, sino de decidir.</p>
+      ${seccionPendientes(e)}
+      ${tarjetaTicket()}
       <form class="tarjeta" id="f-umbral"><label for="umb">Considerar como "pequeño" hasta</label>
         <select id="umb" name="u">${[50, 100, 150, 200, 300].map((v) => `<option value="${v}" ${v === umbral ? 'selected' : ''}>${mxn(v)}</option>`).join('')}</select></form>
       ${e.reducir.length ? `<div class="aviso verde">Marcaste ${e.reducir.length} gasto(s) para reducir. Si los bajas a la mitad, ahorras unos <strong>${mxn(totalRed)} al año</strong>. ¡Puedes crear una meta con ese dinero!</div>` : ''}
@@ -41,6 +44,7 @@ export default {
       ${legal()}`;
   },
   montar(raiz) {
+    montarTickets(raiz);
     raiz.querySelector('#umb').addEventListener('change', (ev) => { umbral = +ev.target.value; store.refrescar(); });
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;

@@ -45,5 +45,42 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 ## Revisión registrada (25/12/2026, v1.6.0: pestañas y avisos)
 - Pestañas ARIA y secciones plegables nativas; textos de aviso con `toast` (escapado). Sin red, sin dependencias y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
 
+## Revisión registrada (25/12/2026, v1.8.0: cuentas con rendimiento, compras a meses, importar estados de cuenta y Excel)
+
+- **Excel (.xlsx) de entrada:** se lee en el dispositivo con un lector propio (sin dependencias). Límite de 30 MB descomprimidos y 2,000 partes para evitar archivos «bomba»; el XML se interpreta con DOMParser (sin ejecutar nada ni resolver entidades externas) y todo se pinta escapado.
+- **Texto del estado de cuenta (PDF copiado):** se analiza con expresiones regulares en el dispositivo, máximo 200,000 caracteres; no se guarda el texto, solo lo que el usuario marca.
+- **Excel de salida:** los textos (notas, nombres) se escriben siempre como texto, nunca como fórmula, así que un valor como «=CMD|...» no se ejecuta. Verificado abriéndolo en Excel. El archivo no va cifrado: se avisa al descargarlo.
+- **Datos nuevos validados al importar respaldos:** tipo de cuenta, rendimiento (0–99.99 %), compras a meses (máx. 100 por tarjeta, plazos 1–120) y plan de pagos (máx. 120 pagos).
+- Sin red, sin dependencias nuevas, CSP sin cambios. 74/74 pruebas y 16/16 ataques bloqueados.
+
+## Revisión registrada (25/12/2026, v1.8.0: foto de ticket y gastos por clasificar)
+Revisión estricta con un revisor independiente. Hallazgos y arreglos:
+- **Inyección de HTML desde un respaldo manipulado (media).** `diaLimite`, `presupuesto.montos` y `presupuesto.porcentajes` podían llegar como texto y pintarse en un `value`. Ahora se fuerzan a número al importar (sanear.js) y las vistas vuelven a convertirlos a número al pintar.
+- **Expresión regular lenta (ReDoS, media).** Un texto pegado de 200 000 dígitos congelaba la app 12 s. Se reescribió la expresión de montos y cada renglón se corta a 1 000 caracteres: ahora tarda 3 ms.
+- **Claves como «constructor» (media-baja).** Un gasto con esa nota rompía Gastos hormiga. Los agrupadores usan objetos sin prototipo y los ids `__proto__`, `constructor`, `toString`… se rechazan.
+- **Huecos menores (baja).** Meses inválidos (`0000-00`, mes 13) se rechazan; las compras a meses sin id reciben uno y su nombre siempre es texto; el Excel quita caracteres que lo corrompían; el service worker borra versiones viejas del lector; la app no se muestra dentro de marcos de otras páginas (anticlickjacking).
+- **Lector de fotos.** Rechaza fotos de más de 15 MB o 60 megapíxeles antes de decodificarlas; «Cancelar» detiene el lector de inmediato; no usa IndexedDB (`cacheMethod: 'none'`).
+- **CSP.** Se comprobó que la página no necesita `'wasm-unsafe-eval'` (el WebAssembly corre en el worker), así que no se agregó: `script-src 'self'`.
+
+### Tesseract.js alojado en la app (vendor/tesseract)
+Copiados sin cambios (solo se quitaron las líneas `sourceMappingURL`) de los paquetes oficiales, cuyo sha512 coincide con el del registro de npm: tesseract.js 7.0.0 (Apache-2.0), tesseract.js-core 7.0.0 (Apache-2.0), @tesseract.js-data/spa 1.0.0 (`4.0.0_best_int`). No hay `package.json` ni otras dependencias. No hay avisos de seguridad publicados para esas versiones (consulta de avisos de npm, 25/12/2026).
+
+| Archivo | sha256 |
+|---|---|
+| tesseract.esm.min.js | d14933faf368fec22a7d32dd1b3ee9692f03961968d1e2a16f8087a65bc22873 |
+| worker.min.js | f113187fae220d9f895d7bd28d2b94d7640261ae91031b0d6005c2773fcb9861 |
+| core/tesseract-core-lstm.wasm.js | eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680 |
+| core/tesseract-core-simd-lstm.wasm.js | c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38 |
+| core/tesseract-core-relaxedsimd-lstm.wasm.js | 861a536cf9ef8e63cb644d57bab39c388f37f7d6b6f60024b741c5f6b39a59b3 |
+| lang/spa.traineddata.gz | 40be52f97b5d4eb7460073dc1f94cd546b27150333c0bf854ed7e7132db6bceb |
+
+Las rutas del worker, del motor y del idioma siempre se pasan explícitas a archivos de la app, así que nunca se usan los CDN que trae Tesseract por omisión (comprobado: cero peticiones externas). La foto no se guarda ni se envía.
+
+### Riesgos que quedan (aceptados)
+- **El worker del lector no tiene CSP propia** en GitHub Pages (no se pueden poner cabeceras y el worker no hereda la etiqueta `meta`). Su código es el de Tesseract verificado arriba y solo recibe la imagen.
+- **Mismo origen que las otras apps de arashid29.github.io.** Todas comparten almacenamiento del navegador; por eso cada app del sitio pasa la misma revisión contra XSS y los datos de Mi Sueldo pueden cifrarse con PIN.
+- **El OCR puede equivocarse.** Todo lo leído se muestra para revisar y no se guarda hasta que el total cuadra.
+
+
 ## Revisión registrada (25/12/2026, v1.7.0: más periodicidades y frecuencias)
 - Nuevos valores de periodicidad y de frecuencia validados contra listas cerradas al importar un respaldo (los desconocidos se corrigen). Sin red, sin dependencias y la CSP no cambió. Pruebas: 66/66 y 16/16 ataques bloqueados.

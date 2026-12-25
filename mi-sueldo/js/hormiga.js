@@ -13,7 +13,7 @@ const nombreDe = (m, k) => (k.startsWith('cat:') ? categoria(m.categoria).nombre
  */
 export function detectarHormiga(movimientos, hoy, { umbral = 150, minVeces = 4, dias = 30 } = {}) {
   const desde = sumarDias(hoy, -dias + 1);
-  const grupos = {};
+  const grupos = Object.create(null);
   for (const m of movimientos) {
     if (m.tipo !== 'gasto' || m.monto > umbral || m.fecha < desde || m.fecha > hoy || m.recurrenteId) continue;
     if (['vivienda', 'deudas', 'ahorro', 'salud', 'educacion'].includes(m.categoria)) continue;
@@ -35,7 +35,7 @@ export function detectarSuscripciones(movimientos, recurrentes, hoy) {
   const res = recurrentes.filter((r) => !r.pausado && (r.tipo || 'gasto') === 'gasto' && ['ocio', 'servicios', 'otros', 'educacion'].includes(r.categoria))
     .map((r) => ({ clave: 'rec:' + r.id, nombre: r.nombre, monto: r.monto, mensual: r2(costoMensualRecurrente(r)), anual: r2(costoMensualRecurrente(r) * 12), origen: 'recurrente' }));
   const desde = sumarDias(hoy, -100);
-  const grupos = {};
+  const grupos = Object.create(null);
   for (const m of movimientos) {
     if (m.tipo !== 'gasto' || m.fecha < desde || m.recurrenteId || !m.nota) continue;
     const k = palabraClave(m.nota); if (!k) continue;

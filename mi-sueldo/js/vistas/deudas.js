@@ -3,11 +3,24 @@ import * as store from '../store.js';
 import { mxn, esc, fecha, fechaLarga, hoyISO, parseMonto, uid, redondear, pct } from '../format.js';
 import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal, porque } from '../ui.js';
 import { compararEstrategias, porcentajeDeuda } from '../finanzas.js';
+import { estadoPlan } from './cuentas.js';
 import { PERIODOS } from '../fiscal.js';
 import { resumenPeriodo } from '../resumen.js';
 import { subnavMetas } from './metas.js';
 
 let pagoElegido = null;
+
+/** Tarjetas de crédito con plan de pagos: lo que toca este mes contra el presupuesto de deudas. */
+function tarjetasConPlan(e, presDeudasMes) {
+  const hoy = hoyISO();
+  const filas = e.cuentas.filter((c) => c.tipo === 'credito' && c.plan).map((c) => ({ c, s: estadoPlan(c, e.movimientos, hoy) })).filter((x) => x.s.pp);
+  if (!filas.length) return '';
+  const total = filas.reduce((a, x) => a + x.s.pp.monto, 0);
+  return `<section class="tarjeta"><h2>Planes de tus tarjetas</h2>
+    <ul class="lista">${filas.map(({ c, s }) => `<li><div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Pago ${s.pp.n} de ${s.pp.de} · límite ${fecha(s.i.fechaLimite)}${s.falta > 0 ? ` · faltan ${mxn(s.falta)}` : ' · cubierto'}</span></div><span class="monto">${mxn(s.pp.monto)}</span></li>`).join('')}</ul>
+    <p class="chico">Este mes tus planes de tarjeta piden <strong>${mxn(total)}</strong>${presDeudasMes ? `; tu presupuesto para deudas es de ${mxn(presDeudasMes)} al mes${total > presDeudasMes ? ': no alcanza, ajusta tu presupuesto o el plan.' : '.'}` : '.'}</p>
+    <a class="btn sec2 chico2" href="#/cuentas">Ver en Mis cuentas</a></section>`;
+}
 
 function describe(res) {
   if (!res.factible) return `<p class="aviso rojo">${esc(res.motivo)}</p>`;
@@ -42,6 +55,7 @@ export default {
           <button class="icono-btn" type="button" data-editar="${esc(d.id)}" aria-label="Editar ${esc(d.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button></li>`).join('')}</ul>`
         : vacio('<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#celebration"></use></svg>', 'Sin deudas registradas', 'Si tienes tarjetas o préstamos, agrégalos para armar un plan y saber cuándo terminas de pagar.')}
       </div>
+      ${tarjetasConPlan(e, presDeudasMes)}
       ${activas.length ? `
       <section class="tarjeta">
         <h2>Plan para salir de deudas</h2>

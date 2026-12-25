@@ -238,8 +238,8 @@ async function arrancar() {
     contexto.fiscal = fiscal; contexto.marca = marca;
     aplicarMarca();
     await store.iniciar();
-    const { aplicarRecurrentes } = await import('./finanzas.js');
-    store.cambiar((s) => aplicarRecurrentes(s, hoyISO()), { silencioso: true });
+    const { aplicarRecurrentes, aplicarRendimientos } = await import('./finanzas.js');
+    store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
     aplicarTema();
     pedirPersistencia();
     store.suscribir(() => pintar());

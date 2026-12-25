@@ -1,7 +1,7 @@
 // Respaldo: exportar/importar JSON cifrado (AES-GCM + PBKDF2), CSV de movimientos y borrar todos los datos.
 import * as store from '../store.js';
 import { esc, fecha, hoyISO, difDias } from '../format.js';
-import { abrirDialogo, toast, confirmar, errorCampo, descargar, compartirArchivo, leerArchivo } from '../ui.js';
+import { abrirDialogo, toast, confirmar, errorCampo, descargar, compartirArchivo, leerArchivo, descargarExcel } from '../ui.js';
 import { cifrar, descifrar, esCifrado } from '../cripto.js';
 import { movimientosACSV } from '../csv.js';
 import { categoria } from '../presupuesto.js';
@@ -23,7 +23,8 @@ export default {
       <section class="tarjeta">
         <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#description"></use></svg> Movimientos en CSV</h2>
         <p>Para abrir en Excel u hojas de cálculo. No va cifrado.</p>
-        <div class="acciones"><button class="btn sec2" id="exp-csv">Exportar CSV</button><a class="btn sec2" href="#/importar">Importar CSV</a></div>
+        <p class="chico">El Excel trae tu presupuesto por secciones: resumen, mes a mes, presupuesto vs. real, ahorros, deudas y tarjetas, y movimientos.</p>
+        <div class="acciones"><button class="btn sec2" id="exp-xlsx">Descargar Excel</button><button class="btn sec2" id="exp-csv">Exportar CSV</button><a class="btn sec2" href="#/importar">Importar CSV</a></div>
       </section>
       <section class="tarjeta">
         <h2><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Borrar todos mis datos</h2>
@@ -31,12 +32,13 @@ export default {
         <button class="btn peligro" id="borrar-todo">Borrar todos mis datos</button>
       </section>`;
   },
-  montar(raiz) {
+  montar(raiz, _e, _p, ctx) {
     const inp = raiz.querySelector('#arch-json');
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.id === 'exp-json') exportarJSON();
       else if (b.id === 'imp-json') inp.click();
+      else if (b.id === 'exp-xlsx') descargarExcel(store.obtener(), ctx.fiscal);
       else if (b.id === 'exp-csv') {
         const e = store.obtener();
         if (!e.movimientos.length) { toast('Aún no hay movimientos para exportar.'); return; }

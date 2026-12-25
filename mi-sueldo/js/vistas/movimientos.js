@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, parseMonto, uid, normalizar, redondear } from '../format.js';
 import { $, $$, abrirDialogo, toast, confirmar, errorCampo, vacio } from '../ui.js';
-import { CATEGORIAS, CATEGORIAS_INGRESO, categoria, montoPropio } from '../presupuesto.js';
+import { CATEGORIAS, CATEGORIAS_INGRESO, CATEGORIA_PENDIENTE, categoria, montoPropio } from '../presupuesto.js';
 import { periodoDesplazado, nombrePeriodo } from '../periodos.js';
 import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes } from '../finanzas.js';
 
@@ -99,7 +99,7 @@ export function abrirRegistro(opc = {}) {
         <div class="acciones"><button class="btn bloque">Guardar transferencia</button></div>
       ` : `
         <p class="chico" style="margin:.5rem 0 0">Toca una categoría para guardar:</p>
-        <div class="cats">${(tipo === 'gasto' ? CATEGORIAS : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${esc(c.id)}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${esc(c.nombre)}</button>`).join('')}</div>
+        <div class="cats">${(tipo === 'gasto' ? [...CATEGORIAS, ...(mov?.categoria === CATEGORIA_PENDIENTE.id ? [CATEGORIA_PENDIENTE] : [])] : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${esc(c.id)}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${esc(c.nombre)}</button>`).join('')}</div>
       `}
       <details style="margin-top:1rem" ${mov || opc.abrirOpciones ? 'open' : ''}>
         <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, nota, repetir)</summary>

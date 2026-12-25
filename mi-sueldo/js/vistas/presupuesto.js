@@ -1,11 +1,12 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
 import { mxn, esc, parseMonto, pct } from '../format.js';
-import { toast, confirmar, legal, porque, activarPestanas } from '../ui.js';
+import { toast, confirmar, legal, porque, activarPestanas, descargarExcel } from '../ui.js';
 
 let pestana = 'necesidades';
 const CORTO = { necesidades: 'Necesidades', gustos: 'Gustos', ahorro: 'Ahorro' };
 const gastoDe = (r, g) => CATEGORIAS.filter((c) => c.grupo === g).reduce((a, c) => a + (r.porCategoria[c.id] || 0), 0);   // pestaña elegida; se conserva al guardar
+import { CATEGORIA_PENDIENTE } from '../presupuesto.js';
 import { CATEGORIAS, GRUPOS, totalesPorGrupo, semaforo, validarPorcentajes, propuesta } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
@@ -27,16 +28,17 @@ export default {
     const pc = e.presupuesto.porcentajes;
     if (!r.base) return `<h1>Presupuesto</h1><div class="tarjeta">${'<p>Primero captura tu sueldo en Más › Ajustes para proponerte un presupuesto.</p><a class="btn" href="#/ajustes">Ir a Ajustes</a>'}</div>`;
     return `
-      <h1>Presupuesto por ${per}</h1>
+      <div class="fila"><h1>Presupuesto por ${per}</h1><button type="button" class="btn sec2 chico2" id="pres-xlsx"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg> Excel</button></div>
       <p class="sec">Periodo actual: ${r.periodo.etiqueta}. Tu ingreso por ${per}: <strong>${mxn(r.base)}</strong>.</p>
+      ${r.porCategoria[CATEGORIA_PENDIENTE.id] ? `<div class="aviso amarillo"><strong>${mxn(r.porCategoria[CATEGORIA_PENDIENTE.id])} por clasificar.</strong> Ya cuentan en lo que gastaste este periodo (${mxn(r.gastos)}), pero aún no aparecen en ninguna categoría. <a href="#/hormiga">Clasificarlos</a></div>` : ''}
       <div class="tarjeta">
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>
         <p class="chico">Una guía sencilla: la mitad para lo indispensable, 30 % para gustos y 20 % para tu yo del futuro. Ajusta los porcentajes a tu realidad.</p>
         ${porque('De dónde salen estos montos', `<p>Partimos de tu ingreso por ${per}: <strong>${mxn(r.base)}</strong> (tu sueldo neto más otros ingresos fijos). A cada grupo le toca su porcentaje de ese ingreso y luego se reparte entre sus categorías.</p>
-          <ul>${Object.entries(GRUPOS).map(([g, v]) => `<li>${esc(v.nombre)}: ${pc[g]} % × ${mxn(r.base)} = <strong>${mxn(tot[g])}</strong></li>`).join('')}</ul>
+          <ul>${Object.entries(GRUPOS).map(([g, v]) => `<li>${esc(v.nombre)}: ${+pc[g] || 0} % × ${mxn(r.base)} = <strong>${mxn(tot[g])}</strong></li>`).join('')}</ul>
           <p>La regla 50/30/20 la popularizó la senadora estadounidense Elizabeth Warren como punto de partida. Si tu renta o tus deudas pesan más, es normal subir "necesidades" y bajar "gustos"; lo importante es que el ahorro no sea cero.</p>`)}
         <form id="f-pct" class="rejilla" novalidate>
-          ${Object.entries(GRUPOS).map(([g, v]) => `<div><label for="pc-${g}">${esc(v.nombre)} (%)</label><input id="pc-${g}" name="${g}" type="number" min="0" max="100" step="1" value="${pc[g]}" inputmode="numeric"><span class="chico">${mxn(tot[g])} · ${pct(r.base ? tot[g] / r.base * 100 : 0)}</span></div>`).join('')}
+          ${Object.entries(GRUPOS).map(([g, v]) => `<div><label for="pc-${g}">${esc(v.nombre)} (%)</label><input id="pc-${g}" name="${g}" type="number" min="0" max="100" step="1" value="${+pc[g] || 0}" inputmode="numeric"><span class="chico">${mxn(tot[g])} · ${pct(r.base ? tot[g] / r.base * 100 : 0)}</span></div>`).join('')}
           <div style="align-self:end"><button class="btn bloque">Aplicar porcentajes</button></div>
         </form>
         <div id="pct-err" class="error" role="alert"></div>
@@ -59,7 +61,7 @@ export default {
             const gastado = r.porCategoria[c.id] || 0;
             return `<div style="margin-bottom:.75rem">
               <div class="fila"><label for="m-${esc(c.id)}" style="margin:0"><span aria-hidden="true">${c.ico}</span> ${esc(c.nombre)}</label>
-              <input id="m-${esc(c.id)}" name="${esc(c.id)}" inputmode="decimal" value="${montos[c.id] || 0}" style="max-width:140px;text-align:right"></div>
+              <input id="m-${esc(c.id)}" name="${esc(c.id)}" inputmode="decimal" value="${+montos[c.id] || 0}" style="max-width:140px;text-align:right"></div>
               ${barraSemaforo(gastado, montos[c.id] || 0)}
               <span class="chico">Gastado: ${mxn(gastado)}${montos[c.id] ? ` de ${mxn(montos[c.id])}` : ''}</span>
             </div>`;
@@ -70,6 +72,7 @@ export default {
   },
   montar(raiz, e, _p, ctx) {
     const irA = activarPestanas(raiz, (id) => { pestana = id; });
+    raiz.querySelector('#pres-xlsx')?.addEventListener('click', () => descargarExcel(store.obtener(), ctx.fiscal));
     raiz.querySelector('#f-pct')?.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));

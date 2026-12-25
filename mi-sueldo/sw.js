@@ -1,7 +1,8 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.7.0';
+const VERSION = 'v1.8.0';
 const CACHE = 'mi-sueldo-' + VERSION;
+const CACHE_OCR = 'ocr-tesseract-7.0.0'; // cambia solo si se actualiza Tesseract
 
 const ARCHIVOS = [
   './',
@@ -31,7 +32,7 @@ const ARCHIVOS = [
   './js/presupuesto.js',
   './js/resumen.js',
   './js/alertas.js',
-  './js/finanzas.js',
+  './js/finanzas.js', './js/xlsx.js', './js/estado-cuenta.js', './js/exportar-excel.js', './js/ticket.js', './js/ocr.js',
   './js/cripto.js',
   './js/csv.js',
   './js/hormiga.js',
@@ -55,6 +56,7 @@ const ARCHIVOS = [
   './js/vistas/seguridad.js',
   './js/vistas/importar.js',
   './js/vistas/hormiga.js',
+  './js/vistas/tickets.js',
   './js/vistas/simulador.js',
   './js/vistas/prestaciones.js',
   './js/vistas/comparador.js',
@@ -73,7 +75,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const claves = await caches.keys();
-    await Promise.all(claves.filter((k) => k.startsWith('mi-sueldo-') && k !== CACHE).map((k) => caches.delete(k)));
+    await Promise.all(claves.filter((k) => (k.startsWith('mi-sueldo-') && k !== CACHE) || (k.startsWith('ocr-tesseract-') && k !== CACHE_OCR)).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -91,6 +93,18 @@ self.addEventListener('fetch', (e) => {
       const enCache = await (await caches.open(CACHE)).match(req, { ignoreSearch: true });
       if (enCache) return enCache;
       try { return await fetch(req); } catch { return (await (await caches.open(CACHE)).match('./index.html')) || Response.error(); }
+    })());
+    return;
+  }
+  // Motor de lectura de tickets (Tesseract.js, varios MB): caché propia que sobrevive a las actualizaciones de la app
+  if (new URL(req.url).pathname.includes('/vendor/tesseract/')) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE_OCR);
+      const hit = await c.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      const resp = await fetch(req);
+      if (resp.ok) c.put(req, resp.clone());
+      return resp;
     })());
     return;
   }
