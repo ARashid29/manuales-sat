@@ -275,6 +275,12 @@ export function ventanaPago(cuenta, mes) {
   if (corte >= limite) corte = fechaConDia(y, m - 2, +cuenta.diaCorte || 1);
   return { corte, limite };
 }
+/**
+ * Mes del periodo (el del corte) que se paga en «mesPago». Con corte el 27 y límite el 7, lo que se paga el 7 de enero
+ * es el periodo de diciembre: así se muestra en el plan, aunque se guarde por el mes en que se paga.
+ */
+export function mesDelPeriodo(cuenta, mesPago) { return ventanaPago(cuenta, mesPago).corte.slice(0, 7); }
+
 /** Pagos hechos a una tarjeta en el periodo de pago de un mes (transferencias o abonos recibidos). */
 export function pagadoEnPeriodo(cuenta, movimientos, mes) {
   const { corte, limite } = ventanaPago(cuenta, mes);

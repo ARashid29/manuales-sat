@@ -1,6 +1,6 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.11.0';
+const VERSION = 'v1.12.0';
 const CACHE = 'mi-sueldo-' + VERSION;
 const CACHE_OCR = 'ocr-tesseract-7.0.0'; // cambia solo si se actualiza Tesseract
 const CACHE_PDF = 'pdfjs-6.5.438'; // cambia solo si se actualiza pdf.js
@@ -24,6 +24,7 @@ const ARCHIVOS = [
   './js/tema.js',
   './js/sanear.js',
   './js/db.js',
+  './js/centavos.js',
   './js/store.js',
   './js/format.js',
   './js/ui.js',

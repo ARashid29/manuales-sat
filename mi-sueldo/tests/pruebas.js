@@ -13,8 +13,11 @@ import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar, leerRespaldo, interpretarRespaldo, importarTodo, obtener, MAX_RESPALDO, cargar as cargarStore, guardarYa, alCambiarGuardado, cambiar } from '../js/store.js';
 import { db, usarBase, VERSION_ESQUEMA } from '../js/db.js';
-import { sumar, aCentavos } from '../js/format.js';
-import { rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
+import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
+import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
+import { resumenPeriodo as resumenP } from '../js/resumen.js';
+import { sumar, aCentavos, sumarMeses as sumarMesesF } from '../js/format.js';
+import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -514,6 +517,14 @@ export async function correr(cargar, informar = () => {}) {
     const ci = rellenarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: [2000, 0, 0, 0, 0, 0], desde: 0 });
     verdad(revisarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: ci }).ok, 'con intereses también termina en 0');
   });
+  await prueba('Plan: el pago del 7 de enero (corte 27, límite 7) se muestra como el periodo de diciembre', () => {
+    const mp = { diaCorte: 27, diaLimite: 7 };
+    igual(mesDelPeriodo(mp, '2027-01'), '2026-12'); igual(mesDelPeriodo(mp, '2026-03'), '2026-02');
+    igual(mesDelPeriodo({ diaCorte: 5, diaLimite: 25 }, '2027-01'), '2027-01', 'corte y límite en el mismo mes: no cambia');
+    const i = infoTarjeta({ id: 't', tipo: 'credito', saldoInicial: -1000, ...mp }, [], '2026-12-25');
+    const primerPago = (i.fechaLimite >= '2026-12-25' ? i.fechaLimite : sumarMesesF(i.fechaLimite, 1)).slice(0, 7); // misma regla que el diálogo del plan
+    igual(primerPago, '2027-01'); igual(mesDelPeriodo(mp, primerPago), '2026-12', 'el 25 de diciembre, el primer mes del plan es diciembre');
+  });
   await prueba('Compra nueva a 3 MSI suma la mensualidad solo a los meses en que se cobra', () => {
     const t = { id: 'tdc', tipo: 'credito', diaCorte: 5, diaLimite: 25 };
     igual(corteDeCompra(t, '2026-12-10').mesPago, '2027-01'); igual(corteDeCompra(t, '2026-12-05').mesPago, '2026-12');
@@ -670,8 +681,77 @@ export async function correr(cargar, informar = () => {}) {
     await prueba('Restaurar un respaldo v1 en el esquema 2 conserva el modo y se lee', async () => {
       nuevaBase(); await db.set('perfil:a', { n: 1 });
       await db.reemplazar({ meta: { perfiles: [{ id: 'z', nombre: 'Yo' }], activo: 'z', pin: null }, 'perfil:z': estadoInicial() });
-      igual(await db.crudo.leer('perfil:a'), undefined); igual((await db.get('perfil:z')).version, 1);
+      igual(await db.crudo.leer('perfil:a'), undefined); igual(typeof (await db.get('perfil:z')).version, 'number');
       igual((await db.metaVerificada()).meta.activo, 'z');
+    });
+    // ------------------------------------------------------------------
+    grupo = 'Fase 3: montos guardados en centavos enteros';
+    /** Conjunto de prueba ficticio con decimales «difíciles» (0.1, 0.2, 19.99, 1,234.56). */
+    const conjunto = () => {
+      const e = estadoInicial('Yo'); e.version = 1; e.configurado = true;
+      Object.assign(e.config, { salario: 15432.1, otrosIngresosFijos: 250.55, fechaAncla: '2026-12-01' });
+      e.cuentas.push({ id: 'tdc', nombre: 'Tarjeta', tipo: 'credito', saldoInicial: -1234.56, limite: 20000, diaCorte: 5, diaLimite: 25,
+        comprasMeses: [{ id: 'cm1', nombre: 'Tele', monto: 5999.99, meses: 6, tasa: 0, pagadas: 1, mesInicio: '2026-12', incluida: true }],
+        plan: { desde: '2027-01', pagos: [1000.1, 2000.2, 500.05], total: 3500.35 } });
+      const ms = [0.1, 0.2, 19.99, 1234.56, 45, 3.33, 3.33, 3.34];
+      ms.forEach((m, i) => e.movimientos.push({ id: 'm' + i, tipo: i % 3 ? 'gasto' : 'ingreso', monto: m, fecha: '2026-12-1' + (i % 9), cuentaId: i % 2 ? 'tdc' : 'efectivo', categoria: i % 3 ? 'comida' : 'sueldo', ...(i === 4 ? { compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana'] }, miParte: 22.5 } : {}) }));
+      e.recurrentes.push({ id: 'r1', nombre: 'Renta', monto: 6500.5, categoria: 'vivienda', frecuencia: 'mensual', proxima: '2027-01-01', cuentaId: 'efectivo', tipo: 'gasto' });
+      e.metas.push({ id: 'g1', nombre: 'Viaje', monto: 10000.01, ahorrado: 2500.99, creada: '2026-12-01' });
+      e.deudas.push({ id: 'd1', nombre: 'Préstamo', saldo: 8000.8, pagoMinimo: 400.4, tasa: 30 });
+      e.presupuesto.montos = { comida: 3000.3 };
+      return e;
+    };
+    const totales = (e) => {
+      const r = resumenP(e, cfg, '2026-12-20');
+      return JSON.stringify([r.gastos, r.extras, r.sueldoRegistrado, ...e.cuentas.map((c) => saldoCuenta(c, e.movimientos)), sumar(e.movimientos), e.cuentas[1].plan.pagos, e.metas[0].ahorrado, e.deudas[0].saldo, e.config.salario, e.presupuesto.montos.comida]);
+    };
+    await prueba('Conversión: se guarda en centavos enteros y vuelve a pesos sin perder nada', () => {
+      const e = migrar(conjunto());
+      const g = estadoACentavos(e);
+      igual(g.version, 2); igual(g.movimientos[0].montoCentavos, 10); verdad(!('monto' in g.movimientos[0]));
+      igual(g.movimientos[4].miParteCentavos, 2250); igual(g.cuentas[1].saldoInicialCentavos, -123456);
+      igual(g.cuentas[1].comprasMeses[0].montoCentavos, 599999); igual(g.cuentas[1].plan.pagosCentavos.join(','), '100010,200020,50005');
+      igual(g.config.salarioCentavos, 1543210); igual(g.presupuesto.montosCentavos.comida, 300030); igual(g.deudas[0].pagoMinimoCentavos, 40040);
+      verdad(JSON.stringify(g).match(/Centavos":-?\d+(?=[,}\]])/g).length > 10);
+      const canon = (x) => JSON.stringify(x, (k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([p], [q]) => (p < q ? -1 : 1))) : v));
+      igual(canon(estadoAPesos(g)), canon(e), 'ida y vuelta idéntica (mismos campos y valores)');
+      igual(e.movimientos[0].monto, 0.1, 'no cambia el original');
+    });
+    await prueba('Totales de la versión anterior y la nueva son iguales en el conjunto de prueba', () => {
+      const viejo = migrar(conjunto());
+      const nuevo = migrar(JSON.parse(JSON.stringify(paraGuardar(migrar(conjunto())))));
+      igual(totales(nuevo), totales(viejo));
+    });
+    await prueba('Migración de un perfil a centavos con copia previa; deshacer lo deja idéntico', async () => {
+      nuevaBase();
+      const v1 = conjunto();
+      await db.set('perfil:p1', v1); await db.set('meta', { perfiles: [{ id: 'p1', nombre: 'Yo' }], activo: 'p1', pin: null });
+      const e = await cargarStore();
+      igual(totales(e), totales(migrar(conjunto())));
+      const guardado = await db.get('perfil:p1');
+      igual(guardado.version, 2); igual(guardado.movimientos[3].montoCentavos, 123456);
+      const copia = await db.get('perfil:copia-v1:p1');
+      igual(JSON.stringify(copia.datos), JSON.stringify(v1), 'copia exacta de lo anterior');
+      const r = await exportarTodo(); igual(r.version, 2); igual(r.perfiles[0].datos.movimientos[1].montoCentavos, 20);
+      await deshacerCentavos('p1');
+      igual(JSON.stringify(await db.get('perfil:p1')), JSON.stringify(v1)); igual(await db.get('perfil:copia-v1:p1'), undefined);
+    });
+    await prueba('Un respaldo viejo (pesos, versión 1) se convierte al importar; uno nuevo (centavos) también se lee', async () => {
+      nuevaBase(); await cargarStore();
+      const viejo = { app: 'mi-sueldo', tipo: 'respaldo', version: 1, activo: 'p', perfiles: [{ id: 'p', nombre: 'Yo', datos: conjunto() }] };
+      await importarTodo(viejo);
+      igual(totales(obtener()), totales(migrar(conjunto())));
+      igual((await db.get('perfil:p')).movimientos[2].montoCentavos, 1999);
+      const nuevo = await exportarTodo();
+      await importarTodo(JSON.parse(JSON.stringify(nuevo)));
+      igual(totales(obtener()), totales(migrar(conjunto())));
+      igual(obtenerMeta().activo, 'p');
+    });
+    await prueba('Centavos alterados (texto, decimales o enormes) no entran como montos', () => {
+      const g = estadoACentavos(migrar(conjunto()));
+      g.movimientos[0].montoCentavos = '999'; g.movimientos[1].montoCentavos = 12.5; g.movimientos[2].montoCentavos = 2 ** 60;
+      const e = migrar(g);
+      verdad(!e.movimientos.some((m) => ['m0', 'm1', 'm2'].includes(m.id)), 'se descartan'); igual(e.movimientos.length, 5);
     });
   } finally {
     usarBase('mi-sueldo');

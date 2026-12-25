@@ -161,7 +161,9 @@ function montarVista(main, vista, e, params) {
 function registrarSW() {
   if (!('serviceWorker' in navigator)) return;
   let recargando = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargando) { recargando = true; location.reload(); } });
+  // En la primera visita no había versión anterior: no hace falta recargar cuando el service worker toma el control.
+  const habiaControl = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habiaControl && !recargando) { recargando = true; location.reload(); } });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     const avisar = (sw) => mostrarAvisoVersion(() => sw.postMessage('actualizar'));
     // Al abrir la app no hay nada a medias: si ya hay versión nueva lista, se aplica sola (recarga una vez).

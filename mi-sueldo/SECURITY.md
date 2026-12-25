@@ -144,3 +144,12 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - **Llave borrada a mano:** ya no se crea una llave nueva en silencio; la app muestra un error claro y ofrece borrar y restaurar un respaldo (Respaldo se abre aunque la app no esté configurada).
 - **Riesgo que sigue (avisado):** el PIN de 4 a 6 dígitos sigue siendo atacable fuera de la app si alguien copia los archivos del navegador (ver M4); la fase 6 agrega una contraseña opcional.
 - Pruebas I2, I4, I5 e I7 y las de `meta`: en Node con un almacén en memoria y en el navegador con IndexedDB real (base aparte, se borra al terminar). 103/103 pruebas y 16/16 ataques bloqueados. Sin dependencias nuevas ni red; CSP sin cambios.
+
+## Revisión registrada (25/12/2026, v1.12.0: montos en centavos enteros)
+- **Esquema de datos 2:** los montos se guardan en IndexedDB y en los respaldos como **centavos enteros** (`montoCentavos`, `saldoInicialCentavos`, `pagosCentavos`…). En memoria la app usa pesos con 2 decimales exactos y suma en centavos (`sumar`). La conversión vive solo en `centavos.js`.
+- **Validación:** al leer, un valor en centavos que no sea entero seguro (texto, decimales, más de 2^53) cuenta como 0 y el registro se descarta por las reglas de siempre (un movimiento necesita monto > 0).
+- **Migración por perfil con copia previa:** al abrir un perfil del esquema 1 se guarda en el mismo paso el perfil convertido y una copia exacta del anterior (`perfil:copia-v1:<id>`, cifrada como cualquier perfil). `deshacerCentavos(id)` lo regresa idéntico. La copia se borra a los 30 días, al borrar el perfil o al restaurar un respaldo.
+- **Respaldos:** los nuevos son `version: 2` (centavos). Los de `version: 1` (pesos) se convierten al importar. La v1.10.1 rechaza con mensaje claro un respaldo de versión más nueva, en vez de perder datos.
+- **Plan de tarjeta:** cada pago se muestra con el mes de su periodo (corte) y la fecha en que se paga (p. ej. corte 27 y límite 7: «dic 2026 · se paga el 7 ene»). Solo cambia la etiqueta; los planes guardados no cambian.
+- **Service worker:** en la primera visita ya no recarga la página al tomar el control (solo cuando reemplaza una versión anterior).
+- Prueba de aceptación: los totales (resumen del periodo, saldos, plan, metas, deudas, presupuesto) de un conjunto ficticio con decimales difíciles son idénticos antes y después de migrar. 109/109 pruebas y 16/16 ataques bloqueados. Sin dependencias nuevas ni red; CSP sin cambios.

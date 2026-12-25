@@ -262,6 +262,13 @@ export const db = {
     const viejas = (await tx('readonly', (s) => s.getAllKeys())).filter((c) => SE_CIFRA(c) || c === META || c === META_CIFRADA || c === COPIA);
     await tx('readwrite', (s) => { viejas.forEach((c) => s.delete(c)); for (const [c, v] of Object.entries(escribir)) s.put(v, c); });
   },
+  /** Escribe (y borra) varios registros en un solo paso; los perfiles se cifran. Todo o nada. */
+  setVarios: async (registros, borrar = []) => {
+    const k = await llaves();
+    const escribir = {};
+    for (const [c, v] of Object.entries(registros)) escribir[c] = SE_CIFRA(c) ? await cerrar(c, v, k.datos) : v;
+    await tx('readwrite', (s) => { borrar.forEach((c) => s.delete(c)); for (const [c, v] of Object.entries(escribir)) s.put(v, c); });
+  },
   /** ¿Hay copia previa a la migración y de cuándo es? */
   copiaPrevia: async () => { const c = await tx('readonly', (s) => s.get(COPIA)); return c?.fecha ? { fecha: c.fecha } : null; },
   /**

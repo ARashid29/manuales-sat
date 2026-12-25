@@ -2,8 +2,14 @@
 import { db } from './db.js';
 import { uid, hoyISO } from './format.js';
 import { sanear, normalizarEstado } from './sanear.js';
+import { estadoACentavos, estadoAPesos, VERSION_CENTAVOS } from './centavos.js';
 
-export const VERSION_DATOS = 1;
+// 1: montos en pesos con decimales. 2: montos guardados en centavos enteros (ver centavos.js).
+export const VERSION_DATOS = VERSION_CENTAVOS;
+const COPIA_PERFIL = (id) => 'perfil:copia-v1:' + id;
+const DIAS_COPIA = 30;
+/** Forma en que se guarda un perfil (IndexedDB y respaldos): montos en centavos enteros. */
+export const paraGuardar = (e) => estadoACentavos(e);
 
 export function estadoInicial(nombre = 'Yo') {
   return {
@@ -58,17 +64,51 @@ export async function cargar() {
     const id = uid();
     meta = { perfiles: [{ id, nombre: 'Yo' }], activo: id, pin: null };
     estado = estadoInicial('Yo');
-    await db.set('perfil:' + id, estado);
+    await db.set('perfil:' + id, paraGuardar(estado));
     await db.set('meta', meta);
   } else {
-    estado = (await db.get('perfil:' + meta.activo)) || estadoInicial();
-    migrar(estado);
+    estado = await leerPerfil(meta.activo);
+    await limpiarCopias();
   }
   return estado;
 }
 
+/**
+ * Lee un perfil. Si está en el esquema anterior (pesos con decimales), lo migra a centavos y guarda una copia
+ * exacta de lo anterior en el MISMO paso: si algo falla, el perfil queda como estaba.
+ */
+async function leerPerfil(id) {
+  const crudo = await db.get('perfil:' + id);
+  if (!crudo) return estadoInicial();
+  const original = structuredClone(crudo);
+  const e = migrar(crudo);
+  if (!(original.version >= VERSION_CENTAVOS)) {
+    await db.setVarios({ ['perfil:' + id]: paraGuardar(e), [COPIA_PERFIL(id)]: { fecha: new Date().toISOString(), datos: original } });
+  }
+  return e;
+}
+/** Borra las copias previas a la migración que tengan más de 30 días. */
+async function limpiarCopias() {
+  for (const p of meta?.perfiles || []) {
+    const c = await db.get(COPIA_PERFIL(p.id)).catch(() => null);
+    if (c && !(Date.now() - Date.parse(c.fecha) < DIAS_COPIA * 86400000)) await db.del(COPIA_PERFIL(p.id));
+  }
+}
+/**
+ * Deshace la migración a centavos de un perfil: lo deja exactamente como estaba (pesos, version 1).
+ * Los cambios hechos después de migrar se pierden. Sirve para volver a una versión anterior de la app.
+ */
+export async function deshacerCentavos(id) {
+  const c = await db.get(COPIA_PERFIL(id));
+  if (!c?.datos) throw new Error('No hay copia previa de este perfil.');
+  clearTimeout(temporizador);
+  await db.setVarios({ ['perfil:' + id]: c.datos }, [COPIA_PERFIL(id)]);
+  return c.datos;
+}
+
 /** Completa campos que falten en datos guardados por versiones anteriores. */
 export function migrar(e) {
+  e = estadoAPesos(e); // un perfil guardado en centavos vuelve a pesos para la app
   const base = estadoInicial(typeof e?.nombre === 'string' ? e.nombre : 'Yo');
   e = normalizarEstado(e, base);
   e.version = VERSION_DATOS;
@@ -104,7 +144,7 @@ function programarGuardado() {
 export async function guardarYa() {
   clearTimeout(temporizador);
   try {
-    await db.set('perfil:' + meta.activo, estado);
+    await db.set('perfil:' + meta.activo, paraGuardar(estado));
   } catch (err) {
     fallaGuardado = err || new Error('No se pudo guardar.');
     avisarGuardado(fallaGuardado);
@@ -119,7 +159,7 @@ export async function crearPerfil(nombre, datos = null) {
   const id = uid();
   const nuevo = datos ? migrar({ ...datos, nombre }) : estadoInicial(nombre);
   meta.perfiles.push({ id, nombre });
-  await db.set('perfil:' + id, nuevo);
+  await db.set('perfil:' + id, paraGuardar(nuevo));
   await guardarMeta();
   return id;
 }
@@ -127,7 +167,7 @@ export async function crearPerfil(nombre, datos = null) {
 export async function cambiarPerfil(id) {
   await guardarYa();
   meta.activo = id;
-  estado = migrar((await db.get('perfil:' + id)) || estadoInicial());
+  estado = await leerPerfil(id);
   await guardarMeta();
   oyentes.forEach((o) => o(estado));
 }
@@ -142,7 +182,7 @@ export async function renombrarPerfil(id, nombre) {
 export async function borrarPerfil(id) {
   if (meta.perfiles.length < 2) throw new Error('Debe quedar al menos un perfil.');
   meta.perfiles = meta.perfiles.filter((p) => p.id !== id);
-  await db.del('perfil:' + id);
+  await db.setVarios({}, ['perfil:' + id, COPIA_PERFIL(id)]);
   if (meta.activo === id) await cambiarPerfil(meta.perfiles[0].id);
   else await guardarMeta();
 }
@@ -152,7 +192,7 @@ export async function exportarTodo() {
   // Si guardar falla (almacenamiento lleno), el respaldo igual sale con lo que está en pantalla: es la salida del usuario.
   try { await guardarYa(); } catch { /* se avisa con el aviso fijo; el perfil activo se toma de memoria */ }
   const perfiles = [];
-  for (const p of meta.perfiles) perfiles.push({ id: p.id, nombre: p.nombre, datos: p.id === meta.activo ? estado : await db.get('perfil:' + p.id) });
+  for (const p of meta.perfiles) perfiles.push({ id: p.id, nombre: p.nombre, datos: paraGuardar(p.id === meta.activo ? estado : migrar((await db.get('perfil:' + p.id)) || estadoInicial(p.nombre))) });
   return { app: 'mi-sueldo', tipo: 'respaldo', version: VERSION_DATOS, fecha: new Date().toISOString(), activo: meta.activo, perfiles };
 }
 
@@ -195,7 +235,7 @@ export async function importarTodo(entrada) {
   if (!nuevoMeta.perfiles.some((p) => p.id === nuevoMeta.activo)) nuevoMeta.activo = nuevoMeta.perfiles[0].id;
   // Un solo paso: o se restaura todo o no cambia nada. Se conserva la protección actual (PIN o dispositivo).
   const registros = { meta: nuevoMeta };
-  for (const p of perfiles) registros['perfil:' + p.id] = p.datos;
+  for (const p of perfiles) registros['perfil:' + p.id] = paraGuardar(p.datos);
   await db.reemplazar(registros);
   meta = nuevoMeta;
   estado = perfiles.find((p) => p.id === meta.activo).datos;

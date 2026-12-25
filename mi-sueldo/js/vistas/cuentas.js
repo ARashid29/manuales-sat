@@ -8,7 +8,7 @@ let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
   TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
-  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI,
+  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
 
@@ -16,6 +16,9 @@ let RETENCION = 0; // % anual de retención de ISR sobre el capital (config del 
 const ICO = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
 const btnEditar = (c) => `<button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}">${ICO('edit')}</button>`;
 export const etiquetaMes = (clave) => { const [y, m] = clave.split('-').map(Number); return `${nombreMes(m - 1, true)} ${y}`; };
+/** Etiqueta del mes de un pago de tarjeta: el mes de su periodo (corte), no el de la fecha límite. */
+export const etiquetaPeriodo = (c, mesPago) => etiquetaMes(mesDelPeriodo(c, mesPago));
+const fechaCorta = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${nombreMes(m - 1, true)}`; };
 const sumaMes = (clave, k) => mesClave(sumarMeses(`${clave}-01`, k));
 
 function tarjetaTienes(e, c) {
@@ -73,7 +76,7 @@ function tarjetaCredito(e, c) {
     <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes <strong class="neg">${mxn(i.deudaActual)}</strong>${i.diferido ? ` · ${mxn(i.diferido)} a meses` : ''}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
     ${btnEditar(c)}
     <div style="flex-basis:100%" class="aviso ${montoPagar > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
-      ${pp ? `<div><strong>Tu plan: pago ${pp.n} de ${pp.de} · ${mxn(pp.monto)}</strong></div>
+      ${pp ? `<div><strong>Tu plan: pago ${pp.n} de ${pp.de} (${esc(etiquetaPeriodo(c, mes))}) · ${mxn(pp.monto)}</strong></div>
         <div class="chico">${falta > 0 ? `Llevas ${mxn(pagado)}; te faltan <strong>${mxn(falta)}</strong>.` : `${ICO('check_circle')} Ya cubriste el pago de este mes.`}</div>
         ${pp.monto + 0.005 < i.pagoNoIntereses && +c.tasa > 0 ? `<div class="chico">Ojo: el pago para no generar intereses es ${mxn(i.pagoNoIntereses)}; si pagas menos, el resto genera intereses (tu plan ya los considera si así lo elegiste).</div>` : `<div class="chico detalle">Pago para no generar intereses este corte: ${mxn(i.pagoNoIntereses)}.</div>`}`
       : `<div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>`}
@@ -335,6 +338,8 @@ export function repartirDeuda(c) {
   let desde = c.plan?.desde || desdeSugerido;
   // Meses que se pueden elegir como inicio: desde el plan guardado (o el próximo pago) hasta un año después
   const primerMes = mesesEntre(desde, desdeSugerido) > 0 ? desde : desdeSugerido;
+  // Los pagos se guardan por el mes en que se pagan, pero se muestran con el mes de su periodo (corte).
+  const etiquetaMes = (mesPago) => etiquetaPeriodo(c, mesPago);
   const opcionesMes = (inicio, n, sel) => Array.from({ length: n }, (_, k) => sumaMes(inicio, k)).map((m) => `<option value="${m}" ${m === sel ? 'selected' : ''}>${esc(etiquetaMes(m))}</option>`).join('');
   const conTasa = +c.tasa > 0;
   const plan0 = c.plan;
@@ -374,7 +379,7 @@ export function repartirDeuda(c) {
           const fl = filas[k] || {};
           const mes = sumaMes(desde, k);
           const pagado = mesesEntre(mesClave(hoy), mes) < 0 ? pagadoEnPeriodo(c, e.movimientos, mes) : null;
-          return `<tr data-fila="${k}">${editable ? `<td class="pl-asa-td"><button type="button" class="icono-btn pl-asa" data-asa="${k}" aria-label="Mover el pago de ${esc(etiquetaMes(mes))}. Flechas arriba y abajo para moverlo.">${ICO('drag_indicator')}</button></td>` : ''}<td>${esc(etiquetaMes(mes))}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
+          return `<tr data-fila="${k}">${editable ? `<td class="pl-asa-td"><button type="button" class="icono-btn pl-asa" data-asa="${k}" aria-label="Mover el pago de ${esc(etiquetaMes(mes))}. Flechas arriba y abajo para moverlo.">${ICO('drag_indicator')}</button></td>` : ''}<td>${esc(etiquetaMes(mes))}${mesDelPeriodo(c, mes) !== mes ? `<br><span class="chico">se paga el ${esc(fechaCorta(ventanaPago(c, mes).limite))}</span>` : ''}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
             <td class="n">${editable ? `<input name="p${k}" inputmode="decimal" value="${Number.isFinite(p) ? p : ''}" aria-label="Pago de ${esc(etiquetaMes(mes))}" style="width:7rem;max-width:100%;text-align:right">` : mxn(p)}</td>
             ${diferido ? `<td class="n col-msi">${mxn(fl.mensualidades || 0)}</td>` : ''}<td class="n">${mxn((fl.saldoConIntereses || 0) + (fl.diferido || 0))}</td></tr>`;
         }).join('')}</tbody>`;

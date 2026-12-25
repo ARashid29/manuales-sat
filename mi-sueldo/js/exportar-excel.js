@@ -6,7 +6,7 @@ import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
 import { resumenPeriodo } from './resumen.js';
 import { ESTADOS_FACTURA, gastosConFactura, deducibleEnEfectivo } from './facturas.js';
-import { TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado, estadoCompraMeses, pagadoEnPeriodo, mesesEntre } from './finanzas.js';
+import { TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado, estadoCompraMeses, pagadoEnPeriodo, mesesEntre, mesDelPeriodo } from './finanzas.js';
 
 const L = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
 const $ = (v) => ({ v: r2(+v || 0), s: EST.moneda });
@@ -144,14 +144,14 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
   }
   const conPlan = debes.filter((c) => c.plan);
   if (conPlan.length) {
-    fDe.push([], [T('Plan de pagos', EST.subtitulo)], ['Tarjeta', 'Pago', 'Mes', 'Monto del plan', 'Pagado', 'Estado'].map((x) => T(x, EST.encabezado)));
+    fDe.push([], [T('Plan de pagos', EST.subtitulo)], ['Tarjeta', 'Pago', 'Mes del periodo', 'Monto del plan', 'Pagado', 'Estado'].map((x) => T(x, EST.encabezado)));
     let k = 0;
     for (const c of conPlan) {
       c.plan.pagos.forEach((p, n) => {
         const mes = mesClave(sumarMeses(`${c.plan.desde}-01`, n));
         const pasado = mesesEntre(mesClave(infoTarjeta(c, e.movimientos, hoy).fechaLimite), mes) <= 0;
         const pagado = pasado ? pagadoEnPeriodo(c, e.movimientos, mes) : 0;
-        fDe.push(alterna([T(c.nombre), T(`${n + 1} de ${c.plan.pagos.length}`), T(etiquetaMes(mes)), $(p), pasado ? $(pagado) : T('—'),
+        fDe.push(alterna([T(c.nombre), T(`${n + 1} de ${c.plan.pagos.length}`), T(etiquetaMes(mesDelPeriodo(c, mes))), $(p), pasado ? $(pagado) : T('—'),
           T(!pasado ? 'Pendiente' : pagado + 0.005 >= p ? 'Pagado' : 'Falta pagar')], k++));
       });
     }
