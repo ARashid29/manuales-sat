@@ -74,3 +74,5 @@ export async function verificarPIN(pin, reg) {
   return dif === 0;
 }
 export function pinValido(pin) { return /^\d{4,6}$/.test(String(pin)); }
+/** Contraseña de bloqueo: 8 a 128 caracteres, con al menos una letra y un número. */
+export const claveValida = (c) => typeof c === 'string' && c.length >= 8 && c.length <= 128 && /\p{L}/u.test(c) && /\d/.test(c);

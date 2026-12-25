@@ -171,3 +171,14 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - La lista de movimientos pinta de 300 en 300; evita que una búsqueda congele la pantalla con miles de filas.
 - Con 20 000 movimientos ficticios: abrir en Chrome pasó de ~420 ms a ~155 ms; preparar el guardado, de 93 ms a 11 ms. Detalle y protocolo para medir en Android en `tests/RENDIMIENTO.md` (pendiente de medir en un teléfono real).
 - 115/115 pruebas (Node), 114/114 (navegador) y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.
+
+## Revisión registrada (25/12/2026, v1.16.0: contraseña y huella o rostro)
+- **Contraseña de bloqueo** (opcional, en lugar del PIN): de 8 a 128 caracteres, con al menos una letra y un número. Protege la llave raíz con el mismo PBKDF2-SHA-256 de 600 000 vueltas que el PIN, pero con muchas más combinaciones. El tipo (PIN o contraseña) solo decide qué teclado se muestra: cambiarlo a mano no abre nada, y la pantalla de bloqueo deja cambiar de teclado.
+- **Huella o rostro (WebAuthn con extensión PRF, opcional):** al registrarla, el autenticador entrega 32 bytes secretos (la salida de la PRF) tras verificar tu huella. De ellos se deriva con HKDF-SHA-256 (sal aleatoria, info `mi-sueldo/llave-dispositivo/v2`) una llave AES-GCM 256 que envuelve **la misma raíz** que el PIN o la contraseña. Esos bytes nunca se guardan. Solo se guardan sin cifrar el id de la credencial y la entrada aleatoria de la PRF, que no sirven sin el autenticador.
+- Requiere el PIN o la contraseña para registrarla; estos siguen sirviendo como respaldo. Al cambiar o quitar el PIN o la contraseña, la raíz cambia y la huella registrada se borra. Los intentos con huella respetan la misma espera creciente que el PIN.
+- **Sin servidor:** WebAuthn se usa solo como fuente local de la llave. No hay inicio de sesión remoto y nada sale del dispositivo.
+- **Límites honestos:**
+  - No todos los teléfonos y navegadores ofrecen PRF. Si no lo hay, la app lo dice y sigues con tu PIN o contraseña.
+  - La credencial pertenece al dominio donde se publica la app. Otra página del mismo dominio podría pedirla, pero también podría leer la base de datos de la app (misma regla del navegador). Por eso en ese dominio solo se publican apps propias.
+- Pruebas: reglas de contraseña, cifrado con contraseña, salida PRF correcta, incorrecta o alterada, y PRF borrada al cambiar el PIN. Prueba de punta a punta en Chrome con autenticador virtual (CDP WebAuthn, `hasPrf`): registrar, bloquear, abrir con huella, contraseña incorrecta, quitar, y autenticador sin PRF. No probado con un teléfono real.
+- 117/117 pruebas (Node), 116/116 (navegador) y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios. Política de privacidad actualizada (permisos).

@@ -45,11 +45,13 @@ function leerCrudos(claves) {
 // Con PIN: los bytes de la raíz se guardan envueltos (cifrados) con una llave derivada del PIN y solo existen en memoria.
 // Otros sitios web no pueden abrir esta base de datos (regla del mismo origen del navegador).
 const SE_CIFRA = (k) => typeof k === 'string' && k.startsWith('perfil:');
-const LLAVE_V1 = 'llave-datos', RAIZ = 'raiz', MODO = 'modo-llave', ENVUELTA = 'llave-pin';
+const LLAVE_V1 = 'llave-datos', RAIZ = 'raiz', MODO = 'modo-llave', ENVUELTA = 'llave-pin', PRF = 'llave-prf';
 const ESQUEMA = 'esquema', COPIA = 'copia-v1', META = 'meta', META_CIFRADA = 'meta-cifrada';
 export const VERSION_ESQUEMA = 2;
 export const ITER_PIN_LLAVE = 600000;
 const AD_LLAVE = new TextEncoder().encode('mi-sueldo/llave-pin');
+const AD_PRF = new TextEncoder().encode('mi-sueldo/llave-prf');
+const INFO_PRF = new TextEncoder().encode('mi-sueldo/llave-dispositivo/v2');
 const INFO_DATOS = new TextEncoder().encode('mi-sueldo/datos/v2');
 const INFO_META = new TextEncoder().encode('mi-sueldo/meta/v2');
 const SAL_HKDF = new TextEncoder().encode('mi-sueldo/hkdf/v2');
@@ -85,6 +87,16 @@ async function envolverConPIN(pin, bytes) {
   const datos = await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AD_LLAVE }, await derivarDePIN(pin, salt, ITER_PIN_LLAVE), bytes);
   return { v: VERSION_ESQUEMA, salt, iv, iter: ITER_PIN_LLAVE, datos };
 }
+
+// Huella o rostro (WebAuthn PRF, opcional): el autenticador da 32 bytes secretos que nunca salen de él sin tu huella.
+// De esos bytes (HKDF) sale una llave que envuelve la MISMA raíz que el PIN; el PIN o la contraseña siguen sirviendo.
+async function llaveDePRF(salida, hsal) {
+  const base = await subtle().importKey('raw', salida, 'HKDF', false, ['deriveKey']);
+  return subtle().deriveKey({ name: 'HKDF', hash: 'SHA-256', salt: hsal, info: INFO_PRF }, base, { name: 'AES-GCM', length: 256 }, false, USOS);
+}
+const prfValido = (r) => r && r.credId instanceof Uint8Array && r.credId.length >= 16 && r.credId.length <= 1023 && r.entrada instanceof Uint8Array && r.entrada.length === 32
+  && r.hsal instanceof Uint8Array && r.iv instanceof Uint8Array && r.datos instanceof ArrayBuffer;
+const bytesSalida = (x) => (x instanceof ArrayBuffer || ArrayBuffer.isView(x)) && x.byteLength >= 32;
 
 async function cerrar(clave, valor, k) {
   const iv = aleatorio(12);
@@ -241,6 +253,7 @@ export const db = {
     for (const k of claves) datos[k] = await db.get(k);
     const bytes = aleatorio(32);
     const escribir = {}, borrar = [LLAVE_V1, COPIA];
+    borrar.push(PRF); // la raíz cambia: la huella registrada ya no la abre
     if (pin) { escribir[ENVUELTA] = await envolverConPIN(pin, bytes); escribir[MODO] = 'pin'; borrar.push(RAIZ); }
     const raiz = await raizDeBytes(bytes);
     if (!pin) { escribir[RAIZ] = raiz; escribir[MODO] = 'dispositivo'; borrar.push(ENVUELTA); }
@@ -251,6 +264,35 @@ export const db = {
     await tx('readwrite', (s) => { borrar.forEach((k) => s.delete(k)); for (const [k, v] of Object.entries(escribir)) s.put(v, k); });
     llavesPromesa = Promise.resolve(nuevas);
   },
+  /**
+   * Registra la huella o rostro: con el PIN (o contraseña) correcto, envuelve la raíz con la llave que sale de la PRF.
+   * credId y entrada (32 bytes al azar) se guardan sin cifrar: sin el autenticador y tu huella no sirven de nada.
+   */
+  agregarPRF: async (pin, { credId, entrada, salida }) => {
+    if (!(credId instanceof Uint8Array) || !(entrada instanceof Uint8Array) || entrada.length !== 32 || !bytesSalida(salida)) return false;
+    const r = await leerCrudos([ENVUELTA, ESQUEMA]);
+    if (r[ESQUEMA] !== VERSION_ESQUEMA) return false;
+    const bytes = await bytesConPIN(pin, r[ENVUELTA]);
+    if (!bytes) return false;
+    try {
+      const hsal = aleatorio(16), iv = aleatorio(12);
+      const datos = await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: AD_PRF }, await llaveDePRF(salida, hsal), bytes);
+      await tx('readwrite', (s) => s.put({ v: VERSION_ESQUEMA, credId, entrada, hsal, iv, datos }, PRF));
+      return true;
+    } finally { bytes.fill(0); }
+  },
+  /** Datos públicos para pedir la huella (id de la credencial y entrada de la PRF), o null si no hay. */
+  datosPRF: async () => { const r = (await leerCrudos([PRF]))[PRF]; return prfValido(r) ? { credId: r.credId, entrada: r.entrada } : null; },
+  /** Abre con la salida de la PRF. Devuelve false si no corresponde (otra huella, registro alterado o raíz cambiada). */
+  abrirConPRF: async (salida) => {
+    const r = await leerCrudos([PRF, ESQUEMA]);
+    if (r[ESQUEMA] !== VERSION_ESQUEMA || !prfValido(r[PRF]) || !bytesSalida(salida)) return false;
+    let bytes;
+    try { bytes = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: r[PRF].iv, additionalData: AD_PRF }, await llaveDePRF(salida, r[PRF].hsal), r[PRF].datos)); } catch { return false; }
+    llavesPromesa = Promise.resolve(await derivar(await raizDeBytes(bytes)));
+    return true;
+  },
+  quitarPRF: () => tx('readwrite', (s) => s.delete(PRF)),
   /** Reemplaza todos los perfiles y meta en un solo paso (restaurar respaldo). Conserva el modo de llave actual. */
   reemplazar: async (registros) => {
     const k = await llaves();

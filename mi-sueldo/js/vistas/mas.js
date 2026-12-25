@@ -30,7 +30,7 @@ const SECCIONES = [
   ['Aprende y ajustes', [
     ['aprende', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#menu_book"></use></svg>', 'Aprende', 'Guías cortas de finanzas'],
     ['respaldo', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#save"></use></svg>', 'Respaldo', 'Exportar, importar y borrar datos'],
-    ['seguridad', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock"></use></svg>', 'Bloqueo con PIN', 'Protege la app con un código'],
+    ['seguridad', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#lock"></use></svg>', 'Bloqueo con PIN o contraseña', 'Protege la app con un código'],
     ['ajustes', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#settings"></use></svg>', 'Ajustes', 'Sueldo, periodicidad, tema y perfil'],
     ['ayuda', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#install_mobile"></use></svg>', 'Cómo instalar la app', 'Android, iPhone y atajos'],
   ]],

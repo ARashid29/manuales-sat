@@ -13,6 +13,7 @@ import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
 import { estadoInicial, validarRespaldo, migrar, leerRespaldo, interpretarRespaldo, importarTodo, obtener, MAX_RESPALDO, cargar as cargarStore, guardarYa, alCambiarGuardado, cambiar } from '../js/store.js';
 import { db, usarBase, VERSION_ESQUEMA } from '../js/db.js';
+import { claveValida } from '../js/cripto.js';
 import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
 import { resumenPeriodo as resumenP } from '../js/resumen.js';
@@ -755,6 +756,35 @@ export async function correr(cargar, informar = () => {}) {
       const m = migrar(JSON.parse(JSON.stringify(paraGuardar(migrar(e))))).movimientos[0];
       igual(m.origen.saldo, 955.1); igual(m.origen.textoOriginal.length, 200); igual(m.origen.extra, undefined);
       const mal = estadoInicial('Yo'); mal.movimientos.push({ ...e.movimientos[0], origen: 'texto' }); igual(migrar(mal).movimientos[0].origen, undefined);
+    });
+
+    // ------------------------------------------------------------------
+    grupo = 'Fase 6: contraseña y huella o rostro (WebAuthn PRF)';
+    await prueba('Contraseña: reglas (8–128, letra y número) y cifra igual que el PIN', async () => {
+      verdad(claveValida('MiPerro3x')); verdad(claveValida('ñandú2026')); verdad(!claveValida('corta1')); verdad(!claveValida('sinnumeros')); verdad(!claveValida('12345678')); verdad(!claveValida('a1'.repeat(65)));
+      nuevaBase(); await db.set('perfil:a', { n: 1 }); await db.set('meta', { perfiles: [{ id: 'a', nombre: 'Yo' }], activo: 'a', pin: null });
+      await db.recifrar('Frase Larga 2026', { meta: { perfiles: [{ id: 'a', nombre: 'Yo' }], activo: 'a', pin: { v: 2, cifrado: true, tipo: 'clave' } } });
+      db.olvidarLlaves(); verdad(!(await db.abierta())); verdad(!(await db.abrirConPIN('frase larga 2026')), 'distingue mayúsculas');
+      verdad(await db.abrirConPIN('Frase Larga 2026')); igual((await db.get('perfil:a')).n, 1);
+      igual((await db.metaVerificada()).meta.pin.tipo, 'clave');
+    });
+    await prueba('Huella o rostro: la salida PRF abre la misma raíz; otra salida no; cambiar el PIN la invalida', async () => {
+      nuevaBase(); await db.set('perfil:a', { n: 7 }); await db.recifrar('482193', { meta: { perfiles: [], pin: { v: 2, cifrado: true } } });
+      const rnd = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
+      const credId = rnd(32), entrada = rnd(32), salida = rnd(32);
+      verdad(!(await db.agregarPRF('000000', { credId, entrada, salida })), 'con PIN incorrecto no se registra');
+      verdad(!(await db.agregarPRF('482193', { credId, entrada: rnd(8), salida })), 'entrada inválida');
+      verdad(await db.agregarPRF('482193', { credId, entrada, salida }));
+      const p = await db.datosPRF(); verdad(bytesIguales(p.credId, credId) && bytesIguales(p.entrada, entrada));
+      db.olvidarLlaves(); verdad(!(await db.abierta()));
+      verdad(!(await db.abrirConPRF(rnd(32))), 'otra huella no abre'); verdad(!(await db.abierta()));
+      verdad(await db.abrirConPRF(salida)); igual((await db.get('perfil:a')).n, 7);
+      const r = await db.crudo.leer('llave-prf'); const mal = { ...r, datos: (() => { const x = new Uint8Array(r.datos.slice(0)); x[0] ^= 1; return x.buffer; })() };
+      await db.crudo.poner('llave-prf', mal); db.olvidarLlaves(); verdad(!(await db.abrirConPRF(salida)), 'registro alterado no abre');
+      await db.crudo.poner('llave-prf', r); verdad(await db.abrirConPIN('482193'), 'el PIN sigue sirviendo');
+      await db.recifrar('135790', { meta: { perfiles: [], pin: { v: 2, cifrado: true } } });
+      igual(await db.datosPRF(), null, 'al cambiar el PIN se borra la huella registrada');
+      await db.recifrar('135790', {}); verdad(await db.agregarPRF('135790', { credId, entrada, salida })); await db.quitarPRF(); igual(await db.datosPRF(), null);
     });
 
     grupo = 'Fase 3: montos guardados en centavos enteros';
