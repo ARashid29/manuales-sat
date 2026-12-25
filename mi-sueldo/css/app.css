@@ -428,3 +428,14 @@ dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
 #pl-tabla tr.pl-arrastrando td { opacity: .45; }
 #pl-tabla tr.pl-destino-arriba td { box-shadow: inset 0 3px 0 var(--primario); }
 #pl-tabla tr.pl-destino-abajo td { box-shadow: inset 0 -3px 0 var(--primario); }
+
+/* Mis cuentas: Ahorros y Deudas. Celular y tablet: pestañas (sin deslizar de más). Escritorio: lado a lado. */
+.resumen-cuentas, .cuentas-split { grid-column: 1 / -1; }
+.cuentas-split .pestanas { margin-top: 0; }
+.cuentas-split .pestanas [role="tab"] > span:first-child { display: inline-flex; align-items: center; gap: .375rem; }
+@media (min-width: 1024px) {
+  .cuentas-split { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start; }
+  .cuentas-split .pestanas { display: none; }
+  .cuentas-split > [role="tabpanel"][hidden] { display: block !important; } /* en escritorio se ven las dos */
+  .cuentas-split > .tarjeta { margin: 0; }
+}

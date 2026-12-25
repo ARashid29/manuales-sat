@@ -2,7 +2,9 @@
 // Tarjetas: corte, límite, pago para no generar intereses, compras a meses y plan para repartir la deuda.
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, parseMonto, uid, pct, mesClave, sumarMeses, nombreMes } from '../format.js';
-import { abrirDialogo, toast, confirmar, errorCampo } from '../ui.js';
+import { abrirDialogo, toast, confirmar, errorCampo, activarPestanas } from '../ui.js';
+
+let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
   TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
@@ -97,18 +99,27 @@ export default {
     return `<h1>Mis cuentas</h1>
       <div class="tarjeta rejilla resumen-cuentas">
         <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div></div>
-        <div><span class="sec">Lo que debes</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
-        <div><span class="sec">Te queda</span><div class="grande ${total - deuda < 0 ? 'neg' : ''}">${mxn(total - deuda)}</div><span class="chico detalle">Patrimonio neto: lo que tienes menos lo que debes.</span></div>
+        <div><span class="sec">Lo que debes</span><div class="grande">${mxn(deuda)}</div></div>
+        <div><span class="sec">Te queda</span><div class="grande ${total - deuda < 0 ? 'neg' : 'pos'}">${mxn(total - deuda)}</div><span class="chico detalle">Patrimonio neto: lo que tienes menos lo que debes.</span></div>
       </div>
-      <section class="tarjeta" aria-labelledby="t-tienes"><h2 id="t-tienes">${ICO('account_balance_wallet')} Lo que tienes</h2>
-        <ul class="lista">${tienes.map((c) => tarjetaTienes(e, c)).join('') || '<li class="chico">Aún no tienes cuentas de este tipo.</li>'}</ul></section>
-      <section class="tarjeta" aria-labelledby="t-debes"><h2 id="t-debes">${ICO('credit_card')} Lo que debes</h2>
-        <ul class="lista">${debes.map((c) => tarjetaCredito(e, c)).join('') || '<li class="chico">Sin tarjetas de crédito registradas.</li>'}</ul>
-        <p class="chico detalle">Los préstamos y otras deudas se manejan en Metas › Deudas.</p></section>
+      <div class="cuentas-split">
+        <div class="pestanas" role="tablist" aria-label="Tipo de cuentas">
+          <button type="button" role="tab" id="tab-ahorros" data-pestana="ahorros" aria-controls="panel-ahorros" aria-selected="${pestanaCuentas === 'ahorros'}" tabindex="${pestanaCuentas === 'ahorros' ? 0 : -1}"><span>${ICO('account_balance_wallet')} Ahorros</span><span class="pestana-dato">${tienes.length} · ${mxn(total)}</span></button>
+          <button type="button" role="tab" id="tab-deudas" data-pestana="deudas" aria-controls="panel-deudas" aria-selected="${pestanaCuentas === 'deudas'}" tabindex="${pestanaCuentas === 'deudas' ? 0 : -1}"><span>${ICO('credit_card')} Deudas</span><span class="pestana-dato">${debes.length} · ${mxn(deuda)}</span></button>
+        </div>
+        <section class="tarjeta" role="tabpanel" id="panel-ahorros" aria-labelledby="t-tienes" ${pestanaCuentas === 'ahorros' ? '' : 'hidden'}><h2 id="t-tienes">${ICO('account_balance_wallet')} Ahorros <span class="sec chico">· ${mxn(total)}</span></h2>
+          <p class="chico detalle">Tu efectivo, cuentas de débito, ahorro e inversiones.</p>
+          <ul class="lista">${tienes.map((c) => tarjetaTienes(e, c)).join('') || '<li class="chico">Aún no tienes cuentas de este tipo.</li>'}</ul></section>
+        <section class="tarjeta" role="tabpanel" id="panel-deudas" aria-labelledby="t-debes" ${pestanaCuentas === 'deudas' ? '' : 'hidden'}><h2 id="t-debes">${ICO('credit_card')} Deudas <span class="sec chico">· ${mxn(deuda)}</span></h2>
+          <ul class="lista">${debes.map((c) => tarjetaCredito(e, c)).join('') || '<li class="chico">Sin tarjetas de crédito registradas.</li>'}</ul>
+          <p class="chico detalle">Los préstamos y otras deudas se manejan en Metas › Deudas.</p></section>
+      </div>
       <div class="acciones"><button class="btn" type="button" id="nueva-cuenta">+ Agregar cuenta</button><button class="btn sec2" type="button" id="transferir">${ICO('swap_horiz')} Transferir</button><a class="btn sec2" href="#/importar">${ICO('upload_file')} Importar estado de cuenta</a></div>
       <p class="chico">El saldo se calcula con lo que capturaste al crear la cuenta más tus movimientos. Si no cuadra con tu banco, edita la cuenta y ajústalo.</p>`;
   },
   montar(raiz) {
+    const split = raiz.querySelector('.cuentas-split');
+    if (split) activarPestanas(split, (id) => { pestanaCuentas = id; });
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       const buscar = (id) => store.obtener().cuentas.find((c) => c.id === id);
