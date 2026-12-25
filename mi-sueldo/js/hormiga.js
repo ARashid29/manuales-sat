@@ -1,5 +1,5 @@
 // Gastos hormiga y suscripciones: lo pequeño y frecuente que suma mucho al año. Funciones puras.
-import { sumarDias, redondear as r2, mesClave } from './format.js';
+import { sumarDias, redondear as r2, mesClave, sumar } from './format.js';
 import { palabraClave } from './csv.js';
 import { categoria } from './presupuesto.js';
 import { costoMensualRecurrente } from './finanzas.js';
@@ -44,7 +44,7 @@ export function detectarSuscripciones(movimientos, recurrentes, hoy) {
   for (const [k, ms] of Object.entries(grupos)) {
     const meses = new Set(ms.map((m) => mesClave(m.fecha)));
     if (meses.size < 2 || ms.length > meses.size + 1) continue; // cargos casi 1 por mes
-    const prom = ms.reduce((a, m) => a + m.monto, 0) / ms.length;
+    const prom = sumar(ms) / ms.length;
     if (!ms.every((m) => Math.abs(m.monto - prom) <= prom * 0.05)) continue;
     if (res.some((r) => r.nombre.toLowerCase().includes(k))) continue;
     res.push({ clave: 'sus:' + k, nombre: ms[0].nota, monto: r2(prom), mensual: r2(prom), anual: r2(prom * 12), origen: 'detectada' });

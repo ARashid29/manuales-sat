@@ -15,8 +15,13 @@ const RE_MONTO = /^\(?[-−]?\s?\$?\s?(\d{1,3}(?:,\d{3})+|\d{1,9})\.\d{2}\)?(?:\
 // Monto al final de una pieza más larga (cuando el PDF junta concepto y monto)
 const RE_MONTO_FIN = /\s[-−]?\$?\s?(\d{1,3}(?:,\d{3})+|\d{1,9})\.\d{2}$/;
 
-/** Interpreta la fecha al inicio de un texto. anioBase: año para fechas sin año. Devuelve { iso, largo } o null. */
-export function fechaInicial(texto, anioBase) {
+/**
+ * Interpreta la fecha al inicio de un texto. anioBase: año para fechas sin año.
+ * tope (aaaa-mm-dd, opcional): fecha completa más reciente del documento. Una fecha sin año que quede
+ * más de 31 días después del tope es del año anterior (estado del 15/12/2025 al 14/01/2026: «20 dic» es 2025).
+ * Devuelve { iso, largo } o null.
+ */
+export function fechaInicial(texto, anioBase, tope = null) {
   const m = sinAcentos(texto.slice(0, 20)).match(RE_FECHA_INI);
   if (!m) return null;
   const d = +m[1];
@@ -29,6 +34,7 @@ export function fechaInicial(texto, anioBase) {
   if (!y) return null;
   if (y < 100) y += 2000;
   if (y < 1990 || y > 2100) return null;
+  if (!m[3] && tope && `${y}-${pad(mes)}-${pad(d)}` > masDias(tope, 31)) y -= 1;
   return { iso: `${y}-${pad(mes)}-${pad(d)}`, largo: m[0].length };
 }
 
@@ -39,15 +45,27 @@ const aNumero = (s) => {
   return Number.isFinite(v) ? (neg ? -v : v) : NaN;
 };
 
-/** Año más probable del estado de cuenta: el de la fecha completa más reciente que aparezca. */
-export function anioDelDocumento(renglones) {
+const masDias = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); const f = new Date(Date.UTC(y, m - 1, d + n)); return f.toISOString().slice(0, 10); };
+
+/** Fecha completa (con año) más reciente del documento, como aaaa-mm-dd, o null. Suele ser el fin del periodo. */
+export function fechaMasRecienteDelDocumento(renglones) {
   let mejor = null;
   for (const r of renglones.slice(0, 400)) {
-    for (const m of r.piezas.map((p) => p.s).join(' ').matchAll(/(?<!\d)\d{1,2}[/.-](?:\d{1,2}|[a-zA-Z]{3})[/.-](20\d{2})(?!\d)/g)) {
-      if (!mejor || +m[1] > mejor) mejor = +m[1];
+    for (const m of sinAcentos(r.piezas.map((p) => p.s).join(' ')).matchAll(/(?<!\d)(\d{1,2})[/.-](\d{1,2}|[a-z]{3})[/.-](20\d{2})(?!\d)/g)) {
+      const d = +m[1];
+      const mes = /^\d+$/.test(m[2]) ? +m[2] : (MESES.indexOf(m[2]) + 1 || MESES_EN.indexOf(m[2]) + 1);
+      if (!mes || mes > 12 || d < 1 || d > 31) continue;
+      const iso = `${m[3]}-${pad(mes)}-${pad(d)}`;
+      if (!mejor || iso > mejor) mejor = iso;
     }
   }
   return mejor;
+}
+
+/** Año más probable del estado de cuenta: el de la fecha completa más reciente que aparezca. */
+export function anioDelDocumento(renglones) {
+  const f = fechaMasRecienteDelDocumento(renglones);
+  return f ? +f.slice(0, 4) : null;
 }
 
 /** Agrupa posiciones (borde derecho de los montos) en columnas; tolerancia en puntos del PDF. */
@@ -75,12 +93,13 @@ const NOMBRES = [
  * o [] si no encontró una tabla de movimientos.
  */
 export function movimientosDePDF(renglones) {
-  const anio = anioDelDocumento(renglones);
+  const tope = fechaMasRecienteDelDocumento(renglones);
+  const anio = tope ? +tope.slice(0, 4) : null;
   const candidatos = [];
   for (let i = 0; i < renglones.length && candidatos.length < MAX_FILAS; i++) {
     const piezas = renglones[i].piezas.filter((p) => p.s.trim());
     if (!piezas.length) continue;
-    const f = fechaInicial(piezas[0].s.trim(), anio);
+    const f = fechaInicial(piezas[0].s.trim(), anio, tope);
     if (!f) continue;
     const montos = [], texto = [];
     piezas.forEach((p, j) => {
@@ -91,7 +110,7 @@ export function movimientosDePDF(renglones) {
       const mf = s.match(RE_MONTO_FIN);
       if (mf && j === piezas.length - 1) { montos.push({ v: aNumero(mf[0]), x2: p.x2 }); s = s.slice(0, mf.index).trim(); }
       // Segunda fecha (fecha de cargo) al inicio del concepto
-      if (!texto.length) { const f2 = fechaInicial(s, anio); if (f2) s = s.slice(f2.largo).trim(); }
+      if (!texto.length) { const f2 = fechaInicial(s, anio, tope); if (f2) s = s.slice(f2.largo).trim(); }
       if (s) texto.push(s);
     });
     if (!montos.length || montos.some((m) => !Number.isFinite(m.v))) continue;

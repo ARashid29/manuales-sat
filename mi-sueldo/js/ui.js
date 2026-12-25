@@ -109,9 +109,9 @@ export async function compartirArchivo(nombre, contenido, tipo, titulo) {
 }
 
 export const MAX_ARCHIVO = 10 * 1024 * 1024; // 10 MB
-export function leerArchivo(file) {
+export function leerArchivo(file, { max = MAX_ARCHIVO } = {}) {
   return new Promise((resolve, reject) => {
-    if (file.size > MAX_ARCHIVO) { toast('El archivo es demasiado grande (máximo 10 MB).'); reject(new Error('Archivo demasiado grande')); return; }
+    if (file.size > max) { const mb = Math.round(max / 1048576); toast(`El archivo es demasiado grande (máximo ${mb} MB).`); reject(new Error(`El archivo es demasiado grande (máximo ${mb} MB).`)); return; }
     const r = new FileReader();
     r.onload = () => resolve(r.result);
     r.onerror = () => reject(r.error);
@@ -186,6 +186,7 @@ export function explicarArchivos() {
     <ul class="lista puntos-archivos">
       ${punto('delete', 'El archivo se descarta', 'La app solo toma el texto o los números y suelta el archivo al terminar. Las fotos de tickets tampoco se guardan.')}
       ${punto('check_circle', 'Solo se guarda lo que confirmas', 'Lo que revisas y aceptas queda cifrado en este navegador, en este dispositivo. Otros sitios no pueden leerlo. Puedes bloquear la app con PIN y borrar tus datos cuando quieras.')}
+      ${punto('info', 'Lo poco que queda sin cifrar', 'Los nombres de tus perfiles, si tienes PIN, el tamaño aproximado de tus datos, el tema elegido y los intentos fallidos de PIN. Montos, conceptos y cuentas nunca: esos van cifrados.')}
       ${punto('save', 'Lo que exportas sí es un archivo', 'El Excel y el CSV quedan sin cifrar en tus descargas: guárdalos en un lugar seguro. El respaldo completo va cifrado con tu contraseña.')}
     </ul>
     <p class="chico detalle">Los lectores (pdf.js de Mozilla para PDF y Tesseract.js para fotos) vienen dentro de la app. La primera vez se descargan desde esta misma página (unos 1.7 MB y 6 MB) y después funcionan sin internet. No usan servicios externos.</p>

@@ -1,6 +1,6 @@
 // Foto de ticket → gastos «Por clasificar». El usuario decide después a qué categoría va cada parte.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, parseMonto, uid } from '../format.js';
+import { mxn, esc, fecha, hoyISO, parseMonto, uid, sumar } from '../format.js';
 import { abrirDialogo, toast, botonArchivos } from '../ui.js';
 import { CATEGORIAS, CATEGORIA_PENDIENTE } from '../presupuesto.js';
 import { leerTicket } from '../ticket.js';
@@ -104,7 +104,7 @@ function revisarTicket(datos, { foto = null, textoLeido = '' } = {}) {
       dlg._filas = (accion) => {
         if (filas.length >= MAX_RENGLONES) return;
         const total = parseMonto(dlg.querySelector('#tk-tot').value) || 0;
-        const suma = filas.filter((f) => f.incluir).reduce((a, f) => a + (f.monto > 0 ? f.monto : 0), 0);
+        const suma = sumar(filas.filter((f) => f.incluir), (f) => (f.monto > 0 ? f.monto : 0));
         filas.push(accion === 'resto' ? { nombre: 'Resto del ticket', monto: r2(total - suma), cat: CATEGORIA_PENDIENTE.id, incluir: true } : { nombre: '', monto: '', cat: CATEGORIA_PENDIENTE.id, incluir: true });
         ul.insertAdjacentHTML('beforeend', fila(filas[filas.length - 1], filas.length - 1));
         ul.lastElementChild.querySelector(accion === 'resto' ? 'select' : '[data-nom]').focus();

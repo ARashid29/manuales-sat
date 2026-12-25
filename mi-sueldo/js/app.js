@@ -184,6 +184,30 @@ function mostrarAvisoVersion(fn) {
   document.body.appendChild(b);
 }
 
+// ---------- Aviso fijo cuando no se puede guardar ----------
+// No se quita solo: desaparece únicamente cuando un guardado vuelve a salir bien.
+function vigilarGuardado() {
+  store.alCambiarGuardado((err) => {
+    let b = $('#aviso-guardado');
+    if (!err) { b?.remove(); return; }
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'aviso-guardado'; b.className = 'aviso-guardado'; b.setAttribute('role', 'alert');
+      b.innerHTML = `<p><strong>No se pudo guardar tu último cambio.</strong> Libera espacio en el dispositivo o descarga un respaldo para no perder tus datos.<span class="detalle" data-detalle></span></p>
+        <div class="aviso-guardado-acciones"><button type="button" class="btn chico2" data-reintentar>Reintentar</button><a class="btn sec2 chico2" href="#/respaldo">Descargar respaldo</a></div>`;
+      b.querySelector('[data-reintentar]').onclick = async (ev) => {
+        ev.currentTarget.disabled = true;
+        try { await store.guardarYa(); toast('Listo: tus cambios quedaron guardados.'); } catch { toast('Todavía no se puede guardar.'); }
+        const btn = $('#aviso-guardado [data-reintentar]'); if (btn) btn.disabled = false;
+      };
+      ($('.barra') || document.body).appendChild(b);
+    }
+    // Modo detallado: el motivo técnico (por ejemplo, QuotaExceededError = almacenamiento lleno).
+    const motivo = err.name === 'QuotaExceededError' ? 'el almacenamiento del navegador está lleno' : 'el navegador no permitió escribir los datos';
+    b.querySelector('[data-detalle]').textContent = ` Motivo: ${motivo} (${String(err.name || 'Error').slice(0, 40)}). Lo que ves en pantalla aún no está guardado; cada cambio nuevo lo vuelve a intentar.`;
+  });
+}
+
 // ---------- Acciones desde atajos (?accion=gasto | saldo) ----------
 async function atenderAccionURL() {
   const p = new URLSearchParams(location.search);
@@ -242,6 +266,7 @@ async function arrancar() {
     const seg = await import('./vistas/seguridad.js');
     // Con PIN, los datos no se pueden leer hasta escribirlo: primero se pide y luego se cargan.
     if (!(await store.iniciar())) { await seg.bloquearSiHayPin(); await store.cargar(); } else await seg.bloquearSiHayPin();
+    vigilarGuardado();
     const { aplicarRecurrentes, aplicarRendimientos } = await import('./finanzas.js');
     store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
     aplicarTema();

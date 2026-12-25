@@ -46,7 +46,14 @@ export default {
         toast('CSV descargado.');
       } else if (b.id === 'borrar-todo') borrarTodo();
     });
-    inp.addEventListener('change', async () => { const f = inp.files[0]; inp.value = ''; if (f) importarJSON(await leerArchivo(f)); });
+    inp.addEventListener('change', async () => {
+      const f = inp.files[0]; inp.value = '';
+      if (!f) return;
+      // El tamaño se revisa antes de leer: más de 20 MB se rechaza sin abrir el archivo.
+      let texto;
+      try { texto = await store.leerRespaldo(f, (x) => leerArchivo(x, { max: store.MAX_RESPALDO })); } catch (err) { toast(err.message); return; }
+      importarJSON(texto);
+    });
   },
 };
 
@@ -81,12 +88,12 @@ function exportarJSON() {
 
 async function importarJSON(texto) {
   let obj;
-  try { obj = JSON.parse(texto); } catch { toast('El archivo no es un respaldo válido.'); return; }
+  try { obj = store.interpretarRespaldo(texto); } catch (err) { toast(err.message); return; }
   const restaurar = async (datos) => {
     try { store.validarRespaldo(datos); } catch (err) { toast(err.message); return false; }
     const n = datos.perfiles.reduce((a, p) => a + p.datos.movimientos.length, 0);
     if (!(await confirmar(`Respaldo del ${fecha(datos.fecha.slice(0, 10))} con ${datos.perfiles.length} perfil(es) y ${n} movimientos. Reemplazará los datos actuales de este teléfono.`, { titulo: '¿Restaurar respaldo?', ok: 'Restaurar' }))) return true;
-    await store.importarTodo(datos);
+    try { await store.importarTodo(datos); } catch (err) { toast(err.message || 'No se pudo restaurar el respaldo. Tus datos actuales no cambiaron.'); return true; }
     toast('¡Respaldo restaurado!');
     location.hash = '#/inicio';
     return true;

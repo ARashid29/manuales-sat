@@ -1,6 +1,6 @@
 // Exporta el presupuesto y las finanzas a un Excel por secciones, con los colores de la app (índigo y durazno).
 import { crearXLSX, EST } from './xlsx.js';
-import { hoyISO, mesClave, sumarMeses, nombreMes, redondear as r2 } from './format.js';
+import { hoyISO, mesClave, sumarMeses, nombreMes, redondear as r2, sumar } from './format.js';
 import { CATEGORIAS, CATEGORIA_PENDIENTE, GRUPOS, categoria, montoPropio, totalesPorGrupo } from './presupuesto.js';
 import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
@@ -34,13 +34,13 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
 
   // ---------- 1. Resumen ----------
   const tienes = e.cuentas.filter((c) => !esDeuda(c)), debes = e.cuentas.filter(esDeuda);
-  const totT = tienes.reduce((a, c) => a + saldoCuenta(c, e.movimientos), 0);
-  const totD = debes.reduce((a, c) => a + Math.max(0, -saldoCuenta(c, e.movimientos)), 0);
+  const totT = sumar(tienes, (c) => saldoCuenta(c, e.movimientos));
+  const totD = sumar(debes, (c) => Math.max(0, -saldoCuenta(c, e.movimientos)));
   const tg = totalesPorGrupo(presMes);
   const mesAct = mesClave(hoy);
   const delMes = e.movimientos.filter((m) => mesClave(m.fecha) === mesAct);
-  const ingMes = delMes.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0);
-  const gasMes = delMes.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0);
+  const ingMes = sumar(delMes.filter((m) => m.tipo === 'ingreso'));
+  const gasMes = sumar(delMes.filter((m) => m.tipo === 'gasto'), montoPropio);
   hojas.push({
     nombre: 'Resumen', anchos: [38, 18, 60],
     filas: [
@@ -81,8 +81,8 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
     const row = fMes.length + 1;
     const porCat = {};
     for (const m of ms) if (m.tipo === 'gasto') porCat[m.categoria] = (porCat[m.categoria] || 0) + montoPropio(m);
-    fMes.push(alterna([T(etiquetaMes(mes)), $(ms.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0)),
-      $(ms.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0)), { f: `B${row}-C${row}`, s: EST.moneda },
+    fMes.push(alterna([T(etiquetaMes(mes)), $(sumar(ms.filter((m) => m.tipo === 'ingreso'))),
+      $(sumar(ms.filter((m) => m.tipo === 'gasto'), montoPropio)), { f: `B${row}-C${row}`, s: EST.moneda },
       ...cats.map((c) => $(porCat[c.id] || 0))], k));
   });
   if (mostrar.length) fMes.push(filaTotal('Total', ini, fMes.length, [1, 2, 3, ...cats.map((_, i) => 4 + i)], cols.length));

@@ -37,6 +37,8 @@ let meta = null;      // { perfiles:[{id,nombre}], activo, pin, tema }
 let estado = null;
 const oyentes = new Set();
 let temporizador = null;
+let fallaGuardado = null;        // último error al guardar (null = lo último se guardó bien)
+const oyentesGuardado = new Set();
 
 /** Lee meta. Si los datos están cifrados con PIN y aún no se escribe, devuelve null (hay que llamar cargar() después). */
 export async function iniciar() {
@@ -80,13 +82,30 @@ export function cambiar(fn, { silencioso = false } = {}) {
   if (!silencioso) oyentes.forEach((o) => o(estado));
 }
 
+/**
+ * Avisa cuando guardar falla (fn(error)) y cuando vuelve a funcionar (fn(null)).
+ * Sin esto, un cambio podía verse en pantalla y perderse al recargar (almacenamiento lleno, base cerrada…).
+ */
+export function alCambiarGuardado(fn) { oyentesGuardado.add(fn); return () => oyentesGuardado.delete(fn); }
+export const ultimaFallaGuardado = () => fallaGuardado;
+function avisarGuardado(err) { oyentesGuardado.forEach((o) => { try { o(err); } catch { /* un aviso roto no detiene el guardado */ } }); }
+
 function programarGuardado() {
   clearTimeout(temporizador);
-  temporizador = setTimeout(guardarYa, 150);
+  // El error ya se avisa en guardarYa; aquí solo se evita una promesa rechazada sin manejar.
+  temporizador = setTimeout(() => { guardarYa().catch(() => {}); }, 150);
 }
+/** Guarda el perfil activo ya. Si falla, avisa y lanza el error; el siguiente cambio lo vuelve a intentar. */
 export async function guardarYa() {
   clearTimeout(temporizador);
-  await db.set('perfil:' + meta.activo, estado);
+  try {
+    await db.set('perfil:' + meta.activo, estado);
+  } catch (err) {
+    fallaGuardado = err || new Error('No se pudo guardar.');
+    avisarGuardado(fallaGuardado);
+    throw err;
+  }
+  if (fallaGuardado) { fallaGuardado = null; avisarGuardado(null); }
 }
 export async function guardarMeta() { await db.set('meta', meta); }
 
@@ -125,16 +144,37 @@ export async function borrarPerfil(id) {
 
 /** Respaldo completo: todos los perfiles (sin el PIN). */
 export async function exportarTodo() {
-  await guardarYa();
+  // Si guardar falla (almacenamiento lleno), el respaldo igual sale con lo que está en pantalla: es la salida del usuario.
+  try { await guardarYa(); } catch { /* se avisa con el aviso fijo; el perfil activo se toma de memoria */ }
   const perfiles = [];
-  for (const p of meta.perfiles) perfiles.push({ id: p.id, nombre: p.nombre, datos: await db.get('perfil:' + p.id) });
+  for (const p of meta.perfiles) perfiles.push({ id: p.id, nombre: p.nombre, datos: p.id === meta.activo ? estado : await db.get('perfil:' + p.id) });
   return { app: 'mi-sueldo', tipo: 'respaldo', version: VERSION_DATOS, fecha: new Date().toISOString(), activo: meta.activo, perfiles };
+}
+
+export const MAX_RESPALDO = 20 * 1024 * 1024; // 20 MB
+/**
+ * Revisa el tamaño ANTES de leer el archivo (un archivo enorme podría congelar o cerrar la app).
+ * leer(file) devuelve el texto; solo se llama si el tamaño es válido.
+ */
+export async function leerRespaldo(file, leer) {
+  const tam = Number(file?.size);
+  if (!Number.isFinite(tam) || tam < 0) throw new Error('No se pudo leer el archivo.');
+  if (tam > MAX_RESPALDO) throw new Error('El respaldo es muy grande (más de 20 MB). Revisa que sea el archivo correcto.');
+  return leer(file);
+}
+/** Convierte el texto de un archivo en objeto. Un JSON incompleto o dañado se rechaza con un mensaje claro. */
+export function interpretarRespaldo(texto) {
+  try { return JSON.parse(texto); } catch { throw new Error('El archivo no es un respaldo válido o está incompleto.'); }
 }
 
 /** Valida y restaura un respaldo. Reemplaza los datos actuales. */
 export function validarRespaldo(obj) {
   if (!obj || obj.app !== 'mi-sueldo' || obj.tipo !== 'respaldo' || !Array.isArray(obj.perfiles) || !obj.perfiles.length) {
     throw new Error('El archivo no es un respaldo de Mi Sueldo.');
+  }
+  // Un respaldo de una versión más nueva podría traer datos que esta versión no entiende: no se mezcla.
+  if (obj.version != null && !(Number.isInteger(obj.version) && obj.version >= 1 && obj.version <= VERSION_DATOS)) {
+    throw new Error('El respaldo es de una versión de Mi Sueldo que esta app no reconoce. Actualiza la app e inténtalo de nuevo.');
   }
   for (const p of obj.perfiles) if (!p.datos || !Array.isArray(p.datos.movimientos)) throw new Error('El respaldo está incompleto o dañado.');
   return true;

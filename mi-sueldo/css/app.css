@@ -465,3 +465,12 @@ dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
   .fac-grid { grid-column: 1 / -1; }
 }
 .fac-resumen, .fac-grid { grid-column: 1 / -1; }
+
+/* Aviso fijo de guardado fallido (vive en el encabezado, que siempre está a la vista) */
+.aviso-guardado { flex-basis: calc(100% + 2rem); margin: .25rem -1rem -.5rem; padding: .625rem 1rem; background: var(--rojo-bg); color: var(--texto); border-top: 4px solid var(--rojo); display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; font-size: .9375rem; }
+.aviso-guardado p { margin: 0; flex: 1 1 18rem; }
+.aviso-guardado .detalle { display: block; margin-top: .25rem; color: var(--texto-2); }
+.aviso-guardado-acciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+.barra .aviso-guardado button, .aviso-guardado .btn { font-size: .9375rem; min-height: 44px; }
+.barra .aviso-guardado .btn:not(.sec2) { background: var(--primario); color: var(--primario-txt); border-radius: 10px; padding: 0 1rem; }
+@media (min-width: 1024px) { .aviso-guardado { flex-basis: calc(100% + 4rem); margin-left: -2rem; margin-right: -2rem; padding-left: 2rem; padding-right: 2rem; } }

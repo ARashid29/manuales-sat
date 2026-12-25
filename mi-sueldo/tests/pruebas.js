@@ -11,7 +11,10 @@ import { balances, quienDebe } from '../js/familia.js';
 import { interpretarFrase } from '../js/voz.js';
 import { generarICS } from '../js/ics.js';
 import { aguinaldo, valorFuturo } from '../js/prestaciones.js';
-import { estadoInicial, validarRespaldo, migrar } from '../js/store.js';
+import { estadoInicial, validarRespaldo, migrar, leerRespaldo, interpretarRespaldo, importarTodo, obtener, MAX_RESPALDO, cargar as cargarStore, guardarYa, alCambiarGuardado, cambiar } from '../js/store.js';
+import { db } from '../js/db.js';
+import { sumar, aCentavos } from '../js/format.js';
+import { rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -21,7 +24,7 @@ import { rendimientoEstimado, aplicarRendimientos, estadoCompraMeses, mensualida
 import { leerEstadoCuenta, primeraFecha } from '../js/estado-cuenta.js';
 import { leerTicket, montoFinal } from '../js/ticket.js';
 import { normalizarFactura, gastosConFactura, filtrarFacturas, resumenFacturas, deducibleEnEfectivo } from '../js/facturas.js';
-import { movimientosDePDF, fechaInicial, textoDeRenglones } from '../js/pdf-movimientos.js';
+import { movimientosDePDF, fechaInicial, textoDeRenglones, fechaMasRecienteDelDocumento } from '../js/pdf-movimientos.js';
 import { CATEGORIA_PENDIENTE, categoria } from '../js/presupuesto.js';
 
 export async function correr(cargar, informar = () => {}) {
@@ -431,6 +434,111 @@ export async function correr(cargar, informar = () => {}) {
       { id: 'x3', tipo: 'ingreso', monto: 5, fecha: '2026-12-01', factura: { estado: 'pedir' } }] }, estadoInicial());
     igual(e.movimientos[0].factura.emisor.length, 80); igual(e.movimientos[0].factura.folio, 'HYPERLINK1');
     verdad(!('factura' in e.movimientos[1])); verdad(!('factura' in e.movimientos[2]));
+  });
+
+  // ------------------------------------------------------------------
+  grupo = 'Fase 1: correcciones de la auditoría';
+  const Rp = (...p) => ({ piezas: p.map(([s, x, x2]) => ({ s, x, x2 })) });
+  await prueba('U1: estado del 15/12/2025 al 14/01/2026: «20 dic» es 2025 y «05 ene» es 2026', () => {
+    const ren = [Rp(['Periodo del 15/12/2025 al 14/01/2026', 40, 300]), Rp(['Fecha', 40, 67], ['Descripcion', 100, 160], ['Cargos', 370, 400], ['Abonos', 450, 480]),
+      Rp(['20 DIC', 40, 72], ['OXXO', 100, 122], ['45.00', 373, 400]),
+      Rp(['05 ENE', 40, 72], ['PAGO', 100, 122], ['500.00', 451, 480])];
+    igual(fechaMasRecienteDelDocumento(ren), '2026-01-14');
+    igual(fechaInicial('20 dic', 2026, '2026-01-14').iso, '2025-12-20');
+    igual(fechaInicial('05 ene', 2026, '2026-01-14').iso, '2026-01-05');
+    igual(fechaInicial('20/12/2026', 2026, '2026-01-14').iso, '2026-12-20', 'una fecha CON año no se cambia');
+    const f = movimientosDePDF(ren);
+    igual(f[1][0], '20/12/2025'); igual(f[2][0], '05/01/2026');
+  });
+  await prueba('U2: periodo dentro de un solo año (marzo) no cambia', () => {
+    const ren = [Rp(['Periodo 01/03/2026 al 31/03/2026', 40, 300]), Rp(['Fecha', 40, 67], ['Descripcion', 100, 160], ['Cargos', 370, 400], ['Abonos', 450, 480]),
+      Rp(['02 MAR', 40, 72], ['OXXO', 100, 122], ['45.00', 373, 400]), Rp(['30/03', 40, 72], ['CINE', 100, 122], ['90.00', 373, 400])];
+    const f = movimientosDePDF(ren);
+    igual(f[1][0], '02/03/2026'); igual(f[2][0], '30/03/2026');
+    igual(fechaInicial('15 abr', 2026, '2026-03-31').iso, '2026-04-15', '15 días después del tope sigue en el mismo año');
+  });
+  await prueba('U3: sumar en centavos: 0.1 + 0.2 = 0.3 exacto y 1 000 × $19.99 = $19,990', () => {
+    igual(sumar([0.1, 0.2]), 0.3); igual(sumar(Array(1000).fill({ monto: 19.99 })), 19990);
+    igual(sumar([{ monto: 10, miParte: 2.5 }], (m) => m.miParte), 2.5); igual(sumar([{ monto: 'x' }, { monto: 1.005 }]), 1.01);
+    igual(aCentavos(420.5), 42050); igual(sumar([]), 0);
+  });
+  await prueba('U7: respaldo de más de 20 MB se rechaza sin leerlo', async () => {
+    let leido = false;
+    const lector = async () => { leido = true; return '{}'; };
+    let fallo = ''; try { await leerRespaldo({ size: MAX_RESPALDO + 1 }, lector); } catch (e) { fallo = e.message; }
+    verdad(/20 MB/.test(fallo), 'debía rechazarse'); verdad(!leido, 'no debía leerse');
+    igual(await leerRespaldo({ size: 1024 }, lector), '{}'); verdad(leido);
+    fallo = ''; try { await leerRespaldo({}, lector); } catch (e) { fallo = e.message; } verdad(fallo, 'sin tamaño se rechaza');
+  });
+  await prueba('U8: respaldo sin movimientos, JSON truncado o versión 99 se rechaza y los datos no cambian', async () => {
+    const antes = obtener();
+    const base = (extra) => ({ app: 'mi-sueldo', tipo: 'respaldo', version: 1, activo: 'p', perfiles: [{ id: 'p', nombre: 'Yo', datos: estadoInicial() }], ...extra });
+    const sinMovs = base(); delete sinMovs.perfiles[0].datos.movimientos;
+    for (const malo of [sinMovs, base({ version: 99 }), base({ version: '1' })]) {
+      let fallo = ''; try { await importarTodo(malo); } catch (e) { fallo = e.message; }
+      verdad(/respaldo/i.test(fallo), 'debía rechazarse: ' + fallo);
+    }
+    let fallo = ''; try { interpretarRespaldo(JSON.stringify(base()).slice(0, 80)); } catch (e) { fallo = e.message; } verdad(/incompleto/.test(fallo));
+    igual(obtener(), antes, 'el estado actual no debía cambiar');
+    verdad(validarRespaldo(base()), 'uno correcto sí pasa');
+  });
+  await prueba('I1 (simulado): si guardar falla por cuota llena hay aviso fijo; al guardar bien se quita', async () => {
+    const orig = { set: db.set, get: db.get, cifrarPendientes: db.cifrarPendientes };
+    try {
+      db.cifrarPendientes = async () => {}; db.get = async () => null; db.set = async () => {};
+      await cargarStore();
+      const avisos = []; const quitar = alCambiarGuardado((e) => avisos.push(e ? e.name : null));
+      db.set = async () => { const e = new Error('lleno'); e.name = 'QuotaExceededError'; throw e; };
+      let fallo = false; try { await guardarYa(); } catch { fallo = true; }
+      verdad(fallo); igual(avisos.join(','), 'QuotaExceededError');
+      cambiar(() => {}, { silencioso: true }); // guardado programado: no deja una promesa rechazada sin manejar
+      await new Promise((r) => setTimeout(r, 200));
+      igual(avisos.length, 2, 'el reintento automático también avisa');
+      db.set = async () => {};
+      await guardarYa(); igual(avisos[avisos.length - 1], null, 'al guardar bien se quita el aviso');
+      await guardarYa(); igual(avisos.length, 3, 'sin avisos repetidos cuando todo va bien');
+      quitar();
+    } finally { Object.assign(db, orig); }
+  });
+
+  grupo = 'Tarjetas: plan que se ajusta solo';
+  await prueba('Plan manual: al cambiar un mes, solo los siguientes se rellenan para cubrir la deuda', () => {
+    const p = rellenarPlan({ revolvente: 12000, tasa: 0, obligatorias: [0], pagos: [3000, 1000, 1000, 1000, 1000], desde: 0 });
+    igual(p.join(','), '3000,2250,2250,2250,2250');
+    const p2 = rellenarPlan({ revolvente: 12000, tasa: 0, obligatorias: [0], pagos: [3000, 5000, 0, 0, 0], desde: 1 });
+    igual(p2.slice(0, 2).join(','), '3000,5000', 'los meses anteriores y el cambiado no se tocan'); igual(sumar(p2), 12000);
+    igual(rellenarPlan({ revolvente: 1000, tasa: 0, obligatorias: [0], pagos: [1500, 7, 7], desde: 0 }).join(','), '1500,0,0', 'si ya se cubrió, los siguientes quedan en 0');
+    const conMeses = rellenarPlan({ revolvente: 1000, tasa: 0, obligatorias: [0, 500, 500], pagos: [0, 0, 0], desde: 0 });
+    verdad(conMeses[1] >= 500 && conMeses[2] >= 500, 'nunca menos que las mensualidades'); igual(sumar(conMeses), 2000);
+    const ci = rellenarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: [2000, 0, 0, 0, 0, 0], desde: 0 });
+    verdad(revisarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: ci }).ok, 'con intereses también termina en 0');
+  });
+  await prueba('Compra nueva a 3 MSI suma la mensualidad solo a los meses en que se cobra', () => {
+    const t = { id: 'tdc', tipo: 'credito', diaCorte: 5, diaLimite: 25 };
+    igual(corteDeCompra(t, '2026-12-10').mesPago, '2027-01'); igual(corteDeCompra(t, '2026-12-05').mesPago, '2026-12');
+    igual(corteDeCompra({ diaCorte: 25, diaLimite: 15 }, '2026-12-26').mesPago, '2027-02');
+    const plan = { desde: '2026-12', pagos: [1000, 1000, 1000], total: 3000 };
+    const p = sumarCompraAlPlan(plan, t, { monto: 1000, meses: 3, fecha: '2026-12-10' });
+    igual(p.pagos.join(','), '1000,1333.33,1333.33,333.34', 'diciembre no cambia; se alarga un mes'); igual(p.total, 4000);
+    igual(plan.pagos.join(','), '1000,1000,1000', 'no modifica el plan original');
+    igual(sumarCompraAlPlan(p, t, { monto: 1000, meses: 3, fecha: '2026-12-10' }, -1).pagos.join(','), '1000,1000,1000', 'quitarla lo deja igual');
+    igual(sumarCompraAlPlan(plan, t, { monto: 250.5, meses: 1, fecha: '2027-01-02' }).pagos.join(','), '1000,1250.5,1000', 'de contado: todo en su mes');
+  });
+  await prueba('Gasto con tarjeta a MSI: se agrega a la tarjeta y al plan; borrarlo lo deshace', () => {
+    const st = { cuentas: [{ id: 'tdc', tipo: 'credito', diaCorte: 5, diaLimite: 25, plan: { desde: '2027-01', pagos: [500, 500] } }, { id: 'efe', tipo: 'efectivo' }], movimientos: [] };
+    const m = { id: 'g1', tipo: 'gasto', monto: 600, fecha: '2026-12-10', cuentaId: 'tdc', nota: 'Tele' };
+    st.movimientos.push(m); compraEnTarjeta(st, m, 1, 6);
+    const t = st.cuentas[0];
+    igual(t.comprasMeses.length, 1); igual(t.comprasMeses[0].mesInicio, '2027-01'); igual(t.comprasMeses[0].movimientoId, 'g1'); verdad(m.sumadoAlPlan);
+    igual(t.plan.pagos.join(','), '600,600,100,100,100,100'); igual(mesesDeCompra(st, m), 6);
+    compraEnTarjeta(st, m, -1);
+    igual(t.comprasMeses.length, 0); igual(t.plan.pagos.join(','), '500,500'); verdad(!m.sumadoAlPlan);
+    const e = { id: 'g2', tipo: 'gasto', monto: 50, fecha: '2026-12-10', cuentaId: 'efe' }; compraEnTarjeta(st, e, 1, 6);
+    igual(t.plan.pagos.join(','), '500,500', 'en efectivo no toca la tarjeta');
+    const sinPlan = { cuentas: [{ id: 'tdc', tipo: 'credito' }] }; const m2 = { id: 'g3', tipo: 'gasto', monto: 300, fecha: '2026-12-10', cuentaId: 'tdc' };
+    compraEnTarjeta(sinPlan, m2, 1, 3); igual(sinPlan.cuentas[0].comprasMeses.length, 1); verdad(!m2.sumadoAlPlan);
+    const n = normalizarEstado({ movimientos: [{ id: 'z', tipo: 'gasto', monto: 1, fecha: '2026-12-01', sumadoAlPlan: 'si' }], cuentas: [{ id: 'tdc', tipo: 'credito', comprasMeses: [{ monto: 10, meses: 3, mesInicio: '2026-12', movimientoId: '<x>' }] }] }, estadoInicial());
+    verdad(!('sumadoAlPlan' in n.movimientos[0])); verdad(!('movimientoId' in n.cuentas.find((c) => c.id === 'tdc').comprasMeses[0]));
   });
 
   return resultados;

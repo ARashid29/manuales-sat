@@ -1,6 +1,6 @@
 // Facturas: gastos para los que pediste (o debes pedir) factura, con tarjeta, fecha y categoría para distinguirlas.
 import * as store from '../store.js';
-import { mxn, esc, fecha, nombreMes } from '../format.js';
+import { mxn, esc, fecha, nombreMes, sumar } from '../format.js';
 import { porque, legal, vacio, toast, descargarExcel } from '../ui.js';
 import { CATEGORIAS, categoria } from '../presupuesto.js';
 import { ESTADOS_FACTURA, gastosConFactura, filtrarFacturas, resumenFacturas, deducibleEnEfectivo } from '../facturas.js';
@@ -54,7 +54,7 @@ export default {
           </form>
         </details>
         <section class="tarjeta fac-lista" aria-labelledby="fac-t">
-          <h2 id="fac-t" class="fila"><span>${lista.length} factura(s)</span><span class="monto">${mxn(lista.reduce((a, m) => a + m.monto, 0))}</span></h2>
+          <h2 id="fac-t" class="fila"><span>${lista.length} factura(s)</span><span class="monto">${mxn(sumar(lista))}</span></h2>
           ${lista.length ? `<ul class="lista">${lista.map((m) => item(e, m)).join('')}</ul>` : '<p class="chico">Ninguna factura coincide con los filtros.</p>'}
           <div class="acciones"><button type="button" class="btn sec2" id="fac-excel">${ICO('save')} Descargar Excel (hoja «Facturas»)</button></div>
         </section>

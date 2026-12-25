@@ -56,7 +56,9 @@ function normalizarCuenta(c) {
     c.comprasMeses = Array.isArray(c.comprasMeses) ? c.comprasMeses.filter((x) => x && typeof x === 'object' && !Array.isArray(x)
       && num(x.monto, 0.01, 1e10, 0) > 0 && RE_MES.test(x.mesInicio || '')).slice(0, 100).map((x) => {
       const meses = Math.round(num(x.meses, 1, 120, 1));
-      return { ...x, id: idValido(x.id) ? x.id : 'cm' + Math.random().toString(36).slice(2, 12), nombre: (typeof x.nombre === 'string' ? x.nombre : '').slice(0, 60), monto: +x.monto, meses, tasa: num(x.tasa, 0, 199), pagadas: Math.min(meses - 1, Math.round(num(x.pagadas, 0, 120))), incluida: x.incluida !== false };
+      const o = { ...x, id: idValido(x.id) ? x.id : 'cm' + Math.random().toString(36).slice(2, 12), nombre: (typeof x.nombre === 'string' ? x.nombre : '').slice(0, 60), monto: +x.monto, meses, tasa: num(x.tasa, 0, 199), pagadas: Math.min(meses - 1, Math.round(num(x.pagadas, 0, 120))), incluida: x.incluida !== false };
+      if ('movimientoId' in o && !idValido(o.movimientoId)) delete o.movimientoId; // gasto que la creó (v1.10.1)
+      return o;
     }) : [];
   }
   if ('plan' in c) {
@@ -113,7 +115,7 @@ export function normalizarEstado(e, base) {
   e.cuentas = e.cuentas.filter(conId);
   if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
   e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
-  for (const m of e.movimientos) { if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
+  for (const m of e.movimientos) { if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
   e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
   e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
   e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);

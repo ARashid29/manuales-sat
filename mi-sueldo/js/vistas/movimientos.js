@@ -1,10 +1,10 @@
 // Movimientos: registrar (≤ 3 toques), editar, borrar, buscar y gastos recurrentes.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, parseMonto, uid, normalizar, redondear } from '../format.js';
+import { mxn, esc, fecha, hoyISO, parseMonto, uid, normalizar, redondear, sumar } from '../format.js';
 import { $, $$, abrirDialogo, toast, confirmar, errorCampo, vacio } from '../ui.js';
 import { CATEGORIAS, CATEGORIAS_INGRESO, CATEGORIA_PENDIENTE, categoria, montoPropio } from '../presupuesto.js';
 import { periodoDesplazado, nombrePeriodo } from '../periodos.js';
-import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes } from '../finanzas.js';
+import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes, PLAZOS_MSI, compraEnTarjeta, mesesDeCompra } from '../finanzas.js';
 import { ESTADOS_FACTURA, normalizarFactura } from '../facturas.js';
 
 let desplazamiento = 0, filtro = 'todos', busqueda = '';
@@ -39,8 +39,8 @@ export default {
     movs = q
       ? movs.filter((m) => normalizar(`${m.nota} ${categoria(m.categoria).nombre} ${m.monto} ${m.factura?.emisor || ''} ${m.factura?.folio || ''}`).includes(q))
       : movs.filter((m) => m.fecha >= p.inicio && m.fecha <= p.fin);
-    const gastos = movs.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0);
-    const ingresos = movs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0);
+    const gastos = sumar(movs.filter((m) => m.tipo === 'gasto'), montoPropio);
+    const ingresos = sumar(movs.filter((m) => m.tipo === 'ingreso'));
     return `
       <div class="fila"><h1>Movimientos</h1><button class="btn chico2 sec2" type="button" id="btn-recurrentes"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg> Recurrentes</button></div>
       <label for="buscar" class="sr">Buscar movimientos</label>
@@ -84,6 +84,8 @@ export function abrirRegistro(opc = {}) {
   if (tipo !== 'gasto' && tipo !== 'ingreso' && tipo !== 'transferencia') tipo = 'gasto';
   const cuentaDef = mov?.cuentaId || opc.cuentaOrigen || e.cuentas.find((c) => c.tipo === 'debito')?.id || e.cuentas[0]?.id;
   const personas = e.familia.personas;
+  const esCredito = (id) => e.cuentas.find((c) => c.id === id)?.tipo === 'credito';
+  const msiActual = mov ? mesesDeCompra(e, mov) : 1;
   const html = () => `
     <h2>${mov ? 'Editar movimiento' : 'Registrar'}</h2>
     <form id="f-reg" novalidate>
@@ -103,11 +105,16 @@ export function abrirRegistro(opc = {}) {
         <div class="cats">${(tipo === 'gasto' ? [...CATEGORIAS, ...(mov?.categoria === CATEGORIA_PENDIENTE.id ? [CATEGORIA_PENDIENTE] : [])] : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${esc(c.id)}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${esc(c.nombre)}</button>`).join('')}</div>
       `}
       <details style="margin-top:1rem" ${mov || opc.abrirOpciones ? 'open' : ''}>
-        <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, nota, factura, repetir)</summary>
+        <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, meses sin intereses, nota, factura, repetir)</summary>
         <label for="r-fecha">Fecha</label>
         <input id="r-fecha" name="fecha" type="date" value="${mov?.fecha || opc.fecha || hoyISO()}">
         ${tipo !== 'transferencia' ? `<label for="r-cuenta">Cuenta</label>
         <select id="r-cuenta" name="cuentaId">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaDef ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>` : ''}
+        ${tipo === 'gasto' ? `<div id="r-msi-caja" ${esCredito(cuentaDef) ? '' : 'hidden'}>
+          <label for="r-msi">¿Cómo la pagaste con la tarjeta?</label>
+          <select id="r-msi" name="msi"><option value="">De contado (una sola vez)</option>${PLAZOS_MSI.map((n) => `<option value="${n}" ${n === msiActual ? 'selected' : ''}>${n} meses sin intereses</option>`).join('')}</select>
+          <span class="ayuda">Se agrega a la tarjeta. Si tienes un plan de pagos, se suma solo a los meses en que se cobra; los anteriores no cambian.</span>
+        </div>` : ''}
         <label for="r-nota">Nota <span class="ayuda">Opcional. Ej. "Tacos", "Renta de mayo"</span></label>
         <input id="r-nota" name="nota" value="${esc(mov?.nota || opc.nota || '')}" maxlength="80" autocomplete="off">
         ${tipo === 'gasto' ? (() => { const f = mov?.factura || (opc.factura ? { estado: opc.factura } : null); return `
@@ -162,10 +169,19 @@ export function abrirRegistro(opc = {}) {
       const entre = personas.filter((p) => d['entre_' + p]);
       if (entre.length) { nuevo.compartido = { pagoPor: d.pagoPor, entre }; nuevo.miParte = entre.includes(personas[0]) ? redondear(monto / entre.length) : 0; }
     }
+    const msi = +d.msi || 1;
     store.cambiar((s) => {
-      if (mov) { const i = s.movimientos.findIndex((m) => m.id === mov.id); s.movimientos[i] = nuevo; }
-      else {
+      if (mov) {
+        const i = s.movimientos.findIndex((m) => m.id === mov.id);
+        const viejo = s.movimientos[i];
+        // Editar: se quita lo que el gasto anterior sumó a la tarjeta y se vuelve a sumar con los datos nuevos.
+        const enPlan = !!viejo?.sumadoAlPlan;
+        if (viejo) compraEnTarjeta(s, viejo, -1);
+        s.movimientos[i] = nuevo;
+        compraEnTarjeta(s, nuevo, 1, msi, { alPlan: enPlan });
+      } else {
         s.movimientos.push(nuevo);
+        compraEnTarjeta(s, nuevo, 1, msi);
         if (tipo === 'gasto' && s.retos.activos && s.retos.redondeo?.activo) {
           const extra = redondear(Math.ceil(monto / 10) * 10 - monto);
           s.retos.redondeo.acumulado = redondear((s.retos.redondeo.acumulado || 0) + extra);
@@ -175,14 +191,17 @@ export function abrirRegistro(opc = {}) {
     });
     dlg.close('ok');
     toast(mov ? 'Cambios guardados.' : `${tipo === 'gasto' ? 'Gasto' : tipo === 'ingreso' ? 'Ingreso' : 'Transferencia'} de ${mxn(nuevo.monto)} ${tipo === 'transferencia' ? 'guardada' : 'guardado'}.`, mov ? {} : {
-      accion: 'Deshacer', fn: () => store.cambiar((s) => { s.movimientos = s.movimientos.filter((m) => m.id !== nuevo.id); }),
+      accion: 'Deshacer', fn: () => store.cambiar((s) => { const m = s.movimientos.find((x) => x.id === nuevo.id); if (m) compraEnTarjeta(s, m, -1); s.movimientos = s.movimientos.filter((x) => x.id !== nuevo.id); }),
     });
     return true;
   };
 
   const dlg = abrirDialogo(html(), {
     etiqueta: 'Registrar movimiento',
-    alAbrir: (d) => d.addEventListener('change', (ev) => { if (ev.target.name === 'facEstado') { const x = $('.fac-extra', d); if (x) x.hidden = !ev.target.value; } }),
+    alAbrir: (d) => d.addEventListener('change', (ev) => {
+      if (ev.target.name === 'facEstado') { const x = $('.fac-extra', d); if (x) x.hidden = !ev.target.value; }
+      if (ev.target.id === 'r-cuenta') { const x = $('#r-msi-caja', d); if (x) { x.hidden = !esCredito(ev.target.value); if (x.hidden) $('#r-msi', d).value = ''; } }
+    }),
     onSubmit: (_d, form, dlg2) => { guardar(form, dlg2); return false; },
     onAccion: async (accion, el, dlg2) => {
       const form = $('#f-reg', dlg2);
@@ -198,9 +217,14 @@ export function abrirRegistro(opc = {}) {
       } else if (accion === 'borrar') {
         if (await confirmar('Este movimiento se borrará.', { ok: 'Borrar', peligro: true })) {
           const copia = { ...mov };
-          store.cambiar((s) => { s.movimientos = s.movimientos.filter((m) => m.id !== mov.id); });
+          let meses = 1, enPlan = false;
+          store.cambiar((s) => {
+            const m = s.movimientos.find((x) => x.id === mov.id);
+            if (m) { meses = mesesDeCompra(s, m); enPlan = !!m.sumadoAlPlan; compraEnTarjeta(s, m, -1); }
+            s.movimientos = s.movimientos.filter((x) => x.id !== mov.id);
+          });
           dlg2.close();
-          toast('Movimiento borrado.', { accion: 'Deshacer', fn: () => store.cambiar((s) => { s.movimientos.push(copia); }) });
+          toast('Movimiento borrado.', { accion: 'Deshacer', fn: () => store.cambiar((s) => { s.movimientos.push(copia); compraEnTarjeta(s, copia, 1, meses, { alPlan: enPlan }); }) });
         }
       }
     },

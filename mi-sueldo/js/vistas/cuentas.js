@@ -1,13 +1,14 @@
 // Cuentas separadas en «lo que tienes» (efectivo, débito/nómina, ahorro con rendimiento) y «lo que debes» (tarjetas).
 // Tarjetas: corte, límite, pago para no generar intereses, compras a meses y plan para repartir la deuda.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, parseMonto, uid, pct, mesClave, sumarMeses, nombreMes } from '../format.js';
+import { mxn, esc, fecha, hoyISO, parseMonto, uid, pct, mesClave, sumarMeses, nombreMes, sumar } from '../format.js';
 import { abrirDialogo, toast, confirmar, errorCampo, activarPestanas } from '../ui.js';
 
 let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
   TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
+  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
 
@@ -94,8 +95,8 @@ export default {
     RETENCION = +ctx?.fiscal?.comparador?.retencionISRInteresesAnual || 0;
     const tienes = e.cuentas.filter((c) => !esDeuda(c));
     const debes = e.cuentas.filter(esDeuda);
-    const total = tienes.reduce((a, c) => a + saldoCuenta(c, e.movimientos), 0);
-    const deuda = debes.reduce((a, c) => a + Math.max(0, -saldoCuenta(c, e.movimientos)), 0);
+    const total = sumar(tienes, (c) => saldoCuenta(c, e.movimientos));
+    const deuda = sumar(debes, (c) => Math.max(0, -saldoCuenta(c, e.movimientos)));
     return `<h1>Mis cuentas</h1>
       <div class="tarjeta rejilla resumen-cuentas">
         <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div></div>
@@ -244,14 +245,20 @@ export function editarCuenta(c = null) {
 }
 
 // ---------------- Compras a meses ----------------
-export const PLAZOS = [3, 6, 9, 12, 13, 15, 18, 24, 36, 48];
+export const PLAZOS = PLAZOS_MSI;
 
 /** Agrega una compra a meses a una tarjeta (dentro de store.cambiar). Si no está incluida, registra el gasto. */
 export function agregarCompraMeses(st, cuentaId, compra, hoy) {
   const t = st.cuentas.find((x) => x.id === cuentaId);
   if (!t) return;
+  if (!compra.incluida) {
+    // Compra nueva: se registra el gasto y, si la tarjeta tiene plan, cada mensualidad se suma al mes en que se paga.
+    const m = { id: uid(), tipo: 'gasto', monto: compra.monto, categoria: 'otros', cuentaId, fecha: hoy, nota: `Compra a ${compra.meses} meses: ${compra.nombre}` };
+    compra.movimientoId = m.id;
+    if (t.plan) { t.plan = sumarCompraAlPlan(t.plan, t, { monto: compra.monto, meses: compra.meses, tasa: compra.tasa, fecha: hoy }, 1); m.sumadoAlPlan = true; }
+    st.movimientos.push(m);
+  }
   (t.comprasMeses ||= []).push(compra);
-  if (!compra.incluida) st.movimientos.push({ id: uid(), tipo: 'gasto', monto: compra.monto, categoria: 'otros', cuentaId, fecha: hoy, nota: `Compra a ${compra.meses} meses: ${compra.nombre}` });
 }
 
 export function comprasAMeses(c) {
@@ -314,7 +321,7 @@ const MODOS = {
   iguales: { nombre: 'Pagos iguales', ayuda: 'El mismo monto cada mes durante los meses que elijas.' },
   mensualidades: { nombre: 'Mis mensualidades + el resto en partes', ayuda: 'Cada mes pagas lo que toca de tus compras a meses más una parte fija de lo demás.' },
   intereses: { nombre: 'Primero lo que cobra intereses', ayuda: 'Pagas un monto fijo; primero se liquida lo que genera intereses y después las compras a meses.' },
-  manual: { nombre: 'Yo decido cada mes', ayuda: 'Escribes cuánto pagarás cada mes. La app revisa que la suma cubra tu deuda exacta.' },
+  manual: { nombre: 'Yo decido cada mes', ayuda: 'Escribes cuánto pagarás cada mes. Al cambiar un mes, los meses siguientes se ajustan solos para cubrir tu deuda exacta; los anteriores no cambian.' },
 };
 
 export function repartirDeuda(c) {
@@ -407,9 +414,16 @@ export function repartirDeuda(c) {
       f.addEventListener('input', (ev) => {
         const n = ev.target.name || '';
         if (/^p\d+$/.test(n)) {
-          pagos[+n.slice(1)] = ev.target.value.trim() === '' ? 0 : parseMonto(ev.target.value);
-          const r = revisar(); // solo actualiza la columna «Te queda» para no perder el foco
-          tabla.querySelectorAll('tbody tr').forEach((tr, k) => { const fl = r.filas[k]; if (fl) tr.lastElementChild.textContent = mxn(fl.saldoConIntereses + fl.diferido); });
+          const k = +n.slice(1);
+          pagos[k] = ev.target.value.trim() === '' ? 0 : parseMonto(ev.target.value);
+          // Los meses siguientes se rellenan para cubrir la deuda; los anteriores y este se quedan como están.
+          const lleno = rellenarPlan({ revolvente, tasa: tasa(), obligatorias: obl, pagos, desde: k });
+          for (let j = k + 1; j < pagos.length; j++) {
+            pagos[j] = lleno[j];
+            const inp = tabla.querySelector(`input[name="p${j}"]`); if (inp) inp.value = lleno[j];
+          }
+          const r = revisar(); // solo actualiza valores y la columna «Te queda» para no perder el foco
+          tabla.querySelectorAll('tbody tr').forEach((tr, j) => { const fl = r.filas[j]; if (fl) tr.lastElementChild.textContent = mxn(fl.saldoConIntereses + fl.diferido); });
         } else if (n === 'meses' || n === 'monto') calcular();
       });
       const selHasta = dlg.querySelector('#pl-hasta'), selDesde = dlg.querySelector('#pl-desde');
@@ -423,7 +437,10 @@ export function repartirDeuda(c) {
       const cambiarRango = (nuevoDesde, nuevoHasta) => {
         const n = Math.min(120, Math.max(1, mesesEntre(nuevoDesde, nuevoHasta) + 1));
         const corrimiento = mesesEntre(desde, nuevoDesde);
+        const conservados = Math.max(0, Math.min(n, pagos.length - corrimiento));
         pagos = Array.from({ length: n }, (_, k) => { const v = pagos[k + corrimiento]; return Number.isFinite(v) ? v : 0; });
+        // Meses nuevos al final: se llenan solos con lo que falte de la deuda.
+        if (n > conservados) pagos = rellenarPlan({ revolvente, tasa: tasa(), obligatorias: obl, pagos, desde: conservados - 1 });
         desde = nuevoDesde;
         repintar();
       };

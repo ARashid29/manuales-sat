@@ -1,6 +1,6 @@
 // Tablero: lo que queda hasta el próximo pago, gasto diario, semáforo por categoría, tendencia y alertas.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, sumarMeses, mesClave, nombreMes, fechaLarga } from '../format.js';
+import { mxn, esc, fecha, hoyISO, sumarMeses, mesClave, nombreMes, fechaLarga, sumar } from '../format.js';
 import { legal, porque } from '../ui.js';
 import { CATEGORIAS, semaforo, montoPropio } from '../presupuesto.js';
 import { nombrePeriodo } from '../periodos.js';
@@ -16,8 +16,8 @@ function tendencia(e, cfg) {
   const netoMes = netoDelUsuario(e.config, cfg) * PERIODOS[e.config.periodicidad].porMes;
   for (let i = 5; i >= 0; i--) {
     const k = mesClave(sumarMeses(hoy.slice(0, 7) + '-01', -i));
-    const gastos = e.movimientos.filter((m) => m.tipo === 'gasto' && mesClave(m.fecha) === k).reduce((a, m) => a + montoPropio(m), 0);
-    const ingReg = e.movimientos.filter((m) => m.tipo === 'ingreso' && mesClave(m.fecha) === k).reduce((a, m) => a + m.monto, 0);
+    const gastos = sumar(e.movimientos.filter((m) => m.tipo === 'gasto' && mesClave(m.fecha) === k), montoPropio);
+    const ingReg = sumar(e.movimientos.filter((m) => m.tipo === 'ingreso' && mesClave(m.fecha) === k));
     const sueldoReg = e.movimientos.some((m) => m.tipo === 'ingreso' && m.categoria === 'sueldo' && mesClave(m.fecha) === k);
     const ingresos = ingReg + (!sueldoReg && k >= mesClave(e.creado) ? netoMes : 0);
     datos.push({ etiqueta: nombreMes(+k.slice(5) - 1, true), valores: [Math.round(ingresos), Math.round(gastos)] });
@@ -34,7 +34,7 @@ export default {
     const alertas = calcularAlertas(e, ctx.fiscal, hoy).slice(0, 5);
     const cats = CATEGORIAS.map((c) => ({ c, g: r.porCategoria[c.id] || 0, p: r.presupuesto[c.id] || 0 }))
       .filter((x) => x.g > 0 || x.p > 0).sort((a, b) => (b.p ? b.g / b.p : b.g ? 9 : 0) - (a.p ? a.g / a.p : a.g ? 9 : 0)).slice(0, 6);
-    const saldo = e.cuentas.filter((c) => c.tipo !== 'credito').reduce((a, c) => a + saldoCuenta(c, e.movimientos), 0);
+    const saldo = sumar(e.cuentas.filter((c) => c.tipo !== 'credito'), (c) => saldoCuenta(c, e.movimientos));
     const prox = proximosPagos(e, hoy, 15).slice(0, 3);
     const hayMovs = e.movimientos.length > 0;
     return `

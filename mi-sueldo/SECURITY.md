@@ -18,13 +18,20 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - **Sin dependencias.** Todo el código es propio (JavaScript sin librerías ni CDN), así que no hay paquetes de terceros con vulnerabilidades.
 - **Política de seguridad de contenido (CSP) estricta:** solo se ejecutan scripts del propio sitio, sin scripts en línea, sin `eval`, sin iframes, sin objetos incrustados y sin envío de formularios a otros sitios.
 - **Contra XSS:** todo texto que escribe el usuario o que viene de un archivo importado se escapa antes de mostrarse.
-- **Importaciones validadas:** los respaldos y presupuestos compartidos se validan contra un esquema (tipos, fechas, ids, longitudes, límites por colección y claves peligrosas como `__proto__`) **antes** de reemplazar tus datos. Los archivos tienen un límite de 10 MB.
+- **Importaciones validadas:** los respaldos y presupuestos compartidos se validan contra un esquema (tipos, fechas, ids, longitudes, límites por colección y claves peligrosas como `__proto__`) **antes** de reemplazar tus datos. Límites de tamaño revisados antes de leer: respaldos 20 MB; CSV, Excel y PDF 10 MB; fotos 15 MB. Un respaldo de una versión más nueva de la app se rechaza.
 - **Bloqueo con PIN:** cierra cualquier ventana abierta, y la espera tras 5 intentos fallidos sigue aunque se recargue la página; crece hasta 1 hora.
 - **Pruebas:** cada defensa se comprueba con pruebas de ataque automáticas antes de publicar. Por seguridad, esas pruebas no se publican.
 - **CSV seguro:** al exportar, las celdas que empiezan con `=`, `+`, `-` o `@` se neutralizan para que Excel o Sheets no las ejecuten como fórmula.
 - **Cifrado estándar:** los respaldos y presupuestos compartidos se cifran con AES-GCM de 256 bits; la llave se deriva de tu contraseña con PBKDF2-SHA256 (310,000 iteraciones). El PIN se guarda como hash PBKDF2 con sal y se compara en tiempo constante.
 
 ## Riesgos conocidos (y por qué)
+
+- **Qué queda visible sin cifrar.** Quien copie la base de datos del navegador o use el equipo desbloqueado puede ver, sin descifrar nada:
+  - en IndexedDB, el registro `meta`: los **nombres de los perfiles**, cuál está activo y **si hay PIN**;
+  - las claves de los registros (cuántos perfiles hay) y el **tamaño** de cada registro cifrado, que da una idea aproximada de cuántos movimientos tienes;
+  - el registro `modo-llave` (si la llave es del dispositivo o está protegida con PIN);
+  - en `localStorage`: el **tema** elegido (`ms-tema`) y el **número de intentos de PIN fallidos** con su espera (`ms-pin-intentos`).
+  - **No** se ven montos, conceptos, cuentas, metas, deudas ni el modo simple o detallado: todo eso va cifrado dentro de cada perfil. Si un nombre de perfil te parece sensible, usa uno genérico.
 
 - **El PIN bloquea la pantalla, no cifra los datos guardados.** Alguien con acceso al teléfono desbloqueado y conocimientos técnicos podría leer la base de datos del navegador. Protege tu teléfono con bloqueo del sistema. Los respaldos exportados sí van cifrados si pones contraseña.
 - **Si olvidas la contraseña de un respaldo cifrado, no se puede recuperar.** Es intencional: nadie más tiene la llave.
@@ -118,3 +125,12 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - Al importar un respaldo, una factura con estado desconocido o en un movimiento que no es gasto se descarta (`normalizarFactura` en `sanear.js`).
 - En el Excel, los textos van como celdas de texto, nunca como fórmulas.
 - No se envía nada fuera del dispositivo; las facturas quedan cifradas igual que el resto de los datos.
+
+## Revisión registrada (25/12/2026, v1.10.1: correcciones de la auditoría y plan de tarjeta automático)
+- **Guardado:** si IndexedDB falla (por ejemplo `QuotaExceededError`), aparece un aviso fijo en el encabezado que no se quita solo; desaparece al volver a guardar bien. Ya no quedan promesas rechazadas sin manejar. El respaldo se puede descargar aunque guardar falle (toma de memoria el perfil activo). El aviso se pinta con texto fijo y `textContent` (sin HTML del error).
+- **Respaldos:** el tamaño (máx. 20 MB) se revisa **antes** de leer el archivo; un JSON incompleto o con `version` desconocida se rechaza antes de tocar los datos actuales.
+- **Fechas de PDF:** una fecha sin año que queda más de 31 días después de la fecha completa más reciente del documento se toma del año anterior (estados que cruzan de diciembre a enero).
+- **Montos:** las sumas de movimientos y saldos se hacen en centavos enteros (`sumar`, `aCentavos`); el esquema guardado no cambia.
+- **Tarjetas:** un gasto con tarjeta de crédito puede marcarse «a meses sin intereses» (plazos de una lista fija); se guarda en sus compras a meses con `movimientoId` (id validado al importar) y, si hay plan, suma la mensualidad solo a los meses en que se cobra (`sumadoAlPlan`, solo `true` al importar). En el plan «Yo decido cada mes», cambiar un mes rellena solo los siguientes. Todo se calcula en el dispositivo; sin red.
+- **Qué queda visible sin cifrar:** documentado arriba y en «¿Qué pasa con mis archivos?».
+- Sin dependencias nuevas, sin red, CSP sin cambios, sin secretos ni datos personales (solo datos ficticios en pruebas). 93/93 pruebas y 16/16 ataques bloqueados.

@@ -1,7 +1,7 @@
 // Cálculos financieros puros: saldos, tarjetas, recurrentes, metas, deudas y crédito.
-import { redondear as r2, sumarDias, sumarMeses, difDias, deISO, aISO, diasDelMes, uid, mesClave } from './format.js';
+import { redondear as r2, sumar, sumarDias, sumarMeses, difDias, deISO, aISO, diasDelMes, uid, mesClave } from './format.js';
 import { PERIODOS } from './fiscal.js';
-import { montoPropio } from './presupuesto.js';
+import { montoPropio, categoria } from './presupuesto.js';
 
 // ---------------- Cuentas ----------------
 const ico = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
@@ -169,6 +169,98 @@ export function revisarPlanManual({ revolvente, tasa = 0, obligatorias = [0], pa
   const bajos = s.filas.filter((f) => f.pago + 0.005 < f.mensualidades).map((f) => f.n);
   return { ok: s.falta <= 0.5 && s.sobra <= 0.5, falta: s.falta, sobra: s.sobra, suma, necesario: r2(suma + s.falta - s.sobra), intereses: s.intereses, mesesBajos: bajos, filas: s.filas };
 }
+/**
+ * Rellena los meses del plan DESPUÉS del mes k para que el plan termine en 0 (deuda total + intereses, si hay tasa).
+ * Los meses 0..k no se tocan: al cambiar un mes, solo se recalculan los siguientes.
+ * Cada mes rellenado lleva el mismo pago, pero nunca menos que las mensualidades de compras a meses que toquen.
+ * Si los meses anteriores ya cubren la deuda, los siguientes quedan en 0.
+ */
+export function rellenarPlan({ revolvente, tasa = 0, obligatorias = [0], pagos, desde }) {
+  const k = Math.max(-1, Math.min(pagos.length - 1, Math.round(+desde)));
+  const fijos = pagos.slice(0, k + 1).map((p) => (Number.isFinite(+p) && +p > 0 ? r2(+p) : 0));
+  const resto = pagos.length - fijos.length;
+  if (resto <= 0) return fijos;
+  const obl = obligatorias.length ? obligatorias : [0];
+  const armar = (x) => [...fijos, ...Array.from({ length: resto }, (_, j) => r2(Math.max(x, obl[fijos.length + j] || 0)))];
+  if (simularTarjeta(revolvente, tasa, obl, [...fijos, ...Array(resto).fill(0)]).falta <= 0.005) return [...fijos, ...Array(resto).fill(0)];
+  let lo = 0, hi = r2(revolvente + obl.reduce((a, x) => a + x, 0)) * 2 + 1;
+  for (let v = 0; v < 60; v++) { const mid = (lo + hi) / 2; if (simularTarjeta(revolvente, tasa, obl, armar(mid)).falta > 0.005) lo = mid; else hi = mid; }
+  const res = armar(Math.ceil(hi * 100) / 100);
+  if (simularTarjeta(revolvente, tasa, obl, res).falta > 0.5) return res; // con ese plazo no alcanza a terminar (intereses)
+  return cuadrar(revolvente, tasa, obl, res);
+}
+
+/** Plazos de compras a meses que se ofrecen. */
+export const PLAZOS_MSI = [3, 6, 9, 12, 13, 15, 18, 24, 36, 48];
+
+/**
+ * Corte en que entra una compra hecha en «fecha» y mes en que se paga ('aaaa-mm', el de la fecha límite).
+ * Una compra hecha el mismo día del corte entra en ese corte.
+ */
+export function corteDeCompra(cuenta, fecha) {
+  const corteDia = +cuenta.diaCorte || 1, limiteDia = +cuenta.diaLimite || 20;
+  const d = deISO(fecha);
+  let corte = fechaConDia(d.getFullYear(), d.getMonth(), corteDia);
+  if (corte < fecha) corte = fechaConDia(d.getFullYear(), d.getMonth() + 1, corteDia);
+  const c = deISO(corte);
+  let limite = fechaConDia(c.getFullYear(), c.getMonth(), limiteDia);
+  if (limite <= corte) limite = fechaConDia(c.getFullYear(), c.getMonth() + 1, limiteDia);
+  return { corte, mesCorte: mesClave(corte), mesPago: mesClave(limite) };
+}
+
+/**
+ * Suma (signo 1) o resta (signo -1) una compra al plan de pagos guardado de una tarjeta. Devuelve un plan nuevo.
+ * compra: { monto, meses (1 = de contado), tasa, fecha }. Cada mensualidad se suma al mes en que se paga;
+ * los meses anteriores a ese no cambian. Si la compra termina después del plan, el plan se alarga (máx. 120 meses).
+ */
+export function sumarCompraAlPlan(plan, cuenta, compra, signo = 1) {
+  if (!plan || !Array.isArray(plan.pagos) || !plan.desde) return plan;
+  const n = Math.max(1, Math.min(120, Math.round(+compra.meses || 1)));
+  const monto = r2(+compra.monto || 0);
+  if (!(monto > 0)) return plan;
+  const tasa = +compra.tasa || 0;
+  const mens = n === 1 ? monto : (tasa ? pagoFijo(monto, tasa, n, { iva: true }).pago : r2(monto / n));
+  const { mesPago } = corteDeCompra(cuenta, compra.fecha);
+  const pagos = plan.pagos.slice();
+  let total = 0;
+  for (let k = 0; k < n; k++) {
+    // Sin intereses, la última mensualidad absorbe los centavos para que la suma sea exacta.
+    const v = !tasa && k === n - 1 ? r2(monto - mens * (n - 1)) : mens;
+    const idx = mesesEntre(plan.desde, mesPago) + k;
+    if (idx < 0 || idx >= 120) continue;
+    while (pagos.length <= idx) pagos.push(0);
+    pagos[idx] = r2(Math.max(0, pagos[idx] + signo * v));
+    total = r2(total + v);
+  }
+  while (signo < 0 && pagos.length > 1 && pagos[pagos.length - 1] === 0) pagos.pop();
+  return { ...plan, pagos, ...(Number.isFinite(+plan.total) ? { total: r2(Math.max(0, +plan.total + signo * total)) } : {}) };
+}
+
+/**
+ * Refleja un gasto con tarjeta de crédito en la tarjeta (dentro de store.cambiar):
+ * signo 1: si es a meses (meses > 1) lo agrega a sus compras a meses y, si la tarjeta tiene plan, suma lo que toca a cada mes.
+ * signo -1: deshace lo anterior (al borrar, deshacer o editar el gasto).
+ */
+export function compraEnTarjeta(st, m, signo = 1, meses = 1, { alPlan = true } = {}) {
+  const t = st.cuentas.find((c) => c.id === m.cuentaId && c.tipo === 'credito');
+  if (!t || m.tipo !== 'gasto') return;
+  if (signo > 0) {
+    const n = PLAZOS_MSI.includes(+meses) ? +meses : 1;
+    if (n > 1) (t.comprasMeses ||= []).push({ id: uid(), nombre: (m.nota || categoria(m.categoria)?.nombre || 'Compra').slice(0, 40), monto: m.monto, meses: n, tasa: 0, pagadas: 0, mesInicio: corteDeCompra(t, m.fecha).mesCorte, fecha: m.fecha, incluida: true, movimientoId: m.id });
+    if (t.plan && alPlan) { t.plan = sumarCompraAlPlan(t.plan, t, { monto: m.monto, meses: n, fecha: m.fecha }, 1); m.sumadoAlPlan = true; } else delete m.sumadoAlPlan;
+  } else {
+    const c = (t.comprasMeses || []).find((x) => x.movimientoId === m.id);
+    if (c) t.comprasMeses = t.comprasMeses.filter((x) => x !== c);
+    if (m.sumadoAlPlan && t.plan) t.plan = sumarCompraAlPlan(t.plan, t, { monto: m.monto, meses: c?.meses || 1, tasa: c?.tasa || 0, fecha: m.fecha }, -1);
+    delete m.sumadoAlPlan;
+  }
+}
+/** Plazo (meses) de la compra a meses ligada a un gasto, o 1 si fue de contado. */
+export function mesesDeCompra(st, m) {
+  const t = st.cuentas.find((c) => c.id === m.cuentaId);
+  return (t?.comprasMeses || []).find((x) => x.movimientoId === m.id)?.meses || 1;
+}
+
 /** Pago del plan que toca en un mes ('aaaa-mm') o null si ese mes no está en el plan. */
 export function pagoDelPlan(plan, mes) {
   if (!plan || !plan.desde || !Array.isArray(plan.pagos)) return null;
@@ -186,7 +278,7 @@ export function ventanaPago(cuenta, mes) {
 /** Pagos hechos a una tarjeta en el periodo de pago de un mes (transferencias o abonos recibidos). */
 export function pagadoEnPeriodo(cuenta, movimientos, mes) {
   const { corte, limite } = ventanaPago(cuenta, mes);
-  return r2(movimientos.filter((m) => m.fecha > corte && m.fecha <= limite && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id))).reduce((a, m) => a + m.monto, 0));
+  return sumar(movimientos.filter((m) => m.fecha > corte && m.fecha <= limite && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id))));
 }
 
 /** Saldo de una cuenta. En tarjetas de crédito un saldo negativo es lo que debes. */
@@ -218,9 +310,8 @@ export function infoTarjeta(cuenta, movimientos, hoy) {
   const cc = new Date(c.getFullYear(), c.getMonth() + 1, 1);
   const proximoCorte = fechaConDia(cc.getFullYear(), cc.getMonth(), corteDia);
   const deudaAlCorte = Math.max(0, -saldoCuenta(cuenta, movimientos, ultimoCorte));
-  const pagosDespues = movimientos
-    .filter((m) => m.fecha > ultimoCorte && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id)))
-    .reduce((a, m) => a + m.monto, 0);
+  const pagosDespues = sumar(movimientos
+    .filter((m) => m.fecha > ultimoCorte && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id)))); // suma en centavos
   return {
     ultimoCorte, proximoCorte, fechaLimite,
     deudaActual: Math.max(0, -saldoCuenta(cuenta, movimientos)),

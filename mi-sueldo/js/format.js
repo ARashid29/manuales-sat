@@ -15,6 +15,18 @@ export function pct(n, dec = 0) { return `${(Number.isFinite(+n) ? +n : 0).toFix
 
 export function redondear(n, dec = 2) { const f = 10 ** dec; return Math.round((+n + Number.EPSILON) * f) / f; }
 
+/** Pesos a centavos enteros (420.5 → 42050). Lo que no es número cuenta como 0. */
+export function aCentavos(x) { const v = +x; return Number.isFinite(v) ? Math.round((v + Math.sign(v) * Number.EPSILON) * 100) : 0; }
+/**
+ * Suma montos en centavos enteros y devuelve pesos: sumar([0.1, 0.2]) === 0.3 (no 0.30000000000000004).
+ * f elige el monto de cada elemento; por omisión, el número mismo o su campo «monto».
+ */
+export function sumar(lista, f = (m) => (typeof m === 'number' ? m : m?.monto)) {
+  let c = 0;
+  for (const m of lista || []) c += aCentavos(f(m));
+  return c / 100;
+}
+
 /** Convierte texto capturado ("$1,234.50", "1234,5", "1.234,50") a número. Devuelve NaN si no es válido. */
 export function parseMonto(txt) {
   if (typeof txt === 'number') return txt;
