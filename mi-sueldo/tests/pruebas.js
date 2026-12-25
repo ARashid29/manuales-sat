@@ -20,6 +20,7 @@ import { validarPaquetePresupuesto } from '../js/familia.js';
 import { rendimientoEstimado, aplicarRendimientos, estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, simularTarjeta, pagoDelPlan, esDeuda } from '../js/finanzas.js';
 import { leerEstadoCuenta, primeraFecha } from '../js/estado-cuenta.js';
 import { leerTicket, montoFinal } from '../js/ticket.js';
+import { normalizarFactura, gastosConFactura, filtrarFacturas, resumenFacturas, deducibleEnEfectivo } from '../js/facturas.js';
 import { movimientosDePDF, fechaInicial, textoDeRenglones } from '../js/pdf-movimientos.js';
 import { CATEGORIA_PENDIENTE, categoria } from '../js/presupuesto.js';
 
@@ -404,6 +405,32 @@ export async function correr(cargar, informar = () => {}) {
     const R = (s) => ({ piezas: [{ s, x: 0, x2: 10 }] });
     igual(movimientosDePDF([R('Hola'), R('Sin montos 01/01/2026')]).length, 0);
     const t0 = Date.now(); movimientosDePDF(Array.from({ length: 6000 }, (_, i) => R('01/01/2026 ' + '9'.repeat(400) + ' 1.00'))); verdad(Date.now() - t0 < 2000);
+  });
+
+  await prueba('Facturas: normaliza, filtra por estado/cuenta/mes/categoría y resume', () => {
+    igual(normalizarFactura({ estado: 'otro' }), null); igual(normalizarFactura(null), null);
+    const f = normalizarFactura({ estado: 'pedida', emisor: '  Farmacia\u0007 X ', folio: 'abc-123<script>', deducible: 'sí' });
+    igual(JSON.stringify(f), JSON.stringify({ estado: 'pedida', emisor: 'Farmacia X', folio: 'ABC-123SCRIPT' }));
+    const movs = [
+      { id: 'a', tipo: 'gasto', monto: 100, fecha: '2026-11-03', cuentaId: 'tdc', categoria: 'salud', factura: { estado: 'pedir', deducible: true } },
+      { id: 'b', tipo: 'gasto', monto: 50.5, fecha: '2026-12-01', cuentaId: 'efe', categoria: 'salud', factura: { estado: 'recibida', deducible: true } },
+      { id: 'c', tipo: 'gasto', monto: 10, fecha: '2026-12-02', cuentaId: 'tdc', categoria: 'super' },
+      { id: 'd', tipo: 'ingreso', monto: 999, fecha: '2026-12-02', cuentaId: 'tdc', categoria: 'sueldo', factura: { estado: 'pedir' } }];
+    const l = gastosConFactura(movs);
+    igual(l.map((m) => m.id).join(','), 'b,a');
+    igual(filtrarFacturas(l, { cuenta: 'tdc' }).length, 1); igual(filtrarFacturas(l, { mes: '2026-12' })[0].id, 'b');
+    igual(filtrarFacturas(l, { estado: 'pedir', categoria: 'salud' })[0].id, 'a'); igual(filtrarFacturas(l, { estado: 'pedida' }).length, 0);
+    const r = resumenFacturas(l); igual(r.total, 150.5); igual(r.pedir.n, 1); igual(r.recibida.monto, 50.5); igual(r.deducible, 150.5);
+    const cuentas = [{ id: 'efe', tipo: 'efectivo' }, { id: 'tdc', tipo: 'credito' }];
+    verdad(deducibleEnEfectivo(movs[1], cuentas)); verdad(!deducibleEnEfectivo(movs[0], cuentas));
+  });
+  await prueba('Facturas: un respaldo con factura inválida o en un ingreso se limpia', () => {
+    const e = normalizarEstado({ movimientos: [
+      { id: 'x1', tipo: 'gasto', monto: 5, fecha: '2026-12-01', factura: { estado: 'recibida', emisor: 'A'.repeat(500), folio: '=HYPERLINK(1)' } },
+      { id: 'x2', tipo: 'gasto', monto: 5, fecha: '2026-12-01', factura: { estado: 'hackeado' } },
+      { id: 'x3', tipo: 'ingreso', monto: 5, fecha: '2026-12-01', factura: { estado: 'pedir' } }] }, estadoInicial());
+    igual(e.movimientos[0].factura.emisor.length, 80); igual(e.movimientos[0].factura.folio, 'HYPERLINK1');
+    verdad(!('factura' in e.movimientos[1])); verdad(!('factura' in e.movimientos[2]));
   });
 
   return resultados;

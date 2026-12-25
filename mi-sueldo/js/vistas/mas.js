@@ -8,12 +8,16 @@ import { alternarModo } from '../app.js';
 const AVANZADAS = new Set(['simulador', 'prestaciones', 'comparador', 'credito', 'retos', 'familia']);
 
 const SECCIONES = [
-  ['Tu dinero', [
-    ['cuentas', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#account_balance"></use></svg>', 'Mis cuentas y tarjetas', 'Saldos, transferencias y fechas de corte'],
+  ['Cuentas y próximos pagos', [
+    ['cuentas', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#account_balance"></use></svg>', 'Mis cuentas y tarjetas', 'Ahorros, deudas, transferencias y fechas de corte'],
     ['recordatorios', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#notifications"></use></svg>', 'Próximos pagos', 'Lista de pagos y exportar a calendario'],
-    ['calculadora', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#calculate"></use></svg>', 'Calculadora de sueldo', 'Bruto ↔ neto con ISR e IMSS'],
-    ['importar', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg>', 'Importar estado de cuenta', 'CSV de cualquier banco'],
+    ['facturas', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#receipt_long"></use></svg>', 'Mis facturas', 'Las que pediste o te faltan, por tarjeta y fecha'],
+    ['importar', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg>', 'Importar estado de cuenta', 'PDF, Excel o CSV de tu banco'],
+  ]],
+  ['Presupuesto', [
+    ['presupuesto', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#pie_chart"></use></svg>', 'Mi presupuesto', 'Cuánto toca a cada categoría'],
     ['hormiga', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#coffee"></use></svg>', 'Gastos hormiga y tickets', 'Foto de tickets y lo pequeño que suma al año'],
+    ['calculadora', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#calculate"></use></svg>', 'Calculadora de sueldo', 'Bruto ↔ neto con ISR e IMSS'],
   ]],
   ['Planea', [
     ['simulador', '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#alt_route"></use></svg>', 'Simulador "¿y si…?"', 'Aumento, pago extra o nuevo gasto'],

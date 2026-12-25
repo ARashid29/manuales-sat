@@ -1,6 +1,8 @@
 // Limpieza defensiva de datos que vienen de fuera (respaldos, presupuestos compartidos).
 // Aunque toda vista escapa al pintar, aquí se normalizan tipos, ids y longitudes.
 
+import { normalizarFactura } from './facturas.js';
+
 const CAMPOS_ID = new Set(['id', 'cuentaId', 'cuentaDestinoId', 'categoria', 'metaId', 'deudaId', 'activo', 'objetivo', 'tipo', 'frecuencia', 'periodicidad']);
 const RE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const IDS_PROHIBIDOS = new Set(['__proto__', 'constructor', 'prototype', 'hasOwnProperty', 'toString', 'valueOf', 'isPrototypeOf']);
@@ -111,6 +113,7 @@ export function normalizarEstado(e, base) {
   e.cuentas = e.cuentas.filter(conId);
   if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
   e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
+  for (const m of e.movimientos) { if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
   e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
   e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
   e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);

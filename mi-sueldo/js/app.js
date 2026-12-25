@@ -22,6 +22,7 @@ const RUTAS = {
   seguridad: ['seguridad', 'mas'],
   importar: ['importar', 'mas'],
   hormiga: ['hormiga', 'mas'],
+  facturas: ['facturas', 'mas'],
   simulador: ['simulador', 'mas'],
   prestaciones: ['prestaciones', 'mas'],
   comparador: ['comparador', 'mas'],

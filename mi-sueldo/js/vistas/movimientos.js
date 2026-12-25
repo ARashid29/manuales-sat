@@ -5,6 +5,7 @@ import { $, $$, abrirDialogo, toast, confirmar, errorCampo, vacio } from '../ui.
 import { CATEGORIAS, CATEGORIAS_INGRESO, CATEGORIA_PENDIENTE, categoria, montoPropio } from '../presupuesto.js';
 import { periodoDesplazado, nombrePeriodo } from '../periodos.js';
 import { FRECUENCIAS, avanzarFecha, aplicarRecurrentes } from '../finanzas.js';
+import { ESTADOS_FACTURA, normalizarFactura } from '../facturas.js';
 
 let desplazamiento = 0, filtro = 'todos', busqueda = '';
 
@@ -17,7 +18,7 @@ function itemMov(e, m) {
   const ico = m.tipo === 'transferencia' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#swap_horiz"></use></svg>' : c.ico;
   return `<li><span aria-hidden="true" style="font-size:1.5rem">${ico}</span>
     <button type="button" class="crece col" data-editar="${esc(m.id)}" style="background:none;border:0;text-align:left;color:inherit;font:inherit;padding:0;min-height:44px">
-      <strong>${esc(titulo)}</strong><span class="chico">${m.tipo === 'transferencia' ? 'Transferencia' : esc(c.nombre)} · ${esc(nombreCuenta(e, m.cuentaId))}${m.recurrenteId ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>' : ''}${m.compartido ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#group"></use></svg>' : ''}</span>
+      <strong>${esc(titulo)}</strong><span class="chico">${m.tipo === 'transferencia' ? 'Transferencia' : esc(c.nombre)} · ${esc(nombreCuenta(e, m.cuentaId))}${m.recurrenteId ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#repeat"></use></svg>' : ''}${m.compartido ? ' · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#group"></use></svg>' : ''}${m.factura ? ` · <svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#receipt_long"></use></svg><span class="sr"> Factura ${esc(ESTADOS_FACTURA[m.factura.estado]?.nombre || '')}</span>` : ''}</span>
     </button>
     <span class="monto ${m.tipo === 'ingreso' ? 'pos' : m.tipo === 'gasto' ? 'neg' : ''}">${signo}${mxn(m.monto)}</span></li>`;
 }
@@ -36,7 +37,7 @@ export default {
     const q = normalizar(busqueda);
     let movs = e.movimientos.filter((m) => (filtro === 'todos' || m.tipo === filtro.replace(/s$/, '')));
     movs = q
-      ? movs.filter((m) => normalizar(`${m.nota} ${categoria(m.categoria).nombre} ${m.monto}`).includes(q))
+      ? movs.filter((m) => normalizar(`${m.nota} ${categoria(m.categoria).nombre} ${m.monto} ${m.factura?.emisor || ''} ${m.factura?.folio || ''}`).includes(q))
       : movs.filter((m) => m.fecha >= p.inicio && m.fecha <= p.fin);
     const gastos = movs.filter((m) => m.tipo === 'gasto').reduce((a, m) => a + montoPropio(m), 0);
     const ingresos = movs.filter((m) => m.tipo === 'ingreso').reduce((a, m) => a + m.monto, 0);
@@ -102,13 +103,26 @@ export function abrirRegistro(opc = {}) {
         <div class="cats">${(tipo === 'gasto' ? [...CATEGORIAS, ...(mov?.categoria === CATEGORIA_PENDIENTE.id ? [CATEGORIA_PENDIENTE] : [])] : CATEGORIAS_INGRESO).map((c) => `<button type="button" class="opcion" data-accion="cat" data-cat="${esc(c.id)}" aria-pressed="${(mov?.categoria || opc.categoria) === c.id}"><span class="ico" aria-hidden="true">${c.ico}</span>${esc(c.nombre)}</button>`).join('')}</div>
       `}
       <details style="margin-top:1rem" ${mov || opc.abrirOpciones ? 'open' : ''}>
-        <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, nota, repetir)</summary>
+        <summary style="min-height:44px;display:flex;align-items:center;cursor:pointer">Más opciones (fecha, cuenta, nota, factura, repetir)</summary>
         <label for="r-fecha">Fecha</label>
         <input id="r-fecha" name="fecha" type="date" value="${mov?.fecha || opc.fecha || hoyISO()}">
         ${tipo !== 'transferencia' ? `<label for="r-cuenta">Cuenta</label>
         <select id="r-cuenta" name="cuentaId">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaDef ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>` : ''}
         <label for="r-nota">Nota <span class="ayuda">Opcional. Ej. "Tacos", "Renta de mayo"</span></label>
         <input id="r-nota" name="nota" value="${esc(mov?.nota || opc.nota || '')}" maxlength="80" autocomplete="off">
+        ${tipo === 'gasto' ? (() => { const f = mov?.factura || (opc.factura ? { estado: opc.factura } : null); return `
+        <fieldset class="fac-campos"><legend>Factura</legend>
+          <label for="r-fac">¿Pediste factura?</label>
+          <select id="r-fac" name="facEstado"><option value="">No la necesito</option>${Object.entries(ESTADOS_FACTURA).map(([k, v]) => `<option value="${k}" ${f?.estado === k ? 'selected' : ''}>${v.opcion}</option>`).join('')}</select>
+          <div class="fac-extra" ${f ? '' : 'hidden'}>
+            <label for="r-emisor">Negocio o RFC <span class="ayuda">Opcional</span></label>
+            <input id="r-emisor" name="facEmisor" value="${esc(f?.emisor || '')}" maxlength="80" autocomplete="off">
+            <label for="r-folio">Folio fiscal (UUID) <span class="ayuda">Opcional; viene en la factura</span></label>
+            <input id="r-folio" name="facFolio" value="${esc(f?.folio || '')}" maxlength="40" autocomplete="off" spellcheck="false">
+            <label class="check"><input type="checkbox" name="facDeducible" ${f?.deducible ? 'checked' : ''}> Es deducible (médico, dentista, lentes, colegiatura…)</label>
+          </div>
+          ${!mov ? '<p class="chico">Elige esto antes de tocar la categoría: al tocarla se guarda.</p>' : ''}
+        </fieldset>`; })() : ''}
         ${!mov && tipo !== 'transferencia' ? `<label for="r-rep">Repetir</label>
         <select id="r-rep" name="repetir"><option value="">No se repite</option>${Object.entries(FRECUENCIAS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select>
         <span class="ayuda">Úsalo para renta, servicios o suscripciones: se anotará solo en cada fecha.</span>` : ''}
@@ -143,6 +157,7 @@ export function abrirRegistro(opc = {}) {
     if (tipo === 'transferencia') nuevo.cuentaDestinoId = d.cuentaDestinoId;
     if (mov?.recurrenteId) nuevo.recurrenteId = mov.recurrenteId;
     if (mov?.importado) nuevo.importado = mov.importado;
+    if (tipo === 'gasto' && d.facEstado) { const f = normalizarFactura({ estado: d.facEstado, emisor: d.facEmisor, folio: d.facFolio, deducible: !!d.facDeducible }); if (f) nuevo.factura = f; }
     if (d.compartido) {
       const entre = personas.filter((p) => d['entre_' + p]);
       if (entre.length) { nuevo.compartido = { pagoPor: d.pagoPor, entre }; nuevo.miParte = entre.includes(personas[0]) ? redondear(monto / entre.length) : 0; }
@@ -167,6 +182,7 @@ export function abrirRegistro(opc = {}) {
 
   const dlg = abrirDialogo(html(), {
     etiqueta: 'Registrar movimiento',
+    alAbrir: (d) => d.addEventListener('change', (ev) => { if (ev.target.name === 'facEstado') { const x = $('.fac-extra', d); if (x) x.hidden = !ev.target.value; } }),
     onSubmit: (_d, form, dlg2) => { guardar(form, dlg2); return false; },
     onAccion: async (accion, el, dlg2) => {
       const form = $('#f-reg', dlg2);

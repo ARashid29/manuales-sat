@@ -439,3 +439,29 @@ dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
   .cuentas-split > [role="tabpanel"][hidden] { display: block !important; } /* en escritorio se ven las dos */
   .cuentas-split > .tarjeta { margin: 0; }
 }
+
+/* Facturas */
+.fac-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1rem; }
+.fac-estado { display: flex; flex-direction: column; align-items: flex-start; gap: .125rem; margin: 0; border: 2px solid transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 88px; }
+.fac-estado .grande { font-size: clamp(1.25rem, 6vw, 1.75rem); }
+.fac-estado[aria-pressed="true"] { border-color: var(--primario); }
+.fac-item { flex-wrap: wrap; align-items: flex-start; }
+.fac-item .monto { white-space: nowrap; }
+.fac-acc { flex-basis: 100%; display: flex; justify-content: flex-end; align-items: center; gap: .5rem; }
+.fac-chips { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .25rem; }
+.fac-chips .chip { font-size: .875rem; }
+.chip.fac-pedir { background: color-mix(in srgb, var(--rojo) 20%, transparent); }
+.chip.fac-pedida { background: color-mix(in srgb, var(--primario) 22%, transparent); }
+.chip.fac-recibida { background: color-mix(in srgb, var(--verde) 22%, transparent); }
+.chip.fac-alerta { background: color-mix(in srgb, var(--rojo) 30%, transparent); }
+.fac-filtros summary { min-height: 44px; display: flex; align-items: center; gap: .5rem; cursor: pointer; font-weight: 700; }
+.fac-lista h2 { gap: .5rem; }
+.fac-campos { margin-top: .75rem; }
+@media (max-width: 400px) { .fac-estado { padding: .625rem; } }
+@media (min-width: 1024px) {
+  .fac-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1rem; align-items: start; }
+  .fac-filtros { position: sticky; top: 1rem; margin: 0; }
+  .fac-lista { margin: 0; }
+  .fac-grid { grid-column: 1 / -1; }
+}
+.fac-resumen, .fac-grid { grid-column: 1 / -1; }

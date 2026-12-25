@@ -5,6 +5,7 @@ import { CATEGORIAS, CATEGORIA_PENDIENTE, GRUPOS, categoria, montoPropio, totale
 import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
 import { resumenPeriodo } from './resumen.js';
+import { ESTADOS_FACTURA, gastosConFactura, deducibleEnEfectivo } from './facturas.js';
 import { TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado, estadoCompraMeses, pagadoEnPeriodo, mesesEntre } from './finanzas.js';
 
 const L = (i) => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
@@ -171,6 +172,15 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
       T(nombreCuenta(m.cuentaId)), { v: m.tipo === 'gasto' ? -montoPropio(m) : m.monto, s: m.tipo === 'gasto' ? EST.rojo : m.tipo === 'ingreso' ? EST.verde : EST.moneda }, T(`${m.nota || ''}${m.estimado ? ' (estimado)' : ''}`)], k));
   });
   hojas.push({ nombre: 'Movimientos', anchos: [13, 14, 24, 20, 15, 44], filas: fMov, fijarFila: 4, combinar: ['A1:F1', 'A2:F2'], altoFilas: { 1: 28, 2: 30 } });
+
+  // ---------- 7. Facturas ----------
+  const fac = gastosConFactura(e.movimientos);
+  if (fac.length) {
+    const fFa = encabezado('Facturas', 'Gastos con factura: tarjeta o cuenta, fecha y categoría de cada una. Filtra por estado con las herramientas de Excel.', ['Fecha', 'Concepto', 'Categoría', 'Tarjeta o cuenta', 'Monto', 'Estado', 'Negocio o RFC', 'Folio fiscal', 'Deducible']);
+    fac.forEach((m, k) => fFa.push(alterna([{ v: m.fecha, s: EST.fecha }, T(m.nota || categoria(m.categoria).nombre), T(categoria(m.categoria).nombre), T(nombreCuenta(m.cuentaId)), $(m.monto),
+      T(ESTADOS_FACTURA[m.factura.estado].nombre), T(m.factura.emisor || ''), T(m.factura.folio || ''), T(m.factura.deducible ? (deducibleEnEfectivo(m, e.cuentas) ? 'Sí (pagado en efectivo: no deducible)' : 'Sí') : 'No')], k)));
+    hojas.push({ nombre: 'Facturas', anchos: [13, 28, 20, 20, 15, 12, 26, 40, 22], filas: fFa, fijarFila: 4, combinar: ['A1:I1', 'A2:I2'], altoFilas: { 1: 28, 2: 30 } });
+  }
 
   return crearXLSX(hojas, { titulo: 'Mi Sueldo · Finanzas' });
 }
