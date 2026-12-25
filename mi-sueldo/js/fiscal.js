@@ -2,12 +2,28 @@
 // Funciones puras: reciben la configuración (config/2026.json) como parámetro. Es una ESTIMACIÓN.
 import { redondear as r2, mxn, pct } from './format.js';
 
+// paso: cada cuántos días (desde un día de pago conocido); meses: cada cuántos meses. comun: se muestra primero.
+// Los periodos de más de un mes se calculan con su equivalente mensual (estimación).
 export const PERIODOS = {
-  semanal: { nombre: 'Semanal', dias: 7, porMes: 30.4 / 7 },
-  catorcenal: { nombre: 'Catorcenal', dias: 14, porMes: 30.4 / 14 },
-  quincenal: { nombre: 'Quincenal', dias: 15.2, porMes: 2 },
-  mensual: { nombre: 'Mensual', dias: 30.4, porMes: 1 },
+  diario: { nombre: 'Diario', dias: 1, porMes: 30.4, paso: 1 },
+  semanal: { nombre: 'Semanal', dias: 7, porMes: 30.4 / 7, paso: 7, comun: true },
+  decenal: { nombre: 'Decenal (cada 10 días)', dias: 10, porMes: 3.04, paso: 10 },
+  catorcenal: { nombre: 'Catorcenal', dias: 14, porMes: 30.4 / 14, paso: 14, comun: true },
+  quincenal: { nombre: 'Quincenal', dias: 15.2, porMes: 2, comun: true },
+  mensual: { nombre: 'Mensual', dias: 30.4, porMes: 1, meses: 1, comun: true },
+  bimestral: { nombre: 'Bimestral (cada 2 meses)', dias: 60.8, porMes: 1 / 2, meses: 2 },
+  trimestral: { nombre: 'Trimestral (cada 3 meses)', dias: 91.2, porMes: 1 / 3, meses: 3 },
+  cuatrimestral: { nombre: 'Cuatrimestral (cada 4 meses)', dias: 121.6, porMes: 1 / 4, meses: 4 },
+  semestral: { nombre: 'Semestral (cada 6 meses)', dias: 182.4, porMes: 1 / 6, meses: 6 },
 };
+/** Qué dato extra pide cada periodicidad para saber los días de pago. */
+export function datoDePago(per) {
+  const p = PERIODOS[per] || {};
+  if (per === 'diario') return 'ninguno';
+  if (per === 'quincenal') return 'quincena';
+  if (per === 'mensual') return 'dia';
+  return p.paso || p.meses ? 'ancla' : 'ninguno';
+}
 
 export const aMensual = (monto, per) => (+monto || 0) * PERIODOS[per].porMes;
 export const dePeriodoMensual = (montoMensual, per) => (+montoMensual || 0) / PERIODOS[per].porMes;

@@ -1,5 +1,5 @@
 // Bienvenida en 3 pasos: sueldo y periodicidad, bruto o neto, objetivo.
-import { PERIODOS, brutoANeto, netoABruto } from '../fiscal.js';
+import { PERIODOS, brutoANeto, netoABruto, datoDePago } from '../fiscal.js';
 import { mxn, esc, parseMonto, hoyISO } from '../format.js';
 import { $, errorCampo, legal } from '../ui.js';
 import * as store from '../store.js';
@@ -29,7 +29,9 @@ export default {
           <label for="b-salario">¿Cuánto te pagan cada vez? <span class="ayuda">Escribe el monto de un pago, sin centavos si quieres.</span></label>
           <input id="b-salario" name="salario" inputmode="decimal" autocomplete="off" placeholder="Ej. 7,500" value="${esc(borrador.salario)}" required autofocus>
           <fieldset><legend style="margin-top:1rem">¿Cada cuándo te pagan?</legend>
-            <div class="opciones">${Object.entries(PERIODOS).map(([k, v]) => `<label class="opcion"><input type="radio" name="periodicidad" value="${k}" ${borrador.periodicidad === k ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}</div>
+            <div class="opciones">${Object.entries(PERIODOS).filter(([, v]) => v.comun).map(([k, v]) => `<label class="opcion"><input type="radio" name="periodicidad" value="${k}" ${borrador.periodicidad === k ? 'checked' : ''}>${esc(v.nombre)}</label>`).join('')}
+              <label class="opcion"><input type="radio" name="periodicidad" value="otra" ${PERIODOS[borrador.periodicidad] && !PERIODOS[borrador.periodicidad].comun ? 'checked' : ''}>Otra</label></div>
+            <div id="b-otra" hidden><label for="b-per-otra">¿Cuál?</label><select id="b-per-otra" name="perOtra">${Object.entries(PERIODOS).filter(([, v]) => !v.comun).map(([k, v]) => `<option value="${k}" ${borrador.periodicidad === k ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select></div>
           </fieldset>
           <div id="b-extra"></div>
           <div class="acciones"><button class="btn bloque">Siguiente</button></div>
@@ -75,8 +77,12 @@ export default {
     const extra = $('#b-extra', raiz);
     const pintarExtra = () => {
       if (!extra) return;
-      const per = form.periodicidad.value;
-      if (per === 'semanal' || per === 'catorcenal') {
+      const otra = form.periodicidad.value === 'otra', bo = $('#b-otra', raiz);
+      if (bo) bo.hidden = !otra;
+      const per = otra ? form.perOtra.value : form.periodicidad.value;
+      if (datoDePago(per) === 'ninguno') {
+        extra.innerHTML = '<p class="chico" style="margin-top:.75rem">Te pagan todos los días.</p>';
+      } else if (datoDePago(per) === 'ancla') {
         extra.innerHTML = `<label for="b-ancla">¿Qué día fue tu último pago? <span class="ayuda">Lo usamos para saber cuándo te vuelven a pagar.</span></label><input type="date" id="b-ancla" name="fechaAncla" value="${esc(borrador.fechaAncla || hoyISO())}" max="${hoyISO()}">`;
       } else if (per === 'mensual') {
         extra.innerHTML = `<label for="b-dia">¿Qué día del mes te pagan?</label><select id="b-dia" name="diaPagoMensual">${Array.from({ length: 30 }, (_, i) => i + 1).map((d) => `<option value="${d}" ${+borrador.diaPagoMensual === d ? 'selected' : ''}>${d === 30 ? 'Último día del mes' : 'Día ' + d}</option>`).join('')}</select>`;
@@ -88,6 +94,8 @@ export default {
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(form));
+      if (d.periodicidad === 'otra') d.periodicidad = d.perOtra;
+      delete d.perOtra;
       if (paso === 1) {
         const m = parseMonto(d.salario);
         if (!(m > 0)) return errorCampo(form.salario, 'Escribe tu sueldo con números, por ejemplo 7500.');

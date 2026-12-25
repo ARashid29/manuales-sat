@@ -2,7 +2,7 @@
 import * as store from '../store.js';
 import { esc, parseMonto, hoyISO, mxn } from '../format.js';
 import { toast, errorCampo, legal } from '../ui.js';
-import { PERIODOS, netoDelUsuario } from '../fiscal.js';
+import { PERIODOS, netoDelUsuario, datoDePago } from '../fiscal.js';
 import { aplicarTema } from '../app.js';
 
 export default {
@@ -48,8 +48,11 @@ export default {
     const f = raiz.querySelector('#f-aj'), extra = raiz.querySelector('#aj-extra');
     const pintarExtra = () => {
       const per = f.periodicidad.value, c = e.config;
-      extra.innerHTML = per === 'semanal' || per === 'catorcenal'
-        ? `<label for="aj-a">Fecha de un día de pago reciente</label><input id="aj-a" type="date" name="fechaAncla" value="${esc(c.fechaAncla || hoyISO())}">`
+      const dato = datoDePago(per);
+      extra.innerHTML = dato === 'ancla'
+        ? `<label for="aj-a">Fecha de un día de pago reciente</label><input id="aj-a" type="date" name="fechaAncla" value="${esc(c.fechaAncla || hoyISO())}" max="${hoyISO()}">`
+        : dato === 'ninguno'
+          ? '<p class="chico" style="margin-top:.5rem">Te pagan todos los días.</p>'
         : per === 'mensual'
           ? `<label for="aj-d">Día de pago</label><select id="aj-d" name="diaPagoMensual">${Array.from({ length: 30 }, (_, i) => i + 1).map((d) => `<option value="${d}" ${+c.diaPagoMensual === d ? 'selected' : ''}>${d === 30 ? 'Último día del mes' : 'Día ' + d}</option>`).join('')}</select>`
           : '<p class="chico" style="margin-top:.5rem">Días de pago: 15 y último día de cada mes.</p>';

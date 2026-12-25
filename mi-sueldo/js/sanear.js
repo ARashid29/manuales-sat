@@ -39,8 +39,9 @@ const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa
 const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio']);
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 export const LIMITES = { movimientos: 100000, cuentas: 200, recurrentes: 500, metas: 200, deudas: 200, reducir: 500 };
+const FRECUENCIAS_OK = ['semanal', 'catorcenal', 'quincenal', 'mensual', 'bimestral', 'trimestral', 'cuatrimestral', 'semestral', 'anual'];
 const ENUMS = {
-  periodicidad: ['semanal', 'catorcenal', 'quincenal', 'mensual'],
+  periodicidad: ['diario', 'semanal', 'decenal', 'catorcenal', 'quincenal', 'mensual', 'bimestral', 'trimestral', 'cuatrimestral', 'semestral'],
   tipo: ['neto', 'bruto'], modo: ['simple', 'detallado'], zona: ['general', 'zlfn'], objetivo: ['ahorrar', 'deudas', 'controlar'],
 };
 
@@ -70,6 +71,7 @@ export function normalizarEstado(e, base) {
   }
   for (const k of Object.keys(base.config)) if (e.config[k] === undefined || e.config[k] === null) e.config[k] = base.config[k];
   for (const [k, vals] of Object.entries(ENUMS)) if (!vals.includes(e.config[k])) e.config[k] = base.config[k];
+  for (const r of e.recurrentes) if (r && !FRECUENCIAS_OK.includes(r.frecuencia)) r.frecuencia = 'mensual';
   if (!esFechaISO(e.config.fechaAncla)) e.config.fechaAncla = base.config.fechaAncla;
   e.config.diaPagoMensual = Math.min(31, Math.max(1, Math.round(e.config.diaPagoMensual) || 30));
   e.nombre = typeof e.nombre === 'string' && e.nombre ? e.nombre : base.nombre;

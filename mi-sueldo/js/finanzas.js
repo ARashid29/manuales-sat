@@ -53,13 +53,19 @@ export function infoTarjeta(cuenta, movimientos, hoy) {
 }
 
 // ---------------- Recurrentes ----------------
-export const FRECUENCIAS = { semanal: 'Cada semana', quincenal: 'Cada quincena', mensual: 'Cada mes', anual: 'Cada año' };
+export const FRECUENCIAS = {
+  semanal: 'Cada semana', catorcenal: 'Cada 14 días', quincenal: 'Cada quincena', mensual: 'Cada mes',
+  bimestral: 'Cada 2 meses (bimestral)', trimestral: 'Cada 3 meses (trimestral)', cuatrimestral: 'Cada 4 meses (cuatrimestral)',
+  semestral: 'Cada 6 meses (semestral)', anual: 'Cada año',
+};
+// Meses entre pagos (las demás frecuencias van por días)
+const MESES_FREC = { mensual: 1, bimestral: 2, trimestral: 3, cuatrimestral: 4, semestral: 6, anual: 12 };
 export function avanzarFecha(iso, frecuencia) {
   switch (frecuencia) {
     case 'semanal': return sumarDias(iso, 7);
+    case 'catorcenal': return sumarDias(iso, 14);
     case 'quincenal': return sumarDias(iso, 15);
-    case 'anual': return sumarMeses(iso, 12);
-    default: return sumarMeses(iso, 1);
+    default: return sumarMeses(iso, MESES_FREC[frecuencia] || 1);
   }
 }
 /** Registra los movimientos recurrentes vencidos. Modifica el estado. Devuelve cuántos agregó. */
@@ -77,7 +83,10 @@ export function aplicarRecurrentes(e, hoy) {
   return n;
 }
 export function costoMensualRecurrente(r) {
-  return { semanal: r.monto * 52 / 12, quincenal: r.monto * 2, mensual: r.monto, anual: r.monto / 12 }[r.frecuencia] ?? r.monto;
+  if (r.frecuencia === 'semanal') return r.monto * 52 / 12;
+  if (r.frecuencia === 'catorcenal') return r.monto * 26 / 12;
+  if (r.frecuencia === 'quincenal') return r.monto * 2;
+  return r.monto / (MESES_FREC[r.frecuencia] || 1);
 }
 
 /** Próximos pagos: recurrentes de gasto, fechas límite de tarjetas y deudas con día de pago. */

@@ -1,7 +1,18 @@
 // "Modo quincena": calcula los periodos de pago según la periodicidad del usuario. Funciones puras.
 import { deISO, aISO, sumarDias, difDias, diasDelMes, fecha } from './format.js';
+import { PERIODOS } from './fiscal.js';
 
-const PASO = { semanal: 7, catorcenal: 14 };
+const paso = (per) => PERIODOS[per]?.paso || 14;
+
+/** Pagos cada k meses, el mismo día del mes que el pago de referencia (fechaAncla). */
+function pagoCadaMeses(config, iso, k, siguiente) {
+  const anc = deISO(config.fechaAncla || iso), diaA = anc.getDate(), base0 = anc.getFullYear() * 12 + anc.getMonth();
+  const fechaDe = (i) => { const t = base0 + i, y = Math.floor(t / 12), m = t % 12; return aISO(new Date(y, m, Math.min(diaA, diasDelMes(y, m)))); };
+  const d = deISO(iso), mi = d.getFullYear() * 12 + d.getMonth() - base0;
+  let i = mi - (((mi % k) + k) % k);
+  if (fechaDe(i) > iso) i -= k;
+  return fechaDe(siguiente ? i + k : i);
+}
 
 function diaPagoMensual(config, y, m) {
   const ult = diasDelMes(y, m), d = +config.diaPagoMensual || 30;
@@ -25,9 +36,11 @@ export function pagoAnteriorOIgual(config, iso) {
       return aISO(new Date(p.getFullYear(), p.getMonth(), diaPagoMensual(config, p.getFullYear(), p.getMonth())));
     }
     default: {
-      const n = PASO[config.periodicidad] || 14, ancla = config.fechaAncla || iso;
-      const k = Math.floor(difDias(ancla, iso) / n);
-      return sumarDias(ancla, k * n);
+      const k = PERIODOS[config.periodicidad]?.meses;
+      if (k > 1) return pagoCadaMeses(config, iso, k, false);
+      const n = paso(config.periodicidad), ancla = config.fechaAncla || iso;
+      const j = Math.floor(difDias(ancla, iso) / n);
+      return sumarDias(ancla, j * n);
     }
   }
 }
@@ -48,8 +61,11 @@ export function pagoSiguiente(config, iso) {
       const p = new Date(y, m + 1, 1);
       return aISO(new Date(p.getFullYear(), p.getMonth(), diaPagoMensual(config, p.getFullYear(), p.getMonth())));
     }
-    default:
-      return sumarDias(pagoAnteriorOIgual(config, iso), PASO[config.periodicidad] || 14);
+    default: {
+      const k = PERIODOS[config.periodicidad]?.meses;
+      if (k > 1) return pagoCadaMeses(config, iso, k, true);
+      return sumarDias(pagoAnteriorOIgual(config, iso), paso(config.periodicidad));
+    }
   }
 }
 
@@ -77,5 +93,5 @@ export function periodoDesplazado(config, iso, n) {
 export function enPeriodo(iso, p) { return iso >= p.inicio && iso <= p.fin; }
 
 export function nombrePeriodo(per) {
-  return { semanal: 'semana', catorcenal: 'catorcena', quincenal: 'quincena', mensual: 'mes' }[per] || 'periodo';
+  return { diario: 'día', semanal: 'semana', decenal: 'decena', catorcenal: 'catorcena', quincenal: 'quincena', mensual: 'mes', bimestral: 'bimestre', trimestral: 'trimestre', cuatrimestral: 'cuatrimestre', semestral: 'semestre' }[per] || 'periodo';
 }

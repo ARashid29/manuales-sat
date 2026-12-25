@@ -3,7 +3,7 @@
 import { brutoANeto, netoABruto } from '../js/fiscal.js';
 import { propuesta, totalesPorGrupo, semaforo, validarPorcentajes, gastoPorCategoria } from '../js/presupuesto.js';
 import { periodoDe } from '../js/periodos.js';
-import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida } from '../js/finanzas.js';
+import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida, costoMensualRecurrente, avanzarFecha } from '../js/finanzas.js';
 import { cifrar, descifrar, hashPIN, verificarPIN, paqueteACodigo, codigoAPaquete } from '../js/cripto.js';
 import { parseCSV, filaEncabezado, sugerirMapeo, convertirFilas, detectarOrdenFecha, categorizar, aprenderRegla, marcarDuplicados, movimientosACSV } from '../js/csv.js';
 import { detectarHormiga } from '../js/hormiga.js';
@@ -95,6 +95,29 @@ export async function correr(cargar, informar = () => {}) {
   await prueba('Semanal con ancla 04/12/2026: el 24/12 pertenece al periodo 18/12–24/12', () => {
     const p = periodoDe({ periodicidad: 'semanal', fechaAncla: '2026-12-04' }, '2026-12-24');
     igual(p.inicio, '2026-12-18'); igual(p.proximoPago, '2026-12-25');
+  });
+  await prueba('Bimestral con último pago 30/11/2026: el 24/12 cae en 30/11–29/01 y el próximo pago es el 30/01/2027', () => {
+    const p = periodoDe({ periodicidad: 'bimestral', fechaAncla: '2026-11-30' }, '2026-12-24');
+    igual(p.inicio, '2026-11-30'); igual(p.proximoPago, '2027-01-30');
+  });
+  await prueba('Trimestral con ancla 31/03/2026: junio paga el 30 (mes corto); el 15/06 sigue en el periodo de marzo', () => {
+    const p = periodoDe({ periodicidad: 'trimestral', fechaAncla: '2026-03-31' }, '2026-06-15');
+    igual(p.inicio, '2026-03-31'); igual(p.proximoPago, '2026-06-30');
+  });
+  await prueba('Decenal con ancla 04/12/2026: el 24/12 es día de pago y el siguiente es el 03/01/2027', () => {
+    const p = periodoDe({ periodicidad: 'decenal', fechaAncla: '2026-12-04' }, '2026-12-24');
+    igual(p.inicio, '2026-12-24'); igual(p.proximoPago, '2027-01-03');
+  });
+  await prueba('Sueldo bimestral: el neto es el doble del mensual equivalente', () => {
+    verdad(Math.abs(brutoANeto(30000, 'bimestral', cfg).neto - 2 * brutoANeto(15000, 'mensual', cfg).neto) < 0.03);
+    verdad(Math.abs(brutoANeto(90000, 'semestral', cfg).neto - 6 * brutoANeto(15000, 'mensual', cfg).neto) < 0.05);
+  });
+  await prueba('Recurrentes: costo mensual de bimestral, catorcenal y semestral; fecha trimestral', () => {
+    igual(costoMensualRecurrente({ monto: 1200, frecuencia: 'bimestral' }), 600);
+    igual(costoMensualRecurrente({ monto: 1200, frecuencia: 'catorcenal' }), 2600);
+    igual(costoMensualRecurrente({ monto: 6000, frecuencia: 'semestral' }), 1000);
+    igual(avanzarFecha('2026-01-15', 'trimestral'), '2026-04-15');
+    verdad(generarICS([{ uid: 'b', fecha: '2027-01-05', titulo: 'Luz', frecuencia: 'bimestral' }]).includes('RRULE:FREQ=MONTHLY;INTERVAL=2'));
   });
 
   // ------------------------------------------------------------------
