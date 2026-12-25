@@ -44,3 +44,6 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 
 ## Revisión registrada (25/12/2026, v1.6.0: pestañas y avisos)
 - Pestañas ARIA y secciones plegables nativas; textos de aviso con `toast` (escapado). Sin red, sin dependencias y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
+
+## Revisión registrada (25/12/2026, v1.7.0: más periodicidades y frecuencias)
+- Nuevos valores de periodicidad y de frecuencia validados contra listas cerradas al importar un respaldo (los desconocidos se corrigen). Sin red, sin dependencias y la CSP no cambió. Pruebas: 66/66 y 16/16 ataques bloqueados.
