@@ -1,8 +1,9 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.8.2';
+const VERSION = 'v1.9.0';
 const CACHE = 'mi-sueldo-' + VERSION;
 const CACHE_OCR = 'ocr-tesseract-7.0.0'; // cambia solo si se actualiza Tesseract
+const CACHE_PDF = 'pdfjs-6.5.438'; // cambia solo si se actualiza pdf.js
 
 const ARCHIVOS = [
   './',
@@ -32,7 +33,7 @@ const ARCHIVOS = [
   './js/presupuesto.js',
   './js/resumen.js',
   './js/alertas.js',
-  './js/finanzas.js', './js/xlsx.js', './js/estado-cuenta.js', './js/exportar-excel.js', './js/ticket.js', './js/ocr.js',
+  './js/finanzas.js', './js/xlsx.js', './js/estado-cuenta.js', './js/exportar-excel.js', './js/ticket.js', './js/ocr.js', './js/pdf.js', './js/pdf-movimientos.js',
   './js/cripto.js',
   './js/csv.js',
   './js/hormiga.js',
@@ -75,7 +76,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
     const claves = await caches.keys();
-    await Promise.all(claves.filter((k) => (k.startsWith('mi-sueldo-') && k !== CACHE) || (k.startsWith('ocr-tesseract-') && k !== CACHE_OCR)).map((k) => caches.delete(k)));
+    await Promise.all(claves.filter((k) => (k.startsWith('mi-sueldo-') && k !== CACHE) || (k.startsWith('ocr-tesseract-') && k !== CACHE_OCR) || (k.startsWith('pdfjs-') && k !== CACHE_PDF)).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -97,9 +98,10 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // Motor de lectura de tickets (Tesseract.js, varios MB): caché propia que sobrevive a las actualizaciones de la app
-  if (new URL(req.url).pathname.includes('/vendor/tesseract/')) {
+  const ruta = new URL(req.url).pathname;
+  if (ruta.includes('/vendor/tesseract/') || ruta.includes('/vendor/pdfjs/')) {
     e.respondWith((async () => {
-      const c = await caches.open(CACHE_OCR);
+      const c = await caches.open(ruta.includes('/vendor/pdfjs/') ? CACHE_PDF : CACHE_OCR);
       const hit = await c.match(req, { ignoreSearch: true });
       if (hit) return hit;
       const resp = await fetch(req);

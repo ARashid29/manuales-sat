@@ -408,3 +408,11 @@ dialog .acciones > .btn.peligro[disabled] { opacity: .55; cursor: wait; }
 }
 /* Íconos de quitar en listas: rojos y apartados del ícono vecino (editar, pausar) */
 .icono-btn.quitar { color: var(--rojo); margin-left: .5rem; }
+
+/* «¿Qué pasa con mis archivos?» */
+.btn-duda { gap: .375rem; }
+.puntos-archivos li { align-items: flex-start; gap: .75rem; }
+.puntos-archivos .ico-punto { color: var(--primario); font-size: 1.25rem; padding-top: .125rem; }
+.fila-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem .75rem; }
+.fila-titulo h1 { margin: 0; }
+.fila-titulo { margin-bottom: 1rem; }

@@ -1,11 +1,12 @@
-// Asistente para importar estados de cuenta: CSV o Excel de cualquier banco y el resumen (PDF copiado) de tarjetas.
+// Asistente para importar estados de cuenta: CSV, Excel o PDF de cualquier banco y el resumen (PDF) de tarjetas.
 import * as store from '../store.js';
 import { mxn, esc, fecha, uid, hoyISO, mesClave, sumarMeses, pct } from '../format.js';
 import { leerXLSX } from '../xlsx.js';
 import { leerEstadoCuenta } from '../estado-cuenta.js';
 import { saldoCuenta, infoTarjeta } from '../finanzas.js';
 import { agregarCompraMeses } from './cuentas.js';
-import { toast, leerArchivo, legal } from '../ui.js';
+import { toast, leerArchivo, legal, botonArchivos, pedirTexto, abrirDialogo } from '../ui.js';
+import { movimientosDePDF, textoDeRenglones } from '../pdf-movimientos.js';
 import { parseCSV, filaEncabezado, sugerirMapeo, detectarOrdenFecha, convertirFilas, categorizar, aprenderRegla, marcarDuplicados } from '../csv.js';
 import { CATEGORIAS, CATEGORIAS_INGRESO } from '../presupuesto.js';
 
@@ -58,20 +59,44 @@ function construirRevision(e) {
   revision.forEach((r) => { r.categoriaAuto = r.categoria; });
 }
 
+const SIN_TEXTO = 'Ese PDF es una imagen escaneada y no tiene texto. Descarga el estado de cuenta digital desde tu banca en línea.';
+
+/** Abre un PDF mostrando el avance; pide la contraseña si la tiene (no se guarda). Devuelve renglones o null. */
+async function leerPDF(archivo) {
+  const dlg = abrirDialogo(`<h2>Leyendo tu PDF</h2><p id="pdf-etapa" aria-live="polite">Abriendo el archivo…</p><progress id="pdf-prog" max="100" value="0" style="width:100%"></progress>
+    <p class="chico">Se lee en tu dispositivo. La primera vez se descarga el lector de PDF (unos 1.7 MB) desde esta misma app.</p>`, { centro: true });
+  try {
+    const { renglonesDePDF } = await import('../pdf.js');
+    const r = await renglonesDePDF(archivo, {
+      pedirContrasena: (incorrecta) => pedirTexto(incorrecta ? 'Contraseña incorrecta' : 'Este PDF tiene contraseña', {
+        etiqueta: 'Contraseña del PDF', tipo: 'password', ok: 'Abrir',
+        ayuda: (incorrecta ? 'Revísala e inténtalo de nuevo. ' : '') + 'Suele ser tu RFC, tu fecha de nacimiento o los últimos dígitos de tu tarjeta; revisa el correo de tu banco. No se guarda.',
+        atributos: 'autocomplete="off" maxlength="128"',
+      }),
+      alProgreso: (p) => { const pr = dlg.querySelector('#pdf-prog'); if (pr) { pr.value = Math.round(p * 100); dlg.querySelector('#pdf-etapa').textContent = `Leyendo páginas… ${Math.round(p * 100)} %`; } },
+    });
+    return r;
+  } catch (err) {
+    toast(err?.message && err.message.length < 140 ? err.message : 'No pudimos leer ese PDF.');
+    return null;
+  } finally { if (dlg.open) dlg.close(); }
+}
+
 export default {
   titulo: 'Importar estado de cuenta',
   render(e) {
     if (tdc) { const v = vistaTarjeta(e); if (v) return v; }
     cuentaId = cuentaId && e.cuentas.some((c) => c.id === cuentaId) ? cuentaId : (e.cuentas.find((c) => c.tipo === 'debito') || e.cuentas[0])?.id;
     const pasos = `<div class="pasos" aria-label="Paso ${paso} de 3">${[1, 2, 3].map((i) => `<span class="${i <= paso ? 'activo' : ''}"></span>`).join('')}</div>`;
-    if (paso === 1) return `<h1>Importar estado de cuenta</h1>${pasos}
+    if (paso === 1) return `<div class="fila-titulo"><h1>Importar estado de cuenta</h1>${botonArchivos()}</div>${pasos}
       <div class="tarjeta">
-        <h2>${ICO('receipt_long')} Movimientos (CSV o Excel)</h2>
-        <p>Descarga de tu banca en línea los movimientos en <strong>CSV</strong> o <strong>Excel (.xlsx)</strong> y elígelo aquí. El archivo se lee en tu teléfono y no se envía a ningún lado.</p>
+        <h2>${ICO('receipt_long')} Movimientos (PDF, Excel o CSV)</h2>
+        <p>Elige el estado de cuenta que descargas de tu banca en línea: <strong>PDF</strong>, <strong>Excel (.xlsx)</strong> o <strong>CSV</strong>. Se lee en tu dispositivo y no se envía a ningún lado.</p>
         <label for="imp-cta">¿A qué cuenta pertenecen?</label>
         <select id="imp-cta">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaId ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
-        <label for="imp-arch">Archivo CSV o Excel</label>
-        <input id="imp-arch" type="file" accept=".csv,text/csv,.txt,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <div class="acciones"><button type="button" class="btn" id="imp-elegir">${ICO('upload_file')} Elegir archivo</button></div>
+        <input id="imp-arch" hidden aria-label="Archivo PDF, Excel o CSV" type="file" accept=".pdf,application/pdf,.csv,text/csv,.txt,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+        <p class="chico detalle">En un PDF buscamos los renglones que empiezan con fecha y tienen montos; las columnas (cargo, abono, saldo) se toman de su posición en la página. En el siguiente paso puedes corregirlas.</p>
         <details style="margin-top:1rem"><summary style="min-height:44px;display:flex;align-items:center">O pega el texto del CSV</summary>
           <label for="imp-txt" class="sr">Texto CSV</label><textarea id="imp-txt" rows="6" placeholder="Fecha,Concepto,Cargo,Abono"></textarea>
           <button type="button" class="btn sec2" id="imp-pegar" style="margin-top:.5rem">Usar este texto</button></details>
@@ -80,12 +105,15 @@ export default {
       <div class="tarjeta">
         <h2>${ICO('credit_card')} Resumen de tarjeta de crédito (PDF)</h2>
         ${e.cuentas.some((c) => c.tipo === 'credito') ? `
-        <p>Abre el PDF de tu estado de cuenta, selecciona todo el texto (Ctrl + A o «Seleccionar todo»), cópialo y pégalo aquí. Leemos la fecha de corte, la fecha límite, los pagos y tus compras a meses (por ejemplo «4 de 12»).</p>
+        <p>Sube el PDF de tu estado de cuenta. Leemos la fecha de corte, la fecha límite, los pagos y tus compras a meses (por ejemplo «4 de 12»).</p>
         <label for="tdc-cta">Tarjeta</label>
         <select id="tdc-cta">${e.cuentas.filter((c) => c.tipo === 'credito').map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
-        <label for="tdc-txt">Texto del estado de cuenta</label><textarea id="tdc-txt" rows="6" maxlength="200000" placeholder="Pega aquí el texto copiado del PDF"></textarea>
-        <div class="acciones"><button type="button" class="btn sec2" id="tdc-leer">Leer resumen</button></div>
-        <p class="chico detalle">El texto se analiza en tu dispositivo con reglas de búsqueda (etiquetas como «Fecha de corte» o «Pago para no generar intereses»). No se guarda el texto, solo lo que tú marques. Si tu PDF es una imagen escaneada no tendrá texto para copiar.</p>`
+        <div class="acciones"><button type="button" class="btn" id="tdc-pdf">${ICO('upload_file')} Subir PDF</button></div>
+        <input id="tdc-arch" type="file" accept=".pdf,application/pdf" hidden>
+        <details style="margin-top:.75rem"><summary style="min-height:44px;display:flex;align-items:center">O pega el texto del PDF</summary>
+        <label for="tdc-txt" class="sr">Texto del estado de cuenta</label><textarea id="tdc-txt" rows="6" maxlength="200000" placeholder="Pega aquí el texto copiado del PDF"></textarea>
+        <div class="acciones"><button type="button" class="btn sec2" id="tdc-leer">Leer resumen</button></div></details>
+        <p class="chico detalle">El texto se analiza en tu dispositivo con reglas de búsqueda (etiquetas como «Fecha de corte» o «Pago para no generar intereses»). No se guarda el PDF ni su texto, solo lo que tú marques. Si tu PDF es una imagen escaneada no tiene texto: descarga el estado de cuenta digital desde tu banca en línea.</p>`
         : '<p>Primero agrega tu tarjeta en <a href="#/cuentas">Mis cuentas</a>; después podrás leer aquí su estado de cuenta.</p>'}
       </div>${legal()}`;
     if (paso === 2) return `<h1>¿Qué es cada columna?</h1>${pasos}
@@ -128,9 +156,27 @@ export default {
       opciones.orden = mapeo.fecha >= 0 ? detectarOrdenFecha(filas.slice(h + 1).map((f) => f[mapeo.fecha])) : 'dmy';
       nombreArchivo = nombre; paso = 2; store.refrescar();
     };
+    const leerResumen = (t) => {
+      const res = leerEstadoCuenta(t);
+      if (!Object.keys(res.datos).length && !res.compras.length) { toast('No encontramos datos de tarjeta en ese estado de cuenta. Revisa que sea el resumen completo.'); return; }
+      tdc = { cuentaId: raiz.querySelector('#tdc-cta').value, res }; store.refrescar(); window.scrollTo(0, 0);
+    };
+    raiz.querySelector('#tdc-arch')?.addEventListener('change', async (ev) => {
+      const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      const r = await leerPDF(f); if (!r) return;
+      const t = textoDeRenglones(r);
+      if (t.trim().length < 20) { toast(SIN_TEXTO); return; }
+      leerResumen(t);
+    });
     raiz.querySelector('#imp-cta')?.addEventListener('change', (ev) => { cuentaId = ev.target.value; });
     raiz.querySelector('#imp-arch')?.addEventListener('change', async (ev) => {
-      const f = ev.target.files[0]; if (!f) return;
+      const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') {
+        const r = await leerPDF(f); if (!r) return;
+        const tabla = movimientosDePDF(r);
+        if (tabla.length < 2) { toast(textoDeRenglones(r).trim().length < 20 ? SIN_TEXTO : 'No encontramos una tabla de movimientos en ese PDF. Si es de tarjeta, usa «Resumen de tarjeta de crédito».'); return; }
+        cargar('', f.name, tabla); return;
+      }
       if (f.size > 5 * 1024 * 1024) { toast('El archivo es muy grande (más de 5 MB).'); return; }
       if (/\.xlsx$/i.test(f.name) || f.type.includes('spreadsheetml')) {
         try { cargar('', f.name, await leerXLSX(await f.arrayBuffer())); } catch (err) { toast(err.message || 'No pudimos leer el Excel. Prueba guardarlo como CSV.'); }
@@ -160,13 +206,14 @@ export default {
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-reiniciar')) { reiniciar(); store.refrescar(); }
+      else if (b.id === 'tdc-pdf') raiz.querySelector('#tdc-arch').click();
+      else if (b.id === 'imp-elegir') raiz.querySelector('#imp-arch').click();
       else if (b.id === 'tdc-leer') {
         const t = raiz.querySelector('#tdc-txt').value;
         if (!t.trim()) { raiz.querySelector('#tdc-txt').focus(); toast('Primero pega el texto de tu estado de cuenta.'); return; }
-        const res = leerEstadoCuenta(t);
-        if (!Object.keys(res.datos).length && !res.compras.length) { toast('No encontramos datos de tarjeta en ese texto. Revisa que sea el estado de cuenta completo.'); return; }
-        tdc = { cuentaId: raiz.querySelector('#tdc-cta').value, res }; store.refrescar(); window.scrollTo(0, 0);
+        leerResumen(t);
       } else if (b.id === 'tdc-ok') {
+
         const marc = (k) => raiz.querySelector(`[data-tdc="${k}"]`)?.checked;
         const { datos, compras } = tdc.res, hoy = hoyISO(), id = tdc.cuentaId;
         let n = 0;

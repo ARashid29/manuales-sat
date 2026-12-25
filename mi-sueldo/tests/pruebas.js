@@ -20,6 +20,7 @@ import { validarPaquetePresupuesto } from '../js/familia.js';
 import { rendimientoEstimado, aplicarRendimientos, estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, simularTarjeta, pagoDelPlan, esDeuda } from '../js/finanzas.js';
 import { leerEstadoCuenta, primeraFecha } from '../js/estado-cuenta.js';
 import { leerTicket, montoFinal } from '../js/ticket.js';
+import { movimientosDePDF, fechaInicial, textoDeRenglones } from '../js/pdf-movimientos.js';
 import { CATEGORIA_PENDIENTE, categoria } from '../js/presupuesto.js';
 
 export async function correr(cargar, informar = () => {}) {
@@ -385,6 +386,24 @@ export async function correr(cargar, informar = () => {}) {
   });
   await prueba('Seguridad v1.8: textos enormes de estado de cuenta se procesan rápido', () => {
     const t0 = Date.now(); leerEstadoCuenta('saldo total ' + '1'.repeat(199000)); leerEstadoCuenta('compra 1 de 12 ' + '1'.repeat(199000)); verdad(Date.now() - t0 < 1000);
+  });
+
+  await prueba('PDF: movimientos con columnas por encabezado (cargo, abono, saldo) y fechas sin año', () => {
+    const R = (...p) => ({ piezas: p.map(([s, x, x2]) => ({ s, x, x2 })) });
+    const ren = [R(['Periodo: 01/11/2026 al 30/11/2026', 40, 300]), R(['Fecha', 40, 67], ['Descripcion', 100, 160], ['Cargos', 370, 400], ['Abonos', 450, 480], ['Saldo', 530, 560]),
+      R(['03/11', 40, 67], ['OXXO', 100, 122], ['45.00', 373, 400], ['955.00', 528, 560]),
+      R(['05 NOV', 40, 72], ['NOMINA', 100, 140], ['15,000.00', 431, 480], ['15,955.00', 511, 560]),
+      R(['Total de cargos', 100, 180], ['45.00', 373, 400])];
+    const f = movimientosDePDF(ren);
+    igual(f[0].join('|'), 'Fecha|Concepto|Cargo|Abono|Saldo'); igual(f.length, 3);
+    igual(f[1].join('|'), '03/11/2026|OXXO|45.00||955.00'); igual(f[2].join('|'), '05/11/2026|NOMINA||15000.00|15955.00');
+    igual(fechaInicial('12:30 hola', 2026), null); igual(fechaInicial('31-DIC-26', null).iso, '2026-12-31');
+    verdad(textoDeRenglones(ren).includes('Total de cargos'));
+  });
+  await prueba('PDF: sin tabla de movimientos devuelve vacío y no se cuelga con texto enorme', () => {
+    const R = (s) => ({ piezas: [{ s, x: 0, x2: 10 }] });
+    igual(movimientosDePDF([R('Hola'), R('Sin montos 01/01/2026')]).length, 0);
+    const t0 = Date.now(); movimientosDePDF(Array.from({ length: 6000 }, (_, i) => R('01/01/2026 ' + '9'.repeat(400) + ' 1.00'))); verdad(Date.now() - t0 < 2000);
   });
 
   return resultados;

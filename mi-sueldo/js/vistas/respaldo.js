@@ -1,7 +1,7 @@
 // Respaldo: exportar/importar JSON cifrado (AES-GCM + PBKDF2), CSV de movimientos y borrar todos los datos.
 import * as store from '../store.js';
 import { esc, fecha, hoyISO, difDias } from '../format.js';
-import { abrirDialogo, toast, confirmar, errorCampo, descargar, compartirArchivo, leerArchivo, descargarExcel } from '../ui.js';
+import { abrirDialogo, toast, confirmar, errorCampo, descargar, compartirArchivo, leerArchivo, descargarExcel, botonArchivos } from '../ui.js';
 import { cifrar, descifrar, esCifrado } from '../cripto.js';
 import { movimientosACSV } from '../csv.js';
 import { categoria } from '../presupuesto.js';
@@ -11,7 +11,7 @@ export default {
   render(e) {
     const ult = e.ultimoRespaldo;
     const dias = ult ? difDias(ult.slice(0, 10), hoyISO()) : null;
-    return `<h1>Respaldo de tus datos</h1>
+    return `<div class="fila-titulo"><h1>Respaldo de tus datos</h1>${botonArchivos()}</div>
       <p class="sec">Tus datos viven solo en este teléfono. Si lo pierdes o borras la app, se pierden. Un respaldo los protege.</p>
       <div class="aviso ${dias === null || dias > 30 ? 'amarillo' : 'verde'}">${ult ? `Último respaldo: ${fecha(ult.slice(0, 10))} (hace ${dias} días).` : 'Aún no has hecho ningún respaldo.'} Te recomendamos respaldar una vez al mes; te lo recordaremos en Inicio.</div>
       <section class="tarjeta">

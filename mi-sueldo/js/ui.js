@@ -166,3 +166,33 @@ export function activarPestanas(raiz, alCambiar) {
   });
   return (id) => { const t = tabs.find((x) => x.dataset.pestana === id); if (t) elegir(t, false); };
 }
+
+// ---------- «¿Qué pasa con mis archivos?»: explicación de privacidad al subir archivos ----------
+const ICO_A = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
+/** Botón de duda que abre la explicación. Se coloca junto a cualquier lugar donde se suben archivos. */
+export const botonArchivos = () => `<button type="button" class="btn sec2 chico2 btn-duda" data-archivos>${ICO_A('help')} ¿Qué pasa con mis archivos?</button>`;
+
+export function explicarArchivos() {
+  const punto = (ico, titulo, texto) => `<li><span class="ico-punto" aria-hidden="true">${ICO_A(ico)}</span><div><strong>${titulo}</strong><br><span class="chico">${texto}</span></div></li>`;
+  abrirDialogo(`
+    <h2>¿Qué pasa con tus archivos?</h2>
+    <p class="chico" style="margin-top:0">Aplica a estados de cuenta (PDF, Excel o CSV), fotos de tickets y respaldos.</p>
+    <h3 class="chico" style="margin:1rem 0 .25rem">Al subirlos</h3>
+    <ul class="lista puntos-archivos">
+      ${punto('phone_iphone', 'Se leen en tu dispositivo', 'El archivo se abre aquí mismo. No se sube a internet ni a ningún servidor: nadie más puede verlo, ni nosotros.')}
+      ${punto('lock', 'La contraseña del PDF no se guarda', 'Si tu estado de cuenta tiene contraseña, solo se usa para abrirlo en ese momento.')}
+    </ul>
+    <h3 class="chico" style="margin:1rem 0 .25rem">Después</h3>
+    <ul class="lista puntos-archivos">
+      ${punto('delete', 'El archivo se descarta', 'La app solo toma el texto o los números y suelta el archivo al terminar. Las fotos de tickets tampoco se guardan.')}
+      ${punto('check_circle', 'Solo se guarda lo que confirmas', 'Lo que revisas y aceptas queda en este navegador, en este dispositivo. Puedes bloquear la app con PIN y borrar tus datos cuando quieras.')}
+      ${punto('save', 'Lo que exportas sí es un archivo', 'El Excel y el CSV quedan sin cifrar en tus descargas: guárdalos en un lugar seguro. El respaldo completo va cifrado con tu contraseña.')}
+    </ul>
+    <p class="chico detalle">Los lectores (pdf.js de Mozilla para PDF y Tesseract.js para fotos) vienen dentro de la app. La primera vez se descargan desde esta misma página (unos 1.7 MB y 6 MB) y después funcionan sin internet. No usan servicios externos.</p>
+    <div class="acciones"><button type="button" class="btn" data-cerrar>Entendido</button><button type="button" class="btn sec2" data-cerrar="#/seguridad">Poner un PIN</button><button type="button" class="btn sec2" data-cerrar="#/respaldo">Ver respaldo y borrar datos</button></div>`,
+  {
+    alCerrar: (v) => { if (v === '#/seguridad' || v === '#/respaldo') location.hash = v; },
+    alAbrir: (dlg) => requestAnimationFrame(() => { const c = dlg.querySelector('.contenido'); if (c) c.scrollTop = 0; }), // se lee desde el principio
+  });
+}
+document.addEventListener('click', (ev) => { if (ev.target.closest?.('[data-archivos]')) explicarArchivos(); });

@@ -1,7 +1,7 @@
 // Foto de ticket → gastos «Por clasificar». El usuario decide después a qué categoría va cada parte.
 import * as store from '../store.js';
 import { mxn, esc, fecha, hoyISO, parseMonto, uid } from '../format.js';
-import { abrirDialogo, toast } from '../ui.js';
+import { abrirDialogo, toast, botonArchivos } from '../ui.js';
 import { CATEGORIAS, CATEGORIA_PENDIENTE } from '../presupuesto.js';
 import { leerTicket } from '../ticket.js';
 import { categorizar, aprenderRegla } from '../csv.js';
@@ -22,6 +22,7 @@ export function tarjetaTicket() {
       <button type="button" class="btn sec2" data-tk="tk-galeria">${ICO('upload_file')} Elegir foto</button><input id="tk-galeria" type="file" accept="image/*" hidden>
       <button type="button" class="btn sec2" id="tk-manual">${ICO('edit')} Escribir a mano</button>
     </div>
+    ${botonArchivos()}
     <p class="chico detalle">La foto se lee en tu dispositivo con Tesseract.js (código abierto) y no se guarda ni se envía. La primera vez se descargan unos 6 MB del lector desde esta misma app; después funciona sin internet. Revisa los montos: en papel térmico borroso puede equivocarse.</p>
   </section>`;
 }

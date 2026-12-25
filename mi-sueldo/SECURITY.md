@@ -53,6 +53,19 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - **Datos nuevos validados al importar respaldos:** tipo de cuenta, rendimiento (0–99.99 %), compras a meses (máx. 100 por tarjeta, plazos 1–120) y plan de pagos (máx. 120 pagos).
 - Sin red, sin dependencias nuevas, CSP sin cambios. 74/74 pruebas y 16/16 ataques bloqueados.
 
+## Revisión registrada (25/12/2026, v1.9.0: estados de cuenta en PDF y «¿Qué pasa con mis archivos?»)
+- **Lector de PDF:** pdf.js 6.5.438 de Mozilla (Apache-2.0), copiado sin cambios (solo sin `sourceMappingURL`) del paquete oficial, cuyo sha512 coincide con el registro de npm. Sin avisos de seguridad publicados para esa versión (25/12/2026). La falla conocida de ejecutar código desde un PDF (GHSA-wgrm-67xf-hhpq) solo afecta hasta la 4.1.392. Esta versión no usa `eval` ni `new Function`.
+- **Cómo se abre:** solo se extrae texto. Sin fuentes del PDF en la página (`disableFontFace`), sin formularios XFA, sin WebAssembly (`useWasm: false`) y sin scripts del PDF (la app no usa el visor). El worker se carga desde la app (`worker-src 'self'`). No hay peticiones externas (comprobado).
+- **Límites:** 10 MB, 50 páginas, 20 000 piezas de texto por página y 500 caracteres por pieza. Se comprueba la firma `%PDF-`. Los archivos dañados o escaneados reciben un mensaje claro.
+- **Contraseña:** se pide en un campo de tipo contraseña, se usa solo para abrir el PDF y no se guarda ni se registra.
+- **Datos extraídos:** pasan por el mismo asistente que el CSV (vista previa con `esc()`, revisión y confirmación). Se probó con conceptos como `<img onerror>` y `=HYPERLINK()`: se muestran como texto y el Excel o CSV exportado no los ejecuta.
+- **«¿Qué pasa con mis archivos?»:** explica en lenguaje sencillo que los archivos se leen en el dispositivo, que no se guardan, que la contraseña no se guarda y qué se exporta sin cifrar.
+
+| Archivo | sha256 |
+|---|---|
+| vendor/pdfjs/pdf.min.mjs | 3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440 |
+| vendor/pdfjs/pdf.worker.min.mjs | 1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa |
+
 ## Revisión registrada (25/12/2026, v1.8.1: plan para salir de deudas)
 - Solo cambia el diseño. Los nombres de las deudas se escapan con `esc()`, las cifras pasan por `mxn()` y el método elegido se valida contra una lista (`avalancha` o `bola`) tanto en la vista como al importar respaldos (sanear.js).
 - El recálculo al escribir se hace en el dispositivo; no hay red, dependencias nuevas ni cambios de CSP.
