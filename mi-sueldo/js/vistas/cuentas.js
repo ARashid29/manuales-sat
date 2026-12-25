@@ -99,7 +99,7 @@ export default {
     return `<h1>Mis cuentas</h1>
       <div class="tarjeta rejilla resumen-cuentas">
         <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div></div>
-        <div><span class="sec">Lo que debes</span><div class="grande">${mxn(deuda)}</div></div>
+        <div><span class="sec">Lo que debes</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
         <div><span class="sec">Te queda</span><div class="grande ${total - deuda < 0 ? 'neg' : 'pos'}">${mxn(total - deuda)}</div><span class="chico detalle">Patrimonio neto: lo que tienes menos lo que debes.</span></div>
       </div>
       <div class="cuentas-split">
