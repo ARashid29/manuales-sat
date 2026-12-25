@@ -41,3 +41,6 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - Resumen fijo: se pinta con `textContent` (sin HTML) a partir de cifras ya calculadas en el dispositivo.
 - Explicaciones plegables con `<details>`/`<summary>` nativos y botones flotantes que se esconden al bajar: solo CSS y un detector de desplazamiento pasivo.
 - Sin red, sin dependencias nuevas y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
+
+## Revisión registrada (25/12/2026, v1.6.0: pestañas y avisos)
+- Pestañas ARIA y secciones plegables nativas; textos de aviso con `toast` (escapado). Sin red, sin dependencias y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
