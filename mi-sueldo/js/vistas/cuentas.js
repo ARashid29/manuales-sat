@@ -168,7 +168,7 @@ export function editarCuenta(c = null) {
       </div>
       <div id="c-tc" ${c?.tipo === 'credito' ? '' : 'hidden'}>
         <label for="c-corte">Día de corte <span class="ayuda">Viene en tu estado de cuenta.</span></label><input id="c-corte" name="diaCorte" type="number" min="1" max="31" value="${c?.diaCorte || ''}" placeholder="Ej. 5">
-        <label for="c-lim">Día límite de pago</label><input id="c-lim" name="diaLimite" type="number" min="1" max="31" value="${c?.diaLimite || ''}" placeholder="Ej. 25">
+        <label for="c-lim">Día límite de pago</label><input id="c-lim" name="diaLimite" type="number" min="1" max="31" value="${+c?.diaLimite || ''}" placeholder="Ej. 25">
         <label for="c-lc">Límite de crédito <span class="ayuda">Opcional</span></label><input id="c-lc" name="limiteCredito" inputmode="decimal" value="${c?.limiteCredito || ''}">
         <label for="c-tasa">Tasa de interés anual (%) <span class="ayuda">Opcional, para calcular intereses. Viene en tu contrato.</span></label><input id="c-tasa" name="tasa" inputmode="decimal" value="${c?.tasa || ''}" placeholder="Ej. 60">
       </div>

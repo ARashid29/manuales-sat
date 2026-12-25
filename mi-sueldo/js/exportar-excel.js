@@ -1,7 +1,7 @@
 // Exporta el presupuesto y las finanzas a un Excel por secciones, con los colores de la app (índigo y durazno).
 import { crearXLSX, EST } from './xlsx.js';
 import { hoyISO, mesClave, sumarMeses, nombreMes, redondear as r2 } from './format.js';
-import { CATEGORIAS, GRUPOS, categoria, montoPropio, totalesPorGrupo } from './presupuesto.js';
+import { CATEGORIAS, CATEGORIA_PENDIENTE, GRUPOS, categoria, montoPropio, totalesPorGrupo } from './presupuesto.js';
 import { PERIODOS } from './fiscal.js';
 import { nombrePeriodo } from './periodos.js';
 import { resumenPeriodo } from './resumen.js';
@@ -71,7 +71,7 @@ export function libroDeFinanzas(e, fiscal, hoy = hoyISO()) {
   for (let k = 11; k >= 0; k--) meses.push(mesClave(sumarMeses(`${mesAct}-01`, -k)));
   const primero = e.movimientos.reduce((a, m) => (m.fecha < a ? m.fecha : a), hoy);
   const mostrar = meses.filter((m) => m >= mesClave(primero));
-  const cats = CATEGORIAS.filter((c) => c.grupo);
+  const cats = [...CATEGORIAS.filter((c) => c.grupo), CATEGORIA_PENDIENTE]; // «Por clasificar»: gastos de tickets sin categoría aún
   const cols = ['Mes', 'Ingresos', 'Gastos', 'Diferencia', ...cats.map((c) => c.nombre)];
   const fMes = encabezado('Mes a mes', 'Ingresos, gastos y gasto por categoría de los últimos 12 meses. La diferencia es lo que te quedó (o te faltó).', cols);
   const ini = fMes.length + 1;

@@ -3,6 +3,8 @@
 
 const CAMPOS_ID = new Set(['id', 'cuentaId', 'cuentaDestinoId', 'categoria', 'metaId', 'deudaId', 'activo', 'objetivo', 'tipo', 'frecuencia', 'periodicidad']);
 const RE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const IDS_PROHIBIDOS = new Set(['__proto__', 'constructor', 'prototype', 'hasOwnProperty', 'toString', 'valueOf', 'isPrototypeOf']);
+export const idValido = (v) => typeof v === 'string' && RE_ID.test(v) && !IDS_PROHIBIDOS.has(v);
 const MAX_TEXTO = 500;
 const MAX_LISTA = 100000;
 const MAX_PROF = 12;
@@ -17,7 +19,7 @@ export function sanear(v, clave = '', prof = 0) {
   if (v === null || typeof v === 'boolean') return v;
   if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
   if (typeof v === 'string') {
-    if (CAMPOS_ID.has(clave)) return RE_ID.test(v) ? v : '';
+    if (CAMPOS_ID.has(clave)) return idValido(v) ? v : '';
     return texto(v);
   }
   if (Array.isArray(v)) return v.slice(0, MAX_LISTA).map((x) => sanear(x, '', prof + 1));
@@ -34,10 +36,10 @@ export function sanear(v, clave = '', prof = 0) {
 }
 
 // ---------- Esquema del estado: tipos, fechas, enumeraciones y límites ----------
-const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado', 'rendimiento', 'tope', 'pagadas', 'limiteCredito',
+const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado', 'rendimiento', 'tope', 'pagadas', 'limiteCredito', 'diaLimite',
   'salario', 'otrosIngresosFijos', 'diaPagoMensual', 'miParte', 'antiguedadAnios', 'diasAguinaldo', 'primaVacacionalPct', 'ptuEstimada', 'ingreso', 'plazo']);
 const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio', 'vence']);
-const RE_MES = /^\d{4}-\d{2}$/;
+const RE_MES = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 const TIPOS_CUENTA_OK = ['efectivo', 'debito', 'ahorro', 'credito'];
 const num = (v, min, max, def = 0) => (Number.isFinite(+v) && +v >= min && +v <= max ? +v : def);
 
@@ -52,7 +54,7 @@ function normalizarCuenta(c) {
     c.comprasMeses = Array.isArray(c.comprasMeses) ? c.comprasMeses.filter((x) => x && typeof x === 'object' && !Array.isArray(x)
       && num(x.monto, 0.01, 1e10, 0) > 0 && RE_MES.test(x.mesInicio || '')).slice(0, 100).map((x) => {
       const meses = Math.round(num(x.meses, 1, 120, 1));
-      return { ...x, monto: +x.monto, meses, tasa: num(x.tasa, 0, 199), pagadas: Math.min(meses - 1, Math.round(num(x.pagadas, 0, 120))), incluida: x.incluida !== false };
+      return { ...x, id: idValido(x.id) ? x.id : 'cm' + Math.random().toString(36).slice(2, 12), nombre: (typeof x.nombre === 'string' ? x.nombre : '').slice(0, 60), monto: +x.monto, meses, tasa: num(x.tasa, 0, 199), pagadas: Math.min(meses - 1, Math.round(num(x.pagadas, 0, 120))), incluida: x.incluida !== false };
     }) : [];
   }
   if ('plan' in c) {
@@ -115,6 +117,13 @@ export function normalizarEstado(e, base) {
   for (const d of e.deudas) { if (d.diaPago) d.diaPago = Math.min(31, Math.max(1, Math.round(d.diaPago))); }
   if (!obj(e.presupuesto.porcentajes)) e.presupuesto.porcentajes = structuredClone(base.presupuesto.porcentajes);
   if (!obj(e.presupuesto.montos)) e.presupuesto.montos = {};
+  // Montos y porcentajes del presupuesto: solo números finitos ≥ 0 con claves de id válidas
+  for (const k of ['porcentajes', 'montos']) {
+    const limpio = k === 'porcentajes' ? { ...base.presupuesto.porcentajes } : {};
+    for (const [id, v] of Object.entries(e.presupuesto[k])) if (idValido(id)) limpio[id] = num(v, 0, k === 'porcentajes' ? 100 : 1e10, 0);
+    e.presupuesto[k] = limpio;
+  }
+  for (const c of e.cuentas) { if ('diaLimite' in c) c.diaLimite = Math.round(num(c.diaLimite, 0, 31, 0)) || undefined; }
   if (!Array.isArray(e.familia.personas) || !e.familia.personas.length) e.familia.personas = structuredClone(base.familia.personas);
   e.familia.personas = e.familia.personas.filter((p) => typeof p === 'string').slice(0, 20);
   if (!Array.isArray(e.familia.compartidos)) e.familia.compartidos = [];

@@ -7,15 +7,16 @@ const MESES_EN = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep',
 const sinAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const pad = (n) => String(n).padStart(2, '0');
 
-const RE_DINERO = /-?\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+\.\d{2})(?!\d)/g;
+const RE_DINERO = /(?<![\d.,])-?\$?\s?(\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d{1,12}\.\d{2})(?!\d)/g;
 export function montos(linea) { return [...linea.matchAll(RE_DINERO)].map((m) => +m[1].replace(/,/g, '')); }
 
-const RE_FECHA = /(\d{1,2})\s*(?:[/.-]|\s+de\s+|\s)\s*(\d{1,2}|[a-z]{3,10})\.?\s*(?:[/.-]|\s+de\s+|\s)\s*(\d{4}|\d{2})(?!\d)/;
+const RE_FECHA = /(?<!\d)(\d{1,2})[^\S\n]*(?:[/.-]|[^\S\n]+de[^\S\n]+|[^\S\n])[^\S\n]*(\d{1,2}|[a-z]{3,10})\.?[^\S\n]*(?:[/.-]|[^\S\n]+de[^\S\n]+|[^\S\n])[^\S\n]*(\d{4}|\d{2})(?!\d)/;
 /** Primera fecha que aparezca en el texto. Formatos: 05/12/2026, 05-dic-2026, 5 de diciembre de 2026, 05 DIC 26. */
 export function primeraFecha(t) {
   const s = sinAcentos(t);
   const re = new RegExp(RE_FECHA.source, 'g');
-  for (const m of s.matchAll(re)) {
+  for (let m = re.exec(s); m; m = re.exec(s)) {
+    re.lastIndex = m.index + 1; // permite coincidencias encimadas: un falso positivo no se «come» la fecha real
     let mes = +m[2];
     if (Number.isNaN(mes)) { const p = m[2].slice(0, 3); mes = MESES.indexOf(p) + 1 || MESES_EN.indexOf(p) + 1; }
     let y = +m[3]; if (y < 100) y += 2000;
@@ -55,7 +56,7 @@ const RE_SECCION = /meses sin intereses|compras? a meses|\bmsi\b|diferid|plan(?:
  */
 export function leerEstadoCuenta(texto) {
   const crudo = String(texto || '').slice(0, MAX_TEXTO).replace(/\r/g, '');
-  const lineas = crudo.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean).slice(0, 5000);
+  const lineas = crudo.split('\n').map((l) => l.replace(/\s+/g, ' ').trim().slice(0, 1000)).filter(Boolean).slice(0, 5000);
   const norm = lineas.map(sinAcentos);
   const datos = {};
   for (const [campo, res] of Object.entries(ETIQUETAS)) {

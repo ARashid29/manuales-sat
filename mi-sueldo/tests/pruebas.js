@@ -6,7 +6,7 @@ import { periodoDe } from '../js/periodos.js';
 import { simularDeudas, compararEstrategias, pagoFijo, plazoConPagoFijo, saldoCuenta, infoTarjeta, aplicarRecurrentes, aportacionSugerida, costoMensualRecurrente, avanzarFecha } from '../js/finanzas.js';
 import { cifrar, descifrar, hashPIN, verificarPIN, paqueteACodigo, codigoAPaquete } from '../js/cripto.js';
 import { parseCSV, filaEncabezado, sugerirMapeo, convertirFilas, detectarOrdenFecha, categorizar, aprenderRegla, marcarDuplicados, movimientosACSV } from '../js/csv.js';
-import { detectarHormiga } from '../js/hormiga.js';
+import { detectarHormiga, detectarSuscripciones } from '../js/hormiga.js';
 import { balances, quienDebe } from '../js/familia.js';
 import { interpretarFrase } from '../js/voz.js';
 import { generarICS } from '../js/ics.js';
@@ -18,7 +18,9 @@ import { montoPropio } from '../js/presupuesto.js';
 import { gastoMensualPromedio } from '../js/finanzas.js';
 import { validarPaquetePresupuesto } from '../js/familia.js';
 import { rendimientoEstimado, aplicarRendimientos, estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, simularTarjeta, pagoDelPlan, esDeuda } from '../js/finanzas.js';
-import { leerEstadoCuenta } from '../js/estado-cuenta.js';
+import { leerEstadoCuenta, primeraFecha } from '../js/estado-cuenta.js';
+import { leerTicket, montoFinal } from '../js/ticket.js';
+import { CATEGORIA_PENDIENTE, categoria } from '../js/presupuesto.js';
 
 export async function correr(cargar, informar = () => {}) {
   const resultados = [];
@@ -349,6 +351,40 @@ export async function correr(cargar, informar = () => {}) {
     const e = normalizarEstado({ cuentas: [{ id: 'x', tipo: '<script>', rendimiento: 1e9 }, null, { id: 't', tipo: 'credito', plan: { desde: 'x', pagos: [1] }, comprasMeses: [{ monto: -5, meses: 3, mesInicio: '2027-01' }, { monto: 100, meses: 999, pagadas: 5000, mesInicio: '2027-01' }] }] }, estadoInicial('X'));
     igual(e.cuentas.length, 2); igual(e.cuentas[0].tipo, 'efectivo'); igual(e.cuentas[0].rendimiento, 0);
     igual(e.cuentas[1].plan, undefined); igual(e.cuentas[1].comprasMeses.length, 1); igual(e.cuentas[1].comprasMeses[0].meses, 1); igual(e.cuentas[1].comprasMeses[0].pagadas, 0);
+  });
+
+  await prueba('Ticket: lee comercio, fecha, total y artículos; ignora subtotal, IVA, efectivo y cambio', () => {
+    const r = leerTicket('OXXO TIENDA 12\nRFC: XAXX010101000\nCALLE 100\n24/12/2026 18:32\nCOCA COLA 600ML 18.50\n2 X SABRITAS 38.00\nCAFE 25.0O\nDESCUENTO -5.00\nSUBTOTAL 76.50\nIVA 10.55\nTOTAL $76.50\nEFECTIVO 100.00\nCAMBIO 23.50');
+    igual(r.comercio, 'OXXO TIENDA 12'); igual(r.fecha, '2026-12-24'); igual(r.total, 76.5); igual(r.items.length, 3);
+    igual(r.items[1].nombre, 'SABRITAS'); cerca(r.items[2].monto, 20); igual(r.diferencia, 0);
+    igual(montoFinal('LECHE 1.234,50').valor, 1234.5); igual(montoFinal('sin monto'), null); igual(primeraFecha('100\n24/12/2026'), '2026-12-24');
+  });
+  await prueba('Ticket: texto hostil no rompe y se limita', () => {
+    const r = leerTicket('<img src=x onerror=alert(1)> 10.00\n'.repeat(5000) + 'TOTAL 99.00');
+    verdad(r.items.length <= 80); verdad(r.items.every((x) => !/[<>]/.test(x.nombre)));
+    igual(leerTicket('').total, null);
+  });
+  await prueba('Por clasificar: cuenta en lo gastado pero en ningún grupo del presupuesto', () => {
+    igual(categoria('pendiente').nombre, 'Por clasificar'); igual(CATEGORIA_PENDIENTE.grupo, null);
+    const g = gastoPorCategoria([{ tipo: 'gasto', monto: 50, categoria: 'pendiente', fecha: '2026-12-10' }, { tipo: 'gasto', monto: 20, categoria: 'comida', fecha: '2026-12-10' }], '2026-12-01', '2026-12-31');
+    igual(g.pendiente, 50); igual(totalesPorGrupo(g).necesidades, 20);
+  });
+
+  await prueba('Seguridad v1.8: respaldo hostil no inyecta HTML ni rompe vistas', () => {
+    const base = estadoInicial('Yo');
+    const e = normalizarEstado(sanear({ ...structuredClone(base), presupuesto: { personalizado: true, porcentajes: { necesidades: '<meta http-equiv=refresh>', gustos: 30 }, montos: { comida: '\"><a href=x>', __proto__x: 1, constructor: 5 } },
+      cuentas: [{ id: 'c1', nombre: 'T', tipo: 'credito', diaLimite: '\"><b>', ultimoInteres: '0000-00', comprasMeses: [{ nombre: { x: 1 }, monto: 100, meses: 3, mesInicio: '2026-13' }, { nombre: 'Ok', monto: 100, meses: 3, mesInicio: '2026-12' }] }] }), base);
+    igual(e.presupuesto.porcentajes.necesidades, 0); igual(e.presupuesto.montos.comida, 0); verdad(!Object.keys(e.presupuesto.montos).includes('constructor'));
+    const c = e.cuentas[0]; igual(c.diaLimite, undefined); igual(c.ultimoInteres, undefined);
+    igual(c.comprasMeses.length, 1); verdad(typeof c.comprasMeses[0].id === 'string' && c.comprasMeses[0].id.length > 2);
+    igual(sanear({ id: '__proto__' }).id, ''); igual(sanear({ categoria: 'constructor' }).categoria, '');
+  });
+  await prueba('Seguridad v1.8: conceptos como «constructor» no rompen gastos hormiga', () => {
+    const ms = [{ tipo: 'gasto', monto: 50, nota: 'Constructor', fecha: '2026-10-05', categoria: 'ocio' }, { tipo: 'gasto', monto: 50, nota: 'Constructor', fecha: '2026-11-05', categoria: 'ocio' }, { tipo: 'gasto', monto: 20, nota: 'toString', fecha: '2026-11-06', categoria: 'ocio' }];
+    detectarSuscripciones(ms, [], '2026-11-30'); detectarHormiga(ms, '2026-11-30'); verdad(Object.veces === undefined);
+  });
+  await prueba('Seguridad v1.8: textos enormes de estado de cuenta se procesan rápido', () => {
+    const t0 = Date.now(); leerEstadoCuenta('saldo total ' + '1'.repeat(199000)); leerEstadoCuenta('compra 1 de 12 ' + '1'.repeat(199000)); verdad(Date.now() - t0 < 1000);
   });
 
   return resultados;
