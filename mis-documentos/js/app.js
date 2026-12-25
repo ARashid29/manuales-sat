@@ -600,12 +600,33 @@ function mostrarResultado(r) {
 }
 
 /* ---------- Otras pantallas ---------- */
+const CORTO = { paginas: 'Páginas', convertir: 'Convertir', revisar: 'Revisar', ligero: 'Ligero', firmar: 'Firmar', privacidad: 'Privacidad' };
 function pantallaInicio() {
+  const tarjeta = t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, t.nuevo && h('span', { class: 'insignia', text: 'Nuevo' }), ic(t.icono), h('strong', { text: t.nombre }), h('span', { class: 'desc', text: t.desc }));
+  const pestanas = [['todas', 'Todas'], ...GRUPOS.map(([g]) => [g, CORTO[g] || g])];
+  let elegida = pref('pestana', 'todas'); if (!pestanas.some(p => p[0] === elegida)) elegida = 'todas';
+  const lista = h('div', { class: 'pestanas', role: 'tablist', 'aria-label': 'Filtrar herramientas' },
+    pestanas.map(([id, nombre]) => h('button', { type: 'button', role: 'tab', id: 'tab-' + id, 'aria-controls': 'panel-herr', 'aria-selected': String(id === elegida), tabindex: id === elegida ? '0' : '-1', dataset: { pestana: id }, text: nombre })));
+  const panel = h('div', { id: 'panel-herr', role: 'tabpanel', 'aria-labelledby': 'tab-' + elegida });
+  const pintar = () => panel.replaceChildren(...GRUPOS.filter(([g]) => elegida === 'todas' || g === elegida).map(([g, titulo]) =>
+    h('section', { class: 'grupo', 'aria-labelledby': 'g-' + g }, h('h2', { id: 'g-' + g, text: titulo }), h('div', { class: 'rejilla' }, HERR.filter(t => t.grupo === g).map(tarjeta)))));
+  const ir = (id, foco) => {
+    elegida = id; guardarPref('pestana', id);
+    lista.querySelectorAll('[role=tab]').forEach(b => { const si = b.dataset.pestana === id; b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (si && foco) { b.focus(); b.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+    panel.setAttribute('aria-labelledby', 'tab-' + id); pintar();
+  };
+  lista.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) ir(b.dataset.pestana, true); });
+  lista.addEventListener('keydown', e => {
+    const ids = pestanas.map(p => p[0]), i = ids.indexOf(elegida);
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+    if (n === undefined) return; e.preventDefault(); ir(ids[(n + ids.length) % ids.length], true);
+  });
+  lista.addEventListener('scroll', () => lista.classList.toggle('al-final', lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 4), { passive: true });
+  pintar();
   return h('section', { 'aria-labelledby': 'titulo-i' },
     h('div', { class: 'encabezado' }, h('h1', { id: 'titulo-i', text: '¿Qué quieres hacer?' }),
       h('p', { text: 'Arregla tus PDF e imágenes para trámites, escuela o trabajo.' })),
-    GRUPOS.map(([g, titulo]) => h('section', { class: 'grupo', 'aria-labelledby': 'g-' + g }, h('h2', { id: 'g-' + g, text: titulo }),
-      h('div', { class: 'rejilla' }, HERR.filter(t => t.grupo === g).map(t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, t.nuevo && h('span', { class: 'insignia', text: 'Nuevo' }), ic(t.icono), h('strong', { text: t.nombre }), h('span', { text: t.desc }), h('span', { class: 'det', text: t.detalle })))))),
+    lista, panel,
     h('p', { class: 'confianza' }, ic('escudo'), h('span', {}, h('strong', { text: 'Tus archivos no salen de tu dispositivo. ' }), 'Todo se hace dentro de tu navegador, funciona sin internet y no hay cuentas ni anuncios.')));
 }
 

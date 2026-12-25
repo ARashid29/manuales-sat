@@ -70,3 +70,7 @@ e58dd9b7973ff56484b2b0d1aea44eada7e213ac524036302e4a8f2fb7260c70  pdf-lib.min.js
 70150223396487e1ccfef7eac61fc780074ad7fcc9e843b702a8a3bc23107494  wasm/jbig2_nowasm_fallback.js
 2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3  wasm/openjpeg_nowasm_fallback.js
 ```
+
+## Revisión de seguridad registrada (25/12/2026, versión 4: pestañas en el inicio)
+- Pestañas accesibles para filtrar herramientas; todo el texto se pinta con `textContent` (sin `innerHTML`). La pestaña elegida se guarda en `localStorage` del propio dispositivo.
+- Sin red, sin dependencias nuevas y la CSP no cambió.

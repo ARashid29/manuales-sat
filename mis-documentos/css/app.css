@@ -60,6 +60,21 @@ body[data-modo=detallado] .simple{display:none!important}
 .tarjeta .ic{width:32px;height:32px;color:var(--primary);margin-bottom:var(--s-1)}
 .tarjeta strong{font-size:var(--fs-lg)}
 .tarjeta span{color:var(--ink-2);font-size:var(--fs-sm)}
+/* Pestañas del inicio: se deslizan de lado en pantallas angostas */
+.pestanas{display:flex;gap:var(--s-1);overflow-x:auto;scrollbar-width:none;margin:0 0 var(--s-4);padding:2px;border-bottom:1px solid var(--line)}
+.pestanas::-webkit-scrollbar{display:none}
+@media (max-width:599px){.pestanas{-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}.pestanas.al-final{-webkit-mask-image:none;mask-image:none}}
+.pestanas [role=tab]{flex:0 0 auto;min-height:44px;padding:0 var(--s-3);border:0;border-bottom:3px solid transparent;background:none;color:var(--ink-2);font:inherit;font-weight:600;cursor:pointer;border-radius:var(--r-s,6px) var(--r-s,6px) 0 0}
+.pestanas [role=tab]:hover{color:var(--ink);background:var(--surface)}
+.pestanas [role=tab][aria-selected=true]{color:var(--primary);border-bottom-color:var(--primary)}
+.pestanas [role=tab]:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+/* Celular: dos columnas compactas; la descripción solo en modo detallado */
+@media (max-width:599px){
+  .rejilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-2)}
+  .tarjeta{padding:var(--s-3)}
+  .tarjeta strong{font-size:var(--fs-md);line-height:1.25}
+  body[data-modo=simple] .tarjeta .desc{display:none}
+}
 .confianza{display:flex;gap:var(--s-2);align-items:flex-start;margin:var(--s-5) 0 0;padding:var(--s-3);background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);color:var(--ink-2);font-size:var(--fs-sm)}
 .confianza .ic{color:var(--success)}
 
