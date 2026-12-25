@@ -39,7 +39,7 @@ export function sanear(v, clave = '', prof = 0) {
 
 // ---------- Esquema del estado: tipos, fechas, enumeraciones y límites ----------
 const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado', 'rendimiento', 'tope', 'pagadas', 'limiteCredito', 'diaLimite',
-  'salario', 'otrosIngresosFijos', 'diaPagoMensual', 'miParte', 'antiguedadAnios', 'diasAguinaldo', 'primaVacacionalPct', 'ptuEstimada', 'ingreso', 'plazo']);
+  'salario', 'otrosIngresosFijos', 'diaPagoMensual', 'miParte', 'antiguedadAnios', 'diasAguinaldo', 'primaVacacionalPct', 'ptuEstimada', 'ingreso', 'plazo', 'aportacion', 'aportacionEmpresa']);
 const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio', 'vence']);
 const RE_MES = /^(19|20)\d{2}-(0[1-9]|1[0-2])$/;
 const TIPOS_CUENTA_OK = ['efectivo', 'debito', 'ahorro', 'credito'];
@@ -63,6 +63,12 @@ function normalizarCuenta(c) {
   if ('tope' in c) c.tope = num(c.tope, 0, 1e12);
   if ('ultimoInteres' in c && !RE_MES.test(c.ultimoInteres || '')) delete c.ultimoInteres;
   if ('interesAuto' in c) c.interesAuto = c.interesAuto === true;
+  // Caja de ahorro de plazo indefinido (v1.14.0)
+  if ('disponibilidad' in c && !['libre', 'plazo', 'indefinido'].includes(c.disponibilidad)) c.disponibilidad = 'libre';
+  for (const k of ['aportacion', 'aportacionEmpresa']) if (k in c) c[k] = num(c[k], 0, 1e9);
+  if ('descuentoNomina' in c) c.descuentoNomina = c.descuentoNomina !== false;
+  if ('cuentaOrigenId' in c && !idValido(c.cuentaOrigenId)) delete c.cuentaOrigenId;
+  if ('ultimaAportacion' in c && !esFechaISO(c.ultimaAportacion)) delete c.ultimaAportacion;
   if ('comprasMeses' in c) {
     c.comprasMeses = Array.isArray(c.comprasMeses) ? c.comprasMeses.filter((x) => x && typeof x === 'object' && !Array.isArray(x)
       && num(x.monto, 0.01, 1e10, 0) > 0 && RE_MES.test(x.mesInicio || '')).slice(0, 100).map((x) => {
@@ -126,7 +132,7 @@ export function normalizarEstado(e, base) {
   e.cuentas = e.cuentas.filter(conId);
   if (!e.cuentas.length) e.cuentas = structuredClone(base.cuentas);
   e.movimientos = e.movimientos.filter((m) => conId(m) && esFechaISO(m.fecha) && m.monto > 0 && ['gasto', 'ingreso', 'transferencia'].includes(m.tipo));
-  for (const m of e.movimientos) { if ('origen' in m) { const o = normalizarOrigen(m.origen); if (o) m.origen = o; else delete m.origen; } if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
+  for (const m of e.movimientos) { if ('aportacionCaja' in m && m.aportacionCaja !== true) delete m.aportacionCaja; if ('origen' in m) { const o = normalizarOrigen(m.origen); if (o) m.origen = o; else delete m.origen; } if ('sumadoAlPlan' in m && m.sumadoAlPlan !== true) delete m.sumadoAlPlan; if ('factura' in m) { const f = m.tipo === 'gasto' ? normalizarFactura(m.factura) : null; if (f) m.factura = f; else delete m.factura; } }
   e.recurrentes = e.recurrentes.filter((r) => conId(r) && r.monto > 0).map((r) => ({ ...r, proxima: esFechaISO(r.proxima) ? r.proxima : null }));
   e.metas = e.metas.filter((m) => conId(m) && m.monto > 0);
   e.deudas = e.deudas.filter((d) => conId(d) && d.saldo >= 0);

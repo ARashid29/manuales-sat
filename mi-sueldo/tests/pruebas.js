@@ -17,7 +17,7 @@ import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
 import { resumenPeriodo as resumenP } from '../js/resumen.js';
 import { sumar, aCentavos, sumarMeses as sumarMesesF } from '../js/format.js';
-import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
+import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, aplicarCajasAhorro, noDisponible, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -530,6 +530,25 @@ export async function correr(cargar, informar = () => {}) {
     editarCompraMeses(inc, 'tdc', 'c1', { nombre: 'A', monto: 1200, meses: 12, tasa: 0, pagadas: 11 });
     igual(inc.cuentas[0].plan.pagos.join(','), '500', 'sin gasto ligado, el plan no cambia'); verdad(estadoCompraMeses(inc.cuentas[0].comprasMeses[0], '2026-12').terminada, 'ya concluida');
     editarCompraMeses(inc, 'tdc', 'no-existe', { monto: 1 }); igual(inc.cuentas[0].comprasMeses.length, 1);
+  });
+  await prueba('Caja de ahorro de plazo indefinido: aporta sola cada pago, sin tocar el presupuesto ni lo disponible', () => {
+    const e = estadoInicial('Yo'); Object.assign(e.config, { periodicidad: 'quincenal', salario: 10000, fechaAncla: '2026-12-15' });
+    e.cuentas.push({ id: 'caja', nombre: 'Caja de ahorro', tipo: 'ahorro', subtipo: 'caja', disponibilidad: 'indefinido', saldoInicial: 5000, aportacion: 500, aportacionEmpresa: 250, descuentoNomina: true });
+    igual(aplicarCajasAhorro(e, '2026-12-20'), 0, 'primera vez: solo marca el inicio, no registra hacia atrás');
+    igual(e.cuentas[1].ultimaAportacion, '2026-12-15');
+    igual(aplicarCajasAhorro(e, '2027-01-16'), 2, 'pagos del 31/12 y 15/01');
+    igual(e.movimientos.length, 4); verdad(e.movimientos.every((m) => m.tipo === 'transferencia' && m.cuentaDestinoId === 'caja' && !m.cuentaId));
+    igual(saldoCuenta(e.cuentas[1], e.movimientos), 6500); igual(saldoCuenta(e.cuentas[0], e.movimientos), 0, 'descuento de nómina: no sale de efectivo');
+    const r = resumenP(e, cfg, '2027-01-16'); igual(r.gastos, 0, 'no cuenta como gasto'); igual(r.extras, 0, 'ni como ingreso');
+    igual(aplicarCajasAhorro(e, '2027-01-16'), 0, 'no duplica');
+    e.cuentas[1].descuentoNomina = false; e.cuentas[1].cuentaOrigenId = 'efectivo'; e.cuentas[1].aportacionEmpresa = 0;
+    aplicarCajasAhorro(e, '2027-01-31'); igual(saldoCuenta(e.cuentas[0], e.movimientos), -500, 'si no es de nómina, sale de la cuenta elegida');
+    verdad(noDisponible(e.cuentas[1])); verdad(!noDisponible({ tipo: 'ahorro', disponibilidad: 'plazo' }));
+    const g = migrar(JSON.parse(JSON.stringify(paraGuardar(migrar(e)))));
+    igual(g.cuentas[1].aportacion, 500); igual(g.cuentas[1].disponibilidad, 'indefinido');
+    igual(paraGuardar(e).cuentas[1].aportacionCentavos, 50000);
+    const mal = migrar({ ...estadoInicial('Yo'), cuentas: [{ id: 'x', nombre: 'x', tipo: 'ahorro', disponibilidad: '<b>', aportacion: -5, ultimaAportacion: 'ayer' }] });
+    const cx = mal.cuentas.find((c) => c.id === 'x'); igual(cx.disponibilidad, 'libre'); igual(cx.aportacion, 0); igual(cx.ultimaAportacion, undefined);
   });
   await prueba('Plan: el pago del 7 de enero (corte 27, límite 7) se muestra como el periodo de diciembre', () => {
     const mp = { diaCorte: 27, diaLimite: 7 };

@@ -14,7 +14,7 @@ function nombreCuenta(e, id) { return e.cuentas.find((c) => c.id === id)?.nombre
 function itemMov(e, m) {
   const c = categoria(m.categoria);
   const signo = m.tipo === 'ingreso' ? '+' : m.tipo === 'gasto' ? '−' : '';
-  const titulo = m.tipo === 'transferencia' ? `${nombreCuenta(e, m.cuentaId)} → ${nombreCuenta(e, m.cuentaDestinoId)}` : (m.nota || c.nombre);
+  const titulo = m.aportacionCaja ? m.nota || 'Aportación a caja de ahorro' : m.tipo === 'transferencia' ? `${nombreCuenta(e, m.cuentaId)} → ${nombreCuenta(e, m.cuentaDestinoId)}` : (m.nota || c.nombre);
   const ico = m.tipo === 'transferencia' ? '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#swap_horiz"></use></svg>' : c.ico;
   return `<li><span aria-hidden="true" style="font-size:1.5rem">${ico}</span>
     <button type="button" class="crece col" data-editar="${esc(m.id)}" style="background:none;border:0;text-align:left;color:inherit;font:inherit;padding:0;min-height:44px">

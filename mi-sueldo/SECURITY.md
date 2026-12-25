@@ -160,3 +160,8 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 - **Duplicados:** dos compras idénticas el mismo día dentro del archivo se marcan para revisar pero quedan seleccionadas (pueden ser dos compras reales); lo que ya tienes registrado se sigue desmarcando.
 - **El signo viene de la columna** (cargo = gasto, abono = ingreso), nunca del texto del concepto.
 - Pruebas U4–U6 con estados de cuenta sintéticos (no hay estados reales anonimizados). 113/113 pruebas y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.
+
+## Revisión registrada (25/12/2026, v1.14.0: compras a meses editables y caja de ahorro)
+- **Compras a meses editables:** nombre, monto, plazo, tasa y mensualidades pagadas. Si la compra creó un gasto, el gasto cambia con ella; si se sumó al plan, se restan sus mensualidades anteriores y se suman las nuevas. Las concluidas (sin mensualidades pendientes o con la tarjeta saldada) ya no aparecen en Cuentas; se ven al abrir las compras de esa tarjeta.
+- **Ahorro de plazo indefinido (caja o fondo de ahorro):** aportación por pago editable, aportación opcional de la empresa y origen (descuento de nómina o una cuenta). Se registra sola en cada día de pago como transferencia: no cuenta como gasto ni como ingreso. Suma a «Lo que tienes» marcada como no disponible y no entra en el dinero disponible de Inicio. «Retirar y concluir» pasa el saldo a una cuenta y registra la diferencia (rendimiento o retención).
+- Campos nuevos saneados (enumeración, montos en rango y en centavos enteros, ids y fechas válidos). Nombres y textos se pintan escapados. 115/115 pruebas y 16/16 ataques. Sin dependencias nuevas ni red; CSP sin cambios.

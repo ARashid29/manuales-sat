@@ -271,8 +271,8 @@ async function arrancar() {
     if (!(await store.iniciar())) { await seg.bloquearSiHayPin(); await store.cargar(); } else await seg.bloquearSiHayPin();
     if (store.fueAlteradaMeta()) toast('Se detectó un cambio externo en los ajustes de tus perfiles y se restauró la versión protegida.', { ms: 8000 });
     vigilarGuardado();
-    const { aplicarRecurrentes, aplicarRendimientos } = await import('./finanzas.js');
-    store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
+    const { aplicarRecurrentes, aplicarRendimientos, aplicarCajasAhorro } = await import('./finanzas.js');
+    store.cambiar((s) => { aplicarRecurrentes(s, hoyISO()); aplicarCajasAhorro(s, hoyISO()); aplicarRendimientos(s, hoyISO(), +fiscal?.comparador?.retencionISRInteresesAnual || 0); }, { silencioso: true });
     aplicarTema();
     pedirPersistencia();
     store.suscribir(() => pintar());

@@ -7,7 +7,7 @@ import { nombrePeriodo } from '../periodos.js';
 import { resumenPeriodo } from '../resumen.js';
 import { calcularAlertas } from '../alertas.js';
 import { barras } from '../graficas.js';
-import { saldoCuenta, proximosPagos } from '../finanzas.js';
+import { saldoCuenta, proximosPagos, noDisponible } from '../finanzas.js';
 import { PERIODOS, netoDelUsuario } from '../fiscal.js';
 import { barraSemaforo } from './presupuesto.js';
 
@@ -34,7 +34,7 @@ export default {
     const alertas = calcularAlertas(e, ctx.fiscal, hoy).slice(0, 5);
     const cats = CATEGORIAS.map((c) => ({ c, g: r.porCategoria[c.id] || 0, p: r.presupuesto[c.id] || 0 }))
       .filter((x) => x.g > 0 || x.p > 0).sort((a, b) => (b.p ? b.g / b.p : b.g ? 9 : 0) - (a.p ? a.g / a.p : a.g ? 9 : 0)).slice(0, 6);
-    const saldo = sumar(e.cuentas.filter((c) => c.tipo !== 'credito'), (c) => saldoCuenta(c, e.movimientos));
+    const saldo = sumar(e.cuentas.filter((c) => c.tipo !== 'credito' && !noDisponible(c)), (c) => saldoCuenta(c, e.movimientos));
     const prox = proximosPagos(e, hoy, 15).slice(0, 3);
     const hayMovs = e.movimientos.length > 0;
     return `

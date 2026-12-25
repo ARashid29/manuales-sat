@@ -2,6 +2,7 @@
 import { redondear as r2, sumar, sumarDias, sumarMeses, difDias, deISO, aISO, diasDelMes, uid, mesClave } from './format.js';
 import { PERIODOS } from './fiscal.js';
 import { montoPropio, categoria } from './presupuesto.js';
+import { pagoSiguiente, periodoDe } from './periodos.js';
 
 // ---------------- Cuentas ----------------
 const ico = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
@@ -13,8 +14,33 @@ export const TIPOS_CUENTA = {
   credito: { nombre: 'Tarjeta de crédito', clase: 'debes', ico: ico('credit_card') },
 };
 export const SUBTIPOS_AHORRO = {
-  app: 'Cuenta o "cajita" en una app', sofipo: 'SOFIPO', cetes: 'CETES', plazo: 'Pagaré o plazo fijo', otro: 'Otro',
+  app: 'Cuenta o "cajita" en una app', sofipo: 'SOFIPO', cetes: 'CETES', plazo: 'Pagaré o plazo fijo', caja: 'Caja o fondo de ahorro (descuento de nómina)', otro: 'Otro',
 };
+/** Ahorro de plazo indefinido (caja o fondo de ahorro): cuenta en tu patrimonio, pero no es dinero disponible. */
+export const noDisponible = (c) => c?.tipo === 'ahorro' && c.disponibilidad === 'indefinido';
+
+/**
+ * Aportaciones automáticas a cajas de ahorro de plazo indefinido: en cada día de pago (según tu periodicidad) registra
+ * tu aportación (y la de la empresa, si hay) como transferencia hacia la caja. No es gasto ni ingreso, así que no mueve
+ * tu presupuesto. Si se descuenta de nómina no sale de ninguna cuenta (tu sueldo ya llega sin ese monto); si no, sale
+ * de la cuenta elegida. No registra hacia atrás: empieza en el siguiente día de pago después de activarla.
+ */
+export function aplicarCajasAhorro(e, hoy) {
+  let n = 0;
+  for (const c of e.cuentas) {
+    if (!noDisponible(c) || !(+c.aportacion > 0 || +c.aportacionEmpresa > 0)) continue;
+    if (!c.ultimaAportacion) { c.ultimaAportacion = periodoDe(e.config, hoy).inicio; continue; }
+    let f = pagoSiguiente(e.config, c.ultimaAportacion), g = 0;
+    while (f <= hoy && g++ < 400) {
+      const origen = c.descuentoNomina === false && e.cuentas.some((x) => x.id === c.cuentaOrigenId && x.id !== c.id) ? c.cuentaOrigenId : null;
+      if (+c.aportacion > 0) e.movimientos.push({ id: uid(), tipo: 'transferencia', monto: r2(+c.aportacion), categoria: 'transferencia', cuentaId: origen, cuentaDestinoId: c.id, fecha: f, nota: `Aportación a ${c.nombre}`.slice(0, 80), aportacionCaja: true });
+      if (+c.aportacionEmpresa > 0) e.movimientos.push({ id: uid(), tipo: 'transferencia', monto: r2(+c.aportacionEmpresa), categoria: 'transferencia', cuentaId: null, cuentaDestinoId: c.id, fecha: f, nota: `Aportación de la empresa a ${c.nombre}`.slice(0, 80), aportacionCaja: true });
+      c.ultimaAportacion = f; n++;
+      f = pagoSiguiente(e.config, f);
+    }
+  }
+  return n;
+}
 export const esDeuda = (c) => TIPOS_CUENTA[c?.tipo]?.clase === 'debes';
 
 // ---------------- Rendimiento ----------------

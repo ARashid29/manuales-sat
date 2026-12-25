@@ -12,7 +12,7 @@ const EN_LISTAS = {
   recurrentes: ['monto'],
   metas: ['monto', 'ahorrado'],
   deudas: ['saldo', 'pagoMinimo'],
-  cuentas: ['saldoInicial', 'limite', 'limiteCredito', 'tope'],
+  cuentas: ['saldoInicial', 'limite', 'limiteCredito', 'tope', 'aportacion', 'aportacionEmpresa'],
 };
 const EN_OBJETOS = [
   [(e) => e.config, ['salario', 'otrosIngresosFijos']],

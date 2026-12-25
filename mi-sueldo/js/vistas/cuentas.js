@@ -6,11 +6,12 @@ import { abrirDialogo, toast, confirmar, errorCampo, activarPestanas } from '../
 
 let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
-  TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
+  TIPOS_CUENTA, SUBTIPOS_AHORRO, noDisponible, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
   rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago, editarCompraMeses,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
+import { nombrePeriodo, periodoDe } from '../periodos.js';
 
 let RETENCION = 0; // % anual de retención de ISR sobre el capital (config del año)
 const ICO = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
@@ -31,14 +32,21 @@ function tarjetaTienes(e, c) {
   }
   const tasa = +c.rendimiento || 0;
   const sub = SUBTIPOS_AHORRO[c.subtipo] || SUBTIPOS_AHORRO.otro;
-  const disp = c.disponibilidad === 'plazo' ? (c.vence ? `vence el ${fecha(c.vence)}` : 'a plazo') : 'lo retiras cuando quieras';
+  const disp = c.disponibilidad === 'plazo' ? (c.vence ? `vence el ${fecha(c.vence)}` : 'a plazo')
+    : noDisponible(c) ? 'plazo indefinido: no disponible hasta que lo retires' : 'lo retiras cuando quieras';
   let cuerpo;
-  if (!tasa) {
+  const caja = noDisponible(c) ? `<div class="aviso info chico">${ICO('lock')} <strong>No disponible</strong>: cuenta en tu patrimonio, pero no en el dinero que puedes gastar.
+      ${+c.aportacion > 0 ? `Aportas ${mxn(c.aportacion)} cada ${nombrePeriodo(store.obtener().config.periodicidad)}${c.descuentoNomina !== false ? ' (descuento de nómina)' : ''}${+c.aportacionEmpresa > 0 ? ` y la empresa ${mxn(c.aportacionEmpresa)}` : ''}; se registra sola en cada día de pago.` : 'Sin aportación automática.'}
+      <span class="detalle">Al día de pago se registra una transferencia hacia esta cuenta: no es gasto ni ingreso, así que no cambia tu presupuesto. Si es descuento de nómina, tu sueldo registrado ya llega sin ese monto.</span>
+      <div class="acciones" style="margin-top:.4rem"><button type="button" class="btn sec2 chico2" data-editar="${esc(c.id)}">Cambiar aportación</button><button type="button" class="btn sec2 chico2" data-concluir="${esc(c.id)}">Retirar y concluir</button></div></div>` : '';
+  if (!tasa && caja) {
+    cuerpo = caja;
+  } else if (!tasa) {
     cuerpo = `<p class="chico">Escribe su rendimiento anual para ver cuánto ganas. <button type="button" class="btn chico2" data-editar="${esc(c.id)}">Agregar rendimiento</button></p>`;
   } else {
     const r = rendimientoEstimado(saldo, tasa, { tope: +c.tope || 0, retencionAnual: RETENCION });
     const i = tasa / 100 / 12;
-    cuerpo = `<p>Ganas cerca de <strong class="pos">${mxn(r.netoMensual)} al mes</strong> y ${mxn(r.netoAnual)} al año.</p>
+    cuerpo = caja + `<p>Ganas cerca de <strong class="pos">${mxn(r.netoMensual)} al mes</strong> y ${mxn(r.netoAnual)} al año.</p>
       ${c.tope && saldo > c.tope ? `<p class="chico aviso amarillo">Solo ${mxn(c.tope)} pagan ${pct(tasa, 2)}; lo que pasa de ese monto no gana ese rendimiento.</p>` : ''}
       <div class="detalle chico">
         <p><strong>Cómo se calcula.</strong> Dinero que gana rendimiento: ${mxn(r.base)}${c.tope ? ` (tope de ${mxn(c.tope)})` : ''}.
@@ -74,7 +82,7 @@ function tarjetaCredito(e, c) {
   const planTerminado = c.plan && !pp && mesesEntre(c.plan.desde, mes) >= c.plan.pagos.length;
   const montoPagar = pp ? falta : i.pagoNoIntereses;
   return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${ICO('credit_card')}</span>
-    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes <strong class="neg">${mxn(i.deudaActual)}</strong>${i.diferido ? ` · ${mxn(i.diferido)} a meses` : ''}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
+    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes <strong class="neg">${mxn(i.deudaActual)}</strong>${i.diferido && i.deudaActual > 0.005 ? ` · ${mxn(i.diferido)} a meses` : ''}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
     ${btnEditar(c)}
     <div style="flex-basis:100%" class="aviso ${montoPagar > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
       ${pp ? `<div><strong>Tu plan: pago ${pp.n} de ${pp.de} (${esc(etiquetaPeriodo(c, mes))}) · ${mxn(pp.monto)}</strong></div>
@@ -83,7 +91,7 @@ function tarjetaCredito(e, c) {
       : `<div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>`}
       ${planTerminado ? `<div class="chico">${ICO('celebration')} Terminaste los pagos de tu plan.</div>` : ''}
       <div class="chico">Fecha límite: ${fecha(i.fechaLimite)} (${i.diasParaLimite >= 0 ? `faltan ${i.diasParaLimite} días` : 'ya pasó'})<span class="detalle"> · Último corte: ${fecha(i.ultimoCorte)} · Próximo corte: ${fecha(i.proximoCorte)}</span></div>
-      ${i.diferido ? `<div class="chico detalle">No incluye ${mxn(i.diferido)} de mensualidades futuras de tus compras a meses: esas se cobran en los siguientes cortes.</div>` : ''}
+      ${i.diferido && i.deudaActual > 0.005 ? `<div class="chico detalle">No incluye ${mxn(i.diferido)} de mensualidades futuras de tus compras a meses: esas se cobran en los siguientes cortes.</div>` : ''}
       <div class="chico detalle">Las compras después del corte se pagan hasta el siguiente periodo.</div>
       <div class="acciones" style="margin-top:.5rem">
         <button type="button" class="btn chico2" data-pagar="${esc(c.id)}" data-monto="${montoPagar}">Registrar pago</button>
@@ -100,10 +108,11 @@ export default {
     const tienes = e.cuentas.filter((c) => !esDeuda(c));
     const debes = e.cuentas.filter(esDeuda);
     const total = sumar(tienes, (c) => saldoCuenta(c, e.movimientos));
+    const bloqueado = sumar(tienes.filter(noDisponible), (c) => saldoCuenta(c, e.movimientos));
     const deuda = sumar(debes, (c) => Math.max(0, -saldoCuenta(c, e.movimientos)));
     return `<h1>Mis cuentas</h1>
       <div class="tarjeta rejilla resumen-cuentas">
-        <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div></div>
+        <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div>${bloqueado ? `<span class="chico">${ICO('lock')} ${mxn(bloqueado)} no disponible (caja de ahorro)</span>` : ''}</div>
         <div><span class="sec">Lo que debes</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
         <div><span class="sec">Te queda</span><div class="grande ${total - deuda < 0 ? 'neg' : 'pos'}">${mxn(total - deuda)}</div><span class="chico detalle">Patrimonio neto: lo que tienes menos lo que debes.</span></div>
       </div>
@@ -133,6 +142,7 @@ export default {
       else if (b.dataset.editar) editarCuenta(buscar(b.dataset.editar));
       else if (b.dataset.plan) repartirDeuda(buscar(b.dataset.plan));
       else if (b.dataset.msi) comprasAMeses(buscar(b.dataset.msi));
+      else if (b.dataset.concluir) concluirCaja(buscar(b.dataset.concluir));
       else if (b.dataset.comparar) {
         const c = buscar(b.dataset.comparar);
         try { sessionStorage.setItem('ms-comparar', JSON.stringify({ nombre: c.nombre, tasa: +c.rendimiento || 0, saldo: saldoCuenta(c, store.obtener().movimientos) })); } catch { /* sin almacenamiento */ }
@@ -176,8 +186,17 @@ export function editarCuenta(c = null) {
         <label for="c-tope">Paga ese rendimiento hasta (opcional) <span class="ayuda">Algunas apps solo pagan la tasa hasta cierto monto. Déjalo vacío si no hay tope.</span></label>
         <input id="c-tope" name="tope" inputmode="decimal" value="${c?.tope || ''}" placeholder="Ej. 25000">
         <fieldset><legend>¿Cuándo puedes sacar tu dinero?</legend>
-          <div class="opciones"><label class="opcion"><input type="radio" name="disponibilidad" value="libre" ${c?.disponibilidad !== 'plazo' ? 'checked' : ''}>Cuando quiera</label><label class="opcion"><input type="radio" name="disponibilidad" value="plazo" ${c?.disponibilidad === 'plazo' ? 'checked' : ''}>A plazo fijo</label></div>
+          <div class="opciones"><label class="opcion"><input type="radio" name="disponibilidad" value="libre" ${c?.disponibilidad !== 'plazo' ? 'checked' : ''}>Cuando quiera</label><label class="opcion"><input type="radio" name="disponibilidad" value="plazo" ${c?.disponibilidad === 'plazo' ? 'checked' : ''}>A plazo fijo</label><label class="opcion"><input type="radio" name="disponibilidad" value="indefinido" ${c?.disponibilidad === 'indefinido' ? 'checked' : ''}>Plazo indefinido</label></div>
         </fieldset>
+        <div id="c-caja" ${c?.disponibilidad === 'indefinido' ? '' : 'hidden'}>
+          <p class="chico">Para una caja o fondo de ahorro: aportas cada pago y el dinero se libera hasta que lo retiras (por ejemplo, al dejar la empresa). Cuenta en tu patrimonio, pero no como dinero disponible.</p>
+          <label for="c-apo">¿Cuánto aportas cada ${esc(nombrePeriodo(store.obtener().config.periodicidad))}? <span class="ayuda">Puedes cambiarlo cuando quieras. Déjalo vacío si no quieres que se registre solo.</span></label>
+          <input id="c-apo" name="aportacion" inputmode="decimal" value="${+c?.aportacion || ''}" placeholder="Ej. 500">
+          <label for="c-ori">¿De dónde sale? <span class="ayuda">Si es descuento de nómina, tu sueldo ya llega sin ese monto.</span></label>
+          <select id="c-ori" name="origenCaja"><option value="nomina" ${c?.descuentoNomina !== false ? 'selected' : ''}>Descuento de mi nómina</option>${store.obtener().cuentas.filter((x) => !esDeuda(x) && x.id !== c?.id && !noDisponible(x)).map((x) => `<option value="${esc(x.id)}" ${c?.descuentoNomina === false && c?.cuentaOrigenId === x.id ? 'selected' : ''}>La paso desde ${esc(x.nombre)}</option>`).join('')}</select>
+          <label for="c-emp">La empresa aporta cada pago (opcional) <span class="ayuda">Si tu empresa iguala o suma a tu ahorro.</span></label>
+          <input id="c-emp" name="aportacionEmpresa" inputmode="decimal" value="${+c?.aportacionEmpresa || ''}" placeholder="Ej. 500">
+        </div>
         <div id="c-vence" ${c?.disponibilidad === 'plazo' ? '' : 'hidden'}><label for="c-v">Fecha de vencimiento</label><input id="c-v" name="vence" type="date" value="${esc(c?.vence || '')}"></div>
         <label class="fila" style="gap:.5rem;margin-top:.75rem;justify-content:flex-start"><input type="checkbox" name="interesAuto" ${c?.interesAuto ? 'checked' : ''}> Sumar el rendimiento estimado a mi saldo cada mes</label>
         <p class="chico">Se registra como ingreso «estimado» al cierre de cada mes. Puedes editarlo o borrarlo si tu app muestra otro monto.</p>
@@ -199,7 +218,9 @@ export function editarCuenta(c = null) {
         dlg.querySelector('#c-ah').hidden = tipo !== 'ahorro';
         dlg.querySelector('#c-s-txt').textContent = AYUDA_SALDO[clase][0];
         dlg.querySelector('#c-s-ayuda').textContent = AYUDA_SALDO[clase][1];
-        dlg.querySelector('#c-vence').hidden = dlg.querySelector('input[name=disponibilidad]:checked')?.value !== 'plazo';
+        const disp = dlg.querySelector('input[name=disponibilidad]:checked')?.value;
+        dlg.querySelector('#c-vence').hidden = disp !== 'plazo';
+        dlg.querySelector('#c-caja').hidden = disp !== 'indefinido';
       };
       dlg.querySelectorAll('input[name=clase]').forEach((r) => r.addEventListener('change', () => {
         sel.innerHTML = opcionesTipo(r.value, r.value === 'debes' ? 'credito' : 'debito');
@@ -226,12 +247,21 @@ export function editarCuenta(c = null) {
         if (!(r >= 0 && r < 100)) return errorCampo(form.rendimiento, 'Escribe un porcentaje entre 0 y 99, por ejemplo 10.5.');
         const tope = d.tope === '' ? 0 : parseMonto(d.tope);
         if (!(tope >= 0)) return errorCampo(form.tope, 'Escribe un monto, por ejemplo 25000, o déjalo vacío.');
-        const plazo = d.disponibilidad === 'plazo';
+        const plazo = d.disponibilidad === 'plazo', indefinido = d.disponibilidad === 'indefinido';
+        const apo = d.aportacion === '' || !indefinido ? 0 : parseMonto(d.aportacion), emp = d.aportacionEmpresa === '' || !indefinido ? 0 : parseMonto(d.aportacionEmpresa);
+        if (!(apo >= 0 && apo < 1e9)) return errorCampo(form.aportacion, 'Escribe un monto, por ejemplo 500, o déjalo vacío.');
+        if (!(emp >= 0 && emp < 1e9)) return errorCampo(form.aportacionEmpresa, 'Escribe un monto, por ejemplo 500, o déjalo vacío.');
         if (plazo && d.vence && !/^\d{4}-\d{2}-\d{2}$/.test(d.vence)) return errorCampo(form.vence, 'Elige una fecha válida.');
         Object.assign(datos, {
           subtipo: SUBTIPOS_AHORRO[d.subtipo] ? d.subtipo : 'otro', rendimiento: r, tope,
-          disponibilidad: plazo ? 'plazo' : 'libre', vence: plazo && d.vence ? d.vence : null, interesAuto: !!d.interesAuto,
+          disponibilidad: plazo ? 'plazo' : indefinido ? 'indefinido' : 'libre', vence: plazo && d.vence ? d.vence : null, interesAuto: !!d.interesAuto,
         });
+        if (indefinido) {
+          Object.assign(datos, { aportacion: apo, aportacionEmpresa: emp, descuentoNomina: d.origenCaja === 'nomina' });
+          if (d.origenCaja !== 'nomina') datos.cuentaOrigenId = d.origenCaja;
+          // Las aportaciones automáticas empiezan en el siguiente día de pago (no se registran hacia atrás)
+          if ((apo || emp) && !c?.ultimaAportacion) datos.ultimaAportacion = periodoDe(store.obtener().config, hoyISO()).inicio;
+        } else Object.assign(datos, { aportacion: 0, aportacionEmpresa: 0 });
         // Al activar el registro automático se cuenta desde el mes en curso (no hacia atrás)
         if (datos.interesAuto && !c?.interesAuto) datos.ultimoInteres = mesClave(sumarMeses(hoyISO().slice(0, 7) + '-01', -1));
       }
@@ -244,6 +274,40 @@ export function editarCuenta(c = null) {
       if (!(await confirmar(usados ? `Tiene ${usados} movimiento(s). Se conservarán, pero sin cuenta.` : 'Se borrará la cuenta.', { ok: 'Borrar', peligro: true }))) return;
       store.cambiar((st) => { st.cuentas = st.cuentas.filter((x) => x.id !== c.id); });
       dlg.close();
+    },
+  });
+}
+
+/** Retira todo el saldo de una caja de ahorro de plazo indefinido a otra cuenta y detiene sus aportaciones. */
+function concluirCaja(c) {
+  if (!c) return;
+  const st = store.obtener(), saldo = saldoCuenta(c, st.movimientos);
+  const destinos = st.cuentas.filter((x) => !esDeuda(x) && x.id !== c.id && !noDisponible(x));
+  abrirDialogo(`<h2>Retirar y concluir · ${esc(c.nombre)}</h2>
+    <p>Usa esto cuando recibas tu dinero (por ejemplo, al dejar la empresa). Se pasa el saldo a la cuenta que elijas y se detienen las aportaciones automáticas.</p>
+    <form novalidate>
+      <label for="cc-m">¿Cuánto recibiste? <span class="ayuda">Puede variar del saldo por rendimientos o retenciones.</span></label>
+      <input id="cc-m" name="monto" inputmode="decimal" value="${Math.max(0, saldo)}">
+      <label for="cc-d">¿A qué cuenta llegó?</label>
+      <select id="cc-d" name="destino">${destinos.map((x) => `<option value="${esc(x.id)}">${esc(x.nombre)}</option>`).join('')}</select>
+      <div class="acciones"><button class="btn">Retirar y concluir</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+    </form>`, {
+    onSubmit: (d, form) => {
+      const m = parseMonto(d.monto);
+      if (!(m >= 0)) return errorCampo(form.monto, 'Escribe el monto que recibiste.');
+      if (!destinos.some((x) => x.id === d.destino)) return false;
+      const hoy = hoyISO();
+      store.cambiar((s2) => {
+        const t = s2.cuentas.find((x) => x.id === c.id); if (!t) return;
+        const sal = saldoCuenta(t, s2.movimientos);
+        // Se pasa el saldo (hasta lo recibido); la diferencia es rendimiento (ingreso) o retención (gasto) y la caja queda en 0.
+        const base = Math.max(0, sal), pasa = Math.min(m, base), dif = Math.round((m - base) * 100) / 100;
+        if (pasa > 0) s2.movimientos.push({ id: uid(), tipo: 'transferencia', monto: pasa, categoria: 'transferencia', cuentaId: t.id, cuentaDestinoId: d.destino, fecha: hoy, nota: `Retiro de ${t.nombre}`.slice(0, 80) });
+        if (dif > 0) s2.movimientos.push({ id: uid(), tipo: 'ingreso', monto: dif, categoria: 'otros_ingresos', cuentaId: d.destino, fecha: hoy, nota: `Rendimiento al concluir ${t.nombre}`.slice(0, 80) });
+        if (dif < 0) s2.movimientos.push({ id: uid(), tipo: 'gasto', monto: -dif, categoria: 'otros', cuentaId: t.id, fecha: hoy, nota: `Retención o descuento al concluir ${t.nombre}`.slice(0, 80) });
+        Object.assign(t, { aportacion: 0, aportacionEmpresa: 0, disponibilidad: 'libre' });
+      });
+      toast('Listo: el dinero pasó a tu cuenta y la caja quedó concluida.');
     },
   });
 }
