@@ -1,6 +1,6 @@
 // Deudas: saldo, tasa (CAT) y pago mínimo. Plan bola de nieve vs avalancha.
 import * as store from '../store.js';
-import { mxn, esc, fecha, fechaLarga, hoyISO, parseMonto, uid, redondear, pct } from '../format.js';
+import { mxn, esc, fecha, hoyISO, parseMonto, uid, redondear, pct, nombreMes, sumarMeses } from '../format.js';
 import { abrirDialogo, toast, confirmar, errorCampo, vacio, legal, porque } from '../ui.js';
 import { compararEstrategias, porcentajeDeuda } from '../finanzas.js';
 import { estadoPlan } from './cuentas.js';
@@ -22,10 +22,45 @@ function tarjetasConPlan(e, presDeudasMes) {
     <a class="btn sec2 chico2" href="#/cuentas">Ver en Mis cuentas</a></section>`;
 }
 
-function describe(res) {
-  if (!res.factible) return `<p class="aviso rojo">${esc(res.motivo)}</p>`;
-  const anios = Math.floor(res.meses / 12), meses = res.meses % 12;
-  return `<p>Terminas de pagar en <strong>${anios ? `${anios} año(s) ` : ''}${meses ? `${meses} mes(es)` : ''}</strong> (${fechaLarga(res.fecha)}).</p><p>Intereses totales: <strong>${mxn(res.intereses)}</strong></p>${res.orden?.length ? `<ol class="chico">${res.orden.map((o) => `<li>${esc(o.nombre)}: mes ${o.mes}</li>`).join('')}</ol>` : ''}`;
+const ICO = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
+const ESTRATEGIAS = { avalancha: { nombre: 'Avalancha', ico: 'landscape', regla: 'a la de mayor tasa' }, bola: { nombre: 'Bola de nieve', ico: 'ac_unit', regla: 'a la más pequeña' } };
+const mesAnio = (iso) => { const [y, m] = String(iso).split('-'); return `${nombreMes(+m - 1, true)} ${y}`; };
+const duracion = (n) => { const a = Math.floor(n / 12), m = n % 12; return [a ? `${a} año${a > 1 ? 's' : ''}` : '', m ? `${m} mes${m > 1 ? 'es' : ''}` : ''].filter(Boolean).join(' y ') || 'este mes'; };
+
+/** Parte del plan que cambia con el monto o la estrategia: resultado, orden de pago y el porqué. */
+function bloquePlan(activas, pago, estrategia, hoy) {
+  const sumaMin = activas.reduce((a, d) => a + (+d.pagoMinimo || 0), 0);
+  const comp = compararEstrategias(activas, pago, hoy);
+  const res = comp[estrategia], otra = comp[estrategia === 'bola' ? 'avalancha' : 'bola'];
+  if (!res.factible) {
+    return `<div class="pd-resultado"><p class="aviso rojo">${esc(res.motivo)}${res.sumaMinimos ? ` Necesitas al menos <strong>${mxn(res.sumaMinimos)}</strong> al mes.` : ''}</p></div>`;
+  }
+  const ahorroMin = comp.minimos.factible ? Math.max(0, comp.minimos.intereses - res.intereses) : null;
+  const filas = res.cronograma.slice(0, 600);
+  const orden = res.orden.map((o) => `<li><span class="crece">${esc(o.nombre)}</span><span class="chico">${mesAnio(sumarMeses(hoy, o.mes))}</span></li>`).join('');
+  const tabla = `<div class="pd-tabla" tabindex="0" role="region" aria-label="Plan mes a mes"><table class="tabla"><thead><tr><th scope="col">Mes</th><th scope="col" class="n">Pagas</th><th scope="col" class="n">Intereses</th><th scope="col" class="n">Te queda</th></tr></thead><tbody>${filas.map((f) => `<tr${f.terminan.length ? ' class="pd-hito"' : ''}><td>${mesAnio(f.fecha)}${f.terminan.length ? `<br><span class="chico">${ICO('check_circle')} Terminas ${esc(f.terminan.join(', '))}</span>` : ''}</td><td class="n">${mxn(f.pago)}</td><td class="n">${mxn(f.intereses)}</td><td class="n">${mxn(f.saldo)}</td></tr>`).join('')}</tbody></table></div>`;
+  const difOtra = otra.factible ? otra.intereses - res.intereses : null;
+  return `<div class="pd-resultado">
+      <p class="chico" style="margin:0">Terminas de pagar en</p>
+      <p class="grande pd-fecha">${mesAnio(res.fecha)}</p>
+      <p style="margin:.25rem 0 0">${duracion(res.meses)} pagando <strong>${mxn(pago)}</strong> al mes</p>
+      ${ahorroMin ? `<p class="pd-ahorro">${ICO('savings')} Ahorras <strong>${mxn(ahorroMin)}</strong> en intereses frente a pagar solo los mínimos</p>` : !comp.minimos.factible ? `<p class="pd-ahorro">${ICO('warning')} Pagando solo los mínimos nunca terminarías: este plan sí lo logra</p>` : ''}
+    </div>
+    <div class="pd-orden">
+      <h3 class="chico">Orden en que terminas cada deuda</h3>
+      <ol class="lista">${orden}</ol>
+      <details class="pd-mes"><summary>Ver mes a mes</summary>${tabla}</details>
+    </div>
+    <div class="pd-mes-ancho"><h3 class="chico" style="margin:0 0 .25rem">Mes a mes</h3>${tabla}</div>
+    ${porque('Ver por qué', `
+      <p><strong>${ESTRATEGIAS[estrategia].nombre}</strong>: cada mes pagas el mínimo de todas y lo extra va ${ESTRATEGIAS[estrategia].regla}. Al terminar una, su pago se suma a la siguiente.</p>
+      <ul>
+        <li>Intereses con este plan: <strong>${mxn(res.intereses)}</strong>.</li>
+        ${difOtra !== null ? `<li>Con ${ESTRATEGIAS[estrategia === 'bola' ? 'avalancha' : 'bola'].nombre.toLowerCase()} pagarías ${difOtra > 0.5 ? `<strong>${mxn(difOtra)}</strong> más` : difOtra < -0.5 ? `<strong>${mxn(-difOtra)}</strong> menos` : 'lo mismo'} de intereses${otra.meses !== res.meses ? ` y terminarías en ${mesAnio(otra.fecha)}` : ''}.</li>` : ''}
+        <li>Solo con mínimos (${mxn(sumaMin)} al mes): ${comp.minimos.factible ? `terminas en ${mesAnio(comp.minimos.fecha)} y pagas ${mxn(comp.minimos.intereses)} de intereses` : 'nunca terminas de pagar, porque los intereses crecen más que lo que abonas'}.</li>
+      </ul>
+      <p>La avalancha siempre paga igual o menos intereses; la bola de nieve motiva porque terminas deudas antes. Elige la que te ayude a no rendirte.</p>
+      <p class="chico">Cálculo mensual con la tasa anual ÷ 12. El CAT incluye comisiones, así que es aproximado.</p>`)}`;
 }
 
 export default {
@@ -39,8 +74,7 @@ export default {
     const sumaMin = activas.reduce((a, d) => a + (+d.pagoMinimo || 0), 0);
     const presDeudasMes = (r.presupuesto.deudas || 0) * PERIODOS[e.config.periodicidad].porMes;
     const pago = pagoElegido ?? redondear(Math.max(sumaMin, presDeudasMes, sumaMin * 1.2), 0);
-    let comp = null;
-    if (activas.length) comp = compararEstrategias(activas, pago, hoy);
+    const estrategia = ESTRATEGIAS[e.config.estrategiaDeudas] ? e.config.estrategiaDeudas : 'avalancha';
     const total = activas.reduce((a, d) => a + d.saldo, 0);
     return `
       ${subnavMetas('deudas')}
@@ -57,35 +91,41 @@ export default {
       </div>
       ${tarjetasConPlan(e, presDeudasMes)}
       ${activas.length ? `
-      <section class="tarjeta">
-        <h2>Plan para salir de deudas</h2>
-        <form id="f-plan" novalidate>
-          <label for="pl-m">¿Cuánto puedes destinar al mes a tus deudas? <span class="ayuda">Debe cubrir al menos los mínimos (${mxn(sumaMin)}). Lo extra acelera el plan.</span></label>
-          <div class="fila"><input id="pl-m" name="pago" inputmode="decimal" value="${pago}"><button class="btn">Calcular</button></div>
-        </form>
-        <div class="rejilla" style="margin-top:1rem">
-          <div class="aviso info"><h3><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#ac_unit"></use></svg> Bola de nieve</h3><p class="chico">Pagas primero la deuda más pequeña. Ganas motivación al ver deudas terminadas.</p>${describe(comp.bola)}</div>
-          <div class="aviso info"><h3><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#landscape"></use></svg> Avalancha</h3><p class="chico">Pagas primero la de mayor tasa. Pagas menos intereses.</p>${describe(comp.avalancha)}</div>
+      <section class="tarjeta ancha plan-deudas" aria-labelledby="t-plan">
+        <h2 id="t-plan">Plan para salir de deudas</h2>
+        <div class="pd-rejilla">
+          <form id="f-plan" class="pd-controles" novalidate>
+            <label for="pl-m">Pago al mes para deudas</label>
+            <input id="pl-m" name="pago" inputmode="decimal" value="${pago}" aria-describedby="pl-ayuda">
+            <p id="pl-ayuda" class="chico" style="margin:.25rem 0 .75rem">Mínimo ${mxn(sumaMin)}. Lo extra acelera el plan.</p>
+            <span class="chico" id="pl-met">Método</span>
+            <div class="segmentado" role="group" aria-labelledby="pl-met">${Object.entries(ESTRATEGIAS).map(([k, v]) => `<button type="button" data-estrategia="${k}" aria-pressed="${estrategia === k}">${ICO(v.ico)} ${v.nombre}</button>`).join('')}</div>
+          </form>
+          <div id="pd-dyn" class="pd-dyn" aria-live="polite">${bloquePlan(activas, pago, estrategia, hoy)}</div>
         </div>
-        ${comp.bola.factible && comp.avalancha.factible ? `<p class="aviso verde">Con avalancha ahorras <strong>${mxn(Math.max(0, comp.bola.intereses - comp.avalancha.intereses))}</strong> en intereses frente a bola de nieve. Ambos funcionan: elige el que te motive a seguir.</p>` : ''}
-        <div class="aviso amarillo"><h3>Si solo pagas los mínimos</h3>${comp.minimos.factible ? `<p>Terminas el ${fechaLarga(comp.minimos.fecha)} y pagas ${mxn(comp.minimos.intereses)} de intereses.</p>${comp.avalancha.factible ? `<p>Con el plan ahorras <strong>${mxn(Math.max(0, comp.minimos.intereses - comp.avalancha.intereses))}</strong> en intereses.</p>` : ''}` : `<p>${esc(comp.minimos.motivo)}</p>`}</div>
-        <p class="chico">Simulación mensual con la tasa anual que capturaste dividida entre 12. El CAT incluye comisiones, así que el cálculo es aproximado.</p>
-        ${porque('Cómo funciona la simulación', `<ol>
-          <li>Cada mes, a cada deuda se le suma su interés: saldo × (tasa anual ÷ 12).</li>
-          <li>Pagas el mínimo de todas. Lo que sobra de los ${mxn(pago)} que destinas se va completo a una sola deuda: la de <strong>menor saldo</strong> (bola de nieve) o la de <strong>mayor tasa</strong> (avalancha).</li>
-          <li>Cuando una deuda se termina, su pago se suma al de la siguiente. Por eso el plan se acelera con el tiempo.</li>
-        </ol>
-        <p>Matemáticamente la avalancha siempre paga igual o menos intereses. La bola de nieve gana en motivación: terminar deudas pronto ayuda a no rendirse.</p>`)}
       </section>` : ''}
       ${legal()}`;
   },
   montar(raiz) {
-    raiz.querySelector('#f-plan')?.addEventListener('submit', (ev) => {
-      ev.preventDefault();
-      const v = parseMonto(ev.target.pago.value);
-      if (!(v > 0)) { errorCampo(ev.target.pago, 'Escribe un monto mayor a cero.'); return; }
-      pagoElegido = v; store.refrescar();
-      toast(`Plan actualizado con ${mxn(v)} al mes.`);
+    const form = raiz.querySelector('#f-plan');
+    const actualizar = () => {
+      const e = store.obtener(), v = parseMonto(form.pago.value);
+      const dyn = raiz.querySelector('#pd-dyn');
+      if (!(v > 0)) { dyn.innerHTML = '<p class="aviso info">Escribe cuánto puedes pagar al mes.</p>'; return; }
+      pagoElegido = v;
+      const abierto = dyn.querySelector('details.porque')?.open, mesAbierto = dyn.querySelector('details.pd-mes')?.open;
+      dyn.innerHTML = bloquePlan(e.deudas.filter((d) => d.saldo > 0), v, ESTRATEGIAS[e.config.estrategiaDeudas] ? e.config.estrategiaDeudas : 'avalancha', hoyISO());
+      if (abierto) dyn.querySelector('details.porque').open = true;
+      if (mesAbierto) dyn.querySelector('details.pd-mes').open = true;
+    };
+    let t;
+    form?.addEventListener('submit', (ev) => { ev.preventDefault(); actualizar(); });
+    form?.addEventListener('input', () => { clearTimeout(t); t = setTimeout(actualizar, 250); });
+    form?.addEventListener('click', (ev) => {
+      const b = ev.target.closest('[data-estrategia]'); if (!b) return;
+      store.cambiar((s) => { s.config.estrategiaDeudas = b.dataset.estrategia; }, { silencioso: true });
+      form.querySelectorAll('[data-estrategia]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      actualizar();
     });
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;

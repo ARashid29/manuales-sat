@@ -53,6 +53,10 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - **Datos nuevos validados al importar respaldos:** tipo de cuenta, rendimiento (0–99.99 %), compras a meses (máx. 100 por tarjeta, plazos 1–120) y plan de pagos (máx. 120 pagos).
 - Sin red, sin dependencias nuevas, CSP sin cambios. 74/74 pruebas y 16/16 ataques bloqueados.
 
+## Revisión registrada (25/12/2026, v1.8.1: plan para salir de deudas)
+- Solo cambia el diseño. Los nombres de las deudas se escapan con `esc()`, las cifras pasan por `mxn()` y el método elegido se valida contra una lista (`avalancha` o `bola`) tanto en la vista como al importar respaldos (sanear.js).
+- El recálculo al escribir se hace en el dispositivo; no hay red, dependencias nuevas ni cambios de CSP.
+
 ## Revisión registrada (25/12/2026, v1.8.0: foto de ticket y gastos por clasificar)
 Revisión estricta con un revisor independiente. Hallazgos y arreglos:
 - **Inyección de HTML desde un respaldo manipulado (media).** `diaLimite`, `presupuesto.montos` y `presupuesto.porcentajes` podían llegar como texto y pintarse en un `value`. Ahora se fuerzan a número al importar (sanear.js) y las vistas vuelven a convertirlos a número al pintar.

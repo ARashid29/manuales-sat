@@ -332,20 +332,25 @@ export function simularDeudas(deudas, pagoMensual, estrategia = 'avalancha', hoy
   if (!ds.length) return { factible: true, meses: 0, intereses: 0, fecha: hoy, orden: [] };
   if (estrategia !== 'minimos' && pagoMensual < sumaMin - 0.005) return { factible: false, motivo: 'El pago mensual no alcanza para cubrir los pagos mínimos.', sumaMinimos: r2(sumaMin) };
   let intereses = 0, mes = 0;
-  const orden = [];
+  const orden = [], cronograma = [];
   while (ds.some((d) => d.saldo > 0.005) && mes < maxMeses) {
     mes++;
-    for (const d of ds) if (d.saldo > 0) { const i = d.saldo * d.tasa / 100 / 12; d.saldo += i; intereses += i; }
+    let intMes = 0;
+    for (const d of ds) if (d.saldo > 0) { const i = d.saldo * d.tasa / 100 / 12; d.saldo += i; intereses += i; intMes += i; }
+    const antes = ds.reduce((a, d) => a + d.saldo, 0);
     let disponible = estrategia === 'minimos' ? Infinity : pagoMensual;
     for (const d of ds) if (d.saldo > 0) { const p = Math.min(d.saldo, d.minimo, disponible); d.saldo -= p; disponible -= p; }
     if (estrategia !== 'minimos') {
       const activos = ds.filter((d) => d.saldo > 0.005).sort(estrategia === 'bola' ? (a, b) => a.saldo - b.saldo || b.tasa - a.tasa : (a, b) => b.tasa - a.tasa || a.saldo - b.saldo);
       for (const d of activos) { if (disponible <= 0) break; const p = Math.min(d.saldo, disponible); d.saldo -= p; disponible -= p; }
     }
-    for (const d of ds) if (d.saldo <= 0.005 && d.mes === null) { d.saldo = 0; d.mes = mes; orden.push({ id: d.id, nombre: d.nombre, mes }); }
+    const terminan = [];
+    for (const d of ds) if (d.saldo <= 0.005 && d.mes === null) { d.saldo = 0; d.mes = mes; orden.push({ id: d.id, nombre: d.nombre, mes }); terminan.push(d.nombre); }
+    const despues = ds.reduce((a, d) => a + Math.max(0, d.saldo), 0);
+    cronograma.push({ mes, fecha: sumarMeses(hoy, mes), pago: r2(antes - despues), intereses: r2(intMes), saldo: r2(despues), terminan });
   }
   if (ds.some((d) => d.saldo > 0.005)) return { factible: false, motivo: 'Con estos pagos la deuda no se termina de pagar (los intereses son mayores que el pago).', intereses: r2(intereses) };
-  return { factible: true, meses: mes, intereses: r2(intereses), fecha: sumarMeses(hoy, mes), orden };
+  return { factible: true, meses: mes, intereses: r2(intereses), fecha: sumarMeses(hoy, mes), orden, cronograma };
 }
 
 export function compararEstrategias(deudas, pagoMensual, hoy) {

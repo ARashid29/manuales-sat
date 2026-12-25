@@ -13,6 +13,7 @@ export function estadoInicial(nombre = 'Yo') {
     config: {
       salario: 0, periodicidad: 'quincenal', tipo: 'neto', objetivo: 'controlar',
       diaPagoMensual: 30, fechaAncla: hoyISO(), zona: 'general', otrosIngresosFijos: 0,
+      estrategiaDeudas: 'avalancha', // plan para salir de deudas: 'avalancha' o 'bola'
       modo: 'simple', // 'simple' (lo mínimo) o 'detallado' (explica el porqué)
     },
     cuentas: [{ id: 'efectivo', nombre: 'Efectivo', tipo: 'efectivo', saldoInicial: 0 }],

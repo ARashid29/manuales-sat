@@ -355,3 +355,40 @@ body.fab-oculto .fab { transform: translateY(calc(100% + 2rem)); opacity: 0; poi
 #pl-tabla th, #pl-tabla td { padding: .4rem .25rem; }
 .solo-angosto { display: none; }
 @media (max-width: 30rem) { #pl-tabla .col-msi { display: none; } #pl-tabla .solo-angosto { display: inline; } #pl-tabla input { width: 5.25rem !important; } }
+
+/* ---------- Plan para salir de deudas: un diseño por tamaño ---------- */
+/* Celular: una columna; lo mínimo a la vista y el detalle plegado */
+.pd-rejilla { display: grid; gap: 1rem; }
+.pd-controles input { width: 100%; font-size: 1.25rem; font-weight: 700; }
+.pd-controles .segmentado { margin-top: .25rem; }
+.pd-controles .segmentado button { font-size: .9375rem; padding: 0 .375rem; display: inline-flex; align-items: center; justify-content: center; gap: .25rem; }
+.pd-dyn { display: grid; gap: .75rem; min-width: 0; }
+.pd-resultado { border-radius: 16px; padding: 1rem; background: color-mix(in srgb, var(--primario) 10%, transparent); }
+.pd-fecha { margin: 0; line-height: 1.1; text-transform: capitalize; }
+.pd-ahorro { margin: .75rem 0 0; display: flex; gap: .375rem; align-items: flex-start; font-size: .9375rem; }
+.pd-orden h3 { margin: 0 0 .25rem; }
+.pd-orden .lista li { min-height: 0; padding: .375rem 0; }
+.pd-mes > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--primario); cursor: pointer; }
+.pd-mes-ancho { display: none; }
+.pd-tabla { max-height: 20rem; overflow: auto; border: 1px solid var(--borde); border-radius: 12px; }
+.pd-tabla table { margin: 0; font-size: .875rem; }
+.pd-tabla thead th { position: sticky; top: 0; background: var(--superficie, var(--fondo)); }
+.pd-tabla .pd-hito td { background: color-mix(in srgb, var(--primario) 8%, transparent); }
+.pd-tabla .pd-hito .chico { color: var(--primario); font-weight: 600; }
+.plan-deudas .porque { margin: 0; }
+/* Tablet: dos columnas (controles | resultado) */
+@media (min-width: 600px) {
+  .pd-rejilla { grid-template-columns: minmax(220px, 280px) 1fr; align-items: start; }
+}
+/* Laptop: panel lateral fijo con controles; al centro el resultado y la tabla mes a mes siempre visible */
+@media (min-width: 1024px) {
+  .pd-rejilla { grid-template-columns: 300px 1fr; gap: 1.5rem; }
+  .pd-controles { position: sticky; top: 5rem; padding: 1rem; border: 1px solid var(--borde); border-radius: 16px; }
+  .pd-dyn { grid-template-columns: 1fr 1fr; align-items: start; gap: 1rem 1.25rem; }
+  .pd-dyn > .pd-mes-ancho, .pd-dyn > .porque { grid-column: 1 / -1; }
+  .pd-mes { display: none; }
+  .pd-mes-ancho { display: block; }
+  .pd-mes-ancho td:first-child { white-space: nowrap; }
+  .pd-tabla { max-height: 26rem; }
+}
+.pd-ahorro .mi { color: var(--verde); flex: none; margin-top: .125rem; }
