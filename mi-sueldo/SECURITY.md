@@ -111,3 +111,10 @@ Las rutas del worker, del motor y del idioma siempre se pasan explícitas a arch
 
 ## Revisión registrada (25/12/2026, v1.7.0: más periodicidades y frecuencias)
 - Nuevos valores de periodicidad y de frecuencia validados contra listas cerradas al importar un respaldo (los desconocidos se corrigen). Sin red, sin dependencias y la CSP no cambió. Pruebas: 66/66 y 16/16 ataques bloqueados.
+
+## Revisión v1.10.0 (Mis facturas)
+
+- Los datos de factura (negocio o RFC, folio) se escapan con `esc()` al pintarse y se limitan: negocio 80 caracteres sin caracteres de control; folio 40 caracteres, solo letras, números y guiones.
+- Al importar un respaldo, una factura con estado desconocido o en un movimiento que no es gasto se descarta (`normalizarFactura` en `sanear.js`).
+- En el Excel, los textos van como celdas de texto, nunca como fórmulas.
+- No se envía nada fuera del dispositivo; las facturas quedan cifradas igual que el resto de los datos.
