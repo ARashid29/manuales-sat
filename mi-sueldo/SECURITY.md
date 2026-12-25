@@ -31,3 +31,8 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - **GitHub Pages no permite encabezados HTTP propios**, por eso la CSP va en una etiqueta `<meta>` y no se puede usar `frame-ancestors` contra que otro sitio muestre la app dentro de un marco. El impacto es bajo: no hay acciones de un solo clic que afecten algo fuera del navegador.
 - **Origen compartido.** Si la app se publica en `usuario.github.io/mi-sueldo`, comparte origen con los demás sitios de GitHub Pages de esa cuenta. Un fallo de seguridad en uno de esos sitios podría leer los datos de Mi Sueldo guardados en ese navegador. La app solo usa su propia caché y solo borra sus propias llaves, pero el aislamiento completo requiere un origen propio (dominio o cuenta de GitHub dedicada).
 - **Borrar los datos del navegador borra tus datos.** Haz respaldos; la app te recuerda cada 30 días.
+
+## Revisión registrada (25/12/2026, v1.4.0: colores e íconos)
+- Solo cambian colores, íconos y textos; no hay código nuevo que lea o envíe datos.
+- Íconos: Material Symbols de Google (Apache 2.0) descargados del repositorio oficial y guardados en `icons/simbolos.svg`. Cada SVG se validó contra un patrón que solo admite `<svg>` y `<path d="…">` (sin scripts, enlaces ni estilos). Se sirven desde la misma app; la CSP no cambió.
+- Sin dependencias nuevas, sin secretos ni datos personales. Pruebas: 61/61 y 16/16 ataques bloqueados.
