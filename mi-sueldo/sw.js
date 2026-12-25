@@ -1,6 +1,6 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.7.0';
+const VERSION = 'v1.8.0';
 const CACHE = 'mi-sueldo-' + VERSION;
 
 const ARCHIVOS = [
@@ -31,7 +31,7 @@ const ARCHIVOS = [
   './js/presupuesto.js',
   './js/resumen.js',
   './js/alertas.js',
-  './js/finanzas.js',
+  './js/finanzas.js', './js/xlsx.js', './js/estado-cuenta.js', './js/exportar-excel.js',
   './js/cripto.js',
   './js/csv.js',
   './js/hormiga.js',

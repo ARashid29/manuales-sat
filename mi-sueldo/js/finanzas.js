@@ -4,11 +4,190 @@ import { PERIODOS } from './fiscal.js';
 import { montoPropio } from './presupuesto.js';
 
 // ---------------- Cuentas ----------------
+const ico = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
+// clase: 'tienes' (dinero tuyo) o 'debes' (deuda). Débito / nómina no cambia.
 export const TIPOS_CUENTA = {
-  efectivo: { nombre: 'Efectivo', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#payments"></use></svg>' },
-  debito: { nombre: 'Débito / nómina', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#account_balance"></use></svg>' },
-  credito: { nombre: 'Tarjeta de crédito', ico: '<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#credit_card"></use></svg>' },
+  efectivo: { nombre: 'Efectivo', clase: 'tienes', ico: ico('payments') },
+  debito: { nombre: 'Débito / nómina', clase: 'tienes', ico: ico('account_balance') },
+  ahorro: { nombre: 'Ahorro o inversión con rendimiento', clase: 'tienes', ico: ico('savings') },
+  credito: { nombre: 'Tarjeta de crédito', clase: 'debes', ico: ico('credit_card') },
 };
+export const SUBTIPOS_AHORRO = {
+  app: 'Cuenta o "cajita" en una app', sofipo: 'SOFIPO', cetes: 'CETES', plazo: 'Pagaré o plazo fijo', otro: 'Otro',
+};
+export const esDeuda = (c) => TIPOS_CUENTA[c?.tipo]?.clase === 'debes';
+
+// ---------------- Rendimiento ----------------
+/**
+ * Rendimiento estimado de una cuenta de ahorro.
+ * tasaAnual en %, capitalización mensual. tope: monto máximo que paga rendimiento (0 = sin tope).
+ * retencionAnual: retención provisional de ISR en % anual sobre el capital (config del año).
+ */
+export function rendimientoEstimado(saldo, tasaAnual, { tope = 0, retencionAnual = 0 } = {}) {
+  const base = Math.max(0, tope > 0 ? Math.min(+saldo || 0, tope) : +saldo || 0);
+  const i = (+tasaAnual || 0) / 100 / 12;
+  const mensual = base * i;
+  const anual = base * ((1 + i) ** 12 - 1);
+  const retencion = base * (+retencionAnual || 0) / 100;
+  return { base: r2(base), mensual: r2(mensual), anual: r2(anual), retencionAnual: r2(retencion), netoAnual: r2(Math.max(0, anual - retencion)), netoMensual: r2(Math.max(0, mensual - retencion / 12)) };
+}
+function finDeMes(clave) { const [y, m] = clave.split('-').map(Number); return aISO(new Date(y, m, 0)); }
+function mesSiguiente(clave) { const [y, m] = clave.split('-').map(Number); const d = new Date(y, m, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+function mesAnterior(clave) { const [y, m] = clave.split('-').map(Number); const d = new Date(y, m - 2, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; }
+export const mesesEntre = (a, b) => { const [y1, m1] = a.split('-').map(Number), [y2, m2] = b.split('-').map(Number); return (y2 - y1) * 12 + (m2 - m1); };
+export { mesSiguiente, mesAnterior };
+
+/**
+ * Registra como ingreso «estimado» el rendimiento de cada mes ya terminado en cuentas de ahorro con interesAuto.
+ * Usa el saldo al cierre de cada mes. Modifica el estado. Devuelve cuántos movimientos agregó.
+ */
+export function aplicarRendimientos(e, hoy, retencionAnual = 0) {
+  let n = 0;
+  const actual = mesClave(hoy);
+  for (const c of e.cuentas) {
+    if (c.tipo !== 'ahorro' || !c.interesAuto || !(+c.rendimiento > 0)) continue;
+    if (!c.ultimoInteres) { c.ultimoInteres = mesAnterior(actual); continue; }
+    let m = mesSiguiente(c.ultimoInteres), g = 0;
+    while (m < actual && g++ < 36) {
+      if (c.vence && c.disponibilidad === 'plazo' && finDeMes(m) > c.vence && m > mesClave(c.vence)) break;
+      const saldo = saldoCuenta(c, e.movimientos, finDeMes(m));
+      const r = rendimientoEstimado(saldo, c.rendimiento, { tope: +c.tope || 0, retencionAnual });
+      if (r.netoMensual > 0) {
+        e.movimientos.push({ id: uid(), tipo: 'ingreso', monto: r.netoMensual, categoria: 'otros_ingresos', cuentaId: c.id, fecha: finDeMes(m), nota: `Rendimiento estimado de ${c.nombre}`, estimado: true });
+        n++;
+      }
+      c.ultimoInteres = m;
+      m = mesSiguiente(m);
+    }
+  }
+  return n;
+}
+
+// ---------------- Tarjeta: compras a meses ----------------
+/**
+ * Compra a meses: { monto, meses, tasa, pagadas (al registrarla), mesInicio: 'aaaa-mm' del corte en que se cobra la
+ * siguiente mensualidad }. Devuelve la mensualidad y cuántas van cobradas al corte del mes dado.
+ */
+export function estadoCompraMeses(compra, mesCorte) {
+  const n = Math.max(1, Math.round(+compra.meses || 1));
+  const tasa = +compra.tasa || 0;
+  const mensualidad = tasa ? pagoFijo(+compra.monto, tasa, n, { iva: true }).pago : r2(+compra.monto / n);
+  const desde = compra.mesInicio || mesCorte;
+  const cobradas = Math.min(n, Math.max(0, +compra.pagadas || 0) + Math.max(0, mesesEntre(desde, mesCorte) + 1));
+  const restantes = n - cobradas;
+  return { mensualidad, cobradas, restantes, meses: n, terminada: restantes <= 0, pendienteDespues: r2(mensualidad * restantes) };
+}
+/**
+ * Saldo diferido (mensualidades que aún no se cobran) de las compras a meses de una tarjeta.
+ * hasta: fecha del corte; una compra nueva registrada después del corte todavía no está en ese corte.
+ */
+export function diferidoTarjeta(cuenta, mesCorte, hasta = null) {
+  return r2((cuenta.comprasMeses || []).filter((c) => !hasta || c.incluida || !c.fecha || c.fecha <= hasta)
+    .reduce((a, c) => a + estadoCompraMeses(c, mesCorte).pendienteDespues, 0));
+}
+
+// ---------------- Tarjeta: plan para repartir la deuda ----------------
+/**
+ * Mensualidades futuras de las compras a meses: obligatorias[k] es lo que se cobra en el mes k del plan
+ * (k = 0 es el primer pago; su mensualidad ya está dentro de la deuda revolvente del corte).
+ */
+export function mensualidadesFuturas(compras, mesCorte) {
+  const est = (compras || []).map((c) => estadoCompraMeses(c, mesCorte)).filter((x) => x.restantes > 0);
+  const largo = est.reduce((a, x) => Math.max(a, x.restantes), 0);
+  const obl = [0];
+  for (let k = 1; k <= largo; k++) obl.push(r2(est.reduce((a, x) => a + (x.restantes >= k ? x.mensualidad : 0), 0)));
+  return obl;
+}
+/**
+ * Simula pagar una tarjeta mes a mes. revolvente: deuda que sí genera intereses (tasa anual + IVA 16 %).
+ * obligatorias: mensualidades de compras a meses por mes. En cada pago se cubre primero la mensualidad del mes,
+ * luego la parte con intereses y, si sobra, se adelantan mensualidades (de la última hacia atrás).
+ * Lo que no alcance a cubrir una mensualidad pasa a generar intereses.
+ */
+export function simularTarjeta(revolvente, tasaAnual, obligatorias, pagos) {
+  const i = (+tasaAnual || 0) / 100 / 12 * 1.16;
+  let rev = Math.max(0, +revolvente || 0);
+  const obl = (obligatorias || [0]).slice();
+  const largo = Math.max(pagos.length, obl.length);
+  while (obl.length < largo) obl.push(0);
+  const filas = [];
+  for (let k = 0; k < pagos.length; k++) {
+    let p = r2(Math.max(0, +pagos[k] || 0));
+    const mens = obl[k], aMens = Math.min(p, mens); p = r2(p - aMens); rev = r2(rev + mens - aMens);
+    const aRev = Math.min(p, rev); rev = r2(rev - aRev); p = r2(p - aRev);
+    for (let j = obl.length - 1; j > k && p > 0; j--) { const x = Math.min(p, obl[j]); obl[j] = r2(obl[j] - x); p = r2(p - x); }
+    // Lo que quedó sin pagar genera intereses para el mes siguiente
+    const interes = r2(rev * i); rev = r2(rev + interes);
+    filas.push({ n: k + 1, pago: r2(+pagos[k] || 0), mensualidades: mens, interes, saldoConIntereses: rev, diferido: r2(obl.slice(k + 1).reduce((a, x) => a + x, 0)), sobra: p });
+  }
+  const pendienteMeses = r2(obl.slice(pagos.length).reduce((a, x) => a + x, 0));
+  return { filas, falta: r2(rev + pendienteMeses), sobra: r2(filas.reduce((a, f) => a + f.sobra, 0)), intereses: r2(filas.reduce((a, f) => a + f.interes, 0)) };
+}
+/** Ajusta el último pago para que el plan termine exactamente en 0. */
+function cuadrar(revolvente, tasa, obl, pagos) {
+  for (let v = 0; v < 3; v++) { const s = simularTarjeta(revolvente, tasa, obl, pagos); pagos[pagos.length - 1] = r2(Math.max(0, pagos[pagos.length - 1] + s.falta - s.sobra)); }
+  return pagos;
+}
+/**
+ * Formas automáticas de repartir la deuda:
+ *  - 'iguales': el mismo pago cada mes durante N meses.
+ *  - 'mensualidades': cada mes pagas las mensualidades que toquen + una parte fija de lo que genera intereses (N meses).
+ *  - 'intereses': pagas un monto fijo M al mes; primero se liquida lo que genera intereses y después lo de meses.
+ * Devuelve { pagos } o { error }.
+ */
+export function planAutomatico({ revolvente, tasa = 0, obligatorias = [0], modo = 'iguales', meses = 6, montoMensual = 0 }) {
+  const obl = obligatorias.length ? obligatorias : [0];
+  const total = r2(revolvente + obl.reduce((a, x) => a + x, 0));
+  if (!(total > 0)) return { error: 'No hay deuda que repartir.' };
+  if (modo === 'mensualidades') {
+    const n = Math.max(1, Math.min(120, Math.round(+meses || 1)));
+    const largo = Math.max(n, obl.length);
+    const armar = (parte) => Array.from({ length: largo }, (_, k) => r2((k < n ? parte : 0) + (obl[k] || 0)));
+    let lo = 0, hi = revolvente * 2 + 1;
+    for (let v = 0; v < 60; v++) { const mid = (lo + hi) / 2; if (simularTarjeta(revolvente, tasa, obl, armar(mid)).falta > 0.005) lo = mid; else hi = mid; }
+    return { pagos: cuadrar(revolvente, tasa, obl, armar(Math.ceil(hi * 100) / 100)) };
+  }
+  if (modo === 'intereses') {
+    const m = r2(+montoMensual || 0);
+    if (!(m > 0)) return { error: 'Escribe cuánto puedes pagar al mes.' };
+    const pagos = [];
+    let s;
+    do { pagos.push(m); s = simularTarjeta(revolvente, tasa, obl, pagos); } while (s.falta > 0.005 && pagos.length < 120 && !(pagos.length > 3 && s.filas[s.filas.length - 1].saldoConIntereses >= s.filas[s.filas.length - 2].saldoConIntereses && s.filas[s.filas.length - 1].saldoConIntereses > 0));
+    if (s.falta > 0.005) return { error: 'Con ese pago la deuda no baja (o tardarías más de 10 años). Sube el monto.' };
+    return { pagos: cuadrar(revolvente, tasa, obl, pagos) };
+  }
+  // iguales: búsqueda binaria del pago fijo
+  const n = Math.max(1, Math.min(120, Math.round(+meses || 1)));
+  let lo = 0, hi = total * 2 + 1;
+  for (let v = 0; v < 60; v++) { const mid = (lo + hi) / 2; if (simularTarjeta(revolvente, tasa, obl, Array(n).fill(mid)).falta > 0.005) lo = mid; else hi = mid; }
+  return { pagos: cuadrar(revolvente, tasa, obl, Array(n).fill(r2(Math.ceil(hi * 100) / 100))) };
+}
+/** Revisa un reparto manual: debe terminar exactamente en 0 (con tasa 0, la suma debe ser igual al total). */
+export function revisarPlanManual({ revolvente, tasa = 0, obligatorias = [0], pagos }) {
+  const s = simularTarjeta(revolvente, tasa, obligatorias, pagos);
+  const suma = r2(pagos.reduce((a, x) => a + (+x || 0), 0));
+  const bajos = s.filas.filter((f) => f.pago + 0.005 < f.mensualidades).map((f) => f.n);
+  return { ok: s.falta <= 0.5 && s.sobra <= 0.5, falta: s.falta, sobra: s.sobra, suma, necesario: r2(suma + s.falta - s.sobra), intereses: s.intereses, mesesBajos: bajos, filas: s.filas };
+}
+/** Pago del plan que toca en un mes ('aaaa-mm') o null si ese mes no está en el plan. */
+export function pagoDelPlan(plan, mes) {
+  if (!plan || !plan.desde || !Array.isArray(plan.pagos)) return null;
+  const k = mesesEntre(plan.desde, mes);
+  return k >= 0 && k < plan.pagos.length ? { n: k + 1, de: plan.pagos.length, monto: plan.pagos[k] } : null;
+}
+/** Periodo de pago cuya fecha límite cae en el mes dado: del corte (exclusivo) a la fecha límite. */
+export function ventanaPago(cuenta, mes) {
+  const [y, m] = mes.split('-').map(Number);
+  const limite = fechaConDia(y, m - 1, +cuenta.diaLimite || 20);
+  let corte = fechaConDia(y, m - 1, +cuenta.diaCorte || 1);
+  if (corte >= limite) corte = fechaConDia(y, m - 2, +cuenta.diaCorte || 1);
+  return { corte, limite };
+}
+/** Pagos hechos a una tarjeta en el periodo de pago de un mes (transferencias o abonos recibidos). */
+export function pagadoEnPeriodo(cuenta, movimientos, mes) {
+  const { corte, limite } = ventanaPago(cuenta, mes);
+  return r2(movimientos.filter((m) => m.fecha > corte && m.fecha <= limite && ((m.tipo === 'transferencia' && m.cuentaDestinoId === cuenta.id) || (m.tipo === 'ingreso' && m.cuentaId === cuenta.id))).reduce((a, m) => a + m.monto, 0));
+}
 
 /** Saldo de una cuenta. En tarjetas de crédito un saldo negativo es lo que debes. */
 export function saldoCuenta(cuenta, movimientos, hasta = null) {
@@ -46,7 +225,8 @@ export function infoTarjeta(cuenta, movimientos, hoy) {
     ultimoCorte, proximoCorte, fechaLimite,
     deudaActual: Math.max(0, -saldoCuenta(cuenta, movimientos)),
     deudaAlCorte: r2(deudaAlCorte),
-    pagoNoIntereses: r2(Math.max(0, deudaAlCorte - pagosDespues)),
+    diferido: diferidoTarjeta(cuenta, mesClave(ultimoCorte)),
+    pagoNoIntereses: r2(Math.max(0, deudaAlCorte - diferidoTarjeta(cuenta, mesClave(ultimoCorte), ultimoCorte) - pagosDespues)),
     diasParaLimite: difDias(hoy, fechaLimite),
     disponible: cuenta.limiteCredito ? r2(cuenta.limiteCredito - Math.max(0, -saldoCuenta(cuenta, movimientos))) : null,
   };
@@ -99,7 +279,8 @@ export function proximosPagos(e, hoy, dias = 45) {
   }
   for (const c of e.cuentas.filter((x) => x.tipo === 'credito')) {
     const t = infoTarjeta(c, e.movimientos, hoy);
-    if (t.fechaLimite >= hoy && t.fechaLimite <= hasta) lista.push({ fecha: t.fechaLimite, nombre: `Pago de ${c.nombre} (para no generar intereses)`, monto: t.pagoNoIntereses, tipo: 'tarjeta', id: c.id });
+    const pp = pagoDelPlan(c.plan, mesClave(t.fechaLimite));
+    if (t.fechaLimite >= hoy && t.fechaLimite <= hasta) lista.push(pp ? { fecha: t.fechaLimite, nombre: `Pago ${pp.n} de ${pp.de} de tu plan: ${c.nombre}`, monto: pp.monto, tipo: 'tarjeta', id: c.id } : { fecha: t.fechaLimite, nombre: `Pago de ${c.nombre} (para no generar intereses)`, monto: t.pagoNoIntereses, tipo: 'tarjeta', id: c.id });
   }
   for (const d of e.deudas.filter((x) => x.diaPago && x.saldo > 0)) {
     const h = deISO(hoy);

@@ -1,7 +1,7 @@
 // Presupuesto por periodo de pago: propuesta 50/30/20 editable y por categorías.
 import * as store from '../store.js';
 import { mxn, esc, parseMonto, pct } from '../format.js';
-import { toast, confirmar, legal, porque, activarPestanas } from '../ui.js';
+import { toast, confirmar, legal, porque, activarPestanas, descargarExcel } from '../ui.js';
 
 let pestana = 'necesidades';
 const CORTO = { necesidades: 'Necesidades', gustos: 'Gustos', ahorro: 'Ahorro' };
@@ -27,7 +27,7 @@ export default {
     const pc = e.presupuesto.porcentajes;
     if (!r.base) return `<h1>Presupuesto</h1><div class="tarjeta">${'<p>Primero captura tu sueldo en Más › Ajustes para proponerte un presupuesto.</p><a class="btn" href="#/ajustes">Ir a Ajustes</a>'}</div>`;
     return `
-      <h1>Presupuesto por ${per}</h1>
+      <div class="fila"><h1>Presupuesto por ${per}</h1><button type="button" class="btn sec2 chico2" id="pres-xlsx"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#upload_file"></use></svg> Excel</button></div>
       <p class="sec">Periodo actual: ${r.periodo.etiqueta}. Tu ingreso por ${per}: <strong>${mxn(r.base)}</strong>.</p>
       <div class="tarjeta">
         <h2>Regla 50/30/20 ${e.presupuesto.personalizado ? '<span class="chip">personalizado</span>' : '<span class="chip">automático</span>'}</h2>
@@ -70,6 +70,7 @@ export default {
   },
   montar(raiz, e, _p, ctx) {
     const irA = activarPestanas(raiz, (id) => { pestana = id; });
+    raiz.querySelector('#pres-xlsx')?.addEventListener('click', () => descargarExcel(store.obtener(), ctx.fiscal));
     raiz.querySelector('#f-pct')?.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       const d = Object.fromEntries(new FormData(ev.target));

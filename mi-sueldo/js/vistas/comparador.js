@@ -5,11 +5,22 @@ import { valorFuturo } from '../prestaciones.js';
 
 let entrada = { inicial: 1000, mensual: 500, meses: 12 };
 let tasas = null;
+let tuCuenta = null; // cuenta de ahorro que se quiere comparar (viene de Mis cuentas)
 
 export default {
   titulo: 'Comparador de ahorro',
   render(_e, _p, ctx) {
-    const c = ctx.fiscal.comparador;
+    const c = { ...ctx.fiscal.comparador };
+    try {
+      const x = JSON.parse(sessionStorage.getItem('ms-comparar') || 'null');
+      sessionStorage.removeItem('ms-comparar');
+      if (x && Number.isFinite(+x.tasa) && +x.tasa >= 0 && +x.tasa < 100) {
+        tuCuenta = { id: 'tu_cuenta', nombre: `Tu cuenta: ${String(x.nombre || '').slice(0, 40)}`, descripcion: 'La tasa que capturaste en Mis cuentas.', tasaAnual: +x.tasa, retieneISR: true };
+        if (+x.saldo > 0) entrada = { ...entrada, inicial: Math.round(+x.saldo) };
+        if (tasas) tasas.tu_cuenta = +x.tasa;
+      }
+    } catch { /* sin almacenamiento */ }
+    if (tuCuenta) c.instrumentos = [tuCuenta, ...c.instrumentos];
     tasas ||= Object.fromEntries(c.instrumentos.map((i) => [i.id, i.tasaAnual]));
     const res = c.instrumentos.map((i) => ({ ...i, tasa: tasas[i.id], r: valorFuturo(entrada.inicial, entrada.mensual, entrada.meses, tasas[i.id], i.retieneISR ? c.retencionISRInteresesAnual : 0) }));
     const colchon = entrada.inicial + entrada.mensual * entrada.meses;
@@ -42,7 +53,7 @@ export default {
       t = setTimeout(() => {
         const d = Object.fromEntries(new FormData(f));
         entrada = { inicial: Math.max(0, parseMonto(d.inicial) || 0), mensual: Math.max(0, parseMonto(d.mensual) || 0), meses: Math.min(480, Math.max(1, +d.meses || 1)) };
-        for (const i of ctx.fiscal.comparador.instrumentos) { const v = parseMonto(d['t_' + i.id]); if (v >= 0 && v < 100) tasas[i.id] = v; }
+        for (const i of [...(tuCuenta ? [tuCuenta] : []), ...ctx.fiscal.comparador.instrumentos]) { const v = parseMonto(d['t_' + i.id]); if (v >= 0 && v < 100) tasas[i.id] = v; }
         const id = document.activeElement?.id;
         import('../store.js').then((s) => { s.refrescar(); if (id) document.getElementById(id)?.focus(); });
       }, 400);

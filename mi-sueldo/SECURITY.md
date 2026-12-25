@@ -45,5 +45,13 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 ## Revisión registrada (25/12/2026, v1.6.0: pestañas y avisos)
 - Pestañas ARIA y secciones plegables nativas; textos de aviso con `toast` (escapado). Sin red, sin dependencias y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
 
+## Revisión registrada (25/12/2026, v1.8.0: cuentas con rendimiento, compras a meses, importar estados de cuenta y Excel)
+
+- **Excel (.xlsx) de entrada:** se lee en el dispositivo con un lector propio (sin dependencias). Límite de 30 MB descomprimidos y 2,000 partes para evitar archivos «bomba»; el XML se interpreta con DOMParser (sin ejecutar nada ni resolver entidades externas) y todo se pinta escapado.
+- **Texto del estado de cuenta (PDF copiado):** se analiza con expresiones regulares en el dispositivo, máximo 200,000 caracteres; no se guarda el texto, solo lo que el usuario marca.
+- **Excel de salida:** los textos (notas, nombres) se escriben siempre como texto, nunca como fórmula, así que un valor como «=CMD|...» no se ejecuta. Verificado abriéndolo en Excel. El archivo no va cifrado: se avisa al descargarlo.
+- **Datos nuevos validados al importar respaldos:** tipo de cuenta, rendimiento (0–99.99 %), compras a meses (máx. 100 por tarjeta, plazos 1–120) y plan de pagos (máx. 120 pagos).
+- Sin red, sin dependencias nuevas, CSP sin cambios. 74/74 pruebas y 16/16 ataques bloqueados.
+
 ## Revisión registrada (25/12/2026, v1.7.0: más periodicidades y frecuencias)
 - Nuevos valores de periodicidad y de frecuencia validados contra listas cerradas al importar un respaldo (los desconocidos se corrigen). Sin red, sin dependencias y la CSP no cambió. Pruebas: 66/66 y 16/16 ataques bloqueados.

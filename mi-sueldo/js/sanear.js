@@ -34,9 +34,33 @@ export function sanear(v, clave = '', prof = 0) {
 }
 
 // ---------- Esquema del estado: tipos, fechas, enumeraciones y límites ----------
-const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado',
+const CLAVES_NUMERO = new Set(['monto', 'saldo', 'saldoInicial', 'limite', 'tasa', 'cat', 'pagoMinimo', 'diaPago', 'diaCorte', 'ahorrado', 'rendimiento', 'tope', 'pagadas', 'limiteCredito',
   'salario', 'otrosIngresosFijos', 'diaPagoMensual', 'miParte', 'antiguedadAnios', 'diasAguinaldo', 'primaVacacionalPct', 'ptuEstimada', 'ingreso', 'plazo']);
-const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio']);
+const CLAVES_FECHA = new Set(['fecha', 'proxima', 'creada', 'creado', 'fechaAncla', 'ultimoRespaldo', 'inicio', 'vence']);
+const RE_MES = /^\d{4}-\d{2}$/;
+const TIPOS_CUENTA_OK = ['efectivo', 'debito', 'ahorro', 'credito'];
+const num = (v, min, max, def = 0) => (Number.isFinite(+v) && +v >= min && +v <= max ? +v : def);
+
+/** Campos nuevos de cuentas (v1.8.0): tipo, rendimiento, compras a meses y plan de pagos. */
+function normalizarCuenta(c) {
+  if (!TIPOS_CUENTA_OK.includes(c.tipo)) c.tipo = 'efectivo';
+  if ('rendimiento' in c) c.rendimiento = num(c.rendimiento, 0, 99.99);
+  if ('tope' in c) c.tope = num(c.tope, 0, 1e12);
+  if ('ultimoInteres' in c && !RE_MES.test(c.ultimoInteres || '')) delete c.ultimoInteres;
+  if ('interesAuto' in c) c.interesAuto = c.interesAuto === true;
+  if ('comprasMeses' in c) {
+    c.comprasMeses = Array.isArray(c.comprasMeses) ? c.comprasMeses.filter((x) => x && typeof x === 'object' && !Array.isArray(x)
+      && num(x.monto, 0.01, 1e10, 0) > 0 && RE_MES.test(x.mesInicio || '')).slice(0, 100).map((x) => {
+      const meses = Math.round(num(x.meses, 1, 120, 1));
+      return { ...x, monto: +x.monto, meses, tasa: num(x.tasa, 0, 199), pagadas: Math.min(meses - 1, Math.round(num(x.pagadas, 0, 120))), incluida: x.incluida !== false };
+    }) : [];
+  }
+  if ('plan' in c) {
+    const p = c.plan;
+    if (!p || typeof p !== 'object' || !RE_MES.test(p.desde || '') || !Array.isArray(p.pagos) || !p.pagos.length) delete c.plan;
+    else p.pagos = p.pagos.slice(0, 120).map((v) => Math.round(num(v, 0, 1e10) * 100) / 100);
+  }
+}
 const RE_FECHA = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?(Z|[+-]\d{2}:\d{2})?)?$/;
 export const LIMITES = { movimientos: 100000, cuentas: 200, recurrentes: 500, metas: 200, deudas: 200, reducir: 500 };
 const FRECUENCIAS_OK = ['semanal', 'catorcenal', 'quincenal', 'mensual', 'bimestral', 'trimestral', 'cuatrimestral', 'semestral', 'anual'];
@@ -72,6 +96,8 @@ export function normalizarEstado(e, base) {
   for (const k of Object.keys(base.config)) if (e.config[k] === undefined || e.config[k] === null) e.config[k] = base.config[k];
   for (const [k, vals] of Object.entries(ENUMS)) if (!vals.includes(e.config[k])) e.config[k] = base.config[k];
   for (const r of e.recurrentes) if (r && !FRECUENCIAS_OK.includes(r.frecuencia)) r.frecuencia = 'mensual';
+  e.cuentas = e.cuentas.filter((c) => c && typeof c === 'object' && !Array.isArray(c));
+  for (const c of e.cuentas) normalizarCuenta(c);
   if (!esFechaISO(e.config.fechaAncla)) e.config.fechaAncla = base.config.fechaAncla;
   e.config.diaPagoMensual = Math.min(31, Math.max(1, Math.round(e.config.diaPagoMensual) || 30));
   e.nombre = typeof e.nombre === 'string' && e.nombre ? e.nombre : base.nombre;

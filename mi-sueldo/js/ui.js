@@ -83,6 +83,16 @@ export function descargar(nombre, contenido, tipo = 'application/octet-stream') 
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
+/** Genera y descarga el Excel de finanzas (se carga solo cuando se pide). */
+export async function descargarExcel(e, fiscal) {
+  try {
+    const { libroDeFinanzas } = await import('./exportar-excel.js');
+    const hoy = new Date().toISOString().slice(0, 10);
+    descargar(`mi-sueldo-finanzas-${hoy}.xlsx`, libroDeFinanzas(e, fiscal));
+    toast('Excel descargado. Trae tus datos sin cifrar: guárdalo en un lugar seguro.');
+  } catch (err) { toast('No se pudo crear el Excel.'); console.error(err); }
+}
+
 /** Comparte un archivo con la hoja nativa del celular si se puede; si no, lo descarga. */
 export async function compartirArchivo(nombre, contenido, tipo, titulo) {
   try {

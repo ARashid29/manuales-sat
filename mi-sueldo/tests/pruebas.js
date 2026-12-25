@@ -17,6 +17,8 @@ import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
 import { gastoMensualPromedio } from '../js/finanzas.js';
 import { validarPaquetePresupuesto } from '../js/familia.js';
+import { rendimientoEstimado, aplicarRendimientos, estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, simularTarjeta, pagoDelPlan, esDeuda } from '../js/finanzas.js';
+import { leerEstadoCuenta } from '../js/estado-cuenta.js';
 
 export async function correr(cargar, informar = () => {}) {
   const resultados = [];
@@ -295,6 +297,58 @@ export async function correr(cargar, informar = () => {}) {
   await prueba('Gastos compartidos: todas las sumas usan solo tu parte', () => {
     const m = { tipo: 'gasto', monto: 300, miParte: 100, compartido: { pagoPor: 'Yo', entre: ['Yo', 'Ana', 'Luis'] }, fecha: '2026-10-05', categoria: 'comida' };
     igual(montoPropio(m), 100); igual(gastoMensualPromedio([m], '2026-12-24'), 100);
+  });
+
+  grupo = 'Cuentas v1.8';
+  await prueba('Rendimiento: 10 % anual sobre 100 mil con tope y retención', () => {
+    const r = rendimientoEstimado(100000, 10, { retencionAnual: 0.9 });
+    cerca(r.mensual, 833.33); cerca(r.anual, 10471.31); cerca(r.netoAnual, 9571.31);
+    cerca(rendimientoEstimado(100000, 10, { tope: 25000 }).mensual, 208.33);
+  });
+  await prueba('Rendimiento automático: un ingreso estimado por mes cerrado, sin duplicar', () => {
+    const e = estadoInicial('X');
+    e.cuentas.push({ id: 'a', nombre: 'Cajita', tipo: 'ahorro', saldoInicial: 12000, rendimiento: 12, interesAuto: true, ultimoInteres: '2026-09' });
+    igual(aplicarRendimientos(e, '2026-12-25'), 2); igual(aplicarRendimientos(e, '2026-12-28'), 0);
+    cerca(e.movimientos[0].monto, 120); verdad(e.movimientos.every((m) => m.estimado && m.tipo === 'ingreso'));
+    verdad(esDeuda({ tipo: 'credito' }) && !esDeuda({ tipo: 'ahorro' }));
+  });
+  await prueba('Compra a meses ya iniciada (4 de 12): avanza con cada corte y termina', () => {
+    const c = { monto: 12000, meses: 12, pagadas: 4, mesInicio: '2027-01' };
+    igual(estadoCompraMeses(c, '2026-12').restantes, 8); igual(estadoCompraMeses(c, '2027-01').cobradas, 5);
+    igual(estadoCompraMeses(c, '2027-08').terminada, true); cerca(estadoCompraMeses(c, '2026-12').pendienteDespues, 8000);
+  });
+  await prueba('Tarjeta: el pago para no generar intereses descuenta las mensualidades futuras', () => {
+    const c = { id: 't', tipo: 'credito', saldoInicial: -23000, diaCorte: 5, diaLimite: 25, comprasMeses: [{ monto: 12000, meses: 12, pagadas: 4, mesInicio: '2027-01', incluida: true }, { monto: 6000, meses: 6, pagadas: 0, mesInicio: '2027-01', incluida: true }] };
+    const i = infoTarjeta(c, [], '2026-12-20'); cerca(i.diferido, 14000); cerca(i.pagoNoIntereses, 9000);
+    const nueva = { ...c, comprasMeses: [{ monto: 6000, meses: 6, pagadas: 0, mesInicio: '2027-01', incluida: false, fecha: '2026-12-10' }] };
+    cerca(infoTarjeta(nueva, [], '2026-12-20').pagoNoIntereses, 23000);
+  });
+  await prueba('Plan automático: los tres modos dejan la deuda exactamente en cero', () => {
+    const obl = mensualidadesFuturas([{ monto: 12000, meses: 12, pagadas: 4, mesInicio: '2027-01' }, { monto: 6000, meses: 6, mesInicio: '2027-01' }], '2026-12');
+    igual(obl.length, 9); cerca(obl[1], 2000); cerca(obl[8], 1000);
+    for (const [modo, extra] of [['iguales', { meses: 6 }], ['mensualidades', { meses: 6 }], ['intereses', { montoMensual: 3000 }]]) {
+      const p = planAutomatico({ revolvente: 5000, tasa: 60, obligatorias: obl, modo, ...extra });
+      const s = simularTarjeta(5000, 60, obl, p.pagos); cerca(s.falta, 0, 0.01, modo); cerca(s.sobra, 0, 0.01, modo);
+    }
+    verdad(planAutomatico({ revolvente: 5000, tasa: 60, obligatorias: [0], modo: 'intereses', montoMensual: 100 }).error);
+    cerca(simularTarjeta(5000, 60, [0], [5000]).intereses, 0);
+  });
+  await prueba('Plan manual: la suma debe cuadrar con la deuda (avisa cuánto falta o sobra)', () => {
+    const ok = revisarPlanManual({ revolvente: 5000, pagos: [2000, 2000, 1000] }); verdad(ok.ok); cerca(ok.suma, 5000);
+    const falta = revisarPlanManual({ revolvente: 5000, pagos: [2000, 2000] }); verdad(!falta.ok); cerca(falta.falta, 1000);
+    const sobra = revisarPlanManual({ revolvente: 5000, pagos: [3000, 3000] }); verdad(!sobra.ok); cerca(sobra.sobra, 1000);
+    const conMeses = revisarPlanManual({ revolvente: 0, obligatorias: [0, 1000, 1000], pagos: [0, 500, 1500] }); verdad(conMeses.ok); igual(conMeses.mesesBajos.join(), '2');
+    igual(pagoDelPlan({ desde: '2026-12', pagos: [1, 2, 3] }, '2027-02').n, 3); igual(pagoDelPlan({ desde: '2026-12', pagos: [1] }, '2027-02'), null);
+  });
+  await prueba('Estado de cuenta: lee fechas, pagos y compras a meses sin confundir fechas cortas', () => {
+    const r = leerEstadoCuenta('Fecha de corte: 05/12/2026\nFecha límite de pago: 25 de diciembre de 2026\nPago para no generar intereses: $9,000.00\nSaldo deudor total $23,000.00\nMESES SIN INTERESES\nREFRI 12/08/2026 $12,000.00 $8,000.00 $1,000.00 4 de 12\nTELE $6,000.00 $5,000.00 $1,000.00 1/6\nOXXO 03/12 $450.00');
+    igual(r.datos.fechaCorte, '2026-12-05'); igual(r.datos.fechaLimite, '2026-12-25'); igual(r.datos.pagoNoIntereses, 9000); igual(r.datos.saldoTotal, 23000);
+    igual(r.compras.length, 2); igual(r.compras[0].pagadas, 4); igual(r.compras[0].meses, 12); igual(r.compras[1].mensualidad, 1000);
+  });
+  await prueba('Seguridad: cuentas importadas con tipo, plan o compras inválidos se corrigen', () => {
+    const e = normalizarEstado({ cuentas: [{ id: 'x', tipo: '<script>', rendimiento: 1e9 }, null, { id: 't', tipo: 'credito', plan: { desde: 'x', pagos: [1] }, comprasMeses: [{ monto: -5, meses: 3, mesInicio: '2027-01' }, { monto: 100, meses: 999, pagadas: 5000, mesInicio: '2027-01' }] }] }, estadoInicial('X'));
+    igual(e.cuentas.length, 2); igual(e.cuentas[0].tipo, 'efectivo'); igual(e.cuentas[0].rendimiento, 0);
+    igual(e.cuentas[1].plan, undefined); igual(e.cuentas[1].comprasMeses.length, 1); igual(e.cuentas[1].comprasMeses[0].meses, 1); igual(e.cuentas[1].comprasMeses[0].pagadas, 0);
   });
 
   return resultados;

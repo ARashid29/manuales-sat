@@ -1,53 +1,127 @@
-// Varias cuentas: efectivo, débito y tarjetas de crédito (corte, límite y pago para no generar intereses).
+// Cuentas separadas en «lo que tienes» (efectivo, débito/nómina, ahorro con rendimiento) y «lo que debes» (tarjetas).
+// Tarjetas: corte, límite, pago para no generar intereses, compras a meses y plan para repartir la deuda.
 import * as store from '../store.js';
-import { mxn, esc, fecha, hoyISO, parseMonto, uid } from '../format.js';
+import { mxn, esc, fecha, hoyISO, parseMonto, uid, pct, mesClave, sumarMeses, nombreMes } from '../format.js';
 import { abrirDialogo, toast, confirmar, errorCampo } from '../ui.js';
-import { TIPOS_CUENTA, saldoCuenta, infoTarjeta } from '../finanzas.js';
+import {
+  TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
+  estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
+} from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
 
-function tarjetaCuenta(e, c) {
+let RETENCION = 0; // % anual de retención de ISR sobre el capital (config del año)
+const ICO = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
+const btnEditar = (c) => `<button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}">${ICO('edit')}</button>`;
+export const etiquetaMes = (clave) => { const [y, m] = clave.split('-').map(Number); return `${nombreMes(m - 1, true)} ${y}`; };
+const sumaMes = (clave, k) => mesClave(sumarMeses(`${clave}-01`, k));
+
+function tarjetaTienes(e, c) {
   const saldo = saldoCuenta(c, e.movimientos);
-  const t = TIPOS_CUENTA[c.tipo];
-  if (c.tipo !== 'credito') {
+  const t = TIPOS_CUENTA[c.tipo] || TIPOS_CUENTA.efectivo;
+  if (c.tipo !== 'ahorro') {
     return `<li><span aria-hidden="true" style="font-size:1.5rem">${t.ico}</span>
       <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">${esc(t.nombre)}</span></div>
-      <span class="monto ${saldo < 0 ? 'neg' : ''}">${mxn(saldo)}</span>
-      <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button></li>`;
+      <span class="monto ${saldo < 0 ? 'neg' : ''}">${mxn(saldo)}</span>${btnEditar(c)}</li>`;
   }
-  const i = infoTarjeta(c, e.movimientos, hoyISO());
+  const tasa = +c.rendimiento || 0;
+  const sub = SUBTIPOS_AHORRO[c.subtipo] || SUBTIPOS_AHORRO.otro;
+  const disp = c.disponibilidad === 'plazo' ? (c.vence ? `vence el ${fecha(c.vence)}` : 'a plazo') : 'lo retiras cuando quieras';
+  let cuerpo;
+  if (!tasa) {
+    cuerpo = `<p class="chico">Escribe su rendimiento anual para ver cuánto ganas. <button type="button" class="btn chico2" data-editar="${esc(c.id)}">Agregar rendimiento</button></p>`;
+  } else {
+    const r = rendimientoEstimado(saldo, tasa, { tope: +c.tope || 0, retencionAnual: RETENCION });
+    const i = tasa / 100 / 12;
+    cuerpo = `<p>Ganas cerca de <strong class="pos">${mxn(r.netoMensual)} al mes</strong> y ${mxn(r.netoAnual)} al año.</p>
+      ${c.tope && saldo > c.tope ? `<p class="chico aviso amarillo">Solo ${mxn(c.tope)} pagan ${pct(tasa, 2)}; lo que pasa de ese monto no gana ese rendimiento.</p>` : ''}
+      <div class="detalle chico">
+        <p><strong>Cómo se calcula.</strong> Dinero que gana rendimiento: ${mxn(r.base)}${c.tope ? ` (tope de ${mxn(c.tope)})` : ''}.
+        Al mes: ${mxn(r.base)} × ${pct(tasa, 2)} ÷ 12 = ${mxn(r.mensual)}.
+        Al año, con interés compuesto: ${mxn(r.base)} × ((1 + ${(i * 100).toFixed(4)} %)<sup>12</sup> − 1) = ${mxn(r.anual)}.</p>
+        <p>Retención de ISR estimada: ${pct(RETENCION, 2)} anual sobre el capital = ${mxn(r.retencionAnual)} al año. Neto: ${mxn(r.netoAnual)}.
+        Supone que la tasa no cambia; tu app o institución te dirá el monto real.</p>
+        ${c.subtipo === 'sofipo' ? '<p>Las SOFIPOs autorizadas están protegidas hasta 25,000 UDIS por persona y por institución. Verifica que aparezca en el padrón de la CNBV y en el SIPRES de CONDUSEF.</p>' : ''}
+      </div>
+      ${c.interesAuto ? '<p class="chico"><span class="solo-simple">Se suma solo a tu saldo cada mes.</span><span class="detalle">El rendimiento se registra solo cada fin de mes como ingreso <em>estimado</em>. Corrígelo si tu app te muestra otro monto.</span></p>' : ''}
+      <button type="button" class="btn sec2 chico2" data-comparar="${esc(c.id)}">${ICO('trending_up')} Comparar con otras opciones</button>`;
+  }
   return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${t.ico}</span>
-    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes ${mxn(i.deudaActual)}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
-    <button class="icono-btn" type="button" data-editar="${esc(c.id)}" aria-label="Editar ${esc(c.nombre)}"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#edit"></use></svg></button>
-    <div style="flex-basis:100%" class="aviso ${i.pagoNoIntereses > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
-      <div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>
-      <div class="chico">Fecha límite: ${fecha(i.fechaLimite)} (${i.diasParaLimite >= 0 ? `faltan ${i.diasParaLimite} días` : 'ya pasó'}) · Último corte: ${fecha(i.ultimoCorte)} · Próximo corte: ${fecha(i.proximoCorte)}</div>
-      <div class="chico">Las compras después del corte se pagan hasta el siguiente periodo.</div>
-      <button type="button" class="btn chico2" style="margin-top:.5rem" data-pagar="${esc(c.id)}" data-monto="${i.pagoNoIntereses}">Registrar pago</button>
+    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">${esc(sub)}${tasa ? ` · ${pct(tasa, 2)} anual` : ''} · ${esc(disp)}</span></div>
+    <span class="monto">${mxn(saldo)}</span>${btnEditar(c)}
+    <div style="flex-basis:100%">${cuerpo}</div></li>`;
+}
+
+/** Estado del plan de una tarjeta para el periodo de pago actual (también lo usan inicio y deudas). */
+export function estadoPlan(c, movimientos, hoy) {
+  const i = infoTarjeta(c, movimientos, hoy);
+  const mes = mesClave(i.fechaLimite);
+  const pp = pagoDelPlan(c.plan, mes);
+  const pagado = pp ? pagadoEnPeriodo(c, movimientos, mes) : 0;
+  return { i, mes, pp, pagado, falta: pp ? Math.max(0, Math.round((pp.monto - pagado) * 100) / 100) : 0 };
+}
+
+function tarjetaCredito(e, c) {
+  const hoy = hoyISO();
+  const { i, mes, pp, pagado, falta } = estadoPlan(c, e.movimientos, hoy);
+  const compras = (c.comprasMeses || []).filter((x) => estadoCompraMeses(x, mesClave(i.ultimoCorte)).restantes > 0);
+  const planTerminado = c.plan && !pp && mesesEntre(c.plan.desde, mes) >= c.plan.pagos.length;
+  const montoPagar = pp ? falta : i.pagoNoIntereses;
+  return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${ICO('credit_card')}</span>
+    <div class="crece col"><strong>${esc(c.nombre)}</strong><span class="chico">Debes <strong class="neg">${mxn(i.deudaActual)}</strong>${i.diferido ? ` · ${mxn(i.diferido)} a meses` : ''}${i.disponible !== null ? ` · disponible ${mxn(i.disponible)}` : ''}</span></div>
+    ${btnEditar(c)}
+    <div style="flex-basis:100%" class="aviso ${montoPagar > 0 && i.diasParaLimite <= 5 ? 'amarillo' : 'info'}">
+      ${pp ? `<div><strong>Tu plan: pago ${pp.n} de ${pp.de} · ${mxn(pp.monto)}</strong></div>
+        <div class="chico">${falta > 0 ? `Llevas ${mxn(pagado)}; te faltan <strong>${mxn(falta)}</strong>.` : `${ICO('check_circle')} Ya cubriste el pago de este mes.`}</div>
+        ${pp.monto + 0.005 < i.pagoNoIntereses && +c.tasa > 0 ? `<div class="chico">Ojo: el pago para no generar intereses es ${mxn(i.pagoNoIntereses)}; si pagas menos, el resto genera intereses (tu plan ya los considera si así lo elegiste).</div>` : `<div class="chico detalle">Pago para no generar intereses este corte: ${mxn(i.pagoNoIntereses)}.</div>`}`
+      : `<div><strong>Pago para no generar intereses: ${mxn(i.pagoNoIntereses)}</strong></div>`}
+      ${planTerminado ? `<div class="chico">${ICO('celebration')} Terminaste los pagos de tu plan.</div>` : ''}
+      <div class="chico">Fecha límite: ${fecha(i.fechaLimite)} (${i.diasParaLimite >= 0 ? `faltan ${i.diasParaLimite} días` : 'ya pasó'})<span class="detalle"> · Último corte: ${fecha(i.ultimoCorte)} · Próximo corte: ${fecha(i.proximoCorte)}</span></div>
+      ${i.diferido ? `<div class="chico detalle">No incluye ${mxn(i.diferido)} de mensualidades futuras de tus compras a meses: esas se cobran en los siguientes cortes.</div>` : ''}
+      <div class="chico detalle">Las compras después del corte se pagan hasta el siguiente periodo.</div>
+      <div class="acciones" style="margin-top:.5rem">
+        <button type="button" class="btn chico2" data-pagar="${esc(c.id)}" data-monto="${montoPagar}">Registrar pago</button>
+        <button type="button" class="btn sec2 chico2" data-plan="${esc(c.id)}">${ICO('calendar_month')} ${c.plan ? 'Ver mi plan' : 'Repartir mi deuda'}</button>
+        <button type="button" class="btn sec2 chico2" data-msi="${esc(c.id)}">${ICO('receipt_long')} Compras a meses${compras.length ? ` (${compras.length})` : ''}</button>
+      </div>
     </div></li>`;
 }
 
 export default {
   titulo: 'Mis cuentas',
-  render(e) {
-    const total = e.cuentas.filter((c) => c.tipo !== 'credito').reduce((a, c) => a + saldoCuenta(c, e.movimientos), 0);
-    const deuda = e.cuentas.filter((c) => c.tipo === 'credito').reduce((a, c) => a + Math.max(0, -saldoCuenta(c, e.movimientos)), 0);
+  render(e, _p, ctx) {
+    RETENCION = +ctx?.fiscal?.comparador?.retencionISRInteresesAnual || 0;
+    const tienes = e.cuentas.filter((c) => !esDeuda(c));
+    const debes = e.cuentas.filter(esDeuda);
+    const total = tienes.reduce((a, c) => a + saldoCuenta(c, e.movimientos), 0);
+    const deuda = debes.reduce((a, c) => a + Math.max(0, -saldoCuenta(c, e.movimientos)), 0);
     return `<h1>Mis cuentas</h1>
-      <div class="tarjeta rejilla">
-        <div><span class="sec">Dinero disponible</span><div class="grande">${mxn(total)}</div></div>
-        <div><span class="sec">Deuda en tarjetas</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
+      <div class="tarjeta rejilla resumen-cuentas">
+        <div><span class="sec">Lo que tienes</span><div class="grande">${mxn(total)}</div></div>
+        <div><span class="sec">Lo que debes</span><div class="grande ${deuda ? 'neg' : ''}">${mxn(deuda)}</div></div>
+        <div><span class="sec">Te queda</span><div class="grande ${total - deuda < 0 ? 'neg' : ''}">${mxn(total - deuda)}</div><span class="chico detalle">Patrimonio neto: lo que tienes menos lo que debes.</span></div>
       </div>
-      <div class="tarjeta"><ul class="lista">${e.cuentas.map((c) => tarjetaCuenta(e, c)).join('')}</ul>
-        <div class="acciones"><button class="btn" type="button" id="nueva-cuenta">+ Agregar cuenta</button><button class="btn sec2" type="button" id="transferir"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#swap_horiz"></use></svg> Transferir</button></div>
-      </div>
-      <p class="chico">El saldo se calcula con el saldo inicial que capturaste más tus movimientos. Si no cuadra con tu banco, edita la cuenta y ajusta el saldo inicial.</p>`;
+      <section class="tarjeta" aria-labelledby="t-tienes"><h2 id="t-tienes">${ICO('account_balance_wallet')} Lo que tienes</h2>
+        <ul class="lista">${tienes.map((c) => tarjetaTienes(e, c)).join('') || '<li class="chico">Aún no tienes cuentas de este tipo.</li>'}</ul></section>
+      <section class="tarjeta" aria-labelledby="t-debes"><h2 id="t-debes">${ICO('credit_card')} Lo que debes</h2>
+        <ul class="lista">${debes.map((c) => tarjetaCredito(e, c)).join('') || '<li class="chico">Sin tarjetas de crédito registradas.</li>'}</ul>
+        <p class="chico detalle">Los préstamos y otras deudas se manejan en Metas › Deudas.</p></section>
+      <div class="acciones"><button class="btn" type="button" id="nueva-cuenta">+ Agregar cuenta</button><button class="btn sec2" type="button" id="transferir">${ICO('swap_horiz')} Transferir</button><a class="btn sec2" href="#/importar">${ICO('upload_file')} Importar estado de cuenta</a></div>
+      <p class="chico">El saldo se calcula con lo que capturaste al crear la cuenta más tus movimientos. Si no cuadra con tu banco, edita la cuenta y ajústalo.</p>`;
   },
   montar(raiz) {
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
+      const buscar = (id) => store.obtener().cuentas.find((c) => c.id === id);
       if (b.id === 'nueva-cuenta') editarCuenta();
       else if (b.id === 'transferir') abrirRegistro({ tipo: 'transferencia' });
-      else if (b.dataset.editar) editarCuenta(store.obtener().cuentas.find((c) => c.id === b.dataset.editar));
-      else if (b.dataset.pagar) {
+      else if (b.dataset.editar) editarCuenta(buscar(b.dataset.editar));
+      else if (b.dataset.plan) repartirDeuda(buscar(b.dataset.plan));
+      else if (b.dataset.msi) comprasAMeses(buscar(b.dataset.msi));
+      else if (b.dataset.comparar) {
+        const c = buscar(b.dataset.comparar);
+        try { sessionStorage.setItem('ms-comparar', JSON.stringify({ nombre: c.nombre, tasa: +c.rendimiento || 0, saldo: saldoCuenta(c, store.obtener().movimientos) })); } catch { /* sin almacenamiento */ }
+        location.hash = '#/comparador';
+      } else if (b.dataset.pagar) {
         const e = store.obtener();
         const origen = e.cuentas.find((c) => c.tipo === 'debito') || e.cuentas.find((c) => c.tipo === 'efectivo');
         abrirRegistro({ tipo: 'transferencia', monto: +b.dataset.monto || '', cuentaOrigen: origen?.id, cuentaDestino: b.dataset.pagar });
@@ -56,16 +130,42 @@ export default {
   },
 };
 
+// ---------------- Alta y edición ----------------
+const CLASES = { tienes: 'Dinero que tienes', debes: 'Dinero que debes' };
+const AYUDA_SALDO = {
+  tienes: ['¿Cuánto tienes hoy?', 'El saldo que ves hoy en tu banco o app.'],
+  debes: ['¿Cuánto debes hoy?', 'La deuda total de tu estado de cuenta o app, incluidas las compras a meses. Escríbela en positivo.'],
+};
+
 export function editarCuenta(c = null) {
-  const deuda = c?.tipo === 'credito' ? -(+c.saldoInicial || 0) : (+c?.saldoInicial || 0);
+  const claseIni = c ? (esDeuda(c) ? 'debes' : 'tienes') : 'tienes';
+  const monto = c ? (esDeuda(c) ? Math.abs(+c.saldoInicial || 0) : +c.saldoInicial || 0) : '';
+  const opcionesTipo = (clase, sel) => Object.entries(TIPOS_CUENTA).filter(([, v]) => v.clase === clase)
+    .map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('');
   abrirDialogo(`
     <h2>${c ? 'Editar cuenta' : 'Nueva cuenta'}</h2>
     <form novalidate>
-      <label for="c-n">Nombre</label><input id="c-n" name="nombre" value="${esc(c?.nombre || '')}" required maxlength="40" placeholder="Ej. Nómina, Tarjeta azul" autofocus>
+      <fieldset ${c ? 'disabled' : ''}><legend>¿Esta cuenta es dinero que tienes o dinero que debes?</legend>
+        <div class="opciones">${Object.entries(CLASES).map(([k, v]) => `<label class="opcion"><input type="radio" name="clase" value="${k}" ${claseIni === k ? 'checked' : ''}><span class="ico" aria-hidden="true">${ICO(k === 'tienes' ? 'savings' : 'credit_card')}</span><strong>${v}</strong></label>`).join('')}</div>
+      </fieldset>
       <label for="c-t">Tipo</label>
-      <select id="c-t" name="tipo" ${c ? 'disabled' : ''}>${Object.entries(TIPOS_CUENTA).map(([k, v]) => `<option value="${k}" ${c?.tipo === k ? 'selected' : ''}>${esc(v.nombre)}</option>`).join('')}</select>
-      <label for="c-s"><span id="c-s-txt">${c?.tipo === 'credito' ? 'Cuánto debes hoy' : 'Saldo inicial'}</span><span class="ayuda">Lo que hay hoy en la cuenta (o lo que debes, si es tarjeta).</span></label>
-      <input id="c-s" name="saldo" inputmode="decimal" value="${c ? deuda : ''}" placeholder="0">
+      <select id="c-t" name="tipo" ${c ? 'disabled' : ''}>${opcionesTipo(claseIni, c?.tipo || 'debito')}</select>
+      <label for="c-n">Nombre</label><input id="c-n" name="nombre" value="${esc(c?.nombre || '')}" required maxlength="40" placeholder="Ej. Nómina, Cajita, Tarjeta azul">
+      <label for="c-s"><span id="c-s-txt">${AYUDA_SALDO[claseIni][0]}</span><span class="ayuda" id="c-s-ayuda">${AYUDA_SALDO[claseIni][1]}</span></label>
+      <input id="c-s" name="saldo" inputmode="decimal" value="${c ? monto : ''}" placeholder="0">
+      <div id="c-ah" ${c?.tipo === 'ahorro' ? '' : 'hidden'}>
+        <label for="c-sub">¿Qué es?</label><select id="c-sub" name="subtipo">${Object.entries(SUBTIPOS_AHORRO).map(([k, v]) => `<option value="${k}" ${c?.subtipo === k ? 'selected' : ''}>${esc(v)}</option>`).join('')}</select>
+        <label for="c-r">Rendimiento anual (%) <span class="ayuda">La tasa que muestra tu app o institución (tasa anual o GAT nominal).</span></label>
+        <input id="c-r" name="rendimiento" inputmode="decimal" value="${c?.rendimiento || ''}" placeholder="Ej. 10.5">
+        <label for="c-tope">Paga ese rendimiento hasta (opcional) <span class="ayuda">Algunas apps solo pagan la tasa hasta cierto monto. Déjalo vacío si no hay tope.</span></label>
+        <input id="c-tope" name="tope" inputmode="decimal" value="${c?.tope || ''}" placeholder="Ej. 25000">
+        <fieldset><legend>¿Cuándo puedes sacar tu dinero?</legend>
+          <div class="opciones"><label class="opcion"><input type="radio" name="disponibilidad" value="libre" ${c?.disponibilidad !== 'plazo' ? 'checked' : ''}>Cuando quiera</label><label class="opcion"><input type="radio" name="disponibilidad" value="plazo" ${c?.disponibilidad === 'plazo' ? 'checked' : ''}>A plazo fijo</label></div>
+        </fieldset>
+        <div id="c-vence" ${c?.disponibilidad === 'plazo' ? '' : 'hidden'}><label for="c-v">Fecha de vencimiento</label><input id="c-v" name="vence" type="date" value="${esc(c?.vence || '')}"></div>
+        <label class="fila" style="gap:.5rem;margin-top:.75rem;justify-content:flex-start"><input type="checkbox" name="interesAuto" ${c?.interesAuto ? 'checked' : ''}> Sumar el rendimiento estimado a mi saldo cada mes</label>
+        <p class="chico">Se registra como ingreso «estimado» al cierre de cada mes. Puedes editarlo o borrarlo si tu app muestra otro monto.</p>
+      </div>
       <div id="c-tc" ${c?.tipo === 'credito' ? '' : 'hidden'}>
         <label for="c-corte">Día de corte <span class="ayuda">Viene en tu estado de cuenta.</span></label><input id="c-corte" name="diaCorte" type="number" min="1" max="31" value="${c?.diaCorte || ''}" placeholder="Ej. 5">
         <label for="c-lim">Día límite de pago</label><input id="c-lim" name="diaLimite" type="number" min="1" max="31" value="${c?.diaLimite || ''}" placeholder="Ej. 25">
@@ -76,24 +176,49 @@ export function editarCuenta(c = null) {
     </form>`, {
     alAbrir: (dlg) => {
       const sel = dlg.querySelector('#c-t');
-      sel.addEventListener('change', () => {
-        dlg.querySelector('#c-tc').hidden = sel.value !== 'credito';
-        dlg.querySelector('#c-s-txt').textContent = sel.value === 'credito' ? 'Cuánto debes hoy' : 'Saldo inicial';
-      });
+      const ajustar = () => {
+        const clase = c ? claseIni : dlg.querySelector('input[name=clase]:checked')?.value || 'tienes';
+        const tipo = c?.tipo || sel.value;
+        dlg.querySelector('#c-tc').hidden = tipo !== 'credito';
+        dlg.querySelector('#c-ah').hidden = tipo !== 'ahorro';
+        dlg.querySelector('#c-s-txt').textContent = AYUDA_SALDO[clase][0];
+        dlg.querySelector('#c-s-ayuda').textContent = AYUDA_SALDO[clase][1];
+        dlg.querySelector('#c-vence').hidden = dlg.querySelector('input[name=disponibilidad]:checked')?.value !== 'plazo';
+      };
+      dlg.querySelectorAll('input[name=clase]').forEach((r) => r.addEventListener('change', () => {
+        sel.innerHTML = opcionesTipo(r.value, r.value === 'debes' ? 'credito' : 'debito');
+        ajustar();
+      }));
+      sel.addEventListener('change', ajustar);
+      dlg.querySelectorAll('input[name=disponibilidad]').forEach((r) => r.addEventListener('change', ajustar));
     },
     onSubmit: (d, form) => {
       const tipo = c?.tipo || d.tipo;
+      if (!TIPOS_CUENTA[tipo]) return false;
       if (!d.nombre.trim()) return errorCampo(form.nombre, 'Ponle un nombre a la cuenta.');
       const s = d.saldo === '' ? 0 : parseMonto(d.saldo);
       if (Number.isNaN(s)) return errorCampo(form.saldo, 'Escribe solo números, por ejemplo 2500.');
+      const deuda = TIPOS_CUENTA[tipo].clase === 'debes';
+      const datos = { nombre: d.nombre.trim(), tipo, saldoInicial: deuda ? -Math.abs(s) : s };
       if (tipo === 'credito') {
         if (!(+d.diaCorte >= 1 && +d.diaCorte <= 31)) return errorCampo(form.diaCorte, 'Escribe un día entre 1 y 31.');
         if (!(+d.diaLimite >= 1 && +d.diaLimite <= 31)) return errorCampo(form.diaLimite, 'Escribe un día entre 1 y 31.');
+        Object.assign(datos, { diaCorte: +d.diaCorte, diaLimite: +d.diaLimite, limiteCredito: parseMonto(d.limiteCredito) || 0, tasa: parseMonto(d.tasa) || 0 });
       }
-      const datos = {
-        nombre: d.nombre.trim(), tipo, saldoInicial: tipo === 'credito' ? -Math.abs(s) : s,
-        ...(tipo === 'credito' ? { diaCorte: +d.diaCorte, diaLimite: +d.diaLimite, limiteCredito: parseMonto(d.limiteCredito) || 0, tasa: parseMonto(d.tasa) || 0 } : {}),
-      };
+      if (tipo === 'ahorro') {
+        const r = d.rendimiento === '' ? 0 : parseMonto(d.rendimiento);
+        if (!(r >= 0 && r < 100)) return errorCampo(form.rendimiento, 'Escribe un porcentaje entre 0 y 99, por ejemplo 10.5.');
+        const tope = d.tope === '' ? 0 : parseMonto(d.tope);
+        if (!(tope >= 0)) return errorCampo(form.tope, 'Escribe un monto, por ejemplo 25000, o déjalo vacío.');
+        const plazo = d.disponibilidad === 'plazo';
+        if (plazo && d.vence && !/^\d{4}-\d{2}-\d{2}$/.test(d.vence)) return errorCampo(form.vence, 'Elige una fecha válida.');
+        Object.assign(datos, {
+          subtipo: SUBTIPOS_AHORRO[d.subtipo] ? d.subtipo : 'otro', rendimiento: r, tope,
+          disponibilidad: plazo ? 'plazo' : 'libre', vence: plazo && d.vence ? d.vence : null, interesAuto: !!d.interesAuto,
+        });
+        // Al activar el registro automático se cuenta desde el mes en curso (no hacia atrás)
+        if (datos.interesAuto && !c?.interesAuto) datos.ultimoInteres = mesClave(sumarMeses(hoyISO().slice(0, 7) + '-01', -1));
+      }
       store.cambiar((st) => { if (c) Object.assign(st.cuentas.find((x) => x.id === c.id), datos); else st.cuentas.push({ id: uid(), ...datos }); });
       toast(c ? 'Cuenta actualizada.' : 'Cuenta agregada.');
     },
@@ -102,6 +227,184 @@ export function editarCuenta(c = null) {
       const usados = store.obtener().movimientos.filter((m) => m.cuentaId === c.id || m.cuentaDestinoId === c.id).length;
       if (!(await confirmar(usados ? `Tiene ${usados} movimiento(s). Se conservarán, pero sin cuenta.` : 'Se borrará la cuenta.', { ok: 'Borrar', peligro: true }))) return;
       store.cambiar((st) => { st.cuentas = st.cuentas.filter((x) => x.id !== c.id); });
+      dlg.close();
+    },
+  });
+}
+
+// ---------------- Compras a meses ----------------
+export const PLAZOS = [3, 6, 9, 12, 13, 15, 18, 24, 36, 48];
+
+/** Agrega una compra a meses a una tarjeta (dentro de store.cambiar). Si no está incluida, registra el gasto. */
+export function agregarCompraMeses(st, cuentaId, compra, hoy) {
+  const t = st.cuentas.find((x) => x.id === cuentaId);
+  if (!t) return;
+  (t.comprasMeses ||= []).push(compra);
+  if (!compra.incluida) st.movimientos.push({ id: uid(), tipo: 'gasto', monto: compra.monto, categoria: 'otros', cuentaId, fecha: hoy, nota: `Compra a ${compra.meses} meses: ${compra.nombre}` });
+}
+
+export function comprasAMeses(c) {
+  if (!c) return;
+  const hoy = hoyISO();
+  const i = infoTarjeta(c, store.obtener().movimientos, hoy);
+  const mesCorte = mesClave(i.ultimoCorte);
+  const lista = (c.comprasMeses || []).map((x) => ({ x, s: estadoCompraMeses(x, mesCorte) }));
+  const activas = lista.filter((o) => o.s.restantes > 0);
+  const terminadas = lista.filter((o) => o.s.restantes <= 0);
+  const mensualTotal = activas.reduce((a, o) => a + o.s.mensualidad, 0);
+  const item = ({ x, s }) => `<li><div class="crece col"><strong>${esc(x.nombre || 'Compra')}</strong>
+      <span class="chico">${mxn(s.mensualidad)} al mes · ${s.restantes > 0 ? `van ${s.cobradas} de ${s.meses} · faltan ${mxn(s.pendienteDespues)}` : 'terminada'}${+x.tasa ? ` · con intereses (${pct(x.tasa, 1)})` : ' · sin intereses'}</span></div>
+      <button type="button" class="icono-btn" data-accion="quitar" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre || 'compra')}">${ICO('delete')}</button></li>`;
+  abrirDialogo(`
+    <h2>Compras a meses · ${esc(c.nombre)}</h2>
+    <p class="chico">Registra cada compra a meses de esta tarjeta, nueva o ya iniciada. La app suma la mensualidad de todas en cada corte y no las pide completas en el pago para no generar intereses.</p>
+    ${activas.length ? `<p>Pagas <strong>${mxn(mensualTotal)} al mes</strong> por ${activas.length} compra(s); faltan <strong>${mxn(i.diferido)}</strong> por cobrar después de este corte.</p>
+      <ul class="lista">${activas.map(item).join('')}</ul>` : '<p class="chico">No tienes compras a meses activas.</p>'}
+    ${terminadas.length ? `<details><summary>Terminadas (${terminadas.length})</summary><ul class="lista">${terminadas.map(item).join('')}</ul></details>` : ''}
+    <details ${activas.length ? '' : 'open'} style="margin-top:1rem"><summary><strong>+ Agregar compra a meses</strong></summary>
+    <form novalidate>
+      <label for="m-n">¿Qué compraste?</label><input id="m-n" name="nombre" maxlength="40" placeholder="Ej. Refrigerador" required>
+      <label for="m-m">Monto total de la compra</label><input id="m-m" name="monto" inputmode="decimal" placeholder="Ej. 12000" required>
+      <label for="m-p">Plazo</label><select id="m-p" name="meses">${PLAZOS.map((n) => `<option value="${n}" ${n === 12 ? 'selected' : ''}>${n} meses</option>`).join('')}</select>
+      <label for="m-t">Tasa de interés anual (%) <span class="ayuda">Escribe 0 si es «meses sin intereses».</span></label><input id="m-t" name="tasa" inputmode="decimal" value="0">
+      <label for="m-y">¿Cuántas mensualidades ya te cobraron? <span class="ayuda">Viene en tu estado de cuenta, por ejemplo «4 de 12». Si es nueva, deja 0.</span></label>
+      <input id="m-y" name="pagadas" type="number" min="0" max="47" value="0">
+      <fieldset><legend>¿Ya está incluida en lo que debes de esta tarjeta?</legend>
+        <div class="opciones"><label class="opcion"><input type="radio" name="incluida" value="si" checked>Sí, ya la cuenta</label><label class="opcion"><input type="radio" name="incluida" value="no">No, regístrala como gasto hoy</label></div>
+      </fieldset>
+      <p class="chico detalle">Si escribiste el total de tu estado de cuenta al crear la tarjeta, normalmente ya la incluye. Si es una compra nueva que aún no registras, elige «No» para que se sume a tu deuda una sola vez.</p>
+      <div class="acciones"><button class="btn">Guardar compra</button></div>
+    </form></details>
+    <div class="acciones"><button type="button" class="btn sec2" data-cerrar>Cerrar</button></div>`, {
+    onSubmit: (d, form) => {
+      const monto = parseMonto(d.monto), meses = +d.meses, tasa = d.tasa === '' ? 0 : parseMonto(d.tasa), pagadas = d.pagadas === '' ? 0 : +d.pagadas;
+      if (!d.nombre.trim()) return errorCampo(form.nombre, 'Escribe qué compraste.');
+      if (!(monto > 0)) return errorCampo(form.monto, 'Escribe el monto, por ejemplo 12000.');
+      if (!PLAZOS.includes(meses)) return false;
+      if (!(tasa >= 0 && tasa < 200)) return errorCampo(form.tasa, 'Escribe la tasa anual o 0.');
+      if (!(Number.isInteger(pagadas) && pagadas >= 0 && pagadas < meses)) return errorCampo(form.pagadas, `Escribe un número entre 0 y ${meses - 1}.`);
+      const compra = { id: uid(), nombre: d.nombre.trim(), monto, meses, tasa, pagadas, mesInicio: mesClave(i.proximoCorte), fecha: hoy, incluida: d.incluida !== 'no' };
+      store.cambiar((st) => agregarCompraMeses(st, c.id, compra, hoy));
+      toast('Compra a meses agregada.');
+      setTimeout(() => comprasAMeses(store.obtener().cuentas.find((x) => x.id === c.id)), 0);
+    },
+    onAccion: async (a, el, dlg) => {
+      if (a !== 'quitar') return;
+      if (!(await confirmar('Se quitará esta compra a meses. Tu deuda total no cambia.', { ok: 'Quitar', peligro: true }))) return;
+      store.cambiar((st) => { const t = st.cuentas.find((x) => x.id === c.id); t.comprasMeses = (t.comprasMeses || []).filter((x) => x.id !== el.dataset.id); });
+      dlg.close();
+      comprasAMeses(store.obtener().cuentas.find((x) => x.id === c.id));
+    },
+  });
+}
+
+// ---------------- Repartir la deuda ----------------
+const MODOS = {
+  iguales: { nombre: 'Pagos iguales', ayuda: 'El mismo monto cada mes durante los meses que elijas.' },
+  mensualidades: { nombre: 'Mis mensualidades + el resto en partes', ayuda: 'Cada mes pagas lo que toca de tus compras a meses más una parte fija de lo demás.' },
+  intereses: { nombre: 'Primero lo que cobra intereses', ayuda: 'Pagas un monto fijo; primero se liquida lo que genera intereses y después las compras a meses.' },
+  manual: { nombre: 'Yo decido cada mes', ayuda: 'Escribes cuánto pagarás cada mes. La app revisa que la suma cubra tu deuda exacta.' },
+};
+
+export function repartirDeuda(c) {
+  if (!c) return;
+  const e = store.obtener(), hoy = hoyISO();
+  const i = infoTarjeta(c, e.movimientos, hoy);
+  const obl = mensualidadesFuturas(c.comprasMeses, mesClave(i.ultimoCorte));
+  const diferido = obl.reduce((a, x) => a + x, 0);
+  const revolvente = Math.max(0, Math.round((i.deudaActual - diferido) * 100) / 100);
+  const desde = c.plan?.desde || mesClave(i.fechaLimite >= hoy ? i.fechaLimite : sumarMeses(i.fechaLimite, 1));
+  const conTasa = +c.tasa > 0;
+  const plan0 = c.plan;
+  let pagos = plan0?.pagos?.slice() || [];
+  abrirDialogo(`
+    <h2>${plan0 ? 'Mi plan' : 'Repartir mi deuda'} · ${esc(c.nombre)}</h2>
+    <p>Debes <strong>${mxn(i.deudaActual)}</strong>${diferido ? `: ${mxn(revolvente)} que generan intereses si no los pagas y ${mxn(diferido)} de compras a meses` : ''}.</p>
+    ${i.deudaActual <= 0 ? '<p class="aviso info">Esta tarjeta no tiene deuda que repartir.</p>' : ''}
+    <form novalidate>
+      <fieldset><legend>¿Cómo quieres repartirla?</legend>
+        <div class="opciones">${Object.entries(MODOS).filter(([k]) => k !== 'mensualidades' || diferido > 0).map(([k, v]) => `<label class="opcion"><input type="radio" name="modo" value="${k}" ${(plan0?.modo || 'iguales') === k ? 'checked' : ''}><strong>${v.nombre}</strong></label>`).join('')}</div>
+        <p class="chico" id="pl-ayuda" aria-live="polite"></p>
+      </fieldset>
+      <div id="pl-n"><label for="pl-meses">¿En cuántos meses?</label><input id="pl-meses" name="meses" type="number" min="1" max="120" value="${plan0?.pagos?.length || Math.max(6, obl.length - 1)}"></div>
+      <div id="pl-m" hidden><label for="pl-monto">¿Cuánto puedes pagar al mes?</label><input id="pl-monto" name="monto" inputmode="decimal" value="${plan0?.monto || ''}" placeholder="Ej. 3000"></div>
+      ${conTasa ? `<label class="fila" style="gap:.5rem;margin-top:.75rem;justify-content:flex-start"><input type="checkbox" name="intereses" id="pl-int" checked> Considerar intereses (${pct(c.tasa, 1)} anual + IVA)</label>`
+        : '<p class="chico">Tu tarjeta no tiene tasa registrada, así que el plan no incluye intereses. Edita la tarjeta para agregarla.</p>'}
+      <div style="overflow-x:auto;margin-top:.75rem"><table class="tabla" id="pl-tabla"></table></div>
+      <div class="acciones" id="pl-filas" hidden><button type="button" class="btn sec2 chico2" data-accion="mas">+ Agregar mes</button><button type="button" class="btn sec2 chico2" data-accion="menos">− Quitar mes</button></div>
+      <p id="pl-res" class="aviso info" aria-live="polite"></p>
+      <div class="acciones"><button class="btn" id="pl-guardar">Guardar plan</button>${plan0 ? '<button type="button" class="btn peligro" data-accion="quitar-plan">Quitar plan</button>' : ''}<button type="button" class="btn sec2" data-cerrar>Cancelar</button></div>
+    </form>`, {
+    alAbrir: (dlg) => {
+      const f = dlg.querySelector('form');
+      const tabla = dlg.querySelector('#pl-tabla'), res = dlg.querySelector('#pl-res'), guardar = dlg.querySelector('#pl-guardar');
+      const modo = () => f.querySelector('input[name=modo]:checked')?.value || 'iguales';
+      const tasa = () => (conTasa && dlg.querySelector('#pl-int')?.checked ? +c.tasa : 0);
+      const pintarTabla = (filas, editable) => {
+        tabla.innerHTML = `<thead><tr><th>Mes</th><th class="n">Pago</th>${diferido ? '<th class="n col-msi">De compras a meses</th>' : ''}<th class="n">Te queda</th></tr></thead><tbody>${pagos.map((p, k) => {
+          const fl = filas[k] || {};
+          const mes = sumaMes(desde, k);
+          const pagado = mesesEntre(mesClave(hoy), mes) < 0 ? pagadoEnPeriodo(c, e.movimientos, mes) : null;
+          return `<tr><td>${esc(etiquetaMes(mes))}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
+            <td class="n">${editable ? `<input name="p${k}" inputmode="decimal" value="${Number.isFinite(p) ? p : ''}" aria-label="Pago de ${esc(etiquetaMes(mes))}" style="width:7rem;max-width:100%;text-align:right">` : mxn(p)}</td>
+            ${diferido ? `<td class="n col-msi">${mxn(fl.mensualidades || 0)}</td>` : ''}<td class="n">${mxn((fl.saldoConIntereses || 0) + (fl.diferido || 0))}</td></tr>`;
+        }).join('')}</tbody>`;
+      };
+      const revisar = () => {
+        const validos = pagos.length > 0 && pagos.every((p) => Number.isFinite(p) && p >= 0);
+        const r = revisarPlanManual({ revolvente, tasa: tasa(), obligatorias: obl, pagos: pagos.map((p) => (Number.isFinite(p) ? p : 0)) });
+        const extra = r.intereses ? ` Incluye ${mxn(r.intereses)} de intereses.` : '';
+        let ok = false;
+        if (!validos) { res.className = 'aviso rojo'; res.textContent = 'Algún mes tiene un monto no válido: escribe solo números.'; }
+        else if (r.ok) { ok = true; res.className = 'aviso verde'; res.textContent = `Cuadra: pagas ${mxn(r.suma)} en ${pagos.length} mes(es) y terminas tu deuda.${extra}`; }
+        else if (r.falta > 0.5) { res.className = 'aviso amarillo'; res.textContent = `Te faltan ${mxn(r.falta)}: tus pagos suman ${mxn(r.suma)} y se necesitan ${mxn(r.necesario)}.${extra} Sube algún pago o agrega meses.`; }
+        else { res.className = 'aviso amarillo'; res.textContent = `Te sobran ${mxn(r.sobra)}: tus pagos suman ${mxn(r.suma)} y basta con ${mxn(r.necesario)}. Baja algún pago o quita meses.`; }
+        if (validos && r.mesesBajos.length) res.textContent += ` En el mes ${r.mesesBajos.join(', ')} el pago no alcanza las mensualidades de tus compras a meses: lo que falte generaría intereses.`;
+        guardar.disabled = !ok;
+        return r;
+      };
+      const calcular = () => {
+        const m = modo();
+        dlg.querySelector('#pl-ayuda').textContent = MODOS[m].ayuda;
+        dlg.querySelector('#pl-n').hidden = !(m === 'iguales' || m === 'mensualidades');
+        dlg.querySelector('#pl-m').hidden = m !== 'intereses';
+        dlg.querySelector('#pl-filas').hidden = m !== 'manual';
+        if (m === 'manual') {
+          if (!pagos.length) pagos = planAutomatico({ revolvente, tasa: tasa(), obligatorias: obl, modo: 'iguales', meses: Math.max(6, obl.length - 1) }).pagos || [];
+          pintarTabla(revisar().filas, true); return;
+        }
+        const p = planAutomatico({ revolvente, tasa: tasa(), obligatorias: obl, modo: m, meses: +f.meses.value || 1, montoMensual: parseMonto(f.monto.value) || 0 });
+        if (p.error) { pagos = []; guardar.disabled = true; tabla.innerHTML = ''; res.className = 'aviso amarillo'; res.textContent = p.error; return; }
+        pagos = p.pagos;
+        pintarTabla(revisar().filas, false);
+      };
+      f.addEventListener('change', (ev) => { if (/^p\d+$/.test(ev.target.name || '')) return; calcular(); });
+      f.addEventListener('input', (ev) => {
+        const n = ev.target.name || '';
+        if (/^p\d+$/.test(n)) {
+          pagos[+n.slice(1)] = ev.target.value.trim() === '' ? 0 : parseMonto(ev.target.value);
+          const r = revisar(); // solo actualiza la columna «Te queda» para no perder el foco
+          tabla.querySelectorAll('tbody tr').forEach((tr, k) => { const fl = r.filas[k]; if (fl) tr.lastElementChild.textContent = mxn(fl.saldoConIntereses + fl.diferido); });
+        } else if (n === 'meses' || n === 'monto') calcular();
+      });
+      dlg._ajustar = (accion) => {
+        if (accion === 'mas' && pagos.length < 120) pagos.push(0);
+        if (accion === 'menos' && pagos.length > 1) pagos.pop();
+        pintarTabla(revisar().filas, true);
+      };
+      calcular();
+    },
+    onSubmit: (d, _form, dlg) => {
+      if (dlg.querySelector('#pl-guardar').disabled || !pagos.length) return false;
+      const plan = { desde, pagos: pagos.map((p) => Math.round(p * 100) / 100), modo: MODOS[d.modo] ? d.modo : 'iguales', creado: hoy, total: i.deudaActual, ...(d.modo === 'intereses' ? { monto: parseMonto(d.monto) || 0 } : {}) };
+      store.cambiar((st) => { st.cuentas.find((x) => x.id === c.id).plan = plan; });
+      toast(`Plan guardado: ${plan.pagos.length} pago(s). Te lo recordaremos cada mes.`);
+    },
+    onAccion: async (a, _el, dlg) => {
+      if (a === 'mas' || a === 'menos') { dlg._ajustar(a); return; }
+      if (a !== 'quitar-plan') return;
+      if (!(await confirmar('Se quitará tu plan de pagos. Tu deuda y tus movimientos no cambian.', { ok: 'Quitar', peligro: true }))) return;
+      store.cambiar((st) => { delete st.cuentas.find((x) => x.id === c.id).plan; });
       dlg.close();
     },
   });

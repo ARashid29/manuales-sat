@@ -347,3 +347,11 @@ body.fab-oculto .fab { transform: translateY(calc(100% + 2rem)); opacity: 0; poi
 #calc-res .grande { font-size: clamp(1.5rem, 7vw, 2.25rem); overflow-wrap: anywhere; }
 @media (max-width: 400px) { .pestanas { gap: 0; } .pestanas [role="tab"] { padding: .375rem .125rem; font-size: .9375rem; } }
 @media (min-width: 1024px) { .resumen-fijo { flex-basis: calc(100% + 4rem); margin-left: -2rem; margin-right: -2rem; padding-left: 2rem; padding-right: 2rem; } }
+
+/* Mis cuentas: los tres totales caben en celular sin encimarse */
+.resumen-cuentas { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+.resumen-cuentas .grande { font-size: clamp(1.25rem, 6vw, 1.9rem); overflow-wrap: anywhere; }
+#pl-tabla { font-size: .95rem; }
+#pl-tabla th, #pl-tabla td { padding: .4rem .25rem; }
+.solo-angosto { display: none; }
+@media (max-width: 30rem) { #pl-tabla .col-msi { display: none; } #pl-tabla .solo-angosto { display: inline; } #pl-tabla input { width: 5.25rem !important; } }

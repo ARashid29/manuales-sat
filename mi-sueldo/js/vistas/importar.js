@@ -1,6 +1,10 @@
-// Asistente para importar el estado de cuenta en CSV de cualquier banco.
+// Asistente para importar estados de cuenta: CSV o Excel de cualquier banco y el resumen (PDF copiado) de tarjetas.
 import * as store from '../store.js';
-import { mxn, esc, fecha, uid } from '../format.js';
+import { mxn, esc, fecha, uid, hoyISO, mesClave, sumarMeses, pct } from '../format.js';
+import { leerXLSX } from '../xlsx.js';
+import { leerEstadoCuenta } from '../estado-cuenta.js';
+import { saldoCuenta, infoTarjeta } from '../finanzas.js';
+import { agregarCompraMeses } from './cuentas.js';
 import { toast, leerArchivo, legal } from '../ui.js';
 import { parseCSV, filaEncabezado, sugerirMapeo, detectarOrdenFecha, convertirFilas, categorizar, aprenderRegla, marcarDuplicados } from '../csv.js';
 import { CATEGORIAS, CATEGORIAS_INGRESO } from '../presupuesto.js';
@@ -8,7 +12,35 @@ import { CATEGORIAS, CATEGORIAS_INGRESO } from '../presupuesto.js';
 // Estado del asistente (vive mientras la app está abierta)
 let paso = 1, filas = [], enc = [], mapeo = null, opciones = { orden: 'dmy', signo: 'negativo_gasto' }, cuentaId = null, revision = [], nombreArchivo = '';
 
-function reiniciar() { paso = 1; filas = []; enc = []; mapeo = null; revision = []; nombreArchivo = ''; }
+let tdc = null; // { cuentaId, res } resultado de leer el resumen de una tarjeta
+function reiniciar() { paso = 1; filas = []; enc = []; mapeo = null; revision = []; nombreArchivo = ''; tdc = null; }
+const ICO = (n) => `<svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#${n}"></use></svg>`;
+const diaDe = (iso) => +String(iso).slice(8, 10);
+
+function vistaTarjeta(e) {
+  const c = e.cuentas.find((x) => x.id === tdc.cuentaId);
+  if (!c) { tdc = null; return ''; }
+  const { datos, compras } = tdc.res;
+  const deudaHoy = Math.max(0, -saldoCuenta(c, e.movimientos));
+  const ya = (x) => (c.comprasMeses || []).some((y) => y.meses === x.meses && Math.abs(y.monto - x.monto) < 1);
+  const opc = [];
+  if (datos.fechaCorte) opc.push(['corte', `Día de corte: <strong>${diaDe(datos.fechaCorte)}</strong> (corte del ${fecha(datos.fechaCorte)})`, diaDe(datos.fechaCorte) !== +c.diaCorte]);
+  if (datos.fechaLimite) opc.push(['limite', `Día límite de pago: <strong>${diaDe(datos.fechaLimite)}</strong> (${fecha(datos.fechaLimite)})`, diaDe(datos.fechaLimite) !== +c.diaLimite]);
+  if (datos.limiteCredito) opc.push(['lc', `Límite de crédito: <strong>${mxn(datos.limiteCredito)}</strong>`, datos.limiteCredito !== +c.limiteCredito]);
+  if (datos.tasa) opc.push(['tasa', `Tasa de interés anual: <strong>${pct(datos.tasa, 1)}</strong>`, datos.tasa !== +c.tasa]);
+  if (datos.saldoTotal) opc.push(['saldo', `Ajustar lo que debes de ${mxn(deudaHoy)} a <strong>${mxn(datos.saldoTotal)}</strong> (saldo del estado de cuenta). Úsalo si no has registrado movimientos después del corte.`, false]);
+  return `<h1>Revisa el resumen de tu tarjeta</h1>
+    <div class="tarjeta">
+      <p>Esto encontramos para <strong>${esc(c.nombre)}</strong>. Marca lo que quieras guardar; cada banco lo presenta distinto, así que revisa con tu estado de cuenta.</p>
+      ${datos.pagoNoIntereses || datos.pagoMinimo ? `<p class="aviso info">${datos.pagoNoIntereses ? `Pago para no generar intereses: <strong>${mxn(datos.pagoNoIntereses)}</strong>. ` : ''}${datos.pagoMinimo ? `Pago mínimo: ${mxn(datos.pagoMinimo)}.` : ''}</p>` : ''}
+      ${opc.length ? `<h2>Datos de la tarjeta</h2><ul class="lista">${opc.map(([k, t, marcado]) => `<li><input type="checkbox" id="tdc-${k}" data-tdc="${k}" ${marcado ? 'checked' : ''}><label for="tdc-${k}" class="crece" style="margin:0">${t}</label></li>`).join('')}</ul>` : '<p class="chico">No encontramos fechas ni montos de la tarjeta. Revisa que hayas copiado todo el texto.</p>'}
+      <h2>Compras a meses</h2>
+      ${compras.length ? `<ul class="lista">${compras.map((x, i) => `<li style="flex-wrap:wrap"><input type="checkbox" id="tdc-c${i}" data-compra="${i}" ${ya(x) ? '' : 'checked'}>
+        <label for="tdc-c${i}" class="crece col" style="margin:0"><strong>${esc(x.nombre)}</strong><span class="chico">${mxn(x.monto)} a ${x.meses} meses · van ${x.pagadas} de ${x.meses} · ${mxn(x.mensualidad)} al mes${x.tasa ? ` · ${pct(x.tasa, 1)}` : ''}${ya(x) ? ' · ya la tienes registrada' : ''}</span></label>
+        <span class="chico detalle" style="flex-basis:100%">Línea leída: ${esc(x.linea)}</span></li>`).join('')}</ul>` : '<p class="chico">No encontramos compras a meses (buscamos textos como «4 de 12»). Puedes agregarlas a mano en Mis cuentas.</p>'}
+      <div class="acciones"><button type="button" class="btn" id="tdc-ok">Guardar lo marcado</button><button type="button" class="btn sec2" data-reiniciar>Cancelar</button></div>
+    </div>`;
+}
 
 const CAMPOS = [['fecha', 'Fecha *'], ['concepto', 'Concepto o descripción'], ['cargo', 'Cargo (gasto)'], ['abono', 'Abono (ingreso)'], ['monto', 'Monto único (si no hay cargo/abono)']];
 
@@ -29,19 +61,32 @@ function construirRevision(e) {
 export default {
   titulo: 'Importar estado de cuenta',
   render(e) {
+    if (tdc) { const v = vistaTarjeta(e); if (v) return v; }
     cuentaId = cuentaId && e.cuentas.some((c) => c.id === cuentaId) ? cuentaId : (e.cuentas.find((c) => c.tipo === 'debito') || e.cuentas[0])?.id;
     const pasos = `<div class="pasos" aria-label="Paso ${paso} de 3">${[1, 2, 3].map((i) => `<span class="${i <= paso ? 'activo' : ''}"></span>`).join('')}</div>`;
     if (paso === 1) return `<h1>Importar estado de cuenta</h1>${pasos}
       <div class="tarjeta">
-        <p>Descarga de tu banca en línea los movimientos en formato <strong>CSV</strong> (a veces dice "Excel/CSV" o "texto separado por comas") y elígelo aquí. El archivo no sale de tu teléfono.</p>
+        <h2>${ICO('receipt_long')} Movimientos (CSV o Excel)</h2>
+        <p>Descarga de tu banca en línea los movimientos en <strong>CSV</strong> o <strong>Excel (.xlsx)</strong> y elígelo aquí. El archivo se lee en tu teléfono y no se envía a ningún lado.</p>
         <label for="imp-cta">¿A qué cuenta pertenecen?</label>
         <select id="imp-cta">${e.cuentas.map((c) => `<option value="${esc(c.id)}" ${esc(c.id === cuentaId ? 'selected' : '')}>${esc(c.nombre)}</option>`).join('')}</select>
-        <label for="imp-arch">Archivo CSV</label>
-        <input id="imp-arch" type="file" accept=".csv,text/csv,.txt">
+        <label for="imp-arch">Archivo CSV o Excel</label>
+        <input id="imp-arch" type="file" accept=".csv,text/csv,.txt,.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
         <details style="margin-top:1rem"><summary style="min-height:44px;display:flex;align-items:center">O pega el texto del CSV</summary>
           <label for="imp-txt" class="sr">Texto CSV</label><textarea id="imp-txt" rows="6" placeholder="Fecha,Concepto,Cargo,Abono"></textarea>
           <button type="button" class="btn sec2" id="imp-pegar" style="margin-top:.5rem">Usar este texto</button></details>
         <p class="chico">¿Es tarjeta de crédito? Elige la tarjeta como cuenta; los cargos se suman a lo que debes.</p>
+      </div>
+      <div class="tarjeta">
+        <h2>${ICO('credit_card')} Resumen de tarjeta de crédito (PDF)</h2>
+        ${e.cuentas.some((c) => c.tipo === 'credito') ? `
+        <p>Abre el PDF de tu estado de cuenta, selecciona todo el texto (Ctrl + A o «Seleccionar todo»), cópialo y pégalo aquí. Leemos la fecha de corte, la fecha límite, los pagos y tus compras a meses (por ejemplo «4 de 12»).</p>
+        <label for="tdc-cta">Tarjeta</label>
+        <select id="tdc-cta">${e.cuentas.filter((c) => c.tipo === 'credito').map((c) => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>
+        <label for="tdc-txt">Texto del estado de cuenta</label><textarea id="tdc-txt" rows="6" maxlength="200000" placeholder="Pega aquí el texto copiado del PDF"></textarea>
+        <div class="acciones"><button type="button" class="btn sec2" id="tdc-leer">Leer resumen</button></div>
+        <p class="chico detalle">El texto se analiza en tu dispositivo con reglas de búsqueda (etiquetas como «Fecha de corte» o «Pago para no generar intereses»). No se guarda el texto, solo lo que tú marques. Si tu PDF es una imagen escaneada no tendrá texto para copiar.</p>`
+        : '<p>Primero agrega tu tarjeta en <a href="#/cuentas">Mis cuentas</a>; después podrás leer aquí su estado de cuenta.</p>'}
       </div>${legal()}`;
     if (paso === 2) return `<h1>¿Qué es cada columna?</h1>${pasos}
       <form class="tarjeta" id="f-map" novalidate>
@@ -74,8 +119,8 @@ export default {
       </div>`;
   },
   montar(raiz, e) {
-    const cargar = (texto, nombre) => {
-      filas = parseCSV(texto);
+    const cargar = (texto, nombre, yaFilas = null) => {
+      filas = yaFilas || parseCSV(texto);
       if (filas.length < 2) { toast('El archivo no tiene movimientos o no es un CSV.'); return; }
       const h = filaEncabezado(filas);
       enc = filas[h];
@@ -87,6 +132,11 @@ export default {
     raiz.querySelector('#imp-arch')?.addEventListener('change', async (ev) => {
       const f = ev.target.files[0]; if (!f) return;
       if (f.size > 5 * 1024 * 1024) { toast('El archivo es muy grande (más de 5 MB).'); return; }
+      if (/\.xlsx$/i.test(f.name) || f.type.includes('spreadsheetml')) {
+        try { cargar('', f.name, await leerXLSX(await f.arrayBuffer())); } catch (err) { toast(err.message || 'No pudimos leer el Excel. Prueba guardarlo como CSV.'); }
+        return;
+      }
+      if (/\.xls$/i.test(f.name)) { toast('Ese es un Excel antiguo (.xls). Ábrelo y guárdalo como .xlsx o CSV.'); return; }
       cargar(await leerArchivo(f), f.name);
     });
     raiz.querySelector('#imp-pegar')?.addEventListener('click', () => { const area = raiz.querySelector('#imp-txt'), t = area.value; if (t.trim()) cargar(t, 'texto pegado'); else { area.focus(); toast('Primero pega el texto del CSV en el cuadro.'); } });
@@ -110,6 +160,33 @@ export default {
     raiz.addEventListener('click', (ev) => {
       const b = ev.target.closest('button'); if (!b) return;
       if (b.hasAttribute('data-reiniciar')) { reiniciar(); store.refrescar(); }
+      else if (b.id === 'tdc-leer') {
+        const t = raiz.querySelector('#tdc-txt').value;
+        if (!t.trim()) { raiz.querySelector('#tdc-txt').focus(); toast('Primero pega el texto de tu estado de cuenta.'); return; }
+        const res = leerEstadoCuenta(t);
+        if (!Object.keys(res.datos).length && !res.compras.length) { toast('No encontramos datos de tarjeta en ese texto. Revisa que sea el estado de cuenta completo.'); return; }
+        tdc = { cuentaId: raiz.querySelector('#tdc-cta').value, res }; store.refrescar(); window.scrollTo(0, 0);
+      } else if (b.id === 'tdc-ok') {
+        const marc = (k) => raiz.querySelector(`[data-tdc="${k}"]`)?.checked;
+        const { datos, compras } = tdc.res, hoy = hoyISO(), id = tdc.cuentaId;
+        let n = 0;
+        store.cambiar((s) => {
+          const c = s.cuentas.find((x) => x.id === id); if (!c) return;
+          if (marc('corte')) { c.diaCorte = diaDe(datos.fechaCorte); n++; }
+          if (marc('limite')) { c.diaLimite = diaDe(datos.fechaLimite); n++; }
+          if (marc('lc')) { c.limiteCredito = datos.limiteCredito; n++; }
+          if (marc('tasa')) { c.tasa = datos.tasa; n++; }
+          if (marc('saldo')) { c.saldoInicial = Math.round(((+c.saldoInicial || 0) + (-datos.saldoTotal - saldoCuenta(c, s.movimientos))) * 100) / 100; n++; }
+          const mesInicio = datos.fechaCorte ? mesClave(sumarMeses(datos.fechaCorte, 1)) : mesClave(infoTarjeta(c, s.movimientos, hoy).proximoCorte);
+          compras.forEach((x, i) => {
+            if (!raiz.querySelector(`[data-compra="${i}"]`)?.checked) return;
+            agregarCompraMeses(s, id, { id: uid(), nombre: x.nombre, monto: x.monto, meses: x.meses, tasa: x.tasa, pagadas: Math.min(x.pagadas, x.meses - 1), mesInicio, fecha: datos.fechaCorte || hoy, incluida: true }, hoy);
+            n++;
+          });
+        });
+        toast(n ? `Listo: se guardaron ${n} dato(s) de tu tarjeta.` : 'No marcaste nada para guardar.');
+        if (n) { reiniciar(); location.hash = '#/cuentas'; }
+      }
       else if (b.hasAttribute('data-atras')) { paso = 2; store.refrescar(); }
       else if (b.id === 'imp-ok') {
         const lote = 'imp-' + uid();
