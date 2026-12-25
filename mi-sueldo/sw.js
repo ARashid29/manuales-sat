@@ -1,6 +1,6 @@
 // Service worker de Mi Sueldo: offline-first.
 // Al cambiar cualquier archivo de la app, sube VERSION para que los usuarios vean "Hay una versión nueva".
-const VERSION = 'v1.9.2';
+const VERSION = 'v1.9.3';
 const CACHE = 'mi-sueldo-' + VERSION;
 const CACHE_OCR = 'ocr-tesseract-7.0.0'; // cambia solo si se actualiza Tesseract
 const CACHE_PDF = 'pdfjs-6.5.438'; // cambia solo si se actualiza pdf.js
@@ -70,7 +70,8 @@ const ARCHIVOS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)));
+  // cache: 'reload' salta la caché HTTP del navegador (GitHub Pages guarda 10 min): la versión nueva nunca se queda con archivos viejos.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS.map((u) => new Request(u, { cache: 'reload' })))));
 });
 
 self.addEventListener('activate', (e) => {

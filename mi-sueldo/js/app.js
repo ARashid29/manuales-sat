@@ -162,7 +162,8 @@ function registrarSW() {
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!recargando) { recargando = true; location.reload(); } });
   navigator.serviceWorker.register('./sw.js').then((reg) => {
     const avisar = (sw) => mostrarAvisoVersion(() => sw.postMessage('actualizar'));
-    if (reg.waiting && navigator.serviceWorker.controller) avisar(reg.waiting);
+    // Al abrir la app no hay nada a medias: si ya hay versión nueva lista, se aplica sola (recarga una vez).
+    if (reg.waiting && navigator.serviceWorker.controller) reg.waiting.postMessage('actualizar');
     reg.addEventListener('updatefound', () => {
       const nuevo = reg.installing;
       nuevo?.addEventListener('statechange', () => {
