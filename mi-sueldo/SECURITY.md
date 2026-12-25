@@ -36,3 +36,8 @@ Solo la versión publicada en GitHub Pages (la última). El service worker avisa
 - Solo cambian colores, íconos y textos; no hay código nuevo que lea o envíe datos.
 - Íconos: Material Symbols de Google (Apache 2.0) descargados del repositorio oficial y guardados en `icons/simbolos.svg`. Cada SVG se validó contra un patrón que solo admite `<svg>` y `<path d="…">` (sin scripts, enlaces ni estilos). Se sirven desde la misma app; la CSP no cambió.
 - Sin dependencias nuevas, sin secretos ni datos personales. Pruebas: 61/61 y 16/16 ataques bloqueados.
+
+## Revisión registrada (25/12/2026, v1.5.0: deslizar menos)
+- Resumen fijo: se pinta con `textContent` (sin HTML) a partir de cifras ya calculadas en el dispositivo.
+- Explicaciones plegables con `<details>`/`<summary>` nativos y botones flotantes que se esconden al bajar: solo CSS y un detector de desplazamiento pasivo.
+- Sin red, sin dependencias nuevas y la CSP no cambió. Pruebas: 61/61 y 16/16 ataques bloqueados.
