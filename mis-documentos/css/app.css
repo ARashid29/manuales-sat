@@ -132,7 +132,7 @@ fieldset.campo{border:0;margin:0 0 var(--s-3);padding:0;min-width:0}
 .fila .info{flex:1;min-width:0}
 .fila .nombre{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 .fila .meta{display:block;color:var(--ink-2);font-size:var(--fs-sm)}
-.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:var(--s-1);vertical-align:middle}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--warning);margin-right:var(--s-1);vertical-align:middle}
 
 /* Miniaturas de páginas (organizar, extraer) */
 .paginas{display:grid;gap:var(--s-3);grid-template-columns:repeat(auto-fill,minmax(132px,1fr));margin:0;padding:0;list-style:none}
@@ -257,3 +257,6 @@ kbd{font:var(--fs-sm) var(--mono);padding:1px 6px;border:1px solid var(--line-ui
 .caja-tacha .tirador::before{content:"";position:absolute;inset:-10px}
 .casillas-tachar{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:0 var(--s-3)}
 .campo-clave[hidden]{display:none}
+/* Acento: insignia «Nuevo» en las tarjetas del inicio */
+.tarjeta{position:relative}
+.tarjeta .insignia{position:absolute;top:var(--s-2);right:var(--s-2);display:inline-flex;align-items:center;min-height:22px;padding:0 var(--s-2);border-radius:var(--r-pill);background:var(--accent);color:var(--on-accent);font-size:.75rem;font-weight:700;letter-spacing:.02em}

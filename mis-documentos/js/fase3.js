@@ -4,11 +4,11 @@ import { h, ic, plural, base, avisar, tick, pedir, vista, seg, campo, nota, valo
 import { arrastrable } from './fase2.js';
 
 export const HERR3 = [
-  { id: 'comparar', grupo: 'revisar', nombre: 'Comparar dos PDF', icono: 'comparar', desc: 'Encuentra qué cambió entre dos versiones de un documento.', acepta: 'pdf', multiple: true, min: 2, max: 2, panel: 'lista', accion: 'Comparar',
+  { id: 'comparar', nuevo: true, grupo: 'revisar', nombre: 'Comparar dos PDF', icono: 'comparar', desc: 'Encuentra qué cambió entre dos versiones de un documento.', acepta: 'pdf', multiple: true, min: 2, max: 2, panel: 'lista', accion: 'Comparar',
     detalle: 'Marca en rojo las zonas que cambiaron y lista, página por página, el texto que se quitó o se agregó.' },
-  { id: 'desproteger', grupo: 'privacidad', nombre: 'Quitar contraseña', icono: 'candado-abierto', desc: 'Quita la contraseña o las restricciones de un PDF tuyo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Quitar contraseña', cifrados: true,
+  { id: 'desproteger', nuevo: true, grupo: 'privacidad', nombre: 'Quitar contraseña', icono: 'candado-abierto', desc: 'Quita la contraseña o las restricciones de un PDF tuyo.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Quitar contraseña', cifrados: true,
     detalle: 'Necesitas saber la contraseña. Si el PDF solo impide imprimir o copiar, eso se quita sin contraseña. Úsalo solo con documentos tuyos o que tengas permiso de modificar.' },
-  { id: 'tachar', grupo: 'privacidad', nombre: 'Tachar datos', icono: 'tachar', desc: 'Oculta para siempre datos como RFC, CURP, cuentas o teléfonos.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Guardar tachado',
+  { id: 'tachar', nuevo: true, grupo: 'privacidad', nombre: 'Tachar datos', icono: 'tachar', desc: 'Oculta para siempre datos como RFC, CURP, cuentas o teléfonos.', acepta: 'pdf', multiple: false, min: 1, panel: 'uno', accion: 'Guardar tachado',
     detalle: 'No es un rectángulo negro encima: la hoja tachada se vuelve imagen y el dato desaparece del archivo, así que nadie puede copiarlo ni recuperarlo.' },
 ];
 

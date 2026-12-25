@@ -605,7 +605,7 @@ function pantallaInicio() {
     h('div', { class: 'encabezado' }, h('h1', { id: 'titulo-i', text: '¿Qué quieres hacer?' }),
       h('p', { text: 'Arregla tus PDF e imágenes para trámites, escuela o trabajo.' })),
     GRUPOS.map(([g, titulo]) => h('section', { class: 'grupo', 'aria-labelledby': 'g-' + g }, h('h2', { id: 'g-' + g, text: titulo }),
-      h('div', { class: 'rejilla' }, HERR.filter(t => t.grupo === g).map(t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, ic(t.icono), h('strong', { text: t.nombre }), h('span', { text: t.desc }), h('span', { class: 'det', text: t.detalle })))))),
+      h('div', { class: 'rejilla' }, HERR.filter(t => t.grupo === g).map(t => h('a', { class: 'tarjeta', href: '#/h/' + t.id }, t.nuevo && h('span', { class: 'insignia', text: 'Nuevo' }), ic(t.icono), h('strong', { text: t.nombre }), h('span', { text: t.desc }), h('span', { class: 'det', text: t.detalle })))))),
     h('p', { class: 'confianza' }, ic('escudo'), h('span', {}, h('strong', { text: 'Tus archivos no salen de tu dispositivo. ' }), 'Todo se hace dentro de tu navegador, funciona sin internet y no hay cuentas ni anuncios.')));
 }
 
