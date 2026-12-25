@@ -29,6 +29,12 @@ Si encuentras una vulnerabilidad (por ejemplo, una forma de inyectar código en 
 | Service worker | Solo cachea archivos del mismo origen y de su propia carpeta; borra cachés viejas de su guía; no intercepta otros orígenes. |
 | Privacidad | Sin rastreo; `referrer` desactivado en la portada. |
 
+## Revisión registrada (25/12/2026, manuales SAT e Invertir sin miedo: pestañas y vista por sección)
+
+- Pestañas, filas plegables y filtro del glosario se arman con APIs del DOM (`textContent`, `setAttribute`); el único `innerHTML` nuevo (navegación Anterior/Siguiente de Invertir) escapa los títulos.
+- La pestaña elegida se guarda en `localStorage` del propio dispositivo. Sin red, sin dependencias nuevas y la CSP no cambió.
+- Sin JavaScript o al imprimir se muestra todo el contenido.
+
 ## Riesgos conocidos que no se pueden eliminar
 
 - **GitHub Pages no permite cabeceras HTTP propias**: la CSP va en `<meta>`, por lo que no se puede usar `frame-ancestors` (otra página podría mostrar la guía dentro de un marco). Como el sitio no tiene sesiones ni acciones sensibles, el impacto es bajo.

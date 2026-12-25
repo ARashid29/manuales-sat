@@ -149,6 +149,23 @@ html:not(.paginado) .pasos-sec .cuenta{display:none}
 .sim-pestanas [role=tab][aria-selected=true]{opacity:1;color:var(--brand);border-bottom-color:var(--brand)}
 .sim-pestanas [role=tab]:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}
 .sim[hidden]{display:none!important}
+/* Celular: filas plegables en tablas largas */
+.ver-fila{display:none}
+html.lay-m table.plegable-m tr:not(.abierta) td.ocultable{display:none}
+html.lay-m table.plegable-m tr:not(.abierta){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:0 .5rem;padding:.4rem .2rem}
+html.lay-m table.plegable-m tr:not(.abierta) td{padding:.2rem .6rem}
+html.lay-m table.plegable-m tr:not(.abierta) td:first-child::before{display:none}
+html.lay-m table.plegable-m tr:not(.abierta) td:not(:first-child){text-align:right;font-size:.9rem}
+html.lay-m .ver-fila{display:inline-flex;align-items:center;min-height:44px;margin-top:.3rem;padding:.2rem .7rem;border:1px solid var(--line);border-radius:999px;background:none;color:var(--brand);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+/* Glosario: filtro y, en celular, términos plegables */
+.glos-filtro{display:block;width:100%;max-width:28rem;min-height:44px;margin:.5rem 0 1rem;padding:.4rem .7rem;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font:inherit}
+.glos-vacio{font-style:italic}
+dl.glosario [hidden]{display:none!important}
+html.lay-m dl.glosario dt.plegable{cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0;padding:.3rem 0;border-bottom:1px solid var(--line)}
+html.lay-m dl.glosario dt.plegable::after{content:"+";font-weight:700;color:var(--brand);padding-left:.5rem}
+html.lay-m dl.glosario dt.plegable.abierto::after{content:"−"}
+html.lay-m dl.glosario dt.plegable:not(.abierto)+dd{display:none}
+html.lay-m dl.glosario dt.plegable:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .pasos-sec a{font-size:.9rem}
 .fuente{font-size:.85rem;color:var(--muted)}
 .fuente::before{content:none}
@@ -278,6 +295,7 @@ footer{padding:1.5rem 1rem 3rem;text-align:center;color:var(--muted);font-size:.
 
 /* ---------- Impresión: todo expandido ---------- */
 @media print{
+  html.lay-m table.plegable-m td.ocultable,html.lay-m dl.glosario dd{display:block!important}.ver-fila,.glos-filtro{display:none!important}
   html.paginado main section.sec,html.paginado main .grupo-titulo{display:block!important}
   :root{--fs:12pt}
   .topbar,.indice,.bottomnav,.subir,.pasos-sec,.velo,.js-only,.tools,.sim .acciones{display:none!important}

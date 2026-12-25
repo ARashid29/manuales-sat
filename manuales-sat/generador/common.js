@@ -29,16 +29,71 @@
 
   // ---- Versión sencilla / completa ----
   // Por omisión se ve lo necesario; «Ver todo» abre todos los desplegables de detalle.
+  /* Secciones largas: cada subtema (h3) va en su pestaña. Sin JS o al imprimir se ve todo. */
+  var SEC_PESTANAS = ['efirma', 'pm', 'constancias', 'regimen', 'facturacion', 'deducibles', 'nomina', 'nomina-patron', 'declaraciones', 'provisionales', 'anual', 'fallas', 'casos', 'anexo-ejemplos', 'anexo-calculadoras'];
+  var CORTOS = {
+    'pm-constituir': 'Constituir', 'pm-rfc': 'RFC', 'pm-efirma': 'e.firma',
+    'efirma-obtener': 'Obtener', 'efirma-renovacion': 'Renovar', 'efirma-revocacion': 'Revocar',
+    'constancias-csf': 'Constancia fiscal', 'constancias-opinion': 'Opinión 32-D', 'constancias-clientes': 'Para clientes',
+    'regimen-sueldos': 'Sueldos', 'regimen-resico': 'RESICO', 'regimen-actividad': 'Actividad', 'regimen-arrendamiento': 'Rentas', 'regimen-plataformas': 'Plataformas', 'regimen-tabla': 'Comparar', 'regimen-arbol': '¿Cuál me toca?',
+    'regimen-pf': 'Persona física', 'regimen-resico-pm': 'RESICO PM', 'regimen-general': 'General PM',
+    'factura-emitir': 'Emitir', 'factura-global': 'Global', 'factura-cancelar': 'Cancelar', 'factura-validar': 'Validar', 'factura-pue-ppd': 'PUE y PPD',
+    'ded-requisitos': 'Requisitos', 'ded-personales': 'Personales', 'ded-actividad': 'De tu actividad', 'ded-no': 'No deducibles', 'ded-resico': 'RESICO vs AE', 'ded-iva': 'IVA', 'ded-tabla': 'Tabla', 'ded-empresa': 'Comunes', 'ded-inversiones': 'Inversiones',
+    'nom-recibo': 'Tu recibo', 'nom-prestaciones': 'Prestaciones', 'nom-descuentos': 'Descuentos', 'nom-subsidio': 'Subsidio', 'nom-afore': 'AFORE', 'nom-semanas': 'Semanas', 'nom-finiquito': 'Finiquito', 'nom-dos-patrones': 'Dos patrones', 'nom-constancia': 'Constancia',
+    'nom-registro': 'Registro patronal', 'nom-alta': 'Alta y SBC', 'nom-timbrar': 'Timbrar', 'nom-pagos': 'Pagos',
+    'decl-mensual': 'Mensuales', 'decl-anual': 'Anual', 'decl-linea': 'Pagar', 'decl-complementaria': 'Complementarias',
+    'prov-general': 'General PM', 'prov-resico-pm': 'RESICO PM', 'prov-pf': 'Persona física', 'prov-iva': 'IVA', 'prov-pasos': 'Pasos',
+    'anual-pm': 'Persona moral', 'anual-ptu': 'PTU', 'anual-pf': 'Persona física',
+    'fallas-diagnostico': 'Diagnóstico', 'fallas-acceso': 'Acceso', 'fallas-rfc': 'RFC', 'fallas-factura': 'Facturas', 'fallas-nomina': 'Nómina', 'fallas-deducciones': 'Deducciones', 'fallas-declaraciones': 'Declaraciones', 'fallas-constancias': 'Constancias', 'fallas-buzon': 'Buzón', 'fallas-escalar': 'A quién acudir',
+    'caso-freelance': 'Freelance', 'caso-asalariado': 'Asalariado', 'caso-renta': 'Renta', 'caso-plataformas': 'Plataformas', 'caso-dos-patrones': 'Dos patrones', 'caso-comercio': 'Comercio', 'caso-servicios': 'Servicios', 'caso-empleados': 'Con empleados',
+    'ej-resico': 'RESICO', 'ej-iva': 'IVA', 'ej-anual': 'Anual PM', 'ej-nomina': 'Nómina', 'ej-provisional-pm': 'Provisional PM',
+    'calc-pm': 'Provisional PM', 'calc-rpm': 'RESICO PM', 'calc-resico': 'RESICO PF', 'calc-tope': 'Tope deducciones', 'calc-iva': 'IVA', 'calc-empleado': 'Costo empleado'
+  };
+  function corto(h) {
+    if (CORTOS[h.id]) return CORTOS[h.id];
+    var t = h.textContent.replace(/\s+/g, ' ').trim().replace(/^[a-z]\)\s*/i, '').replace(/^Ejemplo:\s*/i, '').split(/ \(|:/)[0];
+    return t.length > 22 ? t.slice(0, 20).trim() + '…' : t;
+  }
+  SEC_PESTANAS.forEach(function (sid) {
+    var sec = d.getElementById(sid); if (!sec) return;
+    var hijos = [].slice.call(sec.children), inicios = [];
+    hijos.forEach(function (c) {
+      if (c.tagName === 'H3' && c.id) inicios.push({ el: c, h: c });
+      else if (c.classList.contains('calc')) { var h = c.querySelector('h3[id]'); if (h) inicios.push({ el: c, h: h }); }
+    });
+    if (inicios.length < 2) return;
+    var lista = d.createElement('div'); lista.className = 'pestanas pestanas-sec'; lista.setAttribute('role', 'tablist'); lista.setAttribute('data-pestanas', ''); lista.setAttribute('aria-label', 'Temas de esta sección');
+    sec.insertBefore(lista, inicios[0].el);
+    var guardada = Store.get('tab-' + sid, '');
+    inicios.forEach(function (x, i) {
+      var panel = d.createElement('div'); panel.setAttribute('role', 'tabpanel'); panel.id = 'pn-' + x.h.id; panel.className = 'panel-sec';
+      sec.insertBefore(panel, x.el);
+      var fin = inicios[i + 1] ? inicios[i + 1].el : sec.querySelector(':scope > nav.secnav');
+      var n = x.el; while (n && n !== fin) { var sig = n.nextSibling; panel.appendChild(n); n = sig; }
+      var b = d.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'tab-' + x.h.id; b.setAttribute('aria-controls', panel.id); b.textContent = corto(x.h);
+      panel.setAttribute('aria-labelledby', b.id); lista.appendChild(b);
+    });
+    var ini = 'pn-' + inicios[0].h.id; if (guardada && d.getElementById(guardada) && d.getElementById(guardada).parentNode === sec) ini = guardada;
+    [].forEach.call(lista.children, function (b) { var si = b.getAttribute('aria-controls') === ini; b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; d.getElementById(b.getAttribute('aria-controls')).hidden = !si; if (si) setTimeout(function () { alCentro(lista, b); }, 0); });
+    lista.addEventListener('click', function (e) { var b = e.target.closest('[role=tab]'); if (b) Store.set('tab-' + sid, b.getAttribute('aria-controls')); });
+    lista.addEventListener('scroll', function () { lista.classList.toggle('al-final', lista.scrollLeft + lista.clientWidth >= lista.scrollWidth - 4); }, { passive: true });
+  });
   /* Pestañas accesibles: [role=tablist][data-pestanas]; window.verPestana(idPanel) abre una desde otro script */
+  function alCentro(l, b) { if (l.scrollWidth > l.clientWidth) l.scrollLeft = Math.max(0, b.offsetLeft - l.offsetLeft - (l.clientWidth - b.offsetWidth) / 2); }
   function verPestana(id, foco) {
     var p = d.getElementById(id), lista = p && d.querySelector('[role=tab][aria-controls="' + id + '"]');
     if (!lista) return; lista = lista.parentNode;
     lista.querySelectorAll('[role=tab]').forEach(function (b) {
       var si = b.getAttribute('aria-controls') === id, panel = d.getElementById(b.getAttribute('aria-controls'));
-      b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (panel) panel.hidden = !si; if (si && foco) b.focus();
+      b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (panel) panel.hidden = !si; if (si && foco) b.focus(); if (si) alCentro(lista, b);
     });
   }
   window.verPestana = verPestana;
+  // Al mostrarse una sección (celular), su tira de pestañas se desplaza hasta la elegida
+  function ajustaTiras() { d.querySelectorAll('.pestanas-sec').forEach(function (l) { var b = l.querySelector('[aria-selected=true]'); if (b && l.offsetParent) alCentro(l, b); }); }
+  d.addEventListener('click', function () { setTimeout(ajustaTiras, 60); });
+  addEventListener('hashchange', function () { setTimeout(ajustaTiras, 60); });
+  setTimeout(ajustaTiras, 120);
   d.querySelectorAll('[role=tablist][data-pestanas]').forEach(function (l) {
     var tabs = [].slice.call(l.querySelectorAll('[role=tab]'));
     l.addEventListener('click', function (e) { var b = e.target.closest('[role=tab]'); if (b) verPestana(b.getAttribute('aria-controls'), true); });
@@ -50,6 +105,8 @@
   });
   // Un enlace o un campo dentro de una pestaña cerrada la abre
   function abrePestanaDe(el) { var p = el && el.closest && el.closest('[role=tabpanel]'); if (p && p.hidden) verPestana(p.id); }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) { try { abrePestanaDe(d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))); } catch (x) { } } }, true);
+  if (location.hash) { try { abrePestanaDe(d.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (x) { } }
   d.addEventListener('focusin', function (e) { abrePestanaDe(e.target); });
   addEventListener('hashchange', function () { try { abrePestanaDe(d.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (e) { } });
   var bModo = d.getElementById('modo'), dets = d.querySelectorAll('details.det');

@@ -245,6 +245,45 @@
     e.preventDefault(); irA(id);
     if (history.pushState) history.pushState(null, '', '#' + id);
   }, true);
+  /* Tablas largas: en celular cada fila muestra lo principal y se abre con «Ver detalles» */
+  var TABLAS_PLEGABLES = { mapa: [0, 5], 'casa-de-bolsa': [0, 1] };
+  Object.keys(TABLAS_PLEGABLES).forEach(function (sid) {
+    var t = d.querySelector('#' + sid + ' table'); if (!t) return;
+    var vis = TABLAS_PLEGABLES[sid]; t.classList.add('plegable-m');
+    $$('tbody tr', t).forEach(function (tr, i) {
+      var celdas = $$('td', tr); if (celdas.length < 3) return;
+      celdas.forEach(function (td, k) { if (vis.indexOf(k) < 0) td.classList.add('ocultable'); });
+      var b = d.createElement('button'); b.type = 'button'; b.className = 'ver-fila'; b.setAttribute('aria-expanded', 'false');
+      var ids = celdas.filter(function (td) { return td.classList.contains('ocultable'); }).map(function (td, k) { td.id = td.id || (sid + '-f' + i + '-c' + k); return td.id; });
+      b.setAttribute('aria-controls', ids.join(' ')); b.textContent = 'Ver detalles';
+      b.addEventListener('click', function () { var si = !tr.classList.contains('abierta'); tr.classList.toggle('abierta', si); b.setAttribute('aria-expanded', String(si)); b.textContent = si ? 'Ocultar detalles' : 'Ver detalles'; });
+      celdas[0].appendChild(b);
+    });
+  });
+  /* Glosario: filtro (todas las vistas) y términos plegables en celular */
+  var glos = d.querySelector('dl.glosario');
+  function abrirTermino(dt, si) { if (!dt || !dt.classList.contains('plegable')) return; dt.classList.toggle('abierto', si); dt.setAttribute('aria-expanded', String(si)); }
+  if (glos) {
+    $$('dt', glos).forEach(function (dt) {
+      dt.classList.add('plegable'); dt.tabIndex = 0; dt.setAttribute('role', 'button'); dt.setAttribute('aria-expanded', 'false');
+      dt.addEventListener('click', function (e) { if (e.target.closest('a')) return; abrirTermino(dt, !dt.classList.contains('abierto')); });
+      dt.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirTermino(dt, !dt.classList.contains('abierto')); } });
+    });
+    var filtro = d.createElement('input'); filtro.type = 'search'; filtro.className = 'glos-filtro'; filtro.placeholder = 'Busca un término (ej. ETF)'; filtro.setAttribute('aria-label', 'Buscar un término del glosario');
+    var vacio = d.createElement('p'); vacio.className = 'glos-vacio'; vacio.hidden = true; vacio.textContent = 'No hay términos con esa palabra.';
+    glos.parentNode.insertBefore(filtro, glos); glos.parentNode.insertBefore(vacio, glos.nextSibling);
+    filtro.addEventListener('input', function () {
+      var q = norm(filtro.value.trim()), n = 0;
+      $$('dt', glos).forEach(function (dt) {
+        var dd = dt.nextElementSibling, ok = !q || norm(dt.textContent + ' ' + (dd ? dd.textContent : '')).indexOf(q) >= 0;
+        dt.hidden = !ok; if (dd && dd.tagName === 'DD') dd.hidden = !ok; if (ok) n++;
+        abrirTermino(dt, !!q && ok);
+      });
+      vacio.hidden = n > 0;
+    });
+  }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#g-"]'); if (a) abrirTermino(d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))), true); }, true);
+  if (/^#g-/.test(location.hash)) abrirTermino(d.getElementById(decodeURIComponent(location.hash.slice(1))), true);
   /* Simuladores en pestañas: uno a la vista */
   var sims = $$('#simuladores .sim[id]');
   var simTabs = null;
