@@ -5,7 +5,7 @@ import { $, toast, legal, porque } from '../ui.js';
 import * as store from '../store.js';
 
 export function bannerEstimacion(cfg) {
-  return `<p class="aviso amarillo"><span class="estimacion">[VERIFICAR]</span> Es una <strong>estimación</strong> con tarifas ${cfg.anio} (actualizadas al ${fecha(cfg.actualizado)}). Tu recibo puede variar por otras deducciones o prestaciones.</p>`;
+  return `<p class="aviso amarillo"><span class="estimacion">Revisa</span> Es una <strong>estimación</strong> con tarifas ${cfg.anio} (actualizadas al ${fecha(cfg.actualizado)}). Tu recibo puede variar por otras deducciones o prestaciones.</p>`;
 }
 
 export function tablaDesglose(r) {

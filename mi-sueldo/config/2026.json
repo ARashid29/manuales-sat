@@ -1,7 +1,7 @@
 {
   "anio": 2026,
   "actualizado": "2026-12-24",
-  "nota": "Valores para estimar. Revisa cada año. Lo marcado con verificar=true se muestra al usuario como estimación [VERIFICAR].",
+  "nota": "Valores para estimar. Revisa cada año. Lo marcado con verificar=true se muestra al usuario como estimación con la etiqueta «Revisa».",
   "diasMes": 30.4,
   "uma": {
     "diaria": 117.31,

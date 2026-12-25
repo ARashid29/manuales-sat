@@ -1,42 +1,45 @@
 /* Mi Sueldo — estilos. Celular primero, contraste AA, modo claro/oscuro. */
 :root {
-  --primario: #0f766e;
+  /* Paleta «Índigo y durazno»: índigo para acciones, durazno para avisos de «te queda poco». */
+  --primario: #4146a8;
   --primario-txt: #ffffff;
-  --primario-suave: #ccfbf1;
-  --fondo: #f8fafc;
+  --primario-suave: #e3e4f7;
+  --fondo: #f6f5fb;
   --superficie: #ffffff;
-  --superficie-2: #f1f5f9;
-  --texto: #0f172a;
-  --texto-2: #475569;
-  --borde: #cbd5e1;
-  --verde: #15803d;
-  --amarillo: #a16207;
-  --rojo: #b91c1c;
-  --verde-bg: #dcfce7;
-  --amarillo-bg: #fef9c3;
-  --rojo-bg: #fee2e2;
-  --sombra: 0 1px 3px rgb(15 23 42 / .12), 0 1px 2px rgb(15 23 42 / .08);
+  --superficie-2: #eeeef8;
+  --texto: #1e1f4b;
+  --texto-2: #55577a;
+  --borde: #8e90b5;
+  --verde: #1d7a55;
+  --amarillo: #a0461a;
+  --rojo: #b4233f;
+  --rojo-txt: #ffffff;
+  --verde-bg: #ddf3e9;
+  --amarillo-bg: #fde6da;
+  --rojo-bg: #fbe3e8;
+  --sombra: 0 1px 3px rgb(30 31 75 / .12), 0 1px 2px rgb(30 31 75 / .08);
   --radio: 14px;
   --nav-h: 64px;
   --seg-inf: env(safe-area-inset-bottom, 0px);
   color-scheme: light;
 }
 :root[data-tema="oscuro"] {
-  --primario: #5eead4;
-  --primario-txt: #042f2e;
-  --primario-suave: #134e4a;
-  --fondo: #0b1220;
-  --superficie: #111a2e;
-  --superficie-2: #1b2640;
-  --texto: #e2e8f0;
-  --texto-2: #a7b4c8;
-  --borde: #334155;
-  --verde: #4ade80;
-  --amarillo: #facc15;
-  --rojo: #f87171;
-  --verde-bg: #052e16;
-  --amarillo-bg: #3a2e05;
-  --rojo-bg: #3b0d0d;
+  --primario: #a5a9f5;
+  --primario-txt: #16173a;
+  --primario-suave: #2b2e6b;
+  --fondo: #12132b;
+  --superficie: #1a1b3a;
+  --superficie-2: #24264d;
+  --texto: #e8e8f7;
+  --texto-2: #abaccf;
+  --borde: #6a6ca0;
+  --verde: #5dd39e;
+  --amarillo: #f2a07b;
+  --rojo: #ff8095;
+  --rojo-txt: #2a0a12;
+  --verde-bg: #0e2e22;
+  --amarillo-bg: #3a2418;
+  --rojo-bg: #3b1220;
   --sombra: 0 1px 3px rgb(0 0 0 / .5);
   color-scheme: dark;
 }
@@ -141,7 +144,7 @@ legend { font-weight: 700; margin-bottom: .5rem; }
   border: 1.5px solid var(--primario); background: var(--primario); color: var(--primario-txt); cursor: pointer; text-decoration: none;
 }
 .btn.sec2 { background: transparent; color: var(--primario); }
-.btn.peligro { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+.btn.peligro { background: var(--rojo); border-color: var(--rojo); color: var(--rojo-txt); }
 .btn.chico2 { min-height: 44px; padding: .375rem .875rem; font-size: 1rem; }
 .btn.bloque { width: 100%; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }

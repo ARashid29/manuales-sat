@@ -15,7 +15,7 @@ export default {
     const colchon = entrada.inicial + entrada.mensual * entrada.meses;
     return `<h1>Comparador de ahorro</h1>
       <p class="sec">¿Cuánto podría crecer tu dinero? Es informativo: no recomendamos ningún producto ni institución.</p>
-      <p class="aviso amarillo"><span class="estimacion">[VERIFICAR]</span> Tasas aproximadas al ${fecha(c.fecha)}. Cambian seguido: revisa las vigentes y escríbelas abajo. ${esc(c.nota)}</p>
+      <p class="aviso amarillo"><span class="estimacion">Revisa</span> Tasas aproximadas al ${fecha(c.fecha)}. Cambian seguido: revisa las vigentes y escríbelas abajo. ${esc(c.nota)}</p>
       <form class="tarjeta" id="f-comp" novalidate>
         <div class="rejilla">
           <div><label for="cp-i">Monto inicial</label><input id="cp-i" name="inicial" inputmode="decimal" value="${entrada.inicial}"></div>

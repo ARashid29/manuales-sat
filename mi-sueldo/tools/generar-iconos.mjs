@@ -1,13 +1,13 @@
 // Genera los íconos PNG de la app sin dependencias (Node 18+).
 // Uso: node tools/generar-iconos.mjs
-// Dibujo: fondo verde azulado, tres barras ascendentes y una moneda.
+// Dibujo: fondo índigo, tres barras ascendentes y una moneda.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const BG = [15, 118, 110];     // #0f766e
+const BG = [65, 70, 168];      // #4146a8 índigo
 const FG = [255, 255, 255];
-const COIN = [250, 204, 21];   // #facc15
-const COIN_DARK = [161, 98, 7];
+const COIN = [242, 160, 123];  // #f2a07b durazno
+const COIN_DARK = [160, 70, 26];
 
 function crc32(buf) {
   let c, crc = 0xffffffff;
