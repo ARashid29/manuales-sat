@@ -1,6 +1,6 @@
 // Service worker de «Guía SAT · Personas físicas 2026» (generado por generador/pwa/empaquetar.js). Offline primero.
 // La versión es un hash del contenido: cambia sola al regenerar la guía.
-const CACHE = 'guia-personas-f840d6979380';
+const CACHE = 'guia-personas-055baf4fd0f0';
 const ARCHIVOS = ["./","./index.html","./app.css","./app.js","./manifest.json","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-192.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/favicon-32.png"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); });
 self.addEventListener('activate', e => {

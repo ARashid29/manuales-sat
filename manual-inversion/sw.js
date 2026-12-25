@@ -1,6 +1,6 @@
 // Service worker de «Invertir sin miedo · Guía 2026» (generado por generador/pwa/empaquetar.js). Offline primero.
 // La versión es un hash del contenido: cambia sola al regenerar la guía.
-const CACHE = 'guia-manual-inversion-1d1c4bc42385';
+const CACHE = 'guia-manual-inversion-16c48ae684d7';
 const ARCHIVOS = ["./","./index.html","./app.css","./app.js","./vista.js","./manifest.json","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-192.png","./icons/maskable-512.png","./icons/apple-touch-icon.png","./icons/favicon-32.png"];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS))); });
 self.addEventListener('activate', e => {

@@ -29,6 +29,29 @@
 
   // ---- Versión sencilla / completa ----
   // Por omisión se ve lo necesario; «Ver todo» abre todos los desplegables de detalle.
+  /* Pestañas accesibles: [role=tablist][data-pestanas]; window.verPestana(idPanel) abre una desde otro script */
+  function verPestana(id, foco) {
+    var p = d.getElementById(id), lista = p && d.querySelector('[role=tab][aria-controls="' + id + '"]');
+    if (!lista) return; lista = lista.parentNode;
+    lista.querySelectorAll('[role=tab]').forEach(function (b) {
+      var si = b.getAttribute('aria-controls') === id, panel = d.getElementById(b.getAttribute('aria-controls'));
+      b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (panel) panel.hidden = !si; if (si && foco) b.focus();
+    });
+  }
+  window.verPestana = verPestana;
+  d.querySelectorAll('[role=tablist][data-pestanas]').forEach(function (l) {
+    var tabs = [].slice.call(l.querySelectorAll('[role=tab]'));
+    l.addEventListener('click', function (e) { var b = e.target.closest('[role=tab]'); if (b) verPestana(b.getAttribute('aria-controls'), true); });
+    l.addEventListener('keydown', function (e) {
+      var i = tabs.indexOf(d.activeElement); if (i < 0) return;
+      var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n === undefined) return; e.preventDefault(); verPestana(tabs[(n + tabs.length) % tabs.length].getAttribute('aria-controls'), true);
+    });
+  });
+  // Un enlace o un campo dentro de una pestaña cerrada la abre
+  function abrePestanaDe(el) { var p = el && el.closest && el.closest('[role=tabpanel]'); if (p && p.hidden) verPestana(p.id); }
+  d.addEventListener('focusin', function (e) { abrePestanaDe(e.target); });
+  addEventListener('hashchange', function () { try { abrePestanaDe(d.getElementById(decodeURIComponent(location.hash.slice(1)))); } catch (e) { } });
   var bModo = d.getElementById('modo'), dets = d.querySelectorAll('details.det');
   function ponModo(todo, guardar) {
     root.classList.toggle('m-todo', todo);

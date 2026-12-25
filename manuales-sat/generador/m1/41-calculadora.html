@@ -10,19 +10,26 @@
 <div class="campo"><label for="c-per">Periodicidad de pago *</label><select id="c-per" required><option value="">Elige…</option><option value="semanal">Semanal (7 días)</option><option value="catorcenal">Catorcenal (14 días)</option><option value="quincenal">Quincenal (15 días)</option><option value="mensual">Mensual (30.4 días)</option></select></div>
 <div class="campo"><label for="c-mes">Mes del pago</label><select id="c-mes"><option value="feb">Febrero a diciembre 2026</option><option value="ene">Enero 2026 (UMA 2025)</option></select></div>
 <div class="campo"><label for="c-zona">Zona del salario mínimo</label><select id="c-zona"><option value="general">General ($315.04)</option><option value="frontera">Zona libre de la frontera norte ($440.87)</option></select></div>
+</div>
+<details class="det"><summary>Más datos de tu empleo (antigüedad, aguinaldo, prima, riesgo)</summary><div><div class="campos">
 <div class="campo"><label for="c-ant">Años de antigüedad</label><input id="c-ant" inputmode="decimal" placeholder="1"><small>Define tus días de vacaciones.</small></div>
 <div class="campo"><label for="c-agu">Días de aguinaldo</label><input id="c-agu" inputmode="decimal" placeholder="15"><small>Ley: 15. Si tu empresa da más, cámbialo.</small></div>
 <div class="campo"><label for="c-prima">Prima vacacional (%)</label><input id="c-prima" inputmode="decimal" placeholder="25"><small>Ley: 25 %.</small></div>
 <div class="campo"><label for="c-rt">Prima de riesgo de trabajo del patrón (%)</label><input id="c-rt" inputmode="decimal" placeholder="0.54355"><small>Solo afecta lo que paga el patrón.</small></div>
-</div></fieldset>
+</div></div></details></fieldset>
 
-<fieldset><legend>A) Cargar XML de mis recibos de nómina (lo más exacto)</legend>
+<p class="pestanas-t" id="pest-t">2. ¿Cómo quieres dar tus datos?</p>
+<div class="pestanas" role="tablist" aria-labelledby="pest-t" data-pestanas><button type="button" role="tab" id="tab-pn-manual" aria-controls="pn-manual" aria-selected="true">Captura manual</button><button type="button" role="tab" id="tab-pn-xml" aria-controls="pn-xml" aria-selected="false" tabindex="-1">Recibo XML</button><button type="button" role="tab" id="tab-pn-banco" aria-controls="pn-banco" aria-selected="false" tabindex="-1">Depósito</button></div>
+<div role="tabpanel" id="pn-xml" aria-labelledby="tab-pn-xml" hidden>
+<fieldset><legend>Cargar XML de mis recibos de nómina (lo más exacto)</legend>
 <p>Elige uno o varios XML (CFDI 4.0 con complemento Nómina 1.2). Se leen aquí mismo, sin internet. Se acumulan por mes y por año y se comparan con el cálculo de la guía.</p>
 <div class="botones"><label for="c-xml" class="sr">Elegir archivos XML de nómina</label><input id="c-xml" type="file" accept=".xml,text/xml,application/xml" multiple><button type="button" id="b-xml-limpiar">Quitar recibos</button></div>
 <div id="xml-res" class="res"></div>
 </fieldset>
+</div>
 
-<fieldset><legend>B) Captura manual desde mi recibo</legend>
+<div role="tabpanel" id="pn-manual" aria-labelledby="tab-pn-manual">
+<fieldset><legend>Captura manual desde mi recibo</legend>
 <div class="campos">
 <div class="campo"><label for="c-bruto">Salario bruto del periodo *</label><input id="c-bruto" inputmode="decimal" placeholder="Ej. 7500"><small>Sueldo antes de descuentos, por periodo.</small></div>
 <div class="campo"><label for="c-he">Horas extra dobles (monto)</label><input id="c-he" inputmode="decimal"><small>Se separa la parte exenta.</small></div>
@@ -37,8 +44,25 @@
 </div>
 <div class="botones"><button type="button" id="b-calc" class="btn-p">🧮 Calcular mi nómina</button></div>
 </fieldset>
+</div>
 
-<fieldset><legend>Prestaciones de tu empresa (estimación anual, opcional)</legend>
+
+
+<div role="tabpanel" id="pn-banco" aria-labelledby="tab-pn-banco" hidden>
+<fieldset><legend>Solo tengo el depósito del banco</legend>
+<div class="campos">
+<div class="campo"><label for="c-neto">Neto depositado por periodo</label><input id="c-neto" inputmode="decimal"><small>Lo que llegó a tu cuenta.</small></div>
+</div>
+<p>Opcional: importa el CSV de movimientos de tu banco y marca cuáles son nómina.</p>
+<div class="botones"><label for="c-csv" class="sr">Importar CSV del banco</label><input id="c-csv" type="file" accept=".csv,text/csv,text/plain"><button type="button" id="c-usar-csv" hidden>Usar el promedio de los marcados</button></div>
+<div id="csv-lista"></div>
+<div class="botones"><button type="button" id="b-inv" class="btn-p">🔁 Estimar mi bruto</button></div>
+<p class="muted">Estimado: el banco solo muestra lo depositado; otros descuentos (INFONAVIT, FONACOT, pensión) pueden alterar el resultado. Si los conoces, captúralos en «Captura manual» antes de estimar.</p>
+</fieldset>
+</div>
+
+<details class="det"><summary>Prestaciones de tu empresa (opcional): PTU, vales, fondo de ahorro, bonos</summary><div>
+<fieldset><legend>Prestaciones de tu empresa (estimación anual)</legend>
 <p>El aguinaldo y la prima vacacional se calculan solos con los datos de arriba. Agrega las demás si las tienes:</p>
 <div class="campos">
 <div class="campo"><label for="c-ptu">PTU que esperas recibir</label><input id="c-ptu" inputmode="decimal"><small>Pregunta a tu empresa lo que pagó el año pasado.</small></div>
@@ -49,17 +73,7 @@
 </div>
 <p class="muted">Se muestran en el punto 8 de los resultados, con su parte exenta, su ISR aproximado y lo que te llega.</p>
 </fieldset>
-
-<fieldset><legend>C) Solo tengo el depósito del banco</legend>
-<div class="campos">
-<div class="campo"><label for="c-neto">Neto depositado por periodo</label><input id="c-neto" inputmode="decimal"><small>Lo que llegó a tu cuenta.</small></div>
-</div>
-<p>Opcional: importa el CSV de movimientos de tu banco y marca cuáles son nómina.</p>
-<div class="botones"><label for="c-csv" class="sr">Importar CSV del banco</label><input id="c-csv" type="file" accept=".csv,text/csv,text/plain"><button type="button" id="c-usar-csv" hidden>Usar el promedio de los marcados</button></div>
-<div id="csv-lista"></div>
-<div class="botones"><button type="button" id="b-inv" class="btn-p">🔁 Estimar mi bruto</button></div>
-<p class="muted">Estimado: el banco solo muestra lo depositado; otros descuentos (INFONAVIT, FONACOT, pensión) pueden alterar el resultado. Si los conoces, captúralos en B antes de estimar.</p>
-</fieldset>
+</div></details>
 
 <div id="c-out-wrap" hidden>
 <h3>Tus resultados</h3>
@@ -70,6 +84,7 @@
 </div>
 
 <h3 id="calc-pruebas">Casos de prueba</h3>
+<details class="det"><summary>Ver los casos y comprobar la calculadora</summary><div>
 <p>Con estos tres casos puedes comprobar que la calculadora funciona. Todos son mensuales, febrero a diciembre de 2026, 1 año de antigüedad y prestaciones de ley (factor de integración 1.0493).</p>
 <table><thead><tr><th>Caso</th><th class="n">Bruto mensual</th><th class="n">SBC diario</th><th class="n">ISR retenido</th><th class="n">IMSS obrero</th><th class="n">Neto</th></tr></thead><tbody>
 <tr><td>1. Salario mínimo general</td><td class="n">$9,577.22</td><td class="n">$330.58</td><td class="n">$0.00 (exento por salario mínimo)</td><td class="n">$0.00 (lo paga el patrón)</td><td class="n">$9,577.22</td></tr>
@@ -85,5 +100,6 @@
 </ol></div></details>
 <div class="botones needs-js"><button type="button" data-caso="0">Cargar caso 1</button><button type="button" data-caso="1">Cargar caso 2</button><button type="button" data-caso="2">Cargar caso 3</button><button type="button" id="b-pruebas" class="btn-p">✅ Comprobar los 3 casos</button></div>
 <div id="pruebas-res" class="res needs-js" aria-live="polite"></div>
+</div></details>
 <av t="tip"><p>Si cambias las tarifas en el bloque de configuración para otro año, actualiza también los resultados esperados de esta tabla y en el arreglo <code>CASOS_PRUEBA</code>.</p></av>
 </section>

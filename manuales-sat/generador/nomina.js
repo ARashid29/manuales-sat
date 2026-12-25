@@ -454,6 +454,7 @@
   d.querySelectorAll('[data-caso]').forEach(function (b) {
     b.addEventListener('click', function () {
       var cp = G.CASOS_PRUEBA[+b.getAttribute('data-caso')], e = cp.entrada;
+      if (window.verPestana) window.verPestana('pn-manual');
       $('c-per').value = e.periodicidad; $('c-mes').value = e.mes; $('c-zona').value = e.zona; $('c-ant').value = e.antiguedad; $('c-agu').value = ''; $('c-prima').value = ''; $('c-bruto').value = e.bruto;
       ['c-ograv', 'c-oexe', 'c-he', 'c-infonavit', 'c-fonacot', 'c-pension', 'c-caja', 'c-otros', 'c-ded', 'c-ptu', 'c-vales', 'c-fondo', 'c-dom', 'c-bono'].forEach(function (id) { $(id).value = ''; });
       calcManual();

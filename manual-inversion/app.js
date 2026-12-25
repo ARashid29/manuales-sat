@@ -138,6 +138,7 @@
     html.classList.toggle('forzado', pref !== 'auto');
     if (selVista) selVista.value = pref;
     if (c === 'd') cerrarIndice();
+    paginar();
   }
   if (selVista) selVista.addEventListener('change', function () { LS.set('vista', selVista.value); aplicarVista(); });
   window.addEventListener('resize', aplicarVista);
@@ -199,14 +200,90 @@
     var nav = d.createElement('nav'); nav.className = 'pasos-sec'; nav.setAttribute('aria-label', 'Anterior y siguiente');
     var ant = secciones[i - 1], sig = secciones[i + 1];
     function titulo(x) { var h = x.querySelector('h1,h2'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : x.id; }
-    nav.innerHTML = (ant ? '<a href="#' + ant.id + '">← ' + titulo(ant) + '</a>' : '<span></span>') + (sig ? '<a href="#' + sig.id + '">' + titulo(sig) + ' →</a>' : '');
+    nav.innerHTML = (ant ? '<a class="ant" href="#' + ant.id + '">← ' + escTxt(titulo(ant)) + '</a>' : '<span></span>') + '<span class="cuenta">' + (i + 1) + ' de ' + secciones.length + '</span>' + (sig ? '<a class="sig" href="#' + sig.id + '">' + escTxt(titulo(sig)) + ' →</a>' : '');
     s.appendChild(nav);
   });
+  function escTxt(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  /* En celular se muestra una sección a la vez; los enlaces llevan a la sección que contiene su destino */
+  var actual = null;
+  function seccionDe(el) {
+    if (!el) return null;
+    if (el.classList && el.classList.contains('grupo-titulo')) { var n = el.nextElementSibling; while (n && !(n.matches && n.matches('section.sec[id]'))) n = n.nextElementSibling; return n; }
+    return el.closest ? el.closest('main section.sec[id]') : null;
+  }
+  function activar(sec) {
+    if (!sec) return;
+    actual = sec; LS.set('ultima', sec.id);
+    secciones.forEach(function (x) { x.classList.toggle('actual', x === sec); });
+    $$('main .grupo-titulo').forEach(function (g) { g.classList.toggle('actual', seccionDe(g) === sec); });
+    marcar(sec.id);
+  }
+  function paginar() {
+    if (!secciones) return; // la página aún no termina de armarse
+    var si = html.classList.contains('lay-m');
+    if (si === html.classList.contains('paginado')) return;
+    html.classList.toggle('paginado', si);
+    if (si) {
+      var id = decodeURIComponent(location.hash.slice(1)), t = id && d.getElementById(id);
+      activar(seccionDe(t) || d.getElementById(LS.get('ultima') || '') || secciones[0]);
+      if (t && seccionDe(t) !== t) setTimeout(function () { t.scrollIntoView(); }, 0); else scrollTo(0, 0);
+    } else if (actual) { var a = actual; setTimeout(function () { a.scrollIntoView(); }, 0); }
+    onScroll();
+  }
+  function abrirPadres(t) { var p = t && t.parentElement; while (p) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; } }
+  function irA(id) {
+    var t = id && d.getElementById(id), sec = seccionDe(t);
+    if (!sec || !html.classList.contains('paginado')) return;
+    abrirPadres(t); activar(sec);
+    if (t === sec || t.classList.contains('grupo-titulo')) scrollTo(0, 0); else t.scrollIntoView();
+    onScroll();
+  }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a || !html.classList.contains('paginado')) return;
+    var id = decodeURIComponent(a.getAttribute('href').slice(1));
+    if (!seccionDe(d.getElementById(id))) return; // #indice, #top y otros siguen igual
+    e.preventDefault(); irA(id);
+    if (history.pushState) history.pushState(null, '', '#' + id);
+  }, true);
+  /* Simuladores en pestañas: uno a la vista */
+  var sims = $$('#simuladores .sim[id]');
+  var simTabs = null;
+  function verSim(id, foco) {
+    if (!simTabs) return;
+    sims.forEach(function (x) { x.hidden = x.id !== id; });
+    $$('[role=tab]', simTabs).forEach(function (b) { var si = b.getAttribute('aria-controls') === id; b.setAttribute('aria-selected', String(si)); b.tabIndex = si ? 0 : -1; if (si && foco) b.focus(); });
+    LS.set('sim', id);
+  }
+  if (sims.length > 1) {
+    var CORTOS = { 'sim-interes': 'Interés', 'sim-dca': 'DCA', 'sim-inflacion': 'Inflación', 'sim-comisiones': 'Comisiones', 'sim-retiro': 'Retiro' };
+    simTabs = d.createElement('div'); simTabs.className = 'sim-pestanas'; simTabs.setAttribute('role', 'tablist'); simTabs.setAttribute('aria-label', 'Elige un simulador');
+    sims.forEach(function (x) {
+      var b = d.createElement('button'); b.type = 'button'; b.setAttribute('role', 'tab'); b.id = 'tab-' + x.id; b.setAttribute('aria-controls', x.id);
+      var h = x.querySelector('h3,h2'); b.textContent = CORTOS[x.id] || (h ? h.textContent.trim() : x.id);
+      x.setAttribute('role', 'tabpanel'); x.setAttribute('aria-labelledby', b.id);
+      simTabs.appendChild(b);
+    });
+    sims[0].parentNode.insertBefore(simTabs, sims[0]);
+    simTabs.addEventListener('click', function (e) { var b = e.target.closest('[role=tab]'); if (b) verSim(b.getAttribute('aria-controls'), true); });
+    simTabs.addEventListener('keydown', function (e) {
+      var ids = sims.map(function (x) { return x.id; }), i = ids.indexOf(LS.get('sim') || ids[0]);
+      var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: ids.length - 1 }[e.key];
+      if (n === undefined) return; e.preventDefault(); verSim(ids[(n + ids.length) % ids.length], true);
+    });
+    var simIni = LS.get('sim'); verSim(sims.some(function (x) { return x.id === simIni; }) ? simIni : sims[0].id);
+  }
+  function simDe(id) { var t = id && d.getElementById(id), x = t && t.closest && t.closest('#simuladores .sim[id]'); return x ? x.id : null; }
+  d.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); var id = a && simDe(decodeURIComponent(a.getAttribute('href').slice(1))); if (id) verSim(id); }, true);
+  if (simDe(decodeURIComponent(location.hash.slice(1)))) verSim(simDe(decodeURIComponent(location.hash.slice(1))));
+  window.addEventListener('hashchange', function () { var id = simDe(decodeURIComponent(location.hash.slice(1))); if (id) verSim(id); irA(decodeURIComponent(location.hash.slice(1))); });
+  window.addEventListener('popstate', function () { irA(decodeURIComponent(location.hash.slice(1))); });
   var barra = $('#barraProgreso');
+  setTimeout(paginar, 0);
   var linksIndice = $$('#indice nav a');
   function onScroll() {
-    var h = d.documentElement, max = h.scrollHeight - h.clientHeight;
-    barra.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + '%';
+    var h = d.documentElement, max = h.scrollHeight - h.clientHeight, f = max > 0 ? h.scrollTop / max : 1;
+    if (html.classList.contains('paginado') && actual) f = (secciones.indexOf(actual) + f) / secciones.length;
+    barra.style.width = (f * 100) + '%';
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
@@ -224,7 +301,7 @@
       ents.forEach(function (e) { visibles[e.target.id] = e.isIntersecting ? e.boundingClientRect.top : undefined; });
       var mejor = null, top = Infinity;
       objetivos.forEach(function (o) { var v = visibles[o.id]; if (v !== undefined && Math.abs(v) < top) { top = Math.abs(v); mejor = o.id; } });
-      if (mejor) marcar(mejor);
+      if (mejor && !html.classList.contains('paginado')) marcar(mejor);
     }, { rootMargin: '-15% 0px -60% 0px' });
     objetivos.forEach(function (o) { io.observe(o); });
   }
