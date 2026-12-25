@@ -17,7 +17,7 @@ import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
 import { resumenPeriodo as resumenP } from '../js/resumen.js';
 import { sumar, aCentavos, sumarMeses as sumarMesesF } from '../js/format.js';
-import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
+import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -516,6 +516,20 @@ export async function correr(cargar, informar = () => {}) {
     verdad(conMeses[1] >= 500 && conMeses[2] >= 500, 'nunca menos que las mensualidades'); igual(sumar(conMeses), 2000);
     const ci = rellenarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: [2000, 0, 0, 0, 0, 0], desde: 0 });
     verdad(revisarPlan({ revolvente: 10000, tasa: 60, obligatorias: [0], pagos: ci }).ok, 'con intereses también termina en 0');
+  });
+  await prueba('Editar una compra a meses: cambia el gasto y solo los meses en que se cobra', () => {
+    const st = { cuentas: [{ id: 'tdc', tipo: 'credito', diaCorte: 5, diaLimite: 25, plan: { desde: '2027-01', pagos: [500, 500] } }], movimientos: [] };
+    const m = { id: 'g1', tipo: 'gasto', monto: 600, fecha: '2026-12-10', cuentaId: 'tdc', nota: 'Compra a 6 meses: Tele' };
+    st.movimientos.push(m); compraEnTarjeta(st, m, 1, 6);
+    const t = st.cuentas[0], id = t.comprasMeses[0].id;
+    igual(t.plan.pagos.join(','), '600,600,100,100,100,100');
+    editarCompraMeses(st, 'tdc', id, { nombre: 'Pantalla', monto: 900, meses: 3, tasa: 0, pagadas: 0 });
+    igual(t.plan.pagos.join(','), '800,800,300', 'quita las 6 de 100 y suma 3 de 300'); igual(m.monto, 900); igual(m.nota, 'Compra a 3 meses: Pantalla');
+    igual(t.comprasMeses[0].nombre, 'Pantalla'); igual(t.comprasMeses[0].meses, 3);
+    const inc = { cuentas: [{ id: 'tdc', tipo: 'credito', plan: { desde: '2027-01', pagos: [500] }, comprasMeses: [{ id: 'c1', nombre: 'A', monto: 1200, meses: 12, tasa: 0, pagadas: 2, mesInicio: '2026-10', incluida: true }] }], movimientos: [] };
+    editarCompraMeses(inc, 'tdc', 'c1', { nombre: 'A', monto: 1200, meses: 12, tasa: 0, pagadas: 11 });
+    igual(inc.cuentas[0].plan.pagos.join(','), '500', 'sin gasto ligado, el plan no cambia'); verdad(estadoCompraMeses(inc.cuentas[0].comprasMeses[0], '2026-12').terminada, 'ya concluida');
+    editarCompraMeses(inc, 'tdc', 'no-existe', { monto: 1 }); igual(inc.cuentas[0].comprasMeses.length, 1);
   });
   await prueba('Plan: el pago del 7 de enero (corte 27, límite 7) se muestra como el periodo de diciembre', () => {
     const mp = { diaCorte: 27, diaLimite: 7 };

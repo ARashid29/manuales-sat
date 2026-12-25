@@ -8,7 +8,7 @@ let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
   TIPOS_CUENTA, SUBTIPOS_AHORRO, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
-  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago,
+  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago, editarCompraMeses,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
 
@@ -69,7 +69,8 @@ export function estadoPlan(c, movimientos, hoy) {
 function tarjetaCredito(e, c) {
   const hoy = hoyISO();
   const { i, mes, pp, pagado, falta } = estadoPlan(c, e.movimientos, hoy);
-  const compras = (c.comprasMeses || []).filter((x) => estadoCompraMeses(x, mesClave(i.ultimoCorte)).restantes > 0);
+  // Concluidas (sin mensualidades pendientes o tarjeta saldada) no se cuentan aquí; se ven al abrir las compras de la tarjeta.
+  const compras = i.deudaActual > 0.005 ? (c.comprasMeses || []).filter((x) => estadoCompraMeses(x, mesClave(i.ultimoCorte)).restantes > 0) : [];
   const planTerminado = c.plan && !pp && mesesEntre(c.plan.desde, mes) >= c.plan.pagos.length;
   const montoPagar = pp ? falta : i.pagoNoIntereses;
   return `<li style="flex-wrap:wrap"><span aria-hidden="true" style="font-size:1.5rem">${ICO('credit_card')}</span>
@@ -270,46 +271,70 @@ export function comprasAMeses(c) {
   const i = infoTarjeta(c, store.obtener().movimientos, hoy);
   const mesCorte = mesClave(i.ultimoCorte);
   const lista = (c.comprasMeses || []).map((x) => ({ x, s: estadoCompraMeses(x, mesCorte) }));
-  const activas = lista.filter((o) => o.s.restantes > 0);
-  const terminadas = lista.filter((o) => o.s.restantes <= 0);
+  // Una compra está concluida si ya se cobraron todas sus mensualidades o si la tarjeta ya no debe nada.
+  const saldada = !(i.deudaActual > 0.005);
+  const activas = saldada ? [] : lista.filter((o) => o.s.restantes > 0);
+  const terminadas = lista.filter((o) => !activas.includes(o));
   const mensualTotal = activas.reduce((a, o) => a + o.s.mensualidad, 0);
   const item = ({ x, s }) => `<li><div class="crece col"><strong>${esc(x.nombre || 'Compra')}</strong>
-      <span class="chico">${mxn(s.mensualidad)} al mes · ${s.restantes > 0 ? `van ${s.cobradas} de ${s.meses} · faltan ${mxn(s.pendienteDespues)}` : 'terminada'}${+x.tasa ? ` · con intereses (${pct(x.tasa, 1)})` : ' · sin intereses'}</span></div>
+      <span class="chico">${mxn(s.mensualidad)} al mes · ${s.restantes > 0 && !saldada ? `van ${s.cobradas} de ${s.meses} · faltan ${mxn(s.pendienteDespues)}` : 'concluida'}${+x.tasa ? ` · con intereses (${pct(x.tasa, 1)})` : ' · sin intereses'}</span></div>
+      <button type="button" class="icono-btn" data-accion="editar" data-id="${esc(x.id)}" aria-label="Editar ${esc(x.nombre || 'compra')}">${ICO('edit')}</button>
       <button type="button" class="icono-btn quitar" data-accion="quitar" data-id="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre || 'compra')}">${ICO('delete')}</button></li>`;
   abrirDialogo(`
     <h2>Compras a meses · ${esc(c.nombre)}</h2>
     <p class="chico">Registra cada compra a meses de esta tarjeta, nueva o ya iniciada. La app suma la mensualidad de todas en cada corte y no las pide completas en el pago para no generar intereses.</p>
     ${activas.length ? `<p>Pagas <strong>${mxn(mensualTotal)} al mes</strong> por ${activas.length} compra(s); faltan <strong>${mxn(i.diferido)}</strong> por cobrar después de este corte.</p>
-      <ul class="lista">${activas.map(item).join('')}</ul>` : '<p class="chico">No tienes compras a meses activas.</p>'}
-    ${terminadas.length ? `<details><summary>Terminadas (${terminadas.length})</summary><ul class="lista">${terminadas.map(item).join('')}</ul></details>` : ''}
-    <details ${activas.length ? '' : 'open'} style="margin-top:1rem"><summary><strong>+ Agregar compra a meses</strong></summary>
+      <ul class="lista">${activas.map(item).join('')}</ul>` : `<p class="chico">${saldada && lista.length ? `${ICO('check_circle')} Esta tarjeta no tiene deuda: sus compras a meses quedan como concluidas.` : 'No tienes compras a meses activas.'}</p>`}
+    ${terminadas.length ? `<details><summary>Concluidas (${terminadas.length})</summary><ul class="lista">${terminadas.map(item).join('')}</ul></details>` : ''}
+    <details id="m-caja" ${activas.length ? '' : 'open'} style="margin-top:1rem"><summary><strong id="m-titulo">+ Agregar compra a meses</strong></summary>
     <form novalidate>
+      <input type="hidden" name="id" value="">
       <label for="m-n">¿Qué compraste?</label><input id="m-n" name="nombre" maxlength="40" placeholder="Ej. Refrigerador" required>
       <label for="m-m">Monto total de la compra</label><input id="m-m" name="monto" inputmode="decimal" placeholder="Ej. 12000" required>
       <label for="m-p">Plazo</label><select id="m-p" name="meses">${PLAZOS.map((n) => `<option value="${n}" ${n === 12 ? 'selected' : ''}>${n} meses</option>`).join('')}</select>
       <label for="m-t">Tasa de interés anual (%) <span class="ayuda">Escribe 0 si es «meses sin intereses».</span></label><input id="m-t" name="tasa" inputmode="decimal" value="0">
       <label for="m-y">¿Cuántas mensualidades ya te cobraron? <span class="ayuda">Viene en tu estado de cuenta, por ejemplo «4 de 12». Si es nueva, deja 0.</span></label>
       <input id="m-y" name="pagadas" type="number" min="0" max="47" value="0">
-      <fieldset><legend>¿Ya está incluida en lo que debes de esta tarjeta?</legend>
+      <fieldset id="m-incluida"><legend>¿Ya está incluida en lo que debes de esta tarjeta?</legend>
         <div class="opciones"><label class="opcion"><input type="radio" name="incluida" value="si" checked>Sí, ya la cuenta</label><label class="opcion"><input type="radio" name="incluida" value="no">No, regístrala como gasto hoy</label></div>
       </fieldset>
-      <p class="chico detalle">Si escribiste el total de tu estado de cuenta al crear la tarjeta, normalmente ya la incluye. Si es una compra nueva que aún no registras, elige «No» para que se sume a tu deuda una sola vez.</p>
-      <div class="acciones"><button class="btn">Guardar compra</button></div>
+      <p class="chico detalle" id="m-incluida-ayuda">Si escribiste el total de tu estado de cuenta al crear la tarjeta, normalmente ya la incluye. Si es una compra nueva que aún no registras, elige «No» para que se sume a tu deuda una sola vez.</p>
+      <div class="acciones"><button class="btn" id="m-guardar">Guardar compra</button><button type="button" class="btn sec2" id="m-nueva" data-accion="nueva" hidden>Cancelar edición</button></div>
     </form></details>
     <div class="acciones"><button type="button" class="btn sec2" data-cerrar>Cerrar</button></div>`, {
     onSubmit: (d, form) => {
       const monto = parseMonto(d.monto), meses = +d.meses, tasa = d.tasa === '' ? 0 : parseMonto(d.tasa), pagadas = d.pagadas === '' ? 0 : +d.pagadas;
       if (!d.nombre.trim()) return errorCampo(form.nombre, 'Escribe qué compraste.');
       if (!(monto > 0)) return errorCampo(form.monto, 'Escribe el monto, por ejemplo 12000.');
-      if (!PLAZOS.includes(meses)) return false;
+      if (!(PLAZOS.includes(meses) || (d.id && Number.isInteger(meses) && meses >= 1 && meses <= 120))) return false;
       if (!(tasa >= 0 && tasa < 200)) return errorCampo(form.tasa, 'Escribe la tasa anual o 0.');
       if (!(Number.isInteger(pagadas) && pagadas >= 0 && pagadas < meses)) return errorCampo(form.pagadas, `Escribe un número entre 0 y ${meses - 1}.`);
-      const compra = { id: uid(), nombre: d.nombre.trim(), monto, meses, tasa, pagadas, mesInicio: mesClave(i.proximoCorte), fecha: hoy, incluida: d.incluida !== 'no' };
-      store.cambiar((st) => agregarCompraMeses(st, c.id, compra, hoy));
-      toast('Compra a meses agregada.');
+      if (d.id) {
+        store.cambiar((st) => editarCompraMeses(st, c.id, d.id, { nombre: d.nombre.trim(), monto, meses, tasa, pagadas }));
+        toast('Compra a meses actualizada. El plan se recalculó.');
+      } else {
+        const compra = { id: uid(), nombre: d.nombre.trim(), monto, meses, tasa, pagadas, mesInicio: mesClave(i.proximoCorte), fecha: hoy, incluida: d.incluida !== 'no' };
+        store.cambiar((st) => agregarCompraMeses(st, c.id, compra, hoy));
+        toast('Compra a meses agregada.');
+      }
       setTimeout(() => comprasAMeses(store.obtener().cuentas.find((x) => x.id === c.id)), 0);
     },
     onAccion: async (a, el, dlg) => {
+      if (a === 'editar') {
+        // Llena el mismo formulario con la compra; guardar la actualiza en lugar de agregar otra.
+        const x = (c.comprasMeses || []).find((y) => y.id === el.dataset.id); if (!x) return;
+        const form = dlg.querySelector('#m-caja form'), caja = dlg.querySelector('#m-caja');
+        form.id.value = x.id; form.nombre.value = x.nombre || ''; form.monto.value = x.monto; form.meses.value = String(x.meses);
+        if (form.meses.value !== String(x.meses)) form.meses.insertAdjacentHTML('beforeend', `<option value="${+x.meses}" selected>${+x.meses} meses</option>`);
+        form.tasa.value = +x.tasa || 0; form.pagadas.value = +x.pagadas || 0;
+        dlg.querySelector('#m-titulo').textContent = `Editar: ${x.nombre || 'compra'}`;
+        dlg.querySelector('#m-guardar').textContent = 'Guardar cambios';
+        dlg.querySelector('#m-incluida').hidden = dlg.querySelector('#m-incluida-ayuda').hidden = true;
+        dlg.querySelector('#m-nueva').hidden = false;
+        caja.open = true; caja.scrollIntoView({ block: 'nearest' }); form.nombre.focus();
+        return;
+      }
+      if (a === 'nueva') { dlg.close(); comprasAMeses(store.obtener().cuentas.find((x) => x.id === c.id)); return; }
       if (a !== 'quitar') return;
       if (!(await confirmar('Se quitará esta compra a meses. Tu deuda total no cambia.', { ok: 'Quitar', peligro: true }))) return;
       store.cambiar((st) => { const t = st.cuentas.find((x) => x.id === c.id); t.comprasMeses = (t.comprasMeses || []).filter((x) => x.id !== el.dataset.id); });

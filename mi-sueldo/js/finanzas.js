@@ -487,3 +487,19 @@ export function pagoMinimoTarjeta(saldo, tasaAnual, limiteCredito = 0) {
   const intereses = saldo * (+tasaAnual || 0) / 100 / 12 * 1.16;
   return r2(Math.max(saldo * 0.015 + intereses, limiteCredito * 0.0125));
 }
+
+/**
+ * Cambia una compra a meses (dentro de store.cambiar). Si la compra creó un gasto, el gasto toma el nuevo monto; si se
+ * sumó al plan, se quitan sus mensualidades anteriores y se suman las nuevas (solo cambian los meses en que se cobra).
+ */
+export function editarCompraMeses(st, cuentaId, id, cambios) {
+  const t = st.cuentas.find((x) => x.id === cuentaId);
+  const x = t?.comprasMeses?.find((y) => y.id === id);
+  if (!x) return;
+  const m = x.movimientoId ? st.movimientos.find((y) => y.id === x.movimientoId) : null;
+  const fecha = m?.fecha || x.fecha;
+  if (m?.sumadoAlPlan && t.plan) t.plan = sumarCompraAlPlan(t.plan, t, { monto: x.monto, meses: x.meses, tasa: x.tasa, fecha }, -1);
+  Object.assign(x, cambios);
+  if (m) { m.monto = cambios.monto; if (/^Compra a \d+ meses: /.test(m.nota || '')) m.nota = `Compra a ${x.meses} meses: ${x.nombre}`.slice(0, 80); }
+  if (m?.sumadoAlPlan && t.plan) t.plan = sumarCompraAlPlan(t.plan, t, { monto: x.monto, meses: x.meses, tasa: x.tasa, fecha }, 1);
+}
