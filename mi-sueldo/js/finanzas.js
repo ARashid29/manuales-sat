@@ -529,3 +529,73 @@ export function editarCompraMeses(st, cuentaId, id, cambios) {
   if (m) { m.monto = cambios.monto; if (/^Compra a \d+ meses: /.test(m.nota || '')) m.nota = `Compra a ${x.meses} meses: ${x.nombre}`.slice(0, 80); }
   if (m?.sumadoAlPlan && t.plan) t.plan = sumarCompraAlPlan(t.plan, t, { monto: x.monto, meses: x.meses, tasa: x.tasa, fecha }, 1);
 }
+
+/**
+ * Agrega una compra a una tarjeta desde su plan de pagos (dentro de store.cambiar). tipo:
+ * - 'contado': compra nueva; se registra el gasto y su monto se suma al mes del plan en que se paga.
+ * - 'meses': compra nueva a meses sin intereses; cada mensualidad se suma al mes en que se cobra.
+ * - 'incluida': compra a meses que ya viene en el estado de cuenta (mensualidad y cuántas faltan después de este
+ *   corte). No cambia lo que debes; si algún mes del plan quedaba por debajo de sus mensualidades, se rellenan los
+ *   meses siguientes al actual (los anteriores y el actual no cambian).
+ * El plan pasa a «Yo decido cada mes» para conservar los montos ajustados. Devuelve { mes, suma } o null.
+ */
+export function agregarCompraEnPlan(st, cuentaId, compra, hoy) {
+  const t = st.cuentas.find((c) => c.id === cuentaId && c.tipo === 'credito');
+  if (!t || !t.plan) return null;
+  const nombre = String(compra.nombre || 'Compra').trim().slice(0, 40) || 'Compra';
+  if (compra.tipo === 'incluida') {
+    const restantes = Math.round(+compra.restantes), mensualidad = r2(+compra.mensualidad);
+    if (!(restantes >= 1 && restantes <= 120 && mensualidad > 0)) return null;
+    const i = infoTarjeta(t, st.movimientos, hoy);
+    (t.comprasMeses ||= []).push({ id: uid(), nombre, monto: r2(mensualidad * restantes), meses: restantes, tasa: 0, pagadas: 0, mesInicio: mesClave(i.proximoCorte), fecha: hoy, incluida: true });
+    const obl = mensualidadesFuturas(t.comprasMeses, mesClave(i.ultimoCorte));
+    const revolvente = Math.max(0, r2(i.deudaActual - obl.reduce((a, x) => a + x, 0)));
+    const actual = mesClave(i.fechaLimite >= hoy ? i.fechaLimite : sumarMeses(i.fechaLimite, 1));
+    const k0 = Math.max(0, Math.min(t.plan.pagos.length, mesesEntre(t.plan.desde, actual)));
+    const resto = t.plan.pagos.slice(k0);
+    if (resto.some((p, j) => p + 0.005 < (obl[j] || 0))) {
+      t.plan.pagos = [...t.plan.pagos.slice(0, k0), ...rellenarPlan({ revolvente, tasa: +t.plan.tasa || 0, obligatorias: obl, pagos: resto, desde: 0 })];
+    }
+    t.plan.modo = 'manual';
+    return { mes: corteDeCompra(t, i.proximoCorte).mesPago, suma: mensualidad };
+  }
+  const monto = r2(+compra.monto);
+  if (!(monto > 0) || !esFechaValida(compra.fecha)) return null;
+  const meses = compra.tipo === 'meses' && PLAZOS_MSI.includes(+compra.meses) ? +compra.meses : 1;
+  const m = { id: uid(), tipo: 'gasto', monto, fecha: compra.fecha, cuentaId, categoria: compra.categoria || 'otros', nota: meses > 1 ? `Compra a ${meses} meses: ${nombre}`.slice(0, 80) : nombre };
+  st.movimientos.push(m);
+  compraEnTarjeta(st, m, 1, meses);
+  t.plan.modo = 'manual';
+  return { mes: corteDeCompra(t, m.fecha).mesPago, suma: meses > 1 ? r2(monto / meses) : monto };
+}
+const esFechaValida = (f) => typeof f === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(f);
+
+/**
+ * Desglose de lo que se paga cada mes (mes de pago 'aaaa-mm') en una tarjeta:
+ * - mensualidades: cada compra a meses, en los meses en que se cobra (la mensualidad del corte se paga al mes siguiente
+ *   si el día límite cae después del corte del mes siguiente, como en «corte 27, límite 7»).
+ * - compras: compras nuevas de contado que se sumaron al plan, en el mes en que se pagan.
+ * Devuelve { [mesPago]: { mensualidades: [{ nombre, monto }], compras: [{ nombre, monto }], totalMeses, totalCompras } }.
+ */
+export function desgloseDelPlan(t, movimientos) {
+  const r = {};
+  const de = (mes) => (r[mes] ||= { mensualidades: [], compras: [], totalMeses: 0, totalCompras: 0 });
+  const desfase = (mesCorte) => -mesesEntre(mesCorte, mesDelPeriodo(t, mesCorte)); // 0 o 1 mes entre el corte y su pago
+  const ligadas = new Set();
+  for (const c of t?.comprasMeses || []) {
+    if (c.movimientoId) ligadas.add(c.movimientoId);
+    const { mensualidad, meses } = estadoCompraMeses(c, c.mesInicio);
+    const quedan = Math.max(0, meses - Math.max(0, Math.round(+c.pagadas || 0)));
+    for (let j = 0; j < quedan; j++) {
+      const corte = sumarMeses(`${c.mesInicio}-01`, j).slice(0, 7);
+      const d = de(sumarMeses(`${corte}-01`, desfase(corte)).slice(0, 7));
+      d.mensualidades.push({ nombre: c.nombre || 'Compra a meses', monto: mensualidad }); d.totalMeses = r2(d.totalMeses + mensualidad);
+    }
+  }
+  for (const m of movimientos || []) {
+    if (m.cuentaId !== t?.id || m.tipo !== 'gasto' || !m.sumadoAlPlan || ligadas.has(m.id)) continue;
+    const d = de(corteDeCompra(t, m.fecha).mesPago);
+    d.compras.push({ nombre: m.nota || 'Compra', monto: m.monto }); d.totalCompras = r2(d.totalCompras + m.monto);
+  }
+  return r;
+}

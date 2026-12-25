@@ -8,7 +8,7 @@ let pestanaCuentas = 'ahorros'; // se recuerda mientras la app está abierta
 import {
   TIPOS_CUENTA, SUBTIPOS_AHORRO, noDisponible, esDeuda, saldoCuenta, infoTarjeta, rendimientoEstimado,
   estadoCompraMeses, mensualidadesFuturas, planAutomatico, revisarPlanManual, pagoDelPlan, pagadoEnPeriodo, mesesEntre,
-  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago, editarCompraMeses,
+  rellenarPlan, sumarCompraAlPlan, PLAZOS_MSI, mesDelPeriodo, ventanaPago, editarCompraMeses, agregarCompraEnPlan, desgloseDelPlan,
 } from '../finanzas.js';
 import { abrirRegistro } from './movimientos.js';
 import { nombrePeriodo, periodoDe } from '../periodos.js';
@@ -433,10 +433,34 @@ export function repartirDeuda(c) {
   const conTasa = +c.tasa > 0;
   const plan0 = c.plan;
   let pagos = plan0?.pagos?.slice() || [];
+  let tasaPlan = () => 0; // se reemplaza al abrir: tasa con la que se calculó el plan (para ajustarlo después)
   abrirDialogo(`
     <h2>${plan0 ? 'Mi plan' : 'Repartir mi deuda'} · ${esc(c.nombre)}</h2>
     <p>Debes <strong>${mxn(i.deudaActual)}</strong>${diferido ? `: ${mxn(revolvente)} que generan intereses si no los pagas y ${mxn(diferido)} de compras a meses` : ''}.</p>
     ${i.deudaActual <= 0 ? '<p class="aviso info">Esta tarjeta no tiene deuda que repartir.</p>' : ''}
+    ${plan0 ? `<details class="tarjeta" id="pl-compra" style="margin:.75rem 0"><summary><strong>+ Agregar una compra a esta tarjeta</strong></summary>
+      <p class="chico">El plan se ajusta solo: la compra se suma al mes en que la pagas y los meses anteriores no cambian.</p>
+      <fieldset><legend>¿Qué tipo de compra es?</legend>
+        <div class="opciones">
+          <label class="opcion"><input type="radio" name="pc-tipo" value="contado" checked>Nueva, de contado</label>
+          <label class="opcion"><input type="radio" name="pc-tipo" value="meses">Nueva, a meses sin intereses</label>
+          <label class="opcion"><input type="radio" name="pc-tipo" value="incluida">A meses, ya viene en mi estado de cuenta</label>
+        </div>
+      </fieldset>
+      <label for="pc-n">¿Qué compraste?</label><input id="pc-n" maxlength="40" placeholder="Ej. Súper, Celular">
+      <div id="pc-nueva">
+        <label for="pc-m">Monto</label><input id="pc-m" inputmode="decimal" placeholder="Ej. 50">
+        <label for="pc-f">Fecha de la compra</label><input id="pc-f" type="date" value="${hoy}">
+        <div id="pc-plazo" hidden><label for="pc-p">Plazo</label><select id="pc-p">${PLAZOS.map((n) => `<option value="${n}" ${n === 6 ? 'selected' : ''}>${n} meses</option>`).join('')}</select></div>
+      </div>
+      <div id="pc-incl" hidden>
+        <label for="pc-mens">Mensualidad <span class="ayuda">La que aparece en tu estado de cuenta, por ejemplo 750.</span></label><input id="pc-mens" inputmode="decimal" placeholder="Ej. 750">
+        <label for="pc-r">¿Cuántas mensualidades faltan después de este corte?</label><input id="pc-r" type="number" min="1" max="120" placeholder="Ej. 5">
+        <p class="chico">Ya está dentro de lo que debes: no se suma otra vez, solo se aparta para que cada mes cubra su mensualidad.</p>
+      </div>
+      <p class="chico neg" id="pc-err" role="alert"></p>
+      <div class="acciones"><button type="button" class="btn" data-accion="agregar-compra">Agregar compra</button></div>
+    </details>` : ''}
     <form novalidate>
       <fieldset><legend>¿Cómo quieres repartirla?</legend>
         <div class="opciones">${Object.entries(MODOS).filter(([k]) => k !== 'mensualidades' || diferido > 0).map(([k, v]) => `<label class="opcion"><input type="radio" name="modo" value="${k}" ${(plan0?.modo || 'iguales') === k ? 'checked' : ''}><strong>${v.nombre}</strong></label>`).join('')}</div>
@@ -459,18 +483,29 @@ export function repartirDeuda(c) {
       <div class="acciones"><button class="btn" id="pl-guardar">Guardar plan</button><button type="button" class="btn sec2" data-cerrar>Cancelar</button>${plan0 ? '<button type="button" class="btn borrar" data-accion="quitar-plan"><svg class="mi" aria-hidden="true" focusable="false"><use href="icons/simbolos.svg#delete"></use></svg> Quitar plan</button>' : ''}</div>
     </form>`, {
     alAbrir: (dlg) => {
+      const pc = () => dlg.querySelector('input[name=pc-tipo]:checked')?.value;
+      dlg.querySelectorAll('input[name=pc-tipo]').forEach((r) => r.addEventListener('change', () => {
+        dlg.querySelector('#pc-nueva').hidden = pc() === 'incluida'; dlg.querySelector('#pc-incl').hidden = pc() !== 'incluida'; dlg.querySelector('#pc-plazo').hidden = pc() !== 'meses';
+      }));
       const f = dlg.querySelector('form');
       const tabla = dlg.querySelector('#pl-tabla'), res = dlg.querySelector('#pl-res'), guardar = dlg.querySelector('#pl-guardar');
       const modo = () => f.querySelector('input[name=modo]:checked')?.value || 'iguales';
       const tasa = () => (conTasa && dlg.querySelector('#pl-int')?.checked ? +c.tasa : 0);
+      tasaPlan = tasa;
+      // Desglose por mes: mensualidades de cada compra a meses y compras nuevas de contado que se sumaron al plan
+      const des = desgloseDelPlan(store.obtener().cuentas.find((x) => x.id === c.id) || c, store.obtener().movimientos);
+      const hayMeses = diferido > 0 || Object.values(des).some((d) => d.totalMeses), hayCompras = Object.values(des).some((d) => d.totalCompras);
+      const detalleMes = (d) => (d ? [...d.mensualidades.map((x) => `${esc(x.nombre)} ${mxn(x.monto)}`), ...d.compras.map((x) => `${esc(x.nombre)} ${mxn(x.monto)}`)].join(' · ') : '');
       const pintarTabla = (filas, editable) => {
-        tabla.innerHTML = `<thead><tr>${editable ? '<th><span class="sr">Mover</span></th>' : ''}<th>Mes</th><th class="n">Pago</th>${diferido ? '<th class="n col-msi">De compras a meses</th>' : ''}<th class="n">Te queda</th></tr></thead><tbody>${pagos.map((p, k) => {
+        tabla.innerHTML = `<thead><tr>${editable ? '<th><span class="sr">Mover</span></th>' : ''}<th>Mes</th><th class="n">Pago</th>${hayMeses ? '<th class="n col-msi">De compras a meses</th>' : ''}${hayCompras ? '<th class="n col-msi">Compras nuevas</th>' : ''}<th class="n">Te queda</th></tr></thead><tbody>${pagos.map((p, k) => {
           const fl = filas[k] || {};
           const mes = sumaMes(desde, k);
+          const d = des[mes];
+          const aMeses = d ? d.totalMeses : fl.mensualidades || 0, nuevas = d?.totalCompras || 0;
           const pagado = mesesEntre(mesClave(hoy), mes) < 0 ? pagadoEnPeriodo(c, e.movimientos, mes) : null;
-          return `<tr data-fila="${k}">${editable ? `<td class="pl-asa-td"><button type="button" class="icono-btn pl-asa" data-asa="${k}" aria-label="Mover el pago de ${esc(etiquetaMes(mes))}. Flechas arriba y abajo para moverlo.">${ICO('drag_indicator')}</button></td>` : ''}<td>${esc(etiquetaMes(mes))}${mesDelPeriodo(c, mes) !== mes ? `<br><span class="chico">se paga el ${esc(fechaCorta(ventanaPago(c, mes).limite))}</span>` : ''}${diferido && fl.mensualidades ? `<br><span class="chico solo-angosto">A meses: ${mxn(fl.mensualidades)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
+          return `<tr data-fila="${k}">${editable ? `<td class="pl-asa-td"><button type="button" class="icono-btn pl-asa" data-asa="${k}" aria-label="Mover el pago de ${esc(etiquetaMes(mes))}. Flechas arriba y abajo para moverlo.">${ICO('drag_indicator')}</button></td>` : ''}<td>${esc(etiquetaMes(mes))}${mesDelPeriodo(c, mes) !== mes ? `<br><span class="chico">se paga el ${esc(fechaCorta(ventanaPago(c, mes).limite))}</span>` : ''}${(aMeses || nuevas) && !(d && (d.mensualidades.length || d.compras.length)) ? `<br><span class="chico solo-angosto">${[aMeses ? `A meses ${mxn(aMeses)}` : '', nuevas ? `nuevas ${mxn(nuevas)}` : ''].filter(Boolean).join(' · ')}</span>` : ''}${d && (d.mensualidades.length || d.compras.length) ? `<br><span class="chico detalle">${detalleMes(d)}</span>` : ''}${pagado !== null ? `<br><span class="chico ${pagado + 0.005 >= p ? 'pos' : 'neg'}">${pagado + 0.005 >= p ? 'Pagado' : `Pagaste ${mxn(pagado)}`}</span>` : ''}</td>
             <td class="n">${editable ? `<input name="p${k}" inputmode="decimal" value="${Number.isFinite(p) ? p : ''}" aria-label="Pago de ${esc(etiquetaMes(mes))}" style="width:7rem;max-width:100%;text-align:right">` : mxn(p)}</td>
-            ${diferido ? `<td class="n col-msi">${mxn(fl.mensualidades || 0)}</td>` : ''}<td class="n">${mxn((fl.saldoConIntereses || 0) + (fl.diferido || 0))}</td></tr>`;
+            ${hayMeses ? `<td class="n col-msi">${mxn(aMeses)}</td>` : ''}${hayCompras ? `<td class="n col-msi">${mxn(nuevas)}</td>` : ''}<td class="n">${mxn((fl.saldoConIntereses || 0) + (fl.diferido || 0))}</td></tr>`;
         }).join('')}</tbody>`;
       };
       const revisar = () => {
@@ -599,12 +634,29 @@ export function repartirDeuda(c) {
     },
     onSubmit: (d, _form, dlg) => {
       if (dlg.querySelector('#pl-guardar').disabled || !pagos.length) return false;
-      const plan = { desde, pagos: pagos.map((p) => Math.round(p * 100) / 100), modo: MODOS[d.modo] ? d.modo : 'iguales', creado: hoy, total: i.deudaActual, ...(d.modo === 'intereses' ? { monto: parseMonto(d.monto) || 0 } : {}) };
+      const plan = { desde, pagos: pagos.map((p) => Math.round(p * 100) / 100), modo: MODOS[d.modo] ? d.modo : 'iguales', creado: hoy, total: i.deudaActual, tasa: tasaPlan(), ...(d.modo === 'intereses' ? { monto: parseMonto(d.monto) || 0 } : {}) };
       store.cambiar((st) => { st.cuentas.find((x) => x.id === c.id).plan = plan; });
       toast(`Plan guardado: ${plan.pagos.length} pago(s). Te lo recordaremos cada mes.`);
     },
     onAccion: async (a, _el, dlg) => {
       if (a === 'ordenar-mayor' || a === 'ordenar-menor') { dlg._ajustar(a); return; }
+      if (a === 'agregar-compra') {
+        const v = (id) => dlg.querySelector(id).value, err = dlg.querySelector('#pc-err');
+        const tipo = dlg.querySelector('input[name=pc-tipo]:checked')?.value;
+        const compra = { tipo, nombre: v('#pc-n').trim(), monto: parseMonto(v('#pc-m')), fecha: v('#pc-f'), meses: +v('#pc-p'), mensualidad: parseMonto(v('#pc-mens')), restantes: +v('#pc-r') };
+        if (!compra.nombre) { err.textContent = 'Escribe qué compraste.'; dlg.querySelector('#pc-n').focus(); return; }
+        if (tipo === 'incluida' && !(compra.mensualidad > 0)) { err.textContent = 'Escribe la mensualidad, por ejemplo 750.'; return; }
+        if (tipo === 'incluida' && !(Number.isInteger(compra.restantes) && compra.restantes >= 1 && compra.restantes <= 120)) { err.textContent = 'Escribe cuántas mensualidades faltan (1 a 120).'; return; }
+        if (tipo !== 'incluida' && !(compra.monto > 0)) { err.textContent = 'Escribe el monto, por ejemplo 50.'; return; }
+        if (tipo !== 'incluida' && !/^\d{4}-\d{2}-\d{2}$/.test(compra.fecha)) { err.textContent = 'Elige la fecha de la compra.'; return; }
+        let r = null;
+        store.cambiar((st) => { r = agregarCompraEnPlan(st, c.id, compra, hoyISO()); });
+        if (!r) { err.textContent = 'No se pudo agregar. Revisa los datos.'; return; }
+        dlg.close();
+        toast(tipo === 'incluida' ? `Compra a meses agregada: ${mxn(r.suma)} al mes desde ${etiquetaPeriodo(c, r.mes)}. Tu deuda no cambia.` : `Se sumaron ${mxn(r.suma)} al pago de ${etiquetaPeriodo(c, r.mes)}${tipo === 'meses' ? ' y a los meses siguientes' : ''}.`);
+        repartirDeuda(store.obtener().cuentas.find((x) => x.id === c.id));
+        return;
+      }
       if (a !== 'quitar-plan') return;
       if (!(await confirmar('Se quitará tu plan de pagos. Tu deuda y tus movimientos no cambian.', { ok: 'Quitar', peligro: true }))) return;
       store.cambiar((st) => { delete st.cuentas.find((x) => x.id === c.id).plan; });

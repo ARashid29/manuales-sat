@@ -18,7 +18,7 @@ import { estadoACentavos, estadoAPesos } from '../js/centavos.js';
 import { deshacerCentavos, exportarTodo, obtenerMeta, paraGuardar } from '../js/store.js';
 import { resumenPeriodo as resumenP } from '../js/resumen.js';
 import { sumar, aCentavos, sumarMeses as sumarMesesF } from '../js/format.js';
-import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, aplicarCajasAhorro, noDisponible, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
+import { mesDelPeriodo, rellenarPlan, sumarCompraAlPlan, corteDeCompra, compraEnTarjeta, mesesDeCompra, editarCompraMeses, agregarCompraEnPlan, desgloseDelPlan, aplicarCajasAhorro, noDisponible, revisarPlanManual as revisarPlan } from '../js/finanzas.js';
 import { parseMonto, parseFecha, mxn, fecha, esc } from '../js/format.js';
 import { sanear, normalizarEstado } from '../js/sanear.js';
 import { montoPropio } from '../js/presupuesto.js';
@@ -550,6 +550,29 @@ export async function correr(cargar, informar = () => {}) {
     igual(paraGuardar(e).cuentas[1].aportacionCentavos, 50000);
     const mal = migrar({ ...estadoInicial('Yo'), cuentas: [{ id: 'x', nombre: 'x', tipo: 'ahorro', disponibilidad: '<b>', aportacion: -5, ultimaAportacion: 'ayer' }] });
     const cx = mal.cuentas.find((c) => c.id === 'x'); igual(cx.disponibilidad, 'libre'); igual(cx.aportacion, 0); igual(cx.ultimaAportacion, undefined);
+  });
+  await prueba('Plan de Nu: compra a meses ya incluida (750, faltan 5) y compra nueva de 50 → ese mes paga 800 de compras', () => {
+    const hoy = '2026-12-25';
+    const st = { config: {}, movimientos: [], cuentas: [{ id: 'nu', nombre: 'Nu', tipo: 'credito', saldoInicial: -19000, diaCorte: 27, diaLimite: 7,
+      plan: { desde: '2027-01', pagos: [3200, 3200, 3200, 3200, 3200, 3000], modo: 'iguales', tasa: 0 } }] };
+    const t0 = st.cuentas[0];
+    const r1 = agregarCompraEnPlan(st, 'nu', { tipo: 'incluida', nombre: 'Celular', mensualidad: 750, restantes: 5 }, hoy);
+    igual(r1.mes, '2027-01', 'las que faltan empiezan en el corte del 27 de diciembre y se pagan el 7 de enero');
+    igual(t0.comprasMeses.length, 1); igual(t0.comprasMeses[0].monto, 3750); igual(sumar(t0.plan.pagos), 19000, 'ya incluida: la deuda no cambia');
+    igual(t0.plan.modo, 'manual');
+    const r2 = agregarCompraEnPlan(st, 'nu', { tipo: 'contado', nombre: 'Súper', monto: 50, fecha: '2026-12-20' }, hoy);
+    igual(r2.mes, '2027-01', 'antes del corte del 27: se paga el 7 de enero');
+    igual(agregarCompraEnPlan({ ...st, cuentas: [structuredClone(t0)], movimientos: [] }, 'nu', { tipo: 'contado', nombre: 'Otra', monto: 10, fecha: '2026-12-28' }, hoy).mes, '2027-02', 'después del corte: febrero'); igual(st.movimientos.length, 1); verdad(st.movimientos[0].sumadoAlPlan);
+    igual(t0.plan.pagos[0], 3250, 'se suma al mes en que se paga'); igual(t0.plan.pagos[1], 3200, 'los otros meses no cambian');
+    const d = desgloseDelPlan(t0, st.movimientos);
+    igual(d['2027-01'].totalMeses, 750); igual(d['2027-01'].totalCompras, 50); igual(d['2027-01'].totalMeses + d['2027-01'].totalCompras, 800, 'enero: 750 de meses + 50 de compras = 800');
+    igual(Object.keys(d).filter((m) => d[m].totalMeses === 750).length, 5, 'cinco meses con la mensualidad');
+    verdad(!d['2027-06'], 'termina en mayo');
+    agregarCompraEnPlan(st, 'nu', { tipo: 'meses', nombre: 'Tenis', monto: 1200, fecha: '2026-12-20', meses: 3 }, hoy);
+    const d2 = desgloseDelPlan(t0, st.movimientos);
+    igual(d2['2027-01'].totalMeses, 1150, 'la nueva a meses suma su mensualidad'); igual(d2['2027-01'].totalCompras, 50, 'y no se cuenta dos veces como compra');
+    igual(agregarCompraEnPlan(st, 'nu', { tipo: 'incluida', nombre: 'x', mensualidad: 0, restantes: 5 }, hoy), null);
+    igual(agregarCompraEnPlan({ cuentas: [{ id: 'z', tipo: 'credito' }], movimientos: [] }, 'z', { tipo: 'contado', monto: 5, fecha: hoy }, hoy), null, 'sin plan no hace nada');
   });
   await prueba('Plan: el pago del 7 de enero (corte 27, límite 7) se muestra como el periodo de diciembre', () => {
     const mp = { diaCorte: 27, diaLimite: 7 };
